@@ -6,10 +6,11 @@ const PORT = 3000;
 
 app.use(express.json());
 
-const DATABASE_CONNECTION_STRING: string = 'mongodb+srv://nb9:ClLXEGGnUQaU5MLz@cluster0.hxslf.mongodb.net/';
+const DATABASE_CONNECTION_STRING: string =
+    'mongodb+srv://songninglan:JxeaIobiMfirROj5@cluster0.4xokf.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0';
 const DATABASE_NAME: string = 'GAMES';
+const GAME_LIST_NAME = 'games';
 
-//let database:Db;
 
 async function connect() {
     let database: Db;
@@ -20,8 +21,10 @@ async function connect() {
     } catch (error) {
         console.error('Failed to connect to MongoDB:', error);
     }
-    const gameList = await database.collection(DATABASE_NAME).find().toArray();
-    console.log(gameList)
+    const gameList = await database.collection(GAME_LIST_NAME).find().toArray();
+    for (const game of gameList) {
+        console.log(game.name);
+    }
     app.get('/games', async (req, res) => {
         try {
             const gameList = await database.collection(DATABASE_NAME).find().toArray();
