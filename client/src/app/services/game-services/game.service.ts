@@ -1,9 +1,18 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Game } from '@app/interfaces/game';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GameService {
 
-  constructor() { }
+  private readonly API_URL = 'http://localhost:3000/games';
+
+  constructor(private http: HttpClient) {}
+
+  getGames(): Observable<Game[]> {
+    return this.http.get<Game[]>(this.API_URL);
+  }
 }
