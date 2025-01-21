@@ -2,17 +2,15 @@ import { Component, Input } from '@angular/core';
 import { Game } from '@app/interfaces/game';
 
 @Component({
-  selector: 'app-game',
-  imports: [],
-  templateUrl: './game.component.html',
-  styleUrl: './game.component.scss'
+    selector: 'app-game',
+    imports: [],
+    templateUrl: './game.component.html',
+    styleUrl: './game.component.scss',
 })
 export class GameComponent {
-  
-  @Input() game!: Game ;
-  isVisible: any;
-  toggleVisibility(): void {
-    this.isVisible = !this.isVisible; 
-  }
-    
+    @Input() game!: Game;
+    isVisible: unknown;
+    toggleVisibility(): void {
+        this.isVisible = !this.isVisible;
+    }
 }
