@@ -15,4 +15,8 @@ export class GameService {
   getGames(): Observable<Game[]> {
     return this.http.get<Game[]>(this.API_URL);
   }
+
+  addGame(game: Game): Observable<Game> {
+    return this.http.post<Game>(this.API_URL, game);
+  }
 }
