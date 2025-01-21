@@ -1,0 +1,13 @@
+<div class="game">
+    <button (click)="toggleVisibility()">
+        {{ isVisible ? 'Hide' : 'Show' }}
+      </button>
+    <h3>{{ game?.name }}</h3>
+    <p><strong>Size:</strong> {{ game?.size }}</p>
+    <p><strong>Mode:</strong> {{ game?.mode }}</p>
+    <p><strong>Last Modified:</strong> {{ game?.lastModified }}</p>
+    <p class="description"><strong>Description:</strong> {{ game?.description }}</p>
+    <img src={{game?.imageUrl}} alt="{{ game.name }}" class="game-image" />
+    <button>Modification du jeu</button>
+    <button>Supprimer le jeu</button>
+</div>
