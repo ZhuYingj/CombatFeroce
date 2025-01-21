@@ -1,6 +1,7 @@
 <div class="container">
-    <app-sidebar id="sidebar"></app-sidebar>
-    <section class="play-area-container">
-        <app-play-area class="play-area" tabindex="0"></app-play-area>
-    </section>
+    <app-game-list></app-game-list>
+    <div class="button">
+        <button mat-button id="back" (click)="goPreviousPage()">Retour</button>
+        <button mat-button routerLink="/character" id="next">Suivant</button>
+    </div>
 </div>

@@ -4,19 +4,18 @@ import { Observable } from 'rxjs';
 import { Game } from '@app/interfaces/game';
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root',
 })
 export class GameService {
+    private readonly API_URL = 'http://localhost:3000/api/games/';
 
-  private readonly API_URL = 'http://localhost:3000/api/games/';
+    constructor(private http: HttpClient) {}
 
-  constructor(private http: HttpClient) {}
+    getGames(): Observable<Game[]> {
+        return this.http.get<Game[]>(this.API_URL);
+    }
 
-  getGames(): Observable<Game[]> {
-    return this.http.get<Game[]>(this.API_URL);
-  }
-
-  addGame(game: Game): Observable<Game> {
-    return this.http.post<Game>(this.API_URL, game);
-  }
+    addGame(game: Game): Observable<Game> {
+        return this.http.post<Game>(this.API_URL, game);
+    }
 }
