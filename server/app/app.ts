@@ -1,6 +1,8 @@
+import { GamesService } from './services/games.service';
 import { HttpException } from '@app/classes/http.exception';
 import { DateController } from '@app/controllers/date.controller';
 import { ExampleController } from '@app/controllers/example.controller';
+import { GameController } from './controllers/game.controller';
 import * as cookieParser from 'cookie-parser';
 import * as cors from 'cors';
 import * as express from 'express';
@@ -16,15 +18,17 @@ export class Application {
     private readonly internalError: number = StatusCodes.INTERNAL_SERVER_ERROR;
     private readonly swaggerOptions: swaggerJSDoc.Options;
     
-    Db: DatabaseService
-
+    Db: DatabaseService;
+    GamesDb: GamesService;
+   
     constructor(
         private readonly exampleController: ExampleController,
         private readonly dateController: DateController,
+        private readonly gamesController: GameController,
     ) {
         this.app = express();
         this.Db = new DatabaseService();
-        this.Db.start();
+        this.GamesDb = new GamesService(this.Db);
         this.swaggerOptions = {
             swaggerDefinition: {
                 openapi: '3.0.0',
@@ -41,10 +45,13 @@ export class Application {
         this.bindRoutes();
     }
 
+    
+
     bindRoutes(): void {
         this.app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerJSDoc(this.swaggerOptions)));
         this.app.use('/api/example', this.exampleController.router);
         this.app.use('/api/date', this.dateController.router);
+        this.app.use ('/api/games', this.gamesController.router)
         this.app.use('/', (req, res) => {
             res.redirect('/api/docs');
         });

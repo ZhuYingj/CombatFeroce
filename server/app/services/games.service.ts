@@ -5,17 +5,20 @@ import { DatabaseService } from './database';
 @Service()
 export class GamesService {
     
-    private DATABASE_NAME: string = 'LOG2990';
+    //private DATABASE_NAME: string = 'LOG2990';
     private GAME_LIST_NAME = 'GAMES';
 
-  constructor(private readonly databaseService: DatabaseService) {}
+    constructor(private dbService : DatabaseService) {
+        this.dbService=dbService;
+        this.dbService.start();
+    }
 
   get gamesCollection(){
-    return this.databaseService.db.collection(this.GAME_LIST_NAME);
+    return this.dbService.db.collection(this.GAME_LIST_NAME);
   }  
 
   async getAllGames() {
-    const items = await this.databaseService.db.collection(this.GAME_LIST_NAME).find().toArray();
+    const items = await this.dbService.db.collection(this.GAME_LIST_NAME).find().toArray();
     return items;      
   }
 }

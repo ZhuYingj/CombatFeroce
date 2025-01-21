@@ -8,7 +8,7 @@ import { Game } from '@app/interfaces/game';
 })
 export class GameService {
 
-  private readonly API_URL = 'http://localhost:3000/games';
+  private readonly API_URL = 'http://localhost:3000/api/games/';
 
   constructor(private http: HttpClient) {}
 

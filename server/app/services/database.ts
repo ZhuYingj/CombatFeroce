@@ -17,11 +17,7 @@ export class DatabaseService {
     constructor() {
         
     }
-    get database(){
-        return this.db;
-    }
     
-
     async start() {
         try {
             this.client = await MongoClient.connect(DATABASE_CONNECTION_STRING);
