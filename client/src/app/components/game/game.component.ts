@@ -8,11 +8,14 @@ import { Game } from '@app/interfaces/game';
   styleUrl: './game.component.scss'
 })
 export class GameComponent {
-  
+
   @Input() game!: Game ;
   isVisible: any;
   toggleVisibility(): void {
     this.isVisible = !this.isVisible; 
+  }
+  deleteGame() {
+    throw new Error('Method not implemented.');
   }
     
 }

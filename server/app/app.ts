@@ -8,19 +8,23 @@ import { StatusCodes } from 'http-status-codes';
 import * as swaggerJSDoc from 'swagger-jsdoc';
 import * as swaggerUi from 'swagger-ui-express';
 import { Service } from 'typedi';
+import { DatabaseService } from './services/database';
 
 @Service()
 export class Application {
     app: express.Application;
     private readonly internalError: number = StatusCodes.INTERNAL_SERVER_ERROR;
     private readonly swaggerOptions: swaggerJSDoc.Options;
+    
+    Db: DatabaseService
 
     constructor(
         private readonly exampleController: ExampleController,
         private readonly dateController: DateController,
     ) {
         this.app = express();
-
+        this.Db = new DatabaseService();
+        this.Db.start();
         this.swaggerOptions = {
             swaggerDefinition: {
                 openapi: '3.0.0',

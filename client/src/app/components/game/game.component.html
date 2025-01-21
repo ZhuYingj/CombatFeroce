@@ -9,5 +9,5 @@
     <p class="description"><strong>Description:</strong> {{ game?.description }}</p>
     <img src={{game?.imageUrl}} alt="{{ game.name }}" class="game-image" />
     <button>Modification du jeu</button>
-    <button>Supprimer le jeu</button>
+    <button (click)="deleteGame()">Supprimer le jeu</button>
 </div>
