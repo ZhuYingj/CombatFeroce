@@ -32,6 +32,7 @@ export class MainPageComponent {
             error: (err: HttpErrorResponse) => {
                 const responseString = `Le serveur ne répond pas et a retourné : ${err.message}`;
                 this.message.next(responseString);
+                
             },
         });
     }
