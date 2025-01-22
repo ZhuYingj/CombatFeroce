@@ -1,30 +1,28 @@
-.container {
-    height: 100%;
-    display: flex;
+// .container {
+//     height: 100%;
+//     display: flex;
     
-}
+// }
+
+// app-return-button {
+//     background-color: red;
+// }
 
 // .button {
 //     background-color: yellow;
 // }
 
-#next, #back {
-    background-color: yellow;
-    //outline: black;
+#next {
+    width: 10em;
+    text-decoration-color: black;
+    background-color: green;
 }
 
-// .play-area-container {
-//     overflow: auto;
-//     flex: 1 1 auto;
-// }
-
-// .play-area {
-//     display: grid;
-//     outline: none;
-//     height: 100vh;
-// }
-
-// #sidebar {
-//     flex-basis: 350px;
-//     min-width: 200px;
-// }
+.confirmation {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    justify-items: auto;
+    gap: 4em;
+    margin-top: 10em;
+}
