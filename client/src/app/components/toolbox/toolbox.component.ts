@@ -7,5 +7,5 @@ import { Component } from '@angular/core';
   styleUrl: './toolbox.component.scss'
 })
 export class ToolboxComponent {
-
+  
 }
