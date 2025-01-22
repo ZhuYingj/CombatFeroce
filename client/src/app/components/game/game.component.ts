@@ -1,9 +1,10 @@
+import { DatePipe } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { Game } from '@app/interfaces/game';
 
 @Component({
     selector: 'app-game',
-    imports: [],
+    imports: [DatePipe],
     templateUrl: './game.component.html',
     styleUrl: './game.component.scss',
 })

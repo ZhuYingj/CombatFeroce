@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { GameComponent } from '../game/game.component';
 import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
+import { GameComponent } from '../game/game.component';
 
 @Component({
     selector: 'app-game-list',
@@ -12,7 +12,7 @@ import { GameService } from '@app/services/game-services/game.service';
 export class GameListComponent implements OnInit {
     games: Game[] = [];
     error: string | null = null;
-
+    selectedGame: Game | null = null;
     constructor(private gameService: GameService) {}
 
     ngOnInit() {
@@ -26,5 +26,10 @@ export class GameListComponent implements OnInit {
             },
         });
         console.log('Games in GameListComponent:', this.games);
+    }
+
+    selectGame(game: Game): void {
+        this.selectedGame = game;
+        alert(`${game.name} was selected`);
     }
 }

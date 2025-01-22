@@ -2,6 +2,7 @@
     <app-game 
         class="container"
         [game]="game" 
+        (click)="selectGame(game)"
     ></app-game>
 }@empty {
     <li>There are no items.</li>
