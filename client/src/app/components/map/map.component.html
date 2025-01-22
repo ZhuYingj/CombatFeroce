@@ -1,0 +1,10 @@
+<p>Carte {{mapSize}}x{{mapSize}}</p>
+<div class="container">
+    <mat-grid-list cols={{mapSize}} rowHeight="1:1">
+        @for (case of map; track case.id){
+            <mat-grid-tile>
+                <app-tuile id={{case.id}} value={{case.value}}></app-tuile>
+            </mat-grid-tile>
+        }
+    </mat-grid-list>
+</div>
