@@ -4,5 +4,6 @@ import { Component } from '@angular/core';
     selector: 'app-edit-page',
     templateUrl: './edit-page.component.html',
     styleUrls: ['./edit-page.component.scss'],
+    imports: [],
 })
 export class EditPageComponent {}
