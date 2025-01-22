@@ -1,9 +1,18 @@
 mat-grid-tile {
     border-right: 2px solid black;
     border-bottom: 2px solid black;
+    text-align: justify;
+
 }
 
 mat-grid-list {
     border-left: 2px solid black; /* Add left border for the grid */
     border-top: 2px solid black;  /* Add top border for the grid */
+}
+
+app-tuile{
+    text-align: center;
+    display: inline-block;
+    width: 100%;
+    height: 100%;
 }

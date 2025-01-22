@@ -1,11 +1,19 @@
 import { Component } from '@angular/core';
+import { WallComponent } from './wall/wall.component';
+import { IceComponent } from './ice/ice.component';
+import { WaterComponent } from "./water/water.component";
+import { DoorComponent } from './door/door.component';
 
 @Component({
   selector: 'app-toolbox',
-  imports: [],
+  imports: [WallComponent, IceComponent, WaterComponent, DoorComponent],
   templateUrl: './toolbox.component.html',
   styleUrl: './toolbox.component.scss'
 })
 export class ToolboxComponent {
-  
+  selectedComponent: string | null = null;
+
+  selectComponent(componentName: string): void {
+    this.selectedComponent = this.selectedComponent === componentName ? null : componentName;
+  }
 }

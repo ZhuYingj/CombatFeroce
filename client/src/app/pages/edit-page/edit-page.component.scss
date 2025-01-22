@@ -7,14 +7,16 @@
     align-items: center;
     justify-content: center;
     top: 6%;
+    margin-left: 50px;
 }
 
 app-map{
     position: absolute;
     right: 0%;
     left: 300px;
-    height: 70%;
+    height: 80%;
     width: auto;
     aspect-ratio: 1 / 1;
-    top: 8%;
+    top: 1%;
 }
+

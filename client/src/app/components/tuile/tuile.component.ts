@@ -9,6 +9,12 @@ import { MatGridListModule } from '@angular/material/grid-list';
   styleUrl: './tuile.component.scss'
 })
 export class TuileComponent {
-  @Input() id: string | undefined;
-  @Input() value: string | undefined;
+  @Input() id: string;
+  @Input() value: string;
+  @Input() type: string;
+  imagePath: string = "assets/tuile-base.png";
+
+  isClicked(){
+    console.log(this.id);
+  }
 }

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component} from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { TuileComponent } from '../tuile/tuile.component';
 
@@ -10,9 +10,8 @@ import { TuileComponent } from '../tuile/tuile.component';
   styleUrl: './map.component.scss'
 })
 export class MapComponent {
-  mapSize : number = 12; 
+  mapSize : number = 10; 
   num : number = 1;
-  
   map: { id: string; value: string }[] = [];
 
   constructor() {
@@ -30,4 +29,6 @@ export class MapComponent {
       }
     }
   }
+
+  
 }
