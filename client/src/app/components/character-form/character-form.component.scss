@@ -6,32 +6,77 @@
     justify-content: center;
 }
 
-.form-group {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 20px;
-    margin-top: 10px;
-}
-
-.form {
-    display: flex;
-    
-    flex-direction: column;
-}
-
-label {
-    margin-right: 15px;
-}
-
-input {
-    width: 30%;
-    padding: 8px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-}
-
 .selected-attribute {
     font-weight: bold;
-   
+}
+
+.selected-bonus {
+    text-shadow: 0 0 2px blueviolet;
+}
+
+.rounded-border {
+    border-radius: 10px;
+}
+
+#form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    border: solid 2px;
+    padding: 20px;
+    gap: 20px;
+    width: 35%;
+}
+
+.form-group.stats {
+    display: flex;
+    flex-direction: column; 
+    align-items: flex-start; 
+    gap: 10px; 
+}
+
+.stats-title {
+    font-weight: bold; 
+    margin-bottom: 5px; 
+}
+
+.display-stats {
+    display: flex;
+    flex-direction: column; 
+    gap: 5px; 
+}
+
+#name-player {
+    display: flex;
+    gap: 5px;
+}
+
+#name-player input {
+    width: 100%;
+    font-size: medium;
+}
+
+#tooltip {
+    color: blue;
+}
+
+::ng-deep .custom-tooltip {
+    white-space: pre-line; 
+    
+}
+
+.radio-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.radio-group * {
+    width: 50%;
 }
