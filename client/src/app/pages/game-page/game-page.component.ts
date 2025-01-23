@@ -3,14 +3,14 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
-import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { AppMaterialModule } from '@app/modules/material.module';
 
 @Component({
     selector: 'app-game-page',
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
-    imports: [GameListComponent, RouterLink, AppMaterialModule, ReturnButtonComponent, MatTabsModule, CharacterFormComponent],
+    imports: [GameListComponent, RouterLink, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent],
 })
 
 export class GamePageComponent {

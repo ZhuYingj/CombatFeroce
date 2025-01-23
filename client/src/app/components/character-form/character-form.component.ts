@@ -24,14 +24,14 @@ export class CharacterFormComponent {
   attaque = 4;
   defense = 4;
   bonusValue: string = '';
-  de6Value: string = '';
-  de4Value: string = '';
+  dice6Value: string = '';
+  dice4Value: string = '';
 
   nameForm = new FormGroup ({
     name: new FormControl('', Validators.required),
     bonusValue: new FormControl('', Validators.required),
-    de6Value: new FormControl('',Validators.required),
-    de4Value: new FormControl('',Validators.required)
+    dice6Value: new FormControl('',Validators.required),
+    dice4Value: new FormControl('',Validators.required)
   })
   
   attributeChange () {
@@ -44,20 +44,20 @@ export class CharacterFormComponent {
     }
   }
 
-  syncDeValuesDe6() {
-    if (this.de6Value === 'attaque') {
-      this.de4Value = 'defense';
-    } else if (this.de6Value === 'defense') {
-        this.de4Value = 'attaque';
+  syncDeValuesdice6() {
+    if (this.dice6Value === 'attaque') {
+      this.dice4Value = 'defense';
+    } else if (this.dice6Value === 'defense') {
+        this.dice4Value = 'attaque';
     }
 
   }
 
-  syncDeValuesDe4() {
-    if (this.de4Value === 'attaque') {
-      this.de6Value = 'defense';
-    } else if (this.de4Value === 'defense') {
-      this.de6Value = 'attaque';  
+  syncDeValuesdice4() {
+    if (this.dice4Value === 'attaque') {
+      this.dice6Value = 'defense';
+    } else if (this.dice4Value === 'defense') {
+      this.dice6Value = 'attaque';  
     }
   }
 }
