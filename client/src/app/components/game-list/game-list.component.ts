@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
 import { GameComponent } from '../game/game.component';
@@ -13,6 +13,8 @@ export class GameListComponent implements OnInit {
     games: Game[] = [];
     error: string | null = null;
     selectedGame: Game | null = null;
+    @Output() gameSelected = new EventEmitter<boolean>();
+
     constructor(private gameService: GameService) {}
 
     ngOnInit() {
@@ -30,6 +32,7 @@ export class GameListComponent implements OnInit {
 
     selectGame(game: Game): void {
         this.selectedGame = game;
-        alert(`${game.name} was selected`);
+        this.gameSelected.emit(true);
+        // alert(`${game.name} was selected`);
     }
 }

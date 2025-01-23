@@ -12,10 +12,24 @@ import { AppMaterialModule } from '@app/modules/material.module';
     styleUrls: ['./game-page.component.scss'],
     imports: [GameListComponent, RouterLink, AppMaterialModule, ReturnButtonComponent, MatTabsModule, CharacterFormComponent],
 })
+
 export class GamePageComponent {
     isFormValid = false;
+    isGameSelected = false;
+    currentTabIndex = 0;
+
     formValidityCheck (validity : boolean) {
         this.isFormValid = validity;
     }
+    onGameSelected(validity: boolean): void {
+        this.isGameSelected = validity;
+    }
 
+    goToNextTab(): void {
+        this.currentTabIndex += 1;
+    }
+
+    goToPreviousTab(): void {
+        this.currentTabIndex -= 1;
+    }
 }

@@ -2,17 +2,31 @@
     <!-- clear memory of selectedGame in GameListComponent (click) -->
     <app-return-button></app-return-button> 
 </div>
-<mat-tab-group>
+<mat-tab-group [(selectedIndex)]="currentTabIndex">
     <mat-tab label="First">
-        <app-game-list></app-game-list>
+        <app-game-list (gameSelected)="onGameSelected($event)"></app-game-list>
+        <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!isGameSelected">
+            Suivant
+        </button>
     </mat-tab>
-    <mat-tab label="Second">
+    <mat-tab label="Second" [disabled]="!isGameSelected">
         <app-character-form (formValidityChanged)="formValidityCheck($event)"></app-character-form>
+        <div class="button-container">
+            <button mat-fab extended class="previous" (click)="goToPreviousTab()">
+                Retour
+            </button>
+            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!isFormValid">
+                Suivant
+            </button>
+        </div>
     </mat-tab>
     <mat-tab label="Third" [disabled]="!isFormValid">
         <div class="confirmation">
             <p>Message de confirmation</p>
-            <button mat-fab extended routerLink="/character" id="next">
+            <button mat-fab extended class="previous" (click)="goToPreviousTab()">
+                Retour
+            </button>
+            <button mat-fab extended routerLink="/character" id="lobby">
                 Suivant
             </button>
         </div>

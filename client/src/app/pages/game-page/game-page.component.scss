@@ -11,8 +11,19 @@
 // .button {
 //     background-color: yellow;
 // }
+.previous {
+    width: 10em;
+    color: white;
+    background-color: grey;
+}
 
-#next {
+.next {
+    width: 10em;
+    color: white;
+    background-color: green;
+}
+
+#lobby {
     width: 10em;
     text-decoration-color: black;
     background-color: green;
