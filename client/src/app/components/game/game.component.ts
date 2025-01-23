@@ -20,6 +20,8 @@ export class GameComponent {
     this.isVisible = !this.isVisible; 
   }
   deleteGame(): void {
+    console.log("in delete game");
+    console.log("with id", this.game.id)
     this.gameService.deleteGame(this.game.id).subscribe({
       next: () => {
         console.log(`Game deleted successfully: ${this.game.name}`);
@@ -29,6 +31,9 @@ export class GameComponent {
         //console.error(this.error);
       },
     });
+  }
+  functionPrint():void{
+    console.log("Hello");
   }
     
 }

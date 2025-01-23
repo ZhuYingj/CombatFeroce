@@ -34,9 +34,10 @@ export class GamesService {
         try {
             const game = await this.getGamebyId(id);
             if (game) {
-              throw new Error("Reservation not found");
+              throw new Error("Game not found");
             }
             const objectId = new ObjectId(id);
+            console.log("calling with: ", objectId)
             const result = await this.gamesCollection.deleteOne({ _id: objectId });
             return result;
         } 
