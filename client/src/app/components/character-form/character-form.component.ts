@@ -1,15 +1,23 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, EventEmitter, Output } from '@angular/core';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 
 @Component({
   selector: 'app-character-form',
-  imports: [FormsModule, MatRadioButton, MatRadioGroup, CommonModule],
+  imports: [FormsModule, MatRadioButton, MatRadioGroup, CommonModule, ReactiveFormsModule],
   templateUrl: './character-form.component.html',
   styleUrl: './character-form.component.scss'
 })
 export class CharacterFormComponent {
+  @Output() formValidityChanged = new EventEmitter<boolean>();
+
+  constructor() {
+    this.nameForm.statusChanges.subscribe(change => {
+      this.formValidityChanged.emit(this.nameForm.valid);
+    });
+  }
+
   vie = 4;
   rapidite = 4;
   attaque = 4;
@@ -18,6 +26,13 @@ export class CharacterFormComponent {
   de6Value: string = '';
   de4Value: string = '';
 
+  nameForm = new FormGroup ({
+    name: new FormControl('', Validators.required),
+    bonusValue: new FormControl('', Validators.required),
+    de6Value: new FormControl('',Validators.required),
+    de4Value: new FormControl('',Validators.required)
+  })
+  
   attributeChange () {
     if(this.bonusValue === 'vie') {
       this.vie += 2;

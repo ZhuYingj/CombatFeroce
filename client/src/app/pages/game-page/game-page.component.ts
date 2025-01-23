@@ -13,5 +13,9 @@ import { AppMaterialModule } from '@app/modules/material.module';
     imports: [GameListComponent, RouterLink, AppMaterialModule, ReturnButtonComponent, MatTabsModule, CharacterFormComponent],
 })
 export class GamePageComponent {
+    isFormValid = false;
+    formValidityCheck (validity : boolean) {
+        this.isFormValid = validity;
+    }
 
 }

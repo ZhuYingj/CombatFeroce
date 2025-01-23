@@ -7,9 +7,9 @@
         <app-game-list></app-game-list>
     </mat-tab>
     <mat-tab label="Second">
-        <app-character-form></app-character-form>
+        <app-character-form (formValidityChanged)="formValidityCheck($event)"></app-character-form>
     </mat-tab>
-    <mat-tab label="Third">
+    <mat-tab label="Third" [disabled]="!isFormValid">
         <div class="confirmation">
             <p>Message de confirmation</p>
             <button mat-fab extended routerLink="/character" id="next">
