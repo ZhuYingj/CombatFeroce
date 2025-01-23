@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { Game } from '@app/interfaces/game';
+import { GameService } from '@app/services/game-services/game.service';
 
 @Component({
   selector: 'app-game',
@@ -10,12 +11,24 @@ import { Game } from '@app/interfaces/game';
 export class GameComponent {
 
   @Input() game!: Game ;
+  error: string;
+  
+  constructor(private gameService: GameService) {}
+  
   isVisible: any;
   toggleVisibility(): void {
     this.isVisible = !this.isVisible; 
   }
-  deleteGame() {
-    throw new Error('Method not implemented.');
+  deleteGame(): void {
+    this.gameService.deleteGame(this.game.id).subscribe({
+      next: () => {
+        console.log(`Game deleted successfully: ${this.game.name}`);
+      },
+      error: (error) => {
+        this.error = `Error deleting game: ${error.message}`;
+        //console.error(this.error);
+      },
+    });
   }
     
 }

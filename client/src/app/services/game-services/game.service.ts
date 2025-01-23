@@ -19,4 +19,8 @@ export class GameService {
   addGame(game: Game): Observable<Game> {
     return this.http.post<Game>(this.API_URL, game);
   }
+
+  deleteGame(id: string): Observable<void> {
+    return this.http.delete<void>(`http://localhost:3000/games/${id}`);
+  }
 }

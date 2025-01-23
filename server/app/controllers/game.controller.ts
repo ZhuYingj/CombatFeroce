@@ -64,5 +64,19 @@ export class GameController {
                 res.status(500).json({ message: 'Error fetching games', error });
             }
         });
+        this.router.delete('/games/:id/', async (req: Request, res: Response) => {
+            try {
+              
+              const deleted = await this.gamesService.deleteGame(req.params.id); 
+              if (deleted) {
+                return res.status(200).json({ success: true, message: 'Game deleted successfully' });
+              } else {
+                return res.status(404).json({ success: false, message: 'Game not found' });
+              }
+            } catch (error) {
+              console.error('Error deleting game:', error);
+              return res.status(500).json({ success: false, error: error.message });
+            }
+          });
     }
 }
