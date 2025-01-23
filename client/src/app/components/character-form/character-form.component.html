@@ -1,12 +1,53 @@
 <div class="form-container">
     <h1>Création du personnage</h1>
-    <form>
-        <div>
-            <label for="vie">Vie:</label>
-            <input type="radio" id="vie" value="Option 1"/>
-            <label for="def">Def:</label>
-            <input type="radio" id="def" value="Option 2"/>
-        </div>
-
-    </form>
 </div>
+
+
+<form class = form> 
+    <div class = "form-group">
+        <label>Nom du personnage : </label>
+        <input type = "text">
+    </div>
+
+    <div class = "form-group">
+
+        <label for = "avatar">Avatar : </label> 
+
+    </div>
+
+    <div class="form-group">
+        <label>Attributs : </label> 
+        <label>Vie : {{vie}}</label>
+        <label>Rapidité : {{rapidite}}</label>
+        <label>Attaque : {{attaque}}</label>
+        <label>Defense : {{defense}}</label>
+    </div>
+
+    <div class = "form-group"> 
+        <label>Choisit à quel attribut ajouter un bonus de 2 : </label>
+        <mat-radio-group class="radio-group" name = "bonus" [(ngModel)] = "bonusValue" (change) = "attributeChange()">
+            <mat-radio-button value = "vie" [ngClass]="{ 'selected-attribute': bonusValue === 'vie' }">Vie</mat-radio-button>
+            <mat-radio-button value = "rapidite" [ngClass]="{ 'selected-attribute': bonusValue === 'rapidite' }">Rapidité</mat-radio-button>
+        </mat-radio-group>
+        
+    </div>
+
+    <div class="form-group">
+        <label>Dé à 6 faces assigné à :</label>
+        <mat-radio-group class="radio-group" [(ngModel)]="de6Value" (change)="syncDeValuesDe6()" name = "de6">
+            <mat-radio-button value = "attaque" [ngClass]="{ 'selected-attribute': de6Value === 'attaque' }">Attaque</mat-radio-button>
+            <mat-radio-button value = "defense" [ngClass]="{ 'selected-attribute': de6Value === 'defense' }">Defense</mat-radio-button>
+        </mat-radio-group>
+
+    </div>
+
+    <div class="form-group">
+        <label>Dé à 4 faces assigné à :</label>
+        <mat-radio-group class="radio-group" [(ngModel)]="de4Value" (change)="syncDeValuesDe4()" name = "de4">
+            <mat-radio-button value = "attaque" [ngClass]="{ 'selected-attribute': de4Value === 'attaque' }">Attaque</mat-radio-button>
+            <mat-radio-button value = "defense" [ngClass]="{ 'selected-attribute': de4Value === 'defense' }">Defense</mat-radio-button>
+        </mat-radio-group>
+
+    </div>
+
+</form>
