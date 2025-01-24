@@ -13,9 +13,9 @@ export class GameListComponent implements OnInit {
     games: Game[] = [];
     error: string | null = null;
     selectedGame: Game | null = null;
-    
+
     @Input() isAdmin: boolean;
-    @Output() gameSelected = new EventEmitter<boolean>();
+    @Output() gameSelected = new EventEmitter<Game>();
 
     constructor(private gameService: GameService) {}
 
@@ -32,9 +32,10 @@ export class GameListComponent implements OnInit {
         console.log('Games in GameListComponent:', this.games);
     }
 
-    selectGame(game: Game): void {
+    selectGame(game: Game) {
         this.selectedGame = game;
-        this.gameSelected.emit(true);
-        //alert(`${game.name} was selected`);
+        this.gameSelected.emit(game);
+        //alert(`${this.selectedGame.name} was selected`);
     }
+    
 }

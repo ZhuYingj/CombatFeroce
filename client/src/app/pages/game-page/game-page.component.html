@@ -22,6 +22,11 @@
     </mat-tab>
     <mat-tab label="Third" [disabled]="!isFormValid">
         <div class="confirmation">
+            <ul> 
+                <li>Jeu sélectionné: {{ selectedGame?.name }}</li>
+                <!-- <li>Nom : {{ ? }}</li> -->
+                <!-- <li>Attributs : {{  }}</li> -->
+            </ul>
             <p>Message de confirmation</p>
             <button mat-fab extended class="previous" (click)="goToPreviousTab()">
                 Retour
