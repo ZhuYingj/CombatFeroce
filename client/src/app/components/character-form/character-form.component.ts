@@ -3,6 +3,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { FormPlayer } from '@app/interfaces/form-player';
 
 @Component({
   selector: 'app-character-form',
@@ -12,15 +13,32 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 })
 export class CharacterFormComponent {
   @Output() formValidityChanged = new EventEmitter<boolean>();
+  @Output() formInfoPlayer = new EventEmitter<FormPlayer>();
 
   constructor() {
     this.nameForm.statusChanges.subscribe(change => {
       setTimeout(() => {
+        if(this.nameForm.valid) {
+          const formInfo: FormPlayer = {
+            name: this.nameForm.get('name')?.value || '',
+            dice6Value: this.nameForm.get('dice6Value')?.value || '',
+            dice4Value: this.nameForm.get('dice4Value')?.value || '',
+            imageAvatarUrl: this.selectedAvatar !== null ? this.avatars[this.selectedAvatar] : 'assets/avatar1.jpg',
+            stats: {
+              vie: this.vie,
+              rapidite: this.rapidite,
+              attaque: this.attaque,
+              defense: this.defense
+            }
+          };
+          this.formInfoPlayer.emit(formInfo);
+        }
+        
         this.formValidityChanged.emit(this.nameForm.valid);
       });
     });
   }
- 
+
   avatars = ["assets/avatar1.jpg", "assets/avatar2.jpg"];
   selectedAvatar: number | null = null;
   vie = 4;

@@ -10,7 +10,7 @@
         </button>
     </mat-tab>
     <mat-tab label="Second" [disabled]="!isGameSelected">
-        <app-character-form (formValidityChanged)="formValidityCheck($event)"></app-character-form>
+        <app-character-form (formValidityChanged)="formValidityCheck($event)" (formInfoPlayer) = "onFormCompleted($event)"></app-character-form>
         <div class="button-container">
             <button mat-fab extended class="previous" (click)="goToPreviousTab()">
                 Retour
@@ -24,6 +24,13 @@
         <div class="confirmation">
             <ul> 
                 <li>Jeu sélectionné: {{ selectedGame?.name }}</li>
+                <li>Nom : {{formInfo?.name}}</li>
+                <li>Vie : {{formInfo?.stats?.vie}}</li>
+                <li>Rapidité : {{formInfo?.stats?.rapidite}}</li>
+                <li>Attaque : {{formInfo?.stats?.attaque}}</li>
+                <li>Défense : {{formInfo?.stats?.defense}}</li>
+                <li>De6 associé à l'attribut : {{formInfo?.dice6Value}}</li>
+                <li>De4 associé à l'attribut : {{formInfo?.dice4Value}}</li>
                 <!-- <li>Nom : {{ ? }}</li> -->
                 <!-- <li>Attributs : {{  }}</li> -->
             </ul>

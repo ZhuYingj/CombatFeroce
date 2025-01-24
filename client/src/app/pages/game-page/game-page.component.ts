@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { FormPlayer } from '@app/interfaces/form-player';
 import { Game } from '@app/interfaces/game';
 import { AppMaterialModule } from '@app/modules/material.module';
 
@@ -20,6 +21,7 @@ export class GamePageComponent implements OnInit {
     currentTabIndex = 0;
     isAdmin = false;
     selectedGame: Game | null = null;
+    formInfo: FormPlayer | null = null;
 
     @Output() adminStatus = new EventEmitter<boolean>();
 
@@ -35,6 +37,10 @@ export class GamePageComponent implements OnInit {
         this.isGameSelected = true;
         this.selectedGame = game;
         //alert(`${this.selectedGame.name} was selected`);
+    }
+
+    onFormCompleted(form : FormPlayer) {
+        this.formInfo = form;
     }
 
     goToNextTab(): void {
