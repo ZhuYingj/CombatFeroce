@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { GameEditorComponent } from './game-editor.component';
+import { IceComponent } from './ice.component';
 
-describe('GameEditorComponent', () => {
-  let component: GameEditorComponent;
-  let fixture: ComponentFixture<GameEditorComponent>;
+describe('IceComponent', () => {
+  let component: IceComponent;
+  let fixture: ComponentFixture<IceComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GameEditorComponent]
+      imports: [IceComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(GameEditorComponent);
+    fixture = TestBed.createComponent(IceComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
