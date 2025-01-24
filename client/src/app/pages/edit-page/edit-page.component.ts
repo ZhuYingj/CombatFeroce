@@ -8,4 +8,12 @@ import { MapComponent } from '@app/components/map/map.component';
     styleUrls: ['./edit-page.component.scss'],
     imports: [ToolboxComponent, MapComponent],
 })
-export class EditPageComponent {}
+export class EditPageComponent {
+    currentTile:string;
+
+
+    selectTile(tile:string){
+        this.currentTile = tile;
+        console.log(`current selected tile: ${this.currentTile}`);
+    }
+}

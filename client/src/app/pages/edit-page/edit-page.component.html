@@ -1,4 +1,4 @@
 <div class="container">
-    <app-toolbox></app-toolbox>
+    <app-toolbox (selectedComponentEvent)="selectTile($event)"></app-toolbox>
 </div>
-<app-map></app-map>
+<app-map [mapSize]="10"></app-map>

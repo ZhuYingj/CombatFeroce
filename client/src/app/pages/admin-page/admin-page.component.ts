@@ -24,7 +24,7 @@ export class AdminPageComponent {
     openDialog() {
         const dialogRef = this.dialog.open(GameCreateFormComponent);
         dialogRef.afterClosed().subscribe((result) => {
-            console.log(`Dialog result: ${result}`);
+            //console.log(`Dialog result: ${result}`);
         });
     }
 }
