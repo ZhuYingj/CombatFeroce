@@ -10,7 +10,8 @@ import { Game } from '@app/interfaces/game';
 })
 export class GameComponent {
     @Input() game!: Game;
-    @Input() isSelected: boolean = false;
+    @Input() isSelected: boolean;
+    @Input() isAdmin: boolean;
 
     isVisible: unknown;
     toggleVisibility(): void {
