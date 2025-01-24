@@ -11,23 +11,29 @@ import { GameComponent } from '../game/game.component';
 })
 export class GameListComponent implements OnInit {
     games: Game[] = [];
-    error: string | null = null;
-    show:boolean = false;
+    error: string | null = null;;
+
+
+
     constructor(private gameService: GameService) {}
 
     ngOnInit() {
-        this.show = false;
+        this.loadGameList();
+        console.log('Games in GameListComponent:', this.games);
+    }
+
+    ngAfterViewInit(){
+        console.log("list render");
+    }
+    loadGameList(){
         this.gameService.getGames().subscribe({
             next: (game) => {
                 this.games = game;
                 console.log(this.games);
-                this.show = true;
             },
             error: (error) => {
                 this.error = error;
             },
         });
-        console.log('Games in GameListComponent:', this.games);
     }
-    
 }

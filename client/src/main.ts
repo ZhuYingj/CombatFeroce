@@ -23,7 +23,8 @@ const routes: Routes = [
     { path: 'material', component: MaterialPageComponent },
     { path: 'admin', component : AdminPageComponent},
     { path: 'edit', component : EditPageComponent},
-    { path: '**', redirectTo: '/home' },
+    { path: 'edit/:parameter', component:EditPageComponent },
+    //{ path: '**', redirectTo: '/home' },
 ];
 
 bootstrapApplication(AppComponent, {
