@@ -21,6 +21,7 @@ export class GamePageComponent implements OnInit {
     isGameSelected = false;
     currentTabIndex = 0;
     isAdmin = false;
+    //isGameConfirmed = false; pour empecher que le joueur modifie sont character apres avoir click on confirmer button.  || isGameConfirmed dans 2ieme tab
     selectedGame: Game | null = null;
     formInfo: FormPlayer | null = null;
 

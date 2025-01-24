@@ -32,15 +32,13 @@
                 <li>Défense : {{formInfo?.stats?.defense}}</li>
                 <li>De6 associé à l'attribut : {{formInfo?.dice6Value}}</li>
                 <li>De4 associé à l'attribut : {{formInfo?.dice4Value}}</li>
-                <!-- <li>Nom : {{ ? }}</li> -->
-                <!-- <li>Attributs : {{  }}</li> -->
             </ul>
             <p>Message de confirmation</p>
             <button mat-fab extended class="previous" (click)="goToPreviousTab()">
                 Retour
             </button>
-            <button mat-fab extended routerLink="/character" id="lobby">
-                Suivant
+            <button mat-fab extended routerLink="/lobby" id="lobby">
+                Confirmer
             </button>
         </div>
     </mat-tab>
