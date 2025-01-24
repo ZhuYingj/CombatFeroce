@@ -13,6 +13,7 @@ export class GameListComponent implements OnInit {
     games: Game[] = [];
     error: string | null = null;
     selectedGame: Game | null = null;
+
     @Output() gameSelected = new EventEmitter<boolean>();
 
     constructor(private gameService: GameService) {}
@@ -33,6 +34,6 @@ export class GameListComponent implements OnInit {
     selectGame(game: Game): void {
         this.selectedGame = game;
         this.gameSelected.emit(true);
-        // alert(`${game.name} was selected`);
+        //alert(`${game.name} was selected`);
     }
 }

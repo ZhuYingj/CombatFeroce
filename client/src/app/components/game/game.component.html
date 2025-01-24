@@ -1,4 +1,5 @@
-<div class="game">
+<div class="game" [ngClass]="{'selected' : isSelected}">
+  <!-- [disable]="!isAdmin" -->
   <button (click)="toggleVisibility()">
     {{ isVisible ? 'Hide' : 'Show' }}
   </button>
