@@ -6,7 +6,7 @@ export interface FormPlayer {
         rapidite: number;
         attaque: number;
         defense: number;
-      };
+    };
     dice4Value: string;
     dice6Value: string;
 }

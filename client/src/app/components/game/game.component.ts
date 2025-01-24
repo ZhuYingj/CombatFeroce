@@ -26,6 +26,6 @@ export class GameComponent {
     sendSelectGame(): void {
         this.isSelected = true;
         this.gameSelected.emit(this.game);
-        //alert(`${game.name} was selected`);
+        // alert(`${game.name} was selected`);
     }
 }

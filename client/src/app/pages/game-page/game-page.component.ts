@@ -14,8 +14,9 @@ import { AppMaterialModule } from '@app/modules/material.module';
     styleUrls: ['./game-page.component.scss'],
     imports: [GameListComponent, RouterLink, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent],
 })
-
 export class GamePageComponent implements OnInit {
+    @Output() adminStatus = new EventEmitter<boolean>();
+
     isFormValid = false;
     isGameSelected = false;
     currentTabIndex = 0;
@@ -23,23 +24,20 @@ export class GamePageComponent implements OnInit {
     selectedGame: Game | null = null;
     formInfo: FormPlayer | null = null;
 
-    @Output() adminStatus = new EventEmitter<boolean>();
-
     ngOnInit(): void {
         this.adminStatus.emit(false);
     }
-    
 
-    formValidityCheck (validity : boolean) {
+    formValidityCheck(validity: boolean) {
         this.isFormValid = validity;
     }
     onGameSelected(game: Game): void {
         this.isGameSelected = true;
         this.selectedGame = game;
-        //alert(`${this.selectedGame.name} was selected`);
+        // alert(`${this.selectedGame.name} was selected`);
     }
 
-    onFormCompleted(form : FormPlayer) {
+    onFormCompleted(form: FormPlayer) {
         this.formInfo = form;
     }
 

@@ -10,12 +10,12 @@ import { GameComponent } from '../game/game.component';
     styleUrl: './game-list.component.scss',
 })
 export class GameListComponent implements OnInit {
+    @Input() isAdmin: boolean;
+    @Output() gameSelected = new EventEmitter<Game>();
+
     games: Game[] = [];
     error: string | null = null;
     selectedGame: Game | null = null;
-
-    @Input() isAdmin: boolean;
-    @Output() gameSelected = new EventEmitter<Game>();
 
     constructor(private gameService: GameService) {}
 
@@ -35,7 +35,6 @@ export class GameListComponent implements OnInit {
     selectGame(game: Game) {
         this.selectedGame = game;
         this.gameSelected.emit(game);
-        //alert(`${this.selectedGame.name} was selected`);
+        // alert(`${this.selectedGame.name} was selected`);
     }
-    
 }
