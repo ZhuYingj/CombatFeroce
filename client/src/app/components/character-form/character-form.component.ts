@@ -15,7 +15,9 @@ export class CharacterFormComponent {
 
   constructor() {
     this.nameForm.statusChanges.subscribe(change => {
-      this.formValidityChanged.emit(this.nameForm.valid);
+      setTimeout(() => {
+        this.formValidityChanged.emit(this.nameForm.valid);
+      });
     });
   }
 
@@ -61,3 +63,4 @@ export class CharacterFormComponent {
     }
   }
 }
+
