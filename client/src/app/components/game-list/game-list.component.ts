@@ -23,13 +23,11 @@ export class GameListComponent implements OnInit {
         this.gameService.getGames().subscribe({
             next: (game) => {
                 this.games = game;
-                console.log(this.games);
             },
             error: (error) => {
                 this.error = error;
             },
         });
-        console.log('Games in GameListComponent:', this.games);
     }
 
     selectGame(game: Game) {

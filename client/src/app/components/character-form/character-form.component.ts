@@ -5,6 +5,8 @@ import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormPlayer } from '@app/interfaces/form-player';
 
+const DEFAULT_VALUE = 4;
+
 @Component({
     selector: 'app-character-form',
     imports: [FormsModule, MatRadioButton, MatRadioGroup, CommonModule, ReactiveFormsModule, MatTooltipModule],
@@ -15,13 +17,12 @@ export class CharacterFormComponent {
     @Output() formValidityChanged = new EventEmitter<boolean>();
     @Output() formInfoPlayer = new EventEmitter<FormPlayer>();
 
-    DEFAULT_VALUE = 4;
     avatars = ['assets/avatar1.jpg', 'assets/avatar2.jpg'];
     selectedAvatar: number | null = null;
-    vie = this.DEFAULT_VALUE;
-    rapidite = this.DEFAULT_VALUE;
-    attaque = this.DEFAULT_VALUE;
-    defense = this.DEFAULT_VALUE;
+    vie = DEFAULT_VALUE;
+    rapidite = DEFAULT_VALUE;
+    attaque = DEFAULT_VALUE;
+    defense = DEFAULT_VALUE;
     bonusValue: string = '';
     dice6Value: string = '';
     dice4Value: string = '';
