@@ -7,5 +7,4 @@ export interface Game {
     imageUrl: string;
     lastModified: Date;
     isVisible: boolean;
-  }
-
+}
