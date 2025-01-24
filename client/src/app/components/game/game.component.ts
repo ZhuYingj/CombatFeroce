@@ -3,10 +3,10 @@ import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
 
 @Component({
-  selector: 'app-game',
-  imports: [],
-  templateUrl: './game.component.html',
-  styleUrl: './game.component.scss'
+    selector: 'app-game',
+    imports: [],
+    templateUrl: './game.component.html',
+    styleUrl: './game.component.scss',
 })
 export class GameComponent {
 
