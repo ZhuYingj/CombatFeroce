@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
@@ -13,10 +13,18 @@ import { AppMaterialModule } from '@app/modules/material.module';
     imports: [GameListComponent, RouterLink, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent],
 })
 
-export class GamePageComponent {
+export class GamePageComponent implements OnInit {
     isFormValid = false;
     isGameSelected = false;
     currentTabIndex = 0;
+    isAdmin = false;
+
+    @Output() adminStatus = new EventEmitter<boolean>();
+
+    ngOnInit(): void {
+        this.adminStatus.emit(false);
+    }
+    
 
     formValidityCheck (validity : boolean) {
         this.isFormValid = validity;

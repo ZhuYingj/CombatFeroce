@@ -1,7 +1,9 @@
-<div class="game">
-  <button (click)="toggleVisibility()">
-    {{ isVisible ? 'Hide' : 'Show' }}
-  </button>
+<div class="game" [ngClass]="{'selected' : isSelected}">
+   @if(isAdmin) {
+     <button (click)="toggleVisibility()">
+       {{ isVisible ? 'Hide' : 'Show' }}
+     </button>
+   }
   <div class="game-content">
     <div class="game-details">
       <h3>{{ game?.name }}</h3>
