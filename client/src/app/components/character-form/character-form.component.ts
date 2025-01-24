@@ -20,7 +20,9 @@ export class CharacterFormComponent {
       });
     });
   }
-
+ 
+  avatars = ["assets/avatar1.jpg", "assets/avatar2.jpg"];
+  selectedAvatar: number | null = null;
   vie = 4;
   rapidite = 4;
   attaque = 4;
@@ -33,8 +35,14 @@ export class CharacterFormComponent {
     name: new FormControl('', Validators.required),
     bonusValue: new FormControl('', Validators.required),
     dice6Value: new FormControl('',Validators.required),
-    dice4Value: new FormControl('',Validators.required)
+    dice4Value: new FormControl('',Validators.required),
+    selectedAvatar: new FormControl<null | number>(null, Validators.required)
   })
+
+  selectAvatar(index: number) {
+    this.selectedAvatar = index; 
+    this.nameForm.get('selectedAvatar')?.setValue(index);
+  }
   
   attributeChange () {
     if(this.bonusValue === 'vie') {
@@ -62,5 +70,6 @@ export class CharacterFormComponent {
       this.dice6Value = 'attaque';  
     }
   }
+
 }
 

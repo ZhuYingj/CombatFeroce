@@ -6,13 +6,21 @@
     <form [formGroup] = "nameForm" class = "form rounded-border"> 
         <div id = "name-player" class = "radio-group"> 
             <label>Nom du personnage :</label>
-            <input type = "text" formControlName="name" class = "rounded-border">     
+            <input type = "text" formControlName="name" class = "rounded-border" [ngClass]="{ 'selected-avatar': dice4Value === 'attaque' }">     
         </div>
         <div>
             <label for = "avatar">Avatar :</label> 
+            <ul>
+                @for (avatar of avatars; track $index) {
+                    <li>
+                        <img [src]="avatar" class = "avatar-img" [id]="'avatar-' + $index"
+                         [ngClass]="{ 'selected': selectedAvatar === $index }" (click)="selectAvatar($index)"/>
+                    </li>
+                }
+            </ul>
         </div>
         <div class="form-group stats">
-            <label class="stats-title">Attributs :  <span 
+            <label class="bold-font">Attributs :  <span 
                 id="tooltip" 
                 matTooltip="Vie : Nombre de points de vie. 
                 Rapidité : Permet de déterminer l'ordre des tours et correspond aussi aux points de mouvement par tour. 
@@ -31,22 +39,22 @@
         <div class = "radio-group"> 
             <label>Quel attribut ajouter un bonus de 2 :</label>
             <mat-radio-group class="radio-group" name = "bonus" [(ngModel)] = "bonusValue" (change) = "attributeChange()" formControlName="bonusValue">
-                <mat-radio-button value = "vie" [ngClass]="{ 'selected-attribute': bonusValue === 'vie' }">Vie</mat-radio-button>
-                <mat-radio-button value = "rapidite" [ngClass]="{ 'selected-attribute': bonusValue === 'rapidite' }">Rapidité</mat-radio-button>
+                <mat-radio-button value = "vie" [ngClass]="{ 'bold-font': bonusValue === 'vie' }">Vie</mat-radio-button>
+                <mat-radio-button value = "rapidite" [ngClass]="{ 'bold-font': bonusValue === 'rapidite' }">Rapidité</mat-radio-button>
             </mat-radio-group>
         </div>
             <div class = "radio-group">
                 <label>Dé à 6 faces (D6) assigné à :</label>
                 <mat-radio-group class="radio-group" [(ngModel)]="dice6Value" (change)="syncDeValuesdice6()" name = "dice6" formControlName="dice6Value">
-                    <mat-radio-button value = "attaque" [ngClass]="{ 'selected-attribute': dice6Value === 'attaque' }">Attaque</mat-radio-button>
-                    <mat-radio-button value = "defense" [ngClass]="{ 'selected-attribute': dice6Value === 'defense' }">Defense</mat-radio-button>
+                    <mat-radio-button value = "attaque" [ngClass]="{ 'bold-font': dice6Value === 'attaque' }">Attaque</mat-radio-button>
+                    <mat-radio-button value = "defense" [ngClass]="{ 'bold-font': dice6Value === 'defense' }">Defense</mat-radio-button>
                 </mat-radio-group>
         </div>
         <div class = "radio-group">
             <label>Dé à 4 faces (D4) assigné à :</label>
             <mat-radio-group class="radio-group" [(ngModel)]="dice4Value" (change)="syncDeValuesdice4()" name = "dice4" formControlName="dice4Value">
-                <mat-radio-button value = "attaque" [ngClass]="{ 'selected-attribute': dice4Value === 'attaque' }">Attaque</mat-radio-button>
-                <mat-radio-button value = "defense" [ngClass]="{ 'selected-attribute': dice4Value === 'defense' }">Defense</mat-radio-button>
+                <mat-radio-button value = "attaque" [ngClass]="{ 'bold-font': dice4Value === 'attaque' }">Attaque</mat-radio-button>
+                <mat-radio-button value = "defense" [ngClass]="{ 'bold-font': dice4Value === 'defense' }">Defense</mat-radio-button>
             </mat-radio-group>
         </div>
     </form>
