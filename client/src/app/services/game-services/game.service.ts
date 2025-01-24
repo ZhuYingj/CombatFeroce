@@ -7,15 +7,15 @@ import { Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class GameService {
-    private readonly API_URL = 'http://localhost:3000/api/games/';
+    private readonly apiUrl = 'http://localhost:3000/api/games/';
 
     constructor(private http: HttpClient) {}
 
     getGames(): Observable<Game[]> {
-        return this.http.get<Game[]>(this.API_URL);
+        return this.http.get<Game[]>(this.apiUrl);
     }
 
     addGame(game: Game): Observable<Game> {
-        return this.http.post<Game>(this.API_URL, game);
+        return this.http.post<Game>(this.apiUrl, game);
     }
 }
