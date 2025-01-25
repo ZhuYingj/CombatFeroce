@@ -1,5 +1,5 @@
 <p>Carte {{mapSize}}x{{mapSize}}</p>
-<div class="container">
+<div class="container" cdkDropList #container="cdkDropList" [cdkDropListData]="map" (cdkDropListDropped)="onDrop($event)">
     <mat-grid-list cols={{mapSize}} rowHeight="1:1">
         @for (case of map; track case.id){
             <mat-grid-tile>

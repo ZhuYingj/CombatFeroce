@@ -1,76 +1,109 @@
 import { Component } from '@angular/core';
-import {MatToolbarModule} from '@angular/material/toolbar';
+import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { GameItem } from '@app/interfaces/GameObject';
-import { of, switchMap } from 'rxjs';
+import {CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup, DragDropModule} from '@angular/cdk/drag-drop';
+
 
 @Component({
   selector: 'app-object-toolbar',
-  imports: [MatToolbarModule],
+  standalone: true,
+  imports: [MatToolbarModule,DragDropModule,CdkDropListGroup, CdkDropList,CdkDrag ],
   templateUrl: './object-toolbar.component.html',
-  styleUrl: './object-toolbar.component.scss'
+  styleUrls: ['./object-toolbar.component.scss']
 })
 export class ObjectToolbarComponent {
+onDrop($event: CdkDragDrop<GameItem[],any,any>) {
+throw new Error('Method not implemented.');
+}
+  items: GameItem[] = [{ id: 1, name: 'Speed Boost', type: 'attribute', description: 'Augmente la vitesse du joueur.', affectsAttribute: true, imagePath: 'assets/images/speedboost.png' },
+    { id: 2, name: 'Shield', type: 'attribute', description: 'Augmente la défense du joueur.', affectsAttribute: true, imagePath: 'assets/images/shield.png' },
+    { id: 3, name: 'Key', type: 'condition', description: 'Ouvre une porte verrouillée.', condition: (state) => state.hasKey, imagePath: 'assets/images/key.png' },
+    { id: 4, name: 'Pass', type: 'condition', description: 'Permet de traverser une zone spécifique.', condition: (state) => state.hasPass, imagePath: 'assets/images/pass.png' },
+    { id: 5, name: 'Teleport', type: 'functionality', description: 'Permet de se téléporter.', modifyGame: () => console.log('Teleport activated!'), imagePath: 'assets/images/teleport.png' },
+    { id: 6, name: 'Trap', type: 'functionality', description: 'Déclenche un piège.', modifyGame: () => console.log('Trap triggered!'), imagePath: 'assets/images/trap.png' },
+    ];
+  numberOfObjects: number = 0;
+  numberOfStartPoints : number=0;
+  flag: GameItem | null = null;
+  mapSize: number = 0;
+  gameMode: string = '';
 
-  items: GameItem[] = [];
-  numberOfObjects:number;
-  flag:GameItem;
-  mapSize:number;
-  gameMode:string;
-
-  constructor(private route: ActivatedRoute){}
+  constructor(private route: ActivatedRoute) {}
 
   ngOnInit() {
-    const userDetail$= this.route.queryParamMap.pipe(
-      switchMap(params => {
-        this.mapSize = Number(params.get('gameSize'));
-        this.gameMode= String(params.get('gamemode'));
+    this.route.queryParamMap.subscribe(params => {
+      // Use queryParamMap for normal query params
+      this.mapSize = Number(params.get('gamesize')) || 0;
+      this.gameMode = params.get('gamemode') || '';
   
-        
-        console.log("gameSize: ", this.mapSize);
-        console.log("gameMode: ",this.gameMode );
+      console.log("gameSize: ", this.mapSize);
+      console.log("gameMode: ", this.gameMode);
   
-        this.numberOfObjects = this.calculateNumberOfItems(this.mapSize);
-        return of("done");
-        })
-    );
-    userDetail$.subscribe(val=> console.log(val));
-  } 
+      this.numberOfObjects = this.calculateNumberOfItems(this.mapSize);
+      this.generateItems();
+      console.log("Number of Objects: ", this.numberOfObjects);
+      console.log("Items: ", this.items);
 
-
-  generateItems() {
-    const allItems: GameItem[] = [
-      // Items qui altèrent les attributs
-      { id: 1, name: 'Speed Boost', type: 'attribute', description: 'Augmente la vitesse du joueur.', affectsAttribute: true ,imagePath: "assets/speedboost.png"},
-      { id: 2, name: 'Shield', type: 'attribute', description: 'Augmente la défense du joueur.', affectsAttribute: true ,imagePath: "assets/shield.png"},
-
-      // Items conditionnels
-      { id: 3, name: 'Key', type: 'condition', description: 'Ouvre une porte verrouillée.', condition: (state) => state.hasKey,imagePath: "assets/images/key.png" },
-      { id: 4, name: 'Pass', type: 'condition', description: 'Permet de traverser une zone spécifique.', condition: (state) => state.hasPass,imagePath: "assets/pass.png" },
-
-      // Items qui modifient le fonctionnement du jeu
-      { id: 5, name: 'Teleport', type: 'functionality', description: 'Permet de se téléporter.', modifyGame: () => console.log('Teleport activated!'),imagePath: "assets/teleport.png" },
-      { id: 6, name: 'Trap', type: 'functionality', description: 'Déclenche un piège.', modifyGame: () => console.log('Trap triggered!'),imagePath: "assets/trap.png" }
-    ];
-
-    
-    this.items = this.getRandomItems(allItems, this.numberOfObjects);
-    this.items=allItems;
+      if (this.isCaptureTheFlagMode()){
+        this.generateFlag();
+      }
+    });
+  }
+  
+  generateFlag() {
+    this.flag = { id: 14, name: 'Flag', type: 'flag', description: 'Le drapeau pour le mode Capture the Flag.',imagePath: 'assets/images/flag.png'  };
+    this.items.push(this.flag);
   }
 
+  isCaptureTheFlagMode(): boolean {
+    return this.gameMode=="ctf";
+  }
+
+  addStartPoint() {
+    const startPoint: GameItem = {
+      id: 13,
+      name: "Start Point",
+      type: "random",
+      description: "Possible start point",
+      imagePath: "assets/images/startpoint.png"
+    };
+    
+    this.numberOfStartPoints++;
+    this.items = [...this.items, startPoint];
+  }
+  generateItems() {
+    const allItems: GameItem[] = [
+      { id: 7, name: "Energy Core", type: "random", description: "Boosts stamina temporarily.", imagePath: "assets/images/energycore.png" },
+      { id: 8, name: "Camouflage Cloak", type: "random", description: "Grants temporary invisibility.", imagePath: "assets/images/camouflagecloak.png" },
+      { id: 9, name: "Time Stopper", type: "random", description: "Freezes enemies temporarily.", imagePath: "assets/images/timestopper.png" },
+      { id: 10, name: "Healing Totem", type: "random", description: "Heals allies over time.", imagePath: "assets/images/healingtotem.png" },
+      {id: 11, name: "Power Crystal", type: "random",description: "A glowing purple crystal shard, radiating faint energy waves that symbolize immense power.",imagePath: "assets/images/crystal.png" },
+      {id: 12, name: "Bomb", type: "random", description: "Deals explosive damage to nearby entities.", imagePath: "assets/images/bomb.png" },
+    ];
+
+    const randomItems = this.getRandomItems(allItems, this.numberOfObjects);
+    this.items = [...this.items, ...randomItems];
+
+    for (let i = 0; i < this.numberOfObjects; i++) {
+      this.addStartPoint();
+    }
+  
+  }
+  
+  
   getRandomItems(allItems: GameItem[], count: number): GameItem[] {
     return allItems.sort(() => Math.random() - 0.5).slice(0, count);
   }
 
-
-calculateNumberOfItems(size: number): number {
-  if (size <= 10) {
-    return 2;
-  } else if (size <= 15) {
-    return 4; 
-  } else {
-    return 6;
+  calculateNumberOfItems(size: number): number {
+    if (size == 10) {
+      return 2;
+    } else if (size == 15) {
+      return 4;
+    } else {
+      return 6;
+    }
   }
 }
 
-}

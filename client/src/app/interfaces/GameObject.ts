@@ -1,7 +1,7 @@
 export interface GameItem {
     id: number;
     name: string;
-    type: 'attribute' | 'condition' | 'functionality' | 'flag';
+    type: 'attribute' | 'condition' | 'functionality' | 'flag' | 'random';
     description: string;
     affectsAttribute?: boolean; 
     condition?: (state: any) => boolean; 
