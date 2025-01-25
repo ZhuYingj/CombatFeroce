@@ -1,7 +1,17 @@
 import { Service } from 'typedi';
 import { DatabaseService } from './database'; 
-import { ObjectId } from 'mongodb';
+// import { ObjectId } from 'mongodb';
 
+interface Game {
+    id: string; // MongoDB ID
+    name: string;
+    size: string;
+    mode: string;
+    description: string;
+    imageUrl: string;
+    lastModified: Date;
+    isVisible: boolean;
+}
 
 @Service()
 export class GamesService {
@@ -25,24 +35,39 @@ export class GamesService {
     }
 
     async getGamebyId(gameId:string){
-        const objectId = new ObjectId(gameId);
-        const game = await this.gamesCollection.findOne({ _id: objectId });
+        // const objectId = new ObjectId(gameId);
+        const game = await this.gamesCollection.findOne({ id: gameId });
         return game; 
     }
 
-    async deleteGame(id: string) {
+    async getGamebyName(gameName:string){
+        const game = await this.gamesCollection.findOne({ name: gameName});
+        return game;
+    }
+
+    async addGame(game: Game) {
         try {
-            const game = await this.getGamebyId(id);
-            if (game) {
-              throw new Error("Game not found");
-            }
-            const objectId = new ObjectId(id);
-            console.log("calling with: ", objectId)
-            const result = await this.gamesCollection.deleteOne({ _id: objectId });
+            const result = await this.gamesCollection.insertOne(game);
+            return result;
+        } catch (error) {
+            console.error("Error adding game",error);
+            return { success: false, error: error.message };
+        }
+    }
+
+    async deleteGame(gameId: string) {
+        try {
+            // const game = await this.getGamebyId(gameId);
+            // if (!game) {
+            //   throw new Error("Game not found");
+            // }
+            // const objectId = new ObjectId(gameId);
+            // console.log("calling with: ", objectId)
+            const result = await this.gamesCollection.deleteOne({ id: gameId });
             return result;
         } 
           catch(error) {
-            console.error("Error deleting reservation",error);
+            console.error("Error deleting game",error);
             return { success: false, error: error.message };
         }
     }

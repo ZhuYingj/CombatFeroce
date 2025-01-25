@@ -64,6 +64,47 @@ export class GameController {
                 res.status(500).json({ message: 'Error fetching games', error });
             }
         });
+
+        this.router.get('/id/:id', async (req: Request, res: Response) => {
+          try {
+            console.log("in get route by id");
+            const game = await this.gamesService.getGamebyId(req.params.id);
+            if (game) {
+              return res.status(200).json(game);
+            } else {
+              return res.status(404).json({ success: false, message: 'Game not found' });
+            }
+          } catch (error) {
+            console.error('Error fetching game:', error);
+            return res.status(500).json({ success: false, error: error.message });
+          }
+        });
+        
+        this.router.get('/name/:name', async (req: Request, res: Response) => {
+          try {
+            console.log("in get route by name");
+            const game = await this.gamesService.getGamebyName(req.params.name);
+            if (game) {
+              return res.status(200).json(game);
+            } else {
+              return res.status(404).json({ success: false, message: 'Game not found' });
+            }
+          } catch (error) {
+            console.error('Error fetching game:', error);
+            return res.status(500).json({ success: false, error: error.message });
+          }
+        });
+
+        this.router.post('/', async (req: Request, res: Response) => {
+            try {
+              const game = await this.gamesService.addGame(req.body);
+              return res.status(201).json(game);
+            } catch (error) {
+              console.error('Error adding game:', error);
+              return res.status(500).json({ success: false, error: error.message });
+            }
+          });
+
         this.router.delete('/:id', async (req: Request, res: Response) => {
             try {
               console.log("in delete route")

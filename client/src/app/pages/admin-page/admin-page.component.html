@@ -2,4 +2,9 @@
     <h1>Admin Page</h1>
     <button mat-fab extended type="button" (click)="openDialog()">Création de jeu</button>
     <app-game-list></app-game-list>
+    <button (click)=" getGameById('1')">get</button>
+
+    <button (click)="getGameByNameButton('Skylands Adventure')">getGameByName</button>
+    <button (click)="saveGame()">saveGame</button>
+    <button (click)="deleteGame()">deleteGame</button>"
 </div>

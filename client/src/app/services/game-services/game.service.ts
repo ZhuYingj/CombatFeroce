@@ -16,11 +16,19 @@ export class GameService {
     return this.http.get<Game[]>(this.API_URL);
   }
 
+  getGameById(id: string): Observable<Game> {
+    return this.http.get<Game>(this.API_URL + 'id/' + id);
+  }
+
+  getGameByName(name: string): Observable<Game> {
+    return this.http.get<Game>(this.API_URL + 'name/' + name);
+  }
+
   addGame(game: Game): Observable<Game> {
     return this.http.post<Game>(this.API_URL, game);
   }
 
   deleteGame(id: string): Observable<void> {
-    return this.http.delete<void>(`http://localhost:3000/api/games/${id}`);
+    return this.http.delete<void>(this.API_URL + id);
   }
 }
