@@ -5,7 +5,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 
 @Component({
     selector: 'app-game-create-form',
@@ -17,12 +17,17 @@ import { RouterLink } from '@angular/router';
 export class GameCreateFormComponent {
     gameModeSelected:string;
     gameSizeSelected:string;
+    redirectRoute:string;
+    constructor(private router:Router){}
+
     createForm = new FormGroup({
         gamemode: new FormControl('', [Validators.required]),
         mapsize: new FormControl('', [Validators.required]),
     });
 
     submitMap(){
+        this.redirectRoute = `{gamemode:'${this.gameModeSelected}', gamesize:'${this.gameSizeSelected}'}`
         console.log(`game mode: ${this.gameModeSelected}, game size: ${this.gameSizeSelected}`);
+        this.router.navigate(['/edit'],{queryParams:{gamemode:`${this.gameModeSelected}`, gamesize:`${this.gameSizeSelected}`}});
     }
 }
