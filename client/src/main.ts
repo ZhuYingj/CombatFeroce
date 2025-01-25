@@ -10,6 +10,7 @@ import { MaterialPageComponent } from '@app/pages/material-page/material-page.co
 import { environment } from './environments/environment';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { EditPageComponent } from '@app/pages/edit-page/edit-page.component';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
 if (environment.production) {
     enableProdMode();
@@ -28,6 +29,6 @@ const routes: Routes = [
 ];
 
 bootstrapApplication(AppComponent, {
-    providers: [provideHttpClient(), provideRouter(routes, withHashLocation()), provideAnimations()],
+    providers: [provideHttpClient(), provideRouter(routes, withHashLocation()), provideAnimations(), provideAnimationsAsync()],
     
 })
