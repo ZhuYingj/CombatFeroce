@@ -5,29 +5,27 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
-import { RouterLink, Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
     selector: 'app-game-create-form',
     imports: [MatFormFieldModule, MatSelectModule, FormsModule, MatRadioModule, ReactiveFormsModule, MatButtonModule, MatDialogModule, RouterLink],
     templateUrl: './game-create-form.component.html',
     styleUrl: './game-create-form.component.scss',
-    
 })
 export class GameCreateFormComponent {
-    gameModeSelected:string;
-    gameSizeSelected:string;
-    redirectRoute:string;
-    constructor(private router:Router){}
+    gameModeSelected: string;
+    gameSizeSelected: string;
+    
+    constructor(private router: Router) {}
 
     createForm = new FormGroup({
         gamemode: new FormControl('', [Validators.required]),
         mapsize: new FormControl('', [Validators.required]),
     });
 
-    submitMap(){
-        this.redirectRoute = `{gamemode:'${this.gameModeSelected}', gamesize:'${this.gameSizeSelected}'}`
+    submitMap() {
         console.log(`game mode: ${this.gameModeSelected}, game size: ${this.gameSizeSelected}`);
-        this.router.navigate(['/edit'],{queryParams:{gamemode:`${this.gameModeSelected}`, gamesize:`${this.gameSizeSelected}`}});
+        this.router.navigate(['/edit'], { queryParams: { gamemode: `${this.gameModeSelected}`, gamesize: `${this.gameSizeSelected}` } });
     }
 }
