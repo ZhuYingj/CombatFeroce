@@ -1,3 +1,5 @@
+import { Point } from "./Point";
+
 export interface GameItem {
     id: number;
     name: string;
@@ -7,4 +9,5 @@ export interface GameItem {
     condition?: (state: any) => boolean; 
     modifyGame?: () => void; 
     imagePath:string;
+    position?:Point;
   }

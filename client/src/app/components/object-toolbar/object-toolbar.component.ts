@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { GameItem } from '@app/interfaces/GameObject';
+import {Point} from '@app/interfaces/Point';
 import {CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup, DragDropModule} from '@angular/cdk/drag-drop';
 
 
@@ -28,6 +29,7 @@ throw new Error('Method not implemented.');
   flag: GameItem | null = null;
   mapSize: number = 0;
   gameMode: string = '';
+  position:Point;
 
   constructor(private route: ActivatedRoute) {}
 
