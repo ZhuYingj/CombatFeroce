@@ -109,6 +109,25 @@ export class GameController {
             try {
               console.log("in delete route")
               const deleted = await this.gamesService.deleteGame(req.params.id); 
+              console.log(deleted);
+              if (deleted) {
+                // return res.status(200).json({ success: true, message: 'Game deleted successfully' });
+                return res.status(200).json(deleted);
+              } else {
+                return res.status(404).json({ success: false, message: 'Game not found' });
+              }
+            } catch (error) {
+              console.error('Error deleting game:', error);
+              return res.status(500).json({ success: false, error: error.message });
+            }
+          });
+
+        this.router.delete('/name/:name', async (req: Request, res: Response) => {
+            try {
+              console.log("in delete route by name")
+              console.log(req.params.name);
+              const deleted = await this.gamesService.deleteGameByName(req.params.name); 
+              console.log(deleted);
               if (deleted) {
                 return res.status(200).json({ success: true, message: 'Game deleted successfully' });
               } else {

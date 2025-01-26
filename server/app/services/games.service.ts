@@ -74,7 +74,24 @@ export class GamesService {
         } 
           catch(error) {
             console.error("Error deleting game",error);
-            return { success: false, error: error.message };
+            // return { success: false, error: error.message };
+            return null;
+
+        }
+    }
+
+    async deleteGameByName(gameName: string) {
+        try {
+            const game = await this.getGamebyName(gameName);
+            if (!game) {
+                throw new Error("Game not found");
+            }
+            const result = await this.gamesCollection.deleteOne({ name: gameName });
+            return result;
+        } 
+          catch(error) {
+            console.error("Error deleting game",error);
+            return null;
         }
     }
 

@@ -25,6 +25,7 @@ export interface FormData {
 export class AdminPageComponent {
     readonly dialog = inject(MatDialog);
     http = inject(HttpClient);
+    games: Game[] = []; 
 
     openDialog() {
         const dialogRef = this.dialog.open(GameCreateFormComponent);
@@ -64,8 +65,9 @@ export class AdminPageComponent {
             isVisible: true,
             lastModified: new Date(),
             mode: "Single Player",
-            name: "Adventure",
+            name: "test",
             size: "Large",
+            nStartPoints: 0,
         };
 
         gameService.addGame(game).subscribe((response) => {
@@ -77,6 +79,22 @@ export class AdminPageComponent {
         const gameService = new GameService(this.http);
         gameService.deleteGame('7').subscribe((response) => {
             console.log(response);
+        });
+    }
+
+    deleteGameName(name: string) {
+        const gameService = new GameService(this.http);
+        gameService.deleteGameByName(name).subscribe({
+            next: (response) => {
+                console.log(response);
+            },
+            error: (error) => {
+                if (error.status === 404) {
+                    console.error('Game not found');
+                } else {
+                    console.error('An error occurred:', error);
+                }
+            }
         });
     }
 }

@@ -31,4 +31,8 @@ export class GameService {
   deleteGame(id: string): Observable<void> {
     return this.http.delete<void>(this.API_URL + id);
   }
+
+  deleteGameByName(name: string): Observable<void> {
+    return this.http.delete<void>(this.API_URL + 'name/' + name);
+  }
 }

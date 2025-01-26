@@ -14,24 +14,29 @@ export class GameComponent {
   error: string;
   
   constructor(private gameService: GameService) {}
-  
-  isVisible: any;
+
   toggleVisibility(): void {
-    this.isVisible = !this.isVisible; 
+    this.game.isVisible = !this.game.isVisible; 
   }
   deleteGame(): void {
     console.log("in delete game");
     console.log("with id", this.game.id)
     this.gameService.deleteGame(this.game.id).subscribe({
-      next: () => {
+      next: (response) => {
+        let responseString = JSON.stringify(response);
+        let responseParsed = JSON.parse(responseString);
+        responseParsed.acknowledged ? responseParsed.deletedCount : console.log("Game not deleted");
+        if (responseParsed.deletedCount == 0) {
+          alert("Le jeu a déjà été supprimé.");
+        }
         console.log(`Game deleted successfully: ${this.game.name}`);
       },
       error: (error) => {
         this.error = `Error deleting game: ${error.message}`;
-        //console.error(this.error);
       },
     });
   }
+
   functionPrint():void{
     console.log("Hello");
   }
