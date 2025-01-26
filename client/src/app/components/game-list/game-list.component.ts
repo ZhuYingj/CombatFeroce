@@ -3,6 +3,7 @@ import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
 import { GameComponent } from '../game/game.component';
 
+import { firstValueFrom } from 'rxjs';
 @Component({
     selector: 'app-game-list',
     imports: [GameComponent],
@@ -20,7 +21,7 @@ export class GameListComponent implements OnInit {
     constructor(private gameService: GameService) {}
 
     ngOnInit() {
-        this.gameService.getGames().subscribe({
+        this.gameService.getGames(this.isAdmin).subscribe({
             next: (game) => {
                 this.games = game;
             },
@@ -30,9 +31,29 @@ export class GameListComponent implements OnInit {
         });
     }
 
-    selectGame(game: Game) {
+    async selectGame(game: Game) {
         this.selectedGame = game;
-        this.gameSelected.emit(game);
-        // alert(`${this.selectedGame.name} was selected`);
+        const isValid = await this.isGameAvailable();
+        if (isValid) {
+            this.gameSelected.emit(game);
+        } else {
+            alert("Le jeu sélectionné a été supprimé ou caché");
+            this.selectedGame = null;
+            this.gameSelected.emit(undefined);
+            this.ngOnInit();
+        }
+    }
+
+    async isGameAvailable(): Promise<boolean> {
+        if (this.selectedGame) {
+            try {
+                const isValid = await firstValueFrom(this.gameService.getGameValidity(this.selectedGame.id));
+                return isValid;
+            } catch (error) {
+                console.error('Error fetching game validity:', error);
+                return false;
+            }
+        }
+        return false;
     }
 }

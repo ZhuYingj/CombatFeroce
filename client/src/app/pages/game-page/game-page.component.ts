@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
@@ -25,17 +25,21 @@ export class GamePageComponent implements OnInit {
     selectedGame: Game | null = null;
     formInfo: FormPlayer | null = null;
 
+    //constructor(private gameService: GameService) {}
+
+    @ViewChild(GameListComponent) gameListComponent: GameListComponent;
+
     ngOnInit(): void {
-        this.adminStatus.emit(false);
+        this.adminStatus.emit(this.isAdmin);
     }
 
     formValidityCheck(validity: boolean) {
         this.isFormValid = validity;
     }
+
     onGameSelected(game: Game): void {
-        this.isGameSelected = true;
         this.selectedGame = game;
-        // alert(`${this.selectedGame.name} was selected`);
+        this.isGameSelected = true;
     }
 
     onFormCompleted(form: FormPlayer) {
@@ -43,10 +47,29 @@ export class GamePageComponent implements OnInit {
     }
 
     goToNextTab(): void {
+        this.checkGameAvailability();
+        if (!this.selectedGame) {
+            this.currentTabIndex = 0;
+            return;
+        }
         this.currentTabIndex += 1;
     }
 
     goToPreviousTab(): void {
+        this.checkGameAvailability();
+        if (!this.selectedGame) {
+            this.currentTabIndex = 0;
+            return;
+        }
         this.currentTabIndex -= 1;
     }
+
+    checkGameAvailability() {
+        if(this.selectedGame)
+            this.gameListComponent.selectGame(this.selectedGame);
+        if (!this.selectedGame) {
+            this.currentTabIndex = 0;
+        }
+    }
+    
 }
