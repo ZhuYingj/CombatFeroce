@@ -64,7 +64,7 @@ export class AdminPageComponent {
             isVisible: true,
             lastModified: new Date(),
             mode: "Single Player",
-            name: "Whale Rider",
+            name: "Adventure",
             size: "Large",
         };
 

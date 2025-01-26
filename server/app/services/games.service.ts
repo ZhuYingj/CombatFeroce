@@ -47,6 +47,12 @@ export class GamesService {
 
     async addGame(game: Game) {
         try {
+            const gameExists = await this.getGamebyName(game.name);
+
+            if (gameExists) {
+                throw new Error("Game already exists");
+            }
+            
             const result = await this.gamesCollection.insertOne(game);
             return result;
         } catch (error) {
