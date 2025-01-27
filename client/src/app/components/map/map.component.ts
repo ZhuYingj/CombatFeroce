@@ -1,11 +1,11 @@
 import { Component, Input} from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { TuileComponent } from '../tuile/tuile.component';
-
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-map',
-  imports: [MatGridListModule, TuileComponent],
+  imports: [MatGridListModule, TuileComponent, FormsModule],
   templateUrl: './map.component.html',
   styleUrl: './map.component.scss'
 })
@@ -14,7 +14,9 @@ export class MapComponent {
   mapSize : number = 10; 
 
   num : number = 1;
-  map: { id: string; value: string }[] = [];
+  map: { id: string; value: string ; type: string}[] = [];
+
+  parentType: string;
 
   constructor() {}
   ngOnInit(){
@@ -26,12 +28,33 @@ export class MapComponent {
       for (let col = 0; col < this.mapSize; col++) {
         this.map.push({
           id: `${row};${col}`,
-          value : `${this.num}`
+          value : `${this.num}`,
+          type: 'tile'
         });
         this.num++;
       }
     }
   }
 
+  onSelectedComponentChange(selectedComponent: string) {
+    this.parentType = selectedComponent;
+    console.log('Parent Type:', this.parentType);
+  }
+
+  onTypeChange(event: { id: string, newType: string }) {
+    const tile = this.map.find(t => t.id === event.id);
+    if (tile) {
+      tile.type = event.newType;
+    }
+  }
   
+  getNumberOfDoors() {
+    console.log(this.map.filter((tile) => tile.type === 'door').length);
+    return this.map.filter((tile) => tile.value === 'door').length;
+  }
+
+  getNumberOfTiles() {
+    console.log(this.map.filter((tile) => tile.type === 'tile').length);
+    return this.map.filter((tile) => tile.value === 'tile').length;
+  }
 }

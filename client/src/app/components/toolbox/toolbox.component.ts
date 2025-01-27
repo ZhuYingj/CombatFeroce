@@ -20,5 +20,6 @@ export class ToolboxComponent {
   selectComponent(componentName: string): void {
     this.selectedComponent = this.selectedComponent === componentName ? undefined : componentName;
     this.selectedComponentEvent.emit(this.selectedComponent);
+    console.log(this.selectedComponent);
   }
 }
