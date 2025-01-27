@@ -9,4 +9,12 @@ import { ObjectContainerComponent } from '@app/components/object-container/objec
     styleUrls: ['./edit-page.component.scss'],
     imports: [ToolboxComponent, MapComponent, ObjectContainerComponent],
 })
-export class EditPageComponent {}
+export class EditPageComponent {
+    currentTile:string;
+
+
+    selectTile(tile:string){
+        this.currentTile = tile;
+        console.log(`current selected tile: ${this.currentTile}`);
+    }
+}

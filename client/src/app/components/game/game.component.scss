@@ -1,44 +1,60 @@
 .game {
-    background: #f4f4f4;
-    margin: 5px;
-    padding: 10px 20px;
-    cursor: pointer;
+  width: 1000px;
+  background: #f4f4f4;
+  padding: 10px 20px;
+  cursor: pointer;
+  display: grid;
+  grid-row: auto;
+  grid-column: auto;
+  flex-direction: column;
+  position: relative;
+  margin: 5px auto;
+
+  .description {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    border-width: 1px;
+    border-color : gray;
+    border-style: solid;
+    padding : 10px;
+    border-radius: 8px;
+
   }
-  
-  .task.name {
-    border-left: 5px solid green;
+
+  &:hover .description {
+    opacity: 1;
+    visibility: visible;
+
   }
-  
-  .task h3 {
+
+  .game-content {
     display: flex;
-    align-items: center;
     justify-content: space-between;
   }
 
-  .game {
-    border: 1px solid #ccc;
-    padding: 1rem;
-    border-radius: 5px;
-    position: relative;
-  
-    /* Initially hide the description */
-    .description {
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.3s ease, visibility 0.3s ease; /* Smooth transition */
-    }
-  
-    /* Show the description when hovering over .game */
-    &:hover .description {
-      opacity: 1;
-      visibility: visible;
-    }
+  .game-details {
+    flex: 1;
   }
 
-.game-image {
-  width: 150px;
-  height: auto;
-  border-radius: 8px;img{
-    float:right;
-  };
+  .game-image {
+    width: 150px;
+    height: auto;
+    border-radius: 8px;
+    margin-left: 20px;
+  }
+
+  .game-buttons {
+    display: flex;
+    justify-content: center;
+    margin-top: auto;
+  }
+  
+  .game-visibility {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+    width: 100px;
+  }
+
 }

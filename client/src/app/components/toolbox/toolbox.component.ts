@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, Output, EventEmitter } from '@angular/core';
 import { WallComponent } from './wall/wall.component';
 import { IceComponent } from './ice/ice.component';
 import { WaterComponent } from "./water/water.component";
 import { DoorComponent } from './door/door.component';
+
 
 @Component({
   selector: 'app-toolbox',
@@ -11,9 +12,13 @@ import { DoorComponent } from './door/door.component';
   styleUrl: './toolbox.component.scss'
 })
 export class ToolboxComponent {
-  selectedComponent: string | null = null;
+  selectedComponent: string | undefined = undefined;
+
+  @Output()
+  selectedComponentEvent = new EventEmitter<string>();
 
   selectComponent(componentName: string): void {
-    this.selectedComponent = this.selectedComponent === componentName ? null : componentName;
+    this.selectedComponent = this.selectedComponent === componentName ? undefined : componentName;
+    this.selectedComponentEvent.emit(this.selectedComponent);
   }
 }
