@@ -1,0 +1,27 @@
+.object-list {
+    display: flex; /* Enable Flexbox */
+    flex-direction: column; /* Arrange items in a column */
+    align-items: center; /* Optional: Center items horizontally */
+    justify-content: flex-start; /* Optional: Align items to the top */
+    gap: 10px; /* Optional: Add space between the items */
+    border: 1px solid black; /* Black border */
+
+  }
+  .item-image {
+    width: 50px;           
+    height: 50px;         
+    object-fit: cover;      
+    border-radius: 8px;     
+    margin-bottom: 10px;    
+  }
+  
+  .object-list h3 {
+    font-size: 1.2rem;      /* Adjust the font size for the title */
+    margin: 5px 0;
+  }
+  
+  .object-list p {
+    font-size: 0.9rem;      /* Adjust the font size for the description */
+    color: #666;           /* Make the description text lighter */
+  }
+  
