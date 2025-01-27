@@ -1,6 +1,6 @@
-.container{
+.toolbox-container{
     position: relative;
-    width: 100px;
+    width: 8%;
     height: 80%;
     display: flex;
     border-style: solid;
@@ -8,12 +8,13 @@
     justify-content: center;
     top: 6%;
     margin-left: 50px;
+    flex-wrap: wrap;
 }
 
 app-map{
     position: absolute;
     right: 0%;
-    left: 300px;
+    left: 20%;
     height: 80%;
     width: auto;
     aspect-ratio: 1 / 1;
