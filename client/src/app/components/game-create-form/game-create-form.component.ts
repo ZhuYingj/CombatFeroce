@@ -19,4 +19,6 @@ export class GameCreateFormComponent {
         gamemode: new FormControl('', [Validators.required]),
         mapsize: new FormControl('', [Validators.required]),
     });
+
+    
 }
