@@ -16,7 +16,7 @@ import { Router, RouterLink } from '@angular/router';
 export class GameCreateFormComponent {
     gameModeSelected: string;
     gameSizeSelected: string;
-    
+
     constructor(private router: Router) {}
 
     createForm = new FormGroup({

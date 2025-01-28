@@ -1,10 +1,10 @@
+<app-home-button></app-home-button>
 <div class="admin-container">
     <h1>Admin Page</h1>
     <button mat-fab extended type="button" (click)="openDialog()">Création de jeu</button>
-    <app-game-list></app-game-list>
-    <!-- <button (click)=" getGameById('1')">get</button>
-    <button (click)="getGameByNameButton('test')">getGameByName</button>
-    <button (click)="saveGame()">saveGame</button>
-    <button (click)="deleteGame()">deleteGame</button>
-    <button (click)="deleteGameName('test')">deleteGameName</button> -->
+    <app-game-list (gameSelected)="onGameSelected($event)" [isAdmin]="isAdmin"></app-game-list>
+    <div class="game-buttons">
+        <button [disabled]="!isGameSelected" (click)="navigateToEdit()">Modification du jeu</button>
+        <button [disabled]="!isGameSelected" (click)="deleteGame()">Supprimer le jeu</button>
+      </div>
 </div>

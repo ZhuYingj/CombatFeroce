@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
@@ -10,7 +10,7 @@ import { firstValueFrom } from 'rxjs';
     templateUrl: './game-list.component.html',
     styleUrl: './game-list.component.scss',
 })
-export class GameListComponent implements OnInit {
+export class GameListComponent implements OnInit, AfterViewInit {
     @Input() isAdmin: boolean;
     @Output() gameSelected = new EventEmitter<Game>();
 
@@ -18,26 +18,17 @@ export class GameListComponent implements OnInit {
     error: string | null = null;
     selectedGame: Game | null = null;
 
-      constructor(private gameService: GameService) {}
+    constructor(private gameService: GameService) {}
 
     ngOnInit() {
         this.loadGameList();
-        console.log('Games in GameListComponent:', this.games);
-        // this.gameService.getGames(this.isAdmin).subscribe({
-        //     next: (game) => {
-        //         this.games = game;
-        //     },
-        //     error: (error) => {
-        //         this.error = error;
-        //     },
-        // });
     }
 
-    ngAfterViewInit(){
-        console.log("list render");
+    ngAfterViewInit() {
+        console.log('list render');
     }
 
-    loadGameList(){
+    loadGameList() {
         this.gameService.getAllGames().subscribe({
             next: (game) => {
                 this.games = game;

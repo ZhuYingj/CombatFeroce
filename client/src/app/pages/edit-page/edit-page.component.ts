@@ -1,11 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MapComponent } from '@app/components/map/map.component';
 import { ToolboxComponent } from '@app/components/toolbox/toolbox.component';
 import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
-import { ObjectToolbarComponent } from "../../components/object-toolbar/object-toolbar.component";
+import { ObjectToolbarComponent } from '../../components/object-toolbar/object-toolbar.component';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -14,17 +14,20 @@ import { ActivatedRoute } from '@angular/router';
     styleUrls: ['./edit-page.component.scss'],
     imports: [ToolboxComponent, MapComponent, ObjectToolbarComponent, FormsModule],
 })
-export class EditPageComponent {
+export class EditPageComponent implements OnInit {
     currentTile: string;
     currentGame: Game;
 
-    constructor(private http: HttpClient,private route:ActivatedRoute) {}
+    constructor(
+        private http: HttpClient,
+        private route: ActivatedRoute,
+    ) {}
 
-    ngOnInit(){
-        const gamemode = this.route.snapshot.queryParamMap.get("gamemode");
-        const gamesize = this.route.snapshot.queryParamMap.get("gamesize");
-        console.log(gamemode? gamemode: "no gamemode query"); //null if none
-        console.log(gamesize? gamesize: "no gamesize query");
+    ngOnInit() {
+        const gamemode = this.route.snapshot.queryParamMap.get('gamemode');
+        const gamesize = this.route.snapshot.queryParamMap.get('gamesize');
+        console.log(gamemode ? gamemode : 'no gamemode query'); // null if none
+        console.log(gamesize ? gamesize : 'no gamesize query');
     }
 
     // @Input() set gameName(name: string) {
@@ -51,7 +54,8 @@ export class EditPageComponent {
         console.log(`current selected tile: ${this.currentTile}`);
     }
 
-    saveGame() { //ajouter le parametre game:GAME
+    saveGame() {
+        // ajouter le parametre game:GAME
         const gameService = new GameService(this.http);
         const game: Game = {
             name: this.gameName,
@@ -60,37 +64,36 @@ export class EditPageComponent {
             description: this.gameDescription,
             isVisible: false,
             lastModified: new Date(),
-            imageUrl: "..\\..\\..\\assets\\jeu7.png",
-            id: "7", // a changer
+            imageUrl: '..\\..\\..\\assets\\jeu7.png',
+            id: '7', // a changer
             nStartPoints: 6,
         };
 
-        if (game.description === undefined || game.description === "") {
-            alert("La description du jeu ne peut pas être vide.");
-        }
-        else if (game.size === "Small" && game.nStartPoints !== 2) {
-            alert("Le nombre de points de départ pour un jeu de taille Small doit être de 2.");
-        }
-        else if (game.size === "Medium" && game.nStartPoints !== 4) {
-            alert("Le nombre de points de départ pour un jeu de taille Medium doit être de 4.");
-        }
-        else if (game.size === "Large" && game.nStartPoints !== 6) {
-            alert("Le nombre de points de départ pour un jeu de taille Large doit être de 6.");
-        }
-        else {
-            gameService.addGame(game).subscribe((response) => { //* change the param to currentGame
+        if (game.description === undefined || game.description === '') {
+            alert('La description du jeu ne peut pas être vide.');
+        } else if (game.size === 'Small' && game.nStartPoints !== 2) {
+            alert('Le nombre de points de départ pour un jeu de taille Small doit être de 2.');
+        } else if (game.size === 'Medium' && game.nStartPoints !== 4) {
+            alert('Le nombre de points de départ pour un jeu de taille Medium doit être de 4.');
+        } else if (game.size === 'Large' && game.nStartPoints !== 6) {
+            alert('Le nombre de points de départ pour un jeu de taille Large doit être de 6.');
+        } else {
+            gameService.addGame(game).subscribe((response) => {
+                //* change the param to currentGame
                 console.log(response);
             });
-            alert("Le jeu a été sauvegardé.");
+            alert('Le jeu a été sauvegardé.');
             window.location.href = './#/admin';
         }
     }
 
-    showMode(mode: string) { // pour deboggage
+    showMode(mode: string) {
+        // pour deboggage
         console.log(`Game mode: ${mode}`);
-    }   
+    }
 
-    showName(name: string) { // pour deboggage
+    showName(name: string) {
+        // pour deboggage
         console.log(`Game name: ${name}`);
         console.log(this.currentGame.name);
     }
