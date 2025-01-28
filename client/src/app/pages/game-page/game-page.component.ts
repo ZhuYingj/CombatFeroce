@@ -1,7 +1,7 @@
 import { Component, EventEmitter, inject, OnInit, Output, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
@@ -14,24 +14,23 @@ import { AppMaterialModule } from '@app/modules/material.module';
     selector: 'app-game-page',
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
-    imports: [GameListComponent, RouterLink, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent],
+    imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent],
 })
 export class GamePageComponent implements OnInit {
+    @ViewChild(GameListComponent) gameListComponent: GameListComponent;
     @Output() adminStatus = new EventEmitter<boolean>();
 
     isFormValid = false;
     isGameSelected = false;
     currentTabIndex = 0;
     isAdmin = false;
-    //isGameConfirmed = false; pour empecher que le joueur modifie sont character apres avoir click on confirmer button.  || isGameConfirmed dans 2ieme tab
+    // isGameConfirmed = false; pour empecher que le joueur modifie sont character apres avoir click on confirmer button.  || isGameConfirmed dans 2ieme tab
     selectedGame: Game | null = null;
     formInfo: FormPlayer | null = null;
-    
+
     readonly dialog = inject(MatDialog);
 
     constructor(private router: Router) {}
-
-    @ViewChild(GameListComponent) gameListComponent: GameListComponent;
 
     ngOnInit(): void {
         this.adminStatus.emit(this.isAdmin);
@@ -42,7 +41,7 @@ export class GamePageComponent implements OnInit {
     }
 
     onGameSelected(game: Game): void {
-        if(!game) {
+        if (!game) {
             this.selectedGame = null;
             this.isGameSelected = false;
             return;
@@ -71,20 +70,17 @@ export class GamePageComponent implements OnInit {
 
     async checkGameAvailability() {
         const hadSelectedGame = this.isGameSelected;
-        if(this.selectedGame)
-            await this.gameListComponent.selectGame(this.selectedGame);
-        if(!this.isGameSelected && hadSelectedGame) {
+        if (this.selectedGame) await this.gameListComponent.selectGame(this.selectedGame);
+        if (!this.isGameSelected && hadSelectedGame) {
             this.currentTabIndex = 0;
             this.dialog.open(PopupDialogComponent);
         }
     }
-    
+
     async navigateToLobby() {
         await this.checkGameAvailability();
-        if(this.selectedGame && this.formInfo) {
-            this.router.navigate(["/lobby"]);
+        if (this.selectedGame && this.formInfo) {
+            this.router.navigate(['/lobby']);
         }
     }
-
-
 }

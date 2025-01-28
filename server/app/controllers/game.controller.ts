@@ -1,6 +1,6 @@
 import { GamesService } from '@app/services/games.service';
 import { Request, Response, Router } from 'express';
-//import { StatusCodes } from 'http-status-codes';
+// import { StatusCodes } from 'http-status-codes';
 import { Service } from 'typedi';
 
 @Service()
@@ -55,7 +55,7 @@ export class GameController {
          *         description : erreur de traitement
          */
 
-        this.router.get('/:id', async (req:Request, res:Response) => {
+        this.router.get('/:id', async (req: Request, res: Response) => {
             try {
                 const gameId = req.params.id;
                 const isGameValid = await this.gamesService!.getGameValidity(gameId);
@@ -65,14 +65,14 @@ export class GameController {
             }
         });
 
-        this.router.get('/', async (req:Request, res:Response) => {
+        this.router.get('/', async (req: Request, res: Response) => {
             try {
                 const role = req.query.role;
                 if (role === 'admin') {
                     const gameList = await this.gamesService!.getAllGames();
                     res.json(gameList);
                 }
-                const publicGames = await this.gamesService!.getAllPublicGames()
+                const publicGames = await this.gamesService!.getAllPublicGames();
                 res.json(publicGames);
             } catch (error) {
                 res.status(500).json({ message: 'Error fetching games', error });

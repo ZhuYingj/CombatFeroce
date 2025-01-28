@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
-import { GameComponent } from '../game/game.component';
 
 import { firstValueFrom } from 'rxjs';
 @Component({
@@ -50,7 +50,6 @@ export class GameListComponent implements OnInit {
                 const isValid = await firstValueFrom(this.gameService.getGameValidity(this.selectedGame.id));
                 return isValid;
             } catch (error) {
-                console.error('Error fetching game validity:', error);
                 return false;
             }
         }
