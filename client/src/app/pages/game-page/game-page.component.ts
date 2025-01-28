@@ -75,7 +75,6 @@ export class GamePageComponent implements OnInit {
             await this.gameListComponent.selectGame(this.selectedGame);
         if(!this.isGameSelected && hadSelectedGame) {
             this.currentTabIndex = 0;
-            //afficher popup
             this.dialog.open(PopupDialogComponent);
         }
     }
