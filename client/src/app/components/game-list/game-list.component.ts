@@ -29,7 +29,7 @@ export class GameListComponent implements OnInit, AfterViewInit {
     }
 
     loadGameList() {
-        this.gameService.getAllGames().subscribe({
+        this.gameService.getGames(this.isAdmin).subscribe({
             next: (game) => {
                 this.games = game;
                 console.log(this.games);
