@@ -23,15 +23,17 @@
         <app-toolbox (selectedComponentEvent)="mapComponent.onSelectedComponentChange($event)"></app-toolbox>
     </div>
     <div>
-        <app-map #mapComponent></app-map>
+        <app-map [mapSize]="gameSize1" #mapComponent></app-map>
     </div>
-
-    <button class="save-button" (click)="saveGame()">Save Game</button>
-
+    
+    
     <!-- <app-map [mapSize]="10"></app-map>
-    <button class="reset">Rénitialiser la carte </button>
     <button class="save">Sauvegarder le jeu </button> -->
     <div class="item-list">
         <app-object-toolbar></app-object-toolbar>
     </div> 
-</div>    
+</div> 
+<div class="button-container">
+    <button>Rénitialiser la carte </button>
+    <button (click)="saveGame()">Save Game</button>
+</div>   
