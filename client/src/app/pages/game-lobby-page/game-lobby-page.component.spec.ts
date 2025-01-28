@@ -18,22 +18,20 @@ describe('MapEditComponent', () => {
 import { GameLobbyPageComponent } from './game-lobby-page.component';
 
 describe('GameLobbyPageComponent', () => {
-  let component: GameLobbyPageComponent;
-  let fixture: ComponentFixture<GameLobbyPageComponent>;
+    let component: GameLobbyPageComponent;
+    let fixture: ComponentFixture<GameLobbyPageComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [GameLobbyPageComponent]
-    })
-    .compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [GameLobbyPageComponent],
+        }).compileComponents();
 
-    fixture = TestBed.createComponent(GameLobbyPageComponent);
->>>>>>>> feature/vue-creation-jeu:client/src/app/pages/game-lobby-page/game-lobby-page.component.spec.ts
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+        fixture = TestBed.createComponent(GameLobbyPageComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

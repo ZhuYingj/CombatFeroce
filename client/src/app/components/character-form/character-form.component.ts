@@ -17,7 +17,9 @@ export class CharacterFormComponent {
     @Output() formValidityChanged = new EventEmitter<boolean>();
     @Output() formInfoPlayer = new EventEmitter<FormPlayer>();
 
-    avatars = ['assets/avatar1.jpg', 'assets/avatar2.jpg'];
+    avatars = ['assets/avatar1.jpg', 'assets/avatar2.jpg', 'assets/avatar3.png', 'assets/avatar4.png', 'assets/avatar5.png', 'assets/avatar6.png', 'assets/avatar7.png', 'assets/avatar8.png'
+        ,'assets/avatar9.png', 'assets/avatar10.jpg', 'assets/avatar11.png', 'assets/avatar12.png'
+    ];
     selectedAvatar: number | null = null;
     vie = DEFAULT_VALUE;
     rapidite = DEFAULT_VALUE;

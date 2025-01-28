@@ -2,25 +2,25 @@
     <!-- clear memory of selectedGame in GamePage (click) -->
     <app-home-button></app-home-button> 
 </div>
-<mat-tab-group [(selectedIndex)]="currentTabIndex" (click)="checkGameAvailability()">
-    <mat-tab label="First">
+<mat-tab-group [(selectedIndex)]="currentTabIndex">
+    <mat-tab label="{{ selectedGame ? 'Jeu sélectionné: ' + selectedGame?.name : 'Sélection du jeu' }}" (click)="checkGameAvailability()">
         <app-game-list (gameSelected)="onGameSelected($event)" [isAdmin]="isAdmin"></app-game-list>
         <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!isGameSelected">
             Suivant
         </button>
     </mat-tab>
-    <mat-tab label="Second" [disabled]="!isGameSelected" (click)="checkGameAvailability()">
+    <mat-tab label="Création du personnage" [disabled]="!isGameSelected" (click)="checkGameAvailability()">
         <app-character-form (formValidityChanged)="formValidityCheck($event)" (formInfoPlayer) = "onFormCompleted($event)"></app-character-form>
         <div class="button-container">
             <button mat-fab extended class="previous" (click)="goToPreviousTab()">
                 Retour
             </button>
-            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!isFormValid">
+            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!isFormValid || !isGameSelected">
                 Suivant
             </button>
         </div>
     </mat-tab>
-    <mat-tab label="Third" [disabled]="!isFormValid" (click)="checkGameAvailability()">
+    <mat-tab label="Confirmation" [disabled]="!isFormValid || !isGameSelected" (click)="checkGameAvailability()">
         <div class="confirmation">
             <ul> 
                 <li>Jeu sélectionné: {{ selectedGame?.name }}</li>
@@ -37,7 +37,7 @@
             <button mat-fab extended class="previous" (click)="goToPreviousTab()">
                 Retour
             </button>
-            <button (click)="checkGameAvailability()" mat-fab extended routerLink="/lobby" id="lobby">
+            <button (click)="navigateToLobby()" mat-fab extended id="lobby">
                 Confirmer
             </button>
         </div>
