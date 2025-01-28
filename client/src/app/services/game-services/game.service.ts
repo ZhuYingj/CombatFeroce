@@ -12,7 +12,7 @@ export class GameService {
     constructor(private http: HttpClient) {}
 
     getGames(isAdmin: boolean): Observable<Game[]> {
-        const query = isAdmin ? "?role=admin" : "?role=user";
+        const query = isAdmin ? '?role=admin' : '?role=user';
         return this.http.get<Game[]>(this.apiUrl + query);
     }
 
