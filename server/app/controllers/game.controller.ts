@@ -54,13 +54,27 @@ export class GameController {
          *           $ref: '#/definitions/Message'
          *         description : erreur de traitement
          */
+
+        this.router.get('/:id', async (req:Request, res:Response) => {
+            try {
+                const gameId = req.params.id;
+                const isGameValid = await this.gamesService!.getGameValidity(gameId);
+                res.json(isGameValid);
+            } catch (error) {
+                res.status(500).json({ message: 'Error checking game validity', error });
+            }
+        });
+
         this.router.get('/', async (req:Request, res:Response) => {
             try {
-                const gameList = await this.gamesService!.getAllGames()
-                console.log(gameList);
-                res.json(gameList);
+                const role = req.query.role;
+                if (role === 'admin') {
+                    const gameList = await this.gamesService!.getAllGames();
+                    res.json(gameList);
+                }
+                const publicGames = await this.gamesService!.getAllPublicGames()
+                res.json(publicGames);
             } catch (error) {
-                console.log(error);
                 res.status(500).json({ message: 'Error fetching games', error });
             }
         });

@@ -1,16 +1,28 @@
-import { Component, Input } from '@angular/core';
+import { DatePipe, NgClass } from '@angular/common';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
 
 @Component({
     selector: 'app-game',
-    imports: [],
+    imports: [DatePipe, NgClass],
     templateUrl: './game.component.html',
     styleUrl: './game.component.scss',
 })
 export class GameComponent {
+    @Input() isSelected: boolean = false;
+    @Input() game!: Game;
+    @Input() isAdmin: boolean;
 
-  @Input() game!: Game ;
+    @Output() gameSelected = new EventEmitter<Game>();
+
+    isVisible: unknown;
+    
+    sendSelectGame(): void {
+        this.isSelected = true;
+        this.gameSelected.emit(this.game);
+        // alert(`${game.name} was selected`);
+    }
   error: string;
   
   constructor(private gameService: GameService) {}

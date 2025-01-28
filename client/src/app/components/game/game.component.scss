@@ -9,6 +9,9 @@
   flex-direction: column;
   position: relative;
   margin: 5px auto;
+  border: 1em solid transparent;
+  border-radius: 8px;
+  //border-color: yellow;
 
   .description {
     opacity: 0;
@@ -57,4 +60,9 @@
     width: 100px;
   }
 
+}
+
+.selected {
+  border-color: yellow;
+  box-shadow: 0 0 20px yellow;
 }

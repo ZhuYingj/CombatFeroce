@@ -1,20 +1,44 @@
-.container {
-    height: 100%;
+// .container {
+//     height: 100%;
+//     display: flex;
+    
+// }
+
+// app-return-button {
+//     background-color: red;
+// }
+
+// .button {
+//     background-color: yellow;
+// }
+
+.previous {
+    width: 10em;
+    color: white;
+    background-color: grey;
+}
+
+img {
+    width: 50px;
+    height: 50px;
+}
+.next {
+    width: 10em;
+    color: white;
+    background-color: green;
+}
+
+#lobby {
+    width: 10em;
+    text-decoration-color: black;
+    background-color: green;
+}
+
+.confirmation {
+    align-items: center;
     display: flex;
-}
-
-.play-area-container {
-    overflow: auto;
-    flex: 1 1 auto;
-}
-
-.play-area {
-    display: grid;
-    outline: none;
-    height: 100vh;
-}
-
-#sidebar {
-    flex-basis: 350px;
-    min-width: 200px;
+    flex-direction: column;
+    justify-items: auto;
+    gap: 4em;
+    margin-top: 10em;
 }
