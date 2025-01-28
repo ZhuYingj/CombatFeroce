@@ -1,5 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+<<<<<<<< HEAD:client/src/app/components/map-edit/map-edit.component.spec.ts
+import { MapEditComponent } from './map-edit.component';
+
+describe('MapEditComponent', () => {
+  let component: MapEditComponent;
+  let fixture: ComponentFixture<MapEditComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [MapEditComponent]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(MapEditComponent);
+========
 import { GameLobbyPageComponent } from './game-lobby-page.component';
 
 describe('GameLobbyPageComponent', () => {

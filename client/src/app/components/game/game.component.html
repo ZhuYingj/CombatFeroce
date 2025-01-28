@@ -1,9 +1,14 @@
-<div class="game" [ngClass]="{'selected' : isSelected}">
+<div class="game">
+  <button (click)="toggleVisibility()">
+    {{ game.isVisible ? 'Hide' : 'Show' }}
+  </button>
+<!-- <div class="game" [ngClass]="{'selected' : isSelected}">
    @if(isAdmin) {
      <button (click)="toggleVisibility()">
        {{ isVisible ? 'Hide' : 'Show' }}
      </button>
    }
+</div> -->
   <div class="game-content" (click)="sendSelectGame()">
     <div class="game-details">
       <h3>{{ game?.name }}</h3>
@@ -13,5 +18,10 @@
       <p class="description"><strong>Description:</strong> {{ game?.description }}</p>
     </div>
     <img src={{game?.imageUrl}} alt="{{ game.name }}" class="game-image" />
+  </div>
+  <div class="game-buttons">
+    <button (click)="navigateToEdit()">Modification du jeu</button>
+
+    <button (click)="deleteGame()">Supprimer le jeu</button>
   </div>
 </div>

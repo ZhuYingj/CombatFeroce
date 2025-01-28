@@ -1,0 +1,28 @@
+<h2 mat-dialog-title>Créer un nouveau jeu</h2>
+<mat-dialog-content class="mat-typography">
+    <mat-form-field [formGroup]="createForm">
+        <p>Choisissez le mode de jeu</p>
+        <mat-form-field>
+            <mat-label>Mode de jeu</mat-label>
+            <mat-select formControlName="gamemode" [(ngModel)]="gameModeSelected">
+                <mat-option value="classique">Classique</mat-option>
+                <mat-option value="ctf">CTF</mat-option>
+            </mat-select>
+        </mat-form-field>
+        <p>Choisissez la taille de la carte</p>
+        <mat-radio-group aria-label="Choisissez la taille de la carte" formControlName="mapsize" [(ngModel)]="gameSizeSelected">
+            <mat-radio-button value="10">Petite (10x10)</mat-radio-button>
+            <mat-radio-button value="15">Moyenne (15x15)</mat-radio-button>
+            <mat-radio-button value="20">Grande (20x20)</mat-radio-button>
+        </mat-radio-group>
+        <!---
+        <div>
+            <button mat-fab extended type="submit" [disabled]="!createForm.valid">Créer la carte</button>
+        </div>
+        -->
+    </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions>
+    <button mat-button mat-dialog-close>Annuler</button>
+    <button mat-button [mat-dialog-close]="true" [disabled]="!createForm.valid" (click)="submitMap()">Créer</button>
+</mat-dialog-actions>

@@ -1,0 +1,7 @@
+<p>Boite à outil</p>
+<div class="toolbox">
+    <app-wall (click)="selectComponent('wall')" [isSelected]="selectedComponent === 'wall'"></app-wall>
+    <app-ice (click)="selectComponent('ice')" [isSelected]="selectedComponent === 'ice'"></app-ice>
+    <app-water (click)="selectComponent('water')" [isSelected]="selectedComponent === 'water'"></app-water>
+    <app-door (click)="selectComponent('door')" [isSelected]="selectedComponent === 'door'"></app-door>
+</div>

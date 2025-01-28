@@ -1,0 +1,37 @@
+<div>
+    <h1>Page d'edition</h1>
+    <label for="gameName">Entrez le nom du jeu: </label>
+    <input type="text" [(ngModel)]="gameName" placeholder="Game Name" required><br>
+    <!-- <button (click)="showName(gameName)">showName</button>" -->
+    <!-- <label for="gameMode">Choisissez le mode de jeu: </label>
+    <select [(ngModel)]="gameMode">
+        <option value="normal">Normal</option>
+        <option value="CTF">CTF</option>
+    </select><br>
+    <button (click)="showMode(gameMode)">showMode</button><br> -->
+    <label for="gameSize">Choisissez la taille du jeu: </label>
+    <select [(ngModel)]="gameSize">
+        <option value="Small">Small</option>
+        <option value="Medium">Medium</option>
+        <option value="Large">Large</option>
+    </select><br>
+    <label for="gameDescription">Entrez la description du jeu: </label>
+    <input type="text" [(ngModel)]="gameDescription" placeholder="Game Description"><br>
+</div>
+<div class = "edit-page">
+    <div class = "toolbox-container">
+        <app-toolbox (selectedComponentEvent)="mapComponent.onSelectedComponentChange($event)"></app-toolbox>
+    </div>
+    <div>
+        <app-map [mapSize]="10" #mapComponent></app-map>
+    </div>
+
+    <button class="save-button" (click)="saveGame()">Save Game</button>
+
+    <!-- <app-map [mapSize]="10"></app-map>
+    <button class="reset">Rénitialiser la carte </button>
+    <button class="save">Sauvegarder le jeu </button> -->
+    <div class="item-list">
+        <app-object-toolbar></app-object-toolbar>
+    </div> 
+</div>    
