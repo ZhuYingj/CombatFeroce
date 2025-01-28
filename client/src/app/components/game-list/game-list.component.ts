@@ -25,10 +25,9 @@ export class GameListComponent implements OnInit {
     }
 
     loadGameList() {
-        this.gameService.getAllGames().subscribe({
+        this.gameService.getGames(this.isAdmin).subscribe({
             next: (game) => {
                 this.games = game;
-                console.log(this.games);
             },
             error: (error) => {
                 this.error = error;
@@ -46,13 +45,14 @@ export class GameListComponent implements OnInit {
             this.selectedGame = null;
             this.gameSelected.emit(undefined);
             this.ngOnInit();
+            console.log('bbbbbbbrrrrrrrrrrrrrr');
         }
     }
 
     async isGameAvailable(): Promise<boolean> {
         if (this.selectedGame) {
             try {
-                const isValid = await firstValueFrom(this.gameService.getGameValidity(this.selectedGame.id));
+                const isValid = await firstValueFrom(this.gameService.getGameValidity(this.selectedGame.id, this.isAdmin));
                 return isValid;
             } catch (error) {
                 return false;

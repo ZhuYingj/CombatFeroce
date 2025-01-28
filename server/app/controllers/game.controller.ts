@@ -5,152 +5,177 @@ import { Service } from 'typedi';
 
 @Service()
 export class GameController {
-    router: Router;
+  router: Router;
 
-    constructor(private readonly gamesService: GamesService) {
-        this.configureRouter();
-    }
+  constructor(private readonly gamesService: GamesService) {
+    this.configureRouter();
+  }
 
-    private configureRouter(): void {
-        this.router = Router();
+  private configureRouter(): void {
+    this.router = Router();
 
-        /**
-         * @swagger
-         *
-         * definitions:
-         *   Message:
-         *     type: object
-         *     properties:
-         *       title:
-         *         type: string
-         *       body:
-         *         type: string
-         */
+    /**
+     * @swagger
+     *
+     * definitions:
+     *   Message:
+     *     type: object
+     *     properties:
+     *       title:
+     *         type: string
+     *       body:
+     *         type: string
+     */
 
-        /**
-         * @swagger
-         * tags:
-         *   - name: Time
-         *     description: Time endpoints
-         */
+    /**
+     * @swagger
+     * tags:
+     *   - name: Time
+     *     description: Time endpoints
+     */
 
-        /**
-         * @swagger
-         *
-         * /api/date:
-         *   get:
-         *     description: Return current time
-         *     tags:
-         *       - Time
-         *     produces:
-         *       - application/json
-         *     responses:
-         *       200:
-         *         schema:
-         *           $ref: '#/definitions/Message'
-         *         description : l'heure du serveur au moment de l'exécution de la requête
-         *       500:
-         *         schema:
-         *           $ref: '#/definitions/Message'
-         *         description : erreur de traitement
-         */
+    /**
+     * @swagger
+     *
+     * /api/date:
+     *   get:
+     *     description: Return current time
+     *     tags:
+     *       - Time
+     *     produces:
+     *       - application/json
+     *     responses:
+     *       200:
+     *         schema:
+     *           $ref: '#/definitions/Message'
+     *         description : l'heure du serveur au moment de l'exécution de la requête
+     *       500:
+     *         schema:
+     *           $ref: '#/definitions/Message'
+     *         description : erreur de traitement
+     */
 
-        this.router.get('/:id', async (req: Request, res: Response) => {
-            try {
-                const gameId = req.params.id;
-                const isGameValid = await this.gamesService!.getGameValidity(gameId);
-                res.json(isGameValid);
-            } catch (error) {
-                res.status(500).json({ message: 'Error checking game validity', error });
-            }
-        });
+    this.router.get('/', async (req: Request, res: Response) => {
+      try {
+        const role = req.query.role;
+        if (role === 'admin') {
+          const gameList = await this.gamesService!.getAllGames();
+          res.status(200).json(gameList);
+        }
+        else {
+          const publicGames = await this.gamesService!.getAllPublicGames();
+          res.status(200).json(publicGames);
+        }
+      } catch (error) {
+        res.status(500).json({ message: 'Error fetching games', error });
+      }
+    });
 
-        this.router.get('/', async (req: Request, res: Response) => {
-            try {
-                const role = req.query.role;
-                if (role === 'admin') {
-                    const gameList = await this.gamesService!.getAllGames();
-                    res.json(gameList);
-                }
-                const publicGames = await this.gamesService!.getAllPublicGames();
-                res.json(publicGames);
-            } catch (error) {
-                res.status(500).json({ message: 'Error fetching games', error });
-            }
-        });
+    this.router.get('/:id', async (req: Request, res: Response) => {
+      try {
+        console.log("in get route by id");
+        const game = await this.gamesService.getGamebyId(req.params.id);
+        if (game) {
+          return res.status(200).json(game);
+        } else {
+          return res.status(404).json({ success: false, message: 'Game not found' });
+        }
+      } catch (error) {
+        console.error('Error fetching game:', error);
+        return res.status(500).json({ success: false, error: error.message });
+      }
+    });
 
-        this.router.get('/id/:id', async (req: Request, res: Response) => {
-          try {
-            console.log("in get route by id");
-            const game = await this.gamesService.getGamebyId(req.params.id);
-            if (game) {
-              return res.status(200).json(game);
-            } else {
-              return res.status(404).json({ success: false, message: 'Game not found' });
-            }
-          } catch (error) {
-            console.error('Error fetching game:', error);
-            return res.status(500).json({ success: false, error: error.message });
-          }
-        });
-        
-        this.router.get('/name/:name', async (req: Request, res: Response) => {
-          try {
-            console.log("in get route by name");
-            const game = await this.gamesService.getGamebyName(req.params.name);
-            if (game) {
-              return res.status(200).json(game);
-            } else {
-              return res.status(404).json({ success: false, message: 'Game not found' });
-            }
-          } catch (error) {
-            console.error('Error fetching game:', error);
-            return res.status(500).json({ success: false, error: error.message });
-          }
-        });
+    this.router.get('/validity/:id', async (req: Request, res: Response) => {
+      try {
+        const gameId = req.params.id;
+        const isAdmin = req.headers['x-is-admin'] === 'true';
+        const isGameValid = await this.gamesService!.getGameValidity(gameId, isAdmin);
+        res.json(isGameValid);
+      } catch (error) {
+        res.status(500).json({ message: 'Error checking game validity', error });
+      }
+    });
 
-        this.router.post('/', async (req: Request, res: Response) => {
-            try {
-              const game = await this.gamesService.addGame(req.body);
-              return res.status(201).json(game);
-            } catch (error) {
-              console.error('Error adding game:', error);
-              return res.status(500).json({ success: false, error: error.message });
-            }
-          });
 
-        this.router.delete('/:id', async (req: Request, res: Response) => {
-            try {
-              console.log("in delete route")
-              const deleted = await this.gamesService.deleteGame(req.params.id); 
-              console.log(deleted);
-              if (deleted) {
-                // return res.status(200).json({ success: true, message: 'Game deleted successfully' });
-                return res.status(200).json(deleted);
-              } else {
-                return res.status(404).json({ success: false, message: 'Game not found' });
-              }
-            } catch (error) {
-              console.error('Error deleting game:', error);
-              return res.status(500).json({ success: false, error: error.message });
-            }
-          });
+    this.router.post('/', async (req: Request, res: Response) => {
+      try {
+        const game = await this.gamesService.addGame(req.body);
+        return res.status(201).json(game);
+      } catch (error) {
+        console.error('Error adding game:', error);
+        return res.status(500).json({ success: false, error: error.message });
+      }
+    });
 
-        this.router.delete('/name/:name', async (req: Request, res: Response) => {
-            try {
-              console.log("in delete route by name")
-              console.log(req.params.name);
-              const deleted = await this.gamesService.deleteGameByName(req.params.name); 
-              console.log(deleted);
-              if (deleted) {
-                return res.status(200).json({ success: true, message: 'Game deleted successfully' });
-              } else {
-                return res.status(404).json({ success: false, message: 'Game not found' });
-              }
-            } catch (error) {
-              console.error('Error deleting game:', error);
-              return res.status(500).json({ success: false, error: error.message });
-            }
-          });
-    }
+    this.router.patch('/:id', async (req: Request, res: Response) => {
+      try {
+        console.log('avant---------------');
+
+        const gameId = req.params.id;
+        const newVisibility = req.body;
+        const isSucessful = await this.gamesService.updateGameVisibilityById(gameId, newVisibility);
+        if (!isSucessful) {
+          res.status(404).json({ message: 'Game not found' });
+        }
+        else {
+          console.log('dans le patch');
+          res.status(200).json({ message: 'Game visibility changed successfuly' });
+        }
+      } catch (error) {
+        if (!res.headersSent)
+          res.status(500).json({ success: false, error: error.message });
+      }
+    });
+
+    this.router.delete('/:id', async (req: Request, res: Response) => {
+      try {
+        console.log("in delete route")
+        const deleted = await this.gamesService.deleteGame(req.params.id);
+        console.log(deleted);
+        if (deleted) {
+          // return res.status(200).json({ success: true, message: 'Game deleted successfully' });
+          return res.status(200).json(deleted);
+        } else {
+          return res.status(404).json({ success: false, message: 'Game not found' });
+        }
+      } catch (error) {
+        console.error('Error deleting game:', error);
+        return res.status(500).json({ success: false, error: error.message });
+      }
+    });
+
+
+    // this.router.get('/name/:name', async (req: Request, res: Response) => {
+    //   try {
+    //     console.log("in get route by name");
+    //     const game = await this.gamesService.getGamebyName(req.params.name);
+    //     if (game) {
+    //       return res.status(200).json(game);
+    //     } else {
+    //       return res.status(404).json({ success: false, message: 'Game not found' });
+    //     }
+    //   } catch (error) {
+    //     console.error('Error fetching game:', error);
+    //     return res.status(500).json({ success: false, error: error.message });
+    //   }
+    // });
+
+    // this.router.delete('/name/:name', async (req: Request, res: Response) => {
+    //   try {
+    //     console.log("in delete route by name")
+    //     console.log(req.params.name);
+    //     const deleted = await this.gamesService.deleteGameByName(req.params.name);
+    //     console.log(deleted);
+    //     if (deleted) {
+    //       return res.status(200).json({ success: true, message: 'Game deleted successfully' });
+    //     } else {
+    //       return res.status(404).json({ success: false, message: 'Game not found' });
+    //     }
+    //   } catch (error) {
+    //     console.error('Error deleting game:', error);
+    //     return res.status(500).json({ success: false, error: error.message });
+    //   }
+    // });
+  }
 }

@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -26,7 +25,7 @@ import { GameService } from '@app/services/game-services/game.service';
 export class AdminPageComponent {
     isAdmin: boolean = true;
     readonly dialog = inject(MatDialog);
-    http = inject(HttpClient);
+    //http = inject(HttpClient);
     games: Game[] = [];
     selectedGame: Game | null = null;
     isGameSelected = false;
@@ -81,20 +80,20 @@ export class AdminPageComponent {
     //     });
     // }
 
-    getGameByNameButton(name: string) {
-        const gameService = new GameService(this.http);
-        gameService.getGameByName(name).subscribe((response) => {
-            console.log(response);
-        });
+    // getGameByNameButton(name: string) {
+    //     const gameService = new GameService(this.http);
+    //     gameService.getGameByName(name).subscribe((response) => {
+    //         console.log(response);
+    //     });
 
-        //* Ou bien on peut faire ca
-        // let gameData: any;
-        // gameService.getGameByName('Pixel Racers').subscribe((response) => {
-        //     gameData = response;
-        //     console.log(gameData);
-        // });
-        // console.log(gameData);
-    }
+    //     //* Ou bien on peut faire ca
+    //     // let gameData: any;
+    //     // gameService.getGameByName('Pixel Racers').subscribe((response) => {
+    //     //     gameData = response;
+    //     //     console.log(gameData);
+    //     // });
+    //     // console.log(gameData);
+    // }
 
     // saveGame() {
     //     // ajouter le parametre game:GAME
@@ -123,19 +122,19 @@ export class AdminPageComponent {
     //     });
     // }
 
-    deleteGameName(name: string) {
-        const gameService = new GameService(this.http);
-        gameService.deleteGameByName(name).subscribe({
-            next: (response) => {
-                console.log(response);
-            },
-            error: (error) => {
-                if (error.status === 404) {
-                    console.error('Game not found');
-                } else {
-                    console.error('An error occurred:', error);
-                }
-            },
-        });
-    }
+    // deleteGameName(name: string) {
+    //     const gameService = new GameService(this.http);
+    //     gameService.deleteGameByName(name).subscribe({
+    //         next: (response) => {
+    //             console.log(response);
+    //         },
+    //         error: (error) => {
+    //             if (error.status === 404) {
+    //                 console.error('Game not found');
+    //             } else {
+    //                 console.error('An error occurred:', error);
+    //             }
+    //         },
+    //     });
+    // }
 }
