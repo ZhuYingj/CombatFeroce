@@ -52,5 +52,10 @@ export class GameComponent {
   functionPrint():void{
     console.log("Hello");
   }
+
+  navigateToEdit():void{
+    window.location.href = 'http://localhost:4200/#/edit';
+    console.log("Navigating to edit page");
+  }
     
 }

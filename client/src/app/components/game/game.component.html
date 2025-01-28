@@ -20,7 +20,8 @@
     <img src={{game?.imageUrl}} alt="{{ game.name }}" class="game-image" />
   </div>
   <div class="game-buttons">
-    <button>Modification du jeu</button>
+    <button (click)="navigateToEdit()">Modification du jeu</button>
+
     <button (click)="deleteGame()">Supprimer le jeu</button>
   </div>
 </div>
