@@ -39,7 +39,7 @@ export class TuileComponent {
                 newType = 'ice';
                 break;
             default:
-                this.eraseTile();
+                //this.eraseTile();
                 newType = 'tile';
                 break;
         }
@@ -69,8 +69,9 @@ export class TuileComponent {
         this.imagePath = 'assets/ice.png';
     }
 
-    eraseTile() {
+    eraseTile($event:MouseEvent) {
         // trouver image blanche pour case vide
-        this.imagePath = '';
+        $event.preventDefault();
+        this.imagePath = 'assets/tuile-base.png';
     }
 }

@@ -23,7 +23,7 @@
         <app-toolbox (selectedComponentEvent)="mapComponent.onSelectedComponentChange($event)"></app-toolbox>
     </div>
     <div>
-        <app-map [mapSize]="10" #mapComponent></app-map>
+        <app-map #mapComponent></app-map>
     </div>
 
     <button class="save-button" (click)="saveGame()">Save Game</button>

@@ -15,7 +15,7 @@ export class MapComponent implements OnInit {
         throw new Error('Method not implemented.');
     }
     @Input()
-    mapSize: number = 10;
+    mapSize: number = 15;
 
     num: number = 1;
     map: { id: string; value: string; type: string }[] = [];
