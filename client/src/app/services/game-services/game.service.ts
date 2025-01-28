@@ -11,14 +11,18 @@ export class GameService {
 
   constructor(private http:HttpClient){}
 
-    getGames(isAdmin: boolean): Observable<Game[]> {
-        const query = isAdmin ? "?role=admin" : "?role=user";
-        return this.http.get<Game[]>(this.API_URL + query);
-    }
+  getGames(isAdmin: boolean): Observable<Game[]> {
+      const query = isAdmin ? "?role=admin" : "?role=user";
+      return this.http.get<Game[]>(this.API_URL + query);
+  }
 
-    getGameValidity(gameId: string): Observable<boolean> {
-        return this.http.get<boolean>(this.API_URL + gameId);
-    }
+  getAllGames(): Observable<Game[]> {
+      return this.http.get<Game[]>(this.API_URL);
+  }
+
+  getGameValidity(gameId: string): Observable<boolean> {
+      return this.http.get<boolean>(this.API_URL + gameId);
+  }
 
   getGameById(id: string): Observable<Game> {
     return this.http.get<Game>(this.API_URL + 'id/' + id);

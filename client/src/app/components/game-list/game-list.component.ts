@@ -21,32 +21,33 @@ export class GameListComponent implements OnInit {
       constructor(private gameService: GameService) {}
 
     ngOnInit() {
-        // this.loadGameList();
+        this.loadGameList();
         console.log('Games in GameListComponent:', this.games);
-        this.gameService.getGames(this.isAdmin).subscribe({
+        // this.gameService.getGames(this.isAdmin).subscribe({
+        //     next: (game) => {
+        //         this.games = game;
+        //     },
+        //     error: (error) => {
+        //         this.error = error;
+        //     },
+        // });
+    }
+
+    ngAfterViewInit(){
+        console.log("list render");
+    }
+
+    loadGameList(){
+        this.gameService.getAllGames().subscribe({
             next: (game) => {
                 this.games = game;
+                console.log(this.games);
             },
             error: (error) => {
                 this.error = error;
             },
         });
     }
-
-    ngAfterViewInit(){
-        console.log("list render");
-    }
-    // loadGameList(){
-    //     this.gameService.getGames().subscribe({
-    //         next: (game) => {
-    //             this.games = game;
-    //             console.log(this.games);
-    //         },
-    //         error: (error) => {
-    //             this.error = error;
-    //         },
-    //     });
-    // }
 
     async selectGame(game: Game) {
         this.selectedGame = game;
