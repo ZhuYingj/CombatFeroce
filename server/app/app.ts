@@ -17,10 +17,10 @@ export class Application {
     app: express.Application;
     private readonly internalError: number = StatusCodes.INTERNAL_SERVER_ERROR;
     private readonly swaggerOptions: swaggerJSDoc.Options;
-    
+
     Db: DatabaseService;
     GamesDb: GamesService;
-   
+
     constructor(
         private readonly exampleController: ExampleController,
         private readonly dateController: DateController,
@@ -44,14 +44,11 @@ export class Application {
 
         this.bindRoutes();
     }
-
-    
-
     bindRoutes(): void {
         this.app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerJSDoc(this.swaggerOptions)));
         this.app.use('/api/example', this.exampleController.router);
         this.app.use('/api/date', this.dateController.router);
-        this.app.use ('/api/games/', this.gamesController.router)
+        this.app.use('/api/games', this.gamesController.router);
         this.app.use('/', (req, res) => {
             res.redirect('/api/docs');
         });

@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
-import { GameComponent } from '../game/game.component';
 
 import { firstValueFrom } from 'rxjs';
 @Component({
@@ -50,12 +50,12 @@ export class GameListComponent implements OnInit {
     }
 
     async selectGame(game: Game) {
-        this.selectedGame = game;
-        const isValid = await this.isGameAvailable();
-        if (isValid) {
+        if (this.selectedGame !== game) {
+            this.selectedGame = game;
             this.gameSelected.emit(game);
-        } else {
-            alert("Le jeu sélectionné a été supprimé ou caché");
+        }
+        const isValid = await this.isGameAvailable();
+        if (!isValid) {
             this.selectedGame = null;
             this.gameSelected.emit(undefined);
             this.ngOnInit();
@@ -68,7 +68,6 @@ export class GameListComponent implements OnInit {
                 const isValid = await firstValueFrom(this.gameService.getGameValidity(this.selectedGame.id));
                 return isValid;
             } catch (error) {
-                console.error('Error fetching game validity:', error);
                 return false;
             }
         }

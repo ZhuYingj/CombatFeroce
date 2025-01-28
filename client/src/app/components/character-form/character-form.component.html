@@ -13,8 +13,11 @@
             <ul>
                 @for (avatar of avatars; track $index) {
                     <li>
-                        <img [src]="avatar" class = "avatar-img" [id]="'avatar-' + $index"
-                         [ngClass]="{ 'selected': selectedAvatar === $index }" (click)="selectAvatar($index)"/>
+                        <div class = "img-container">
+                            <img [src]="avatar" class = "avatar-img" [id]="'avatar-' + $index"
+                            [ngClass]="{ 'selected': selectedAvatar === $index }" (click)="selectAvatar($index)"/>
+                        </div>
+                        
                     </li>
                 }
             </ul>
