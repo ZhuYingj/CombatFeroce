@@ -12,6 +12,11 @@
     border-radius: 50%;
 }
 
+.img-container {
+    display: flex;
+    justify-content: center;
+  }
+
 .avatar-img:not(.selected):hover {
     border-style: solid;
     border-color: rgb(147, 171, 188);
@@ -22,8 +27,11 @@
 }
 
 ul {
-    list-style: none;
-}
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); 
+    padding: 0;
+    list-style: none; 
+  }
 
 .selected-bonus {
     text-shadow: 0 0 2px blueviolet;
