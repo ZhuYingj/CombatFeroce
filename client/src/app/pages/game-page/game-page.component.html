@@ -2,8 +2,8 @@
     <!-- clear memory of selectedGame in GamePage (click) -->
     <app-home-button></app-home-button> 
 </div>
-<mat-tab-group [(selectedIndex)]="currentTabIndex" (click)="checkGameAvailability()">
-    <mat-tab label="First">
+<mat-tab-group [(selectedIndex)]="currentTabIndex">
+    <mat-tab label="First" (click)="checkGameAvailability()">
         <app-game-list (gameSelected)="onGameSelected($event)" [isAdmin]="isAdmin"></app-game-list>
         <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!isGameSelected">
             Suivant
