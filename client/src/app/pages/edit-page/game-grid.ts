@@ -1,6 +1,6 @@
 export default interface Tuile {}
 export default class EditGrid {
-    private grid: Tuile[][];
+    //private grid: Tuile[][];
 
     constructor(size: number) {}
 }

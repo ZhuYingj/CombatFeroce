@@ -9,7 +9,7 @@ import { Router, RouterLink } from '@angular/router';
 
 @Component({
     selector: 'app-game-create-form',
-    imports: [MatFormFieldModule, MatSelectModule, FormsModule, MatRadioModule, ReactiveFormsModule, MatButtonModule, MatDialogModule, RouterLink],
+    imports: [MatFormFieldModule, MatSelectModule, FormsModule, MatRadioModule, ReactiveFormsModule, MatButtonModule, MatDialogModule],
     templateUrl: './game-create-form.component.html',
     styleUrl: './game-create-form.component.scss',
 })

@@ -61,7 +61,7 @@ export class AdminPageComponent {
 
     navigateToEdit(): void {
         //this.selectedGame?.id;
-        this.router.navigate(['http://localhost:4200/#/edit']);
+        this.router.navigate(['/edit']);
     }
 
     onGameSelected(game: Game): void {
