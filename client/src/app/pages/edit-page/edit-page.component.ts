@@ -5,18 +5,27 @@ import { MapComponent } from '@app/components/map/map.component';
 import { ToolboxComponent } from '@app/components/toolbox/toolbox.component';
 import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
+import { ObjectToolbarComponent } from "../../components/object-toolbar/object-toolbar.component";
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
     selector: 'app-edit-page',
     templateUrl: './edit-page.component.html',
     styleUrls: ['./edit-page.component.scss'],
-    imports: [ToolboxComponent, MapComponent, FormsModule],
+    imports: [ToolboxComponent, MapComponent, ObjectToolbarComponent, FormsModule],
 })
 export class EditPageComponent {
     currentTile: string;
     currentGame: Game;
 
-    constructor(private http: HttpClient) {}
+    constructor(private http: HttpClient,private route:ActivatedRoute) {}
+
+    ngOnInit(){
+        const gamemode = this.route.snapshot.queryParamMap.get("gamemode");
+        const gamesize = this.route.snapshot.queryParamMap.get("gamesize");
+        console.log(gamemode? gamemode: "no gamemode query"); //null if none
+        console.log(gamesize? gamesize: "no gamesize query");
+    }
 
     // @Input() set gameName(name: string) {
     //     if (this.currentGame) {

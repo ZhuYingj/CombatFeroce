@@ -2,14 +2,18 @@ import { Component, Input} from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { TuileComponent } from '../tuile/tuile.component';
 import { FormsModule } from '@angular/forms';
+import { DragDropModule, CdkDragDrop } from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-map',
-  imports: [MatGridListModule, TuileComponent, FormsModule],
+  imports: [MatGridListModule, TuileComponent, DragDropModule ,FormsModule],
   templateUrl: './map.component.html',
   styleUrl: './map.component.scss'
 })
 export class MapComponent {
+onDrop($event: CdkDragDrop<{ id: string; value: string; type: string}[],any,any>) {
+throw new Error('Method not implemented.');
+}
   @Input()
   mapSize : number = 10; 
 
