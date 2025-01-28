@@ -1,9 +1,11 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject, OnInit, Output, ViewChild } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { FormPlayer } from '@app/interfaces/form-player';
 import { Game } from '@app/interfaces/game';
 import { AppMaterialModule } from '@app/modules/material.module';
@@ -24,8 +26,10 @@ export class GamePageComponent implements OnInit {
     //isGameConfirmed = false; pour empecher que le joueur modifie sont character apres avoir click on confirmer button.  || isGameConfirmed dans 2ieme tab
     selectedGame: Game | null = null;
     formInfo: FormPlayer | null = null;
+    
+    readonly dialog = inject(MatDialog);
 
-    //constructor(private gameService: GameService) {}
+    constructor(private router: Router) {}
 
     @ViewChild(GameListComponent) gameListComponent: GameListComponent;
 
@@ -38,6 +42,11 @@ export class GamePageComponent implements OnInit {
     }
 
     onGameSelected(game: Game): void {
+        if(!game) {
+            this.selectedGame = null;
+            this.isGameSelected = false;
+            return;
+        }
         this.selectedGame = game;
         this.isGameSelected = true;
     }
@@ -46,30 +55,37 @@ export class GamePageComponent implements OnInit {
         this.formInfo = form;
     }
 
-    goToNextTab(): void {
-        this.checkGameAvailability();
-        if (!this.selectedGame) {
-            this.currentTabIndex = 0;
-            return;
+    async goToNextTab() {
+        await this.checkGameAvailability();
+        if (this.selectedGame) {
+            this.currentTabIndex += 1;
         }
-        this.currentTabIndex += 1;
     }
 
-    goToPreviousTab(): void {
-        this.checkGameAvailability();
-        if (!this.selectedGame) {
-            this.currentTabIndex = 0;
-            return;
+    async goToPreviousTab() {
+        await this.checkGameAvailability();
+        if (this.selectedGame) {
+            this.currentTabIndex -= 1;
         }
-        this.currentTabIndex -= 1;
     }
 
-    checkGameAvailability() {
+    async checkGameAvailability() {
+        const hadSelectedGame = this.isGameSelected;
         if(this.selectedGame)
-            this.gameListComponent.selectGame(this.selectedGame);
-        if (!this.selectedGame) {
+            await this.gameListComponent.selectGame(this.selectedGame);
+        if(!this.isGameSelected && hadSelectedGame) {
             this.currentTabIndex = 0;
+            //afficher popup
+            this.dialog.open(PopupDialogComponent);
         }
     }
     
+    async navigateToLobby() {
+        await this.checkGameAvailability();
+        if(this.selectedGame && this.formInfo) {
+            this.router.navigate(["/lobby"]);
+        }
+    }
+
+
 }

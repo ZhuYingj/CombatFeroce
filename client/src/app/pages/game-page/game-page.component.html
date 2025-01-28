@@ -15,12 +15,12 @@
             <button mat-fab extended class="previous" (click)="goToPreviousTab()">
                 Retour
             </button>
-            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!isFormValid">
+            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!isFormValid || !isGameSelected">
                 Suivant
             </button>
         </div>
     </mat-tab>
-    <mat-tab label="Third" [disabled]="!isFormValid" (click)="checkGameAvailability()">
+    <mat-tab label="Third" [disabled]="!isFormValid || !isGameSelected" (click)="checkGameAvailability()">
         <div class="confirmation">
             <ul> 
                 <li>Jeu sélectionné: {{ selectedGame?.name }}</li>
@@ -37,7 +37,7 @@
             <button mat-fab extended class="previous" (click)="goToPreviousTab()">
                 Retour
             </button>
-            <button (click)="checkGameAvailability()" mat-fab extended routerLink="/lobby" id="lobby">
+            <button (click)="navigateToLobby()" mat-fab extended id="lobby">
                 Confirmer
             </button>
         </div>

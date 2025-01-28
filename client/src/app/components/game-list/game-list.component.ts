@@ -32,12 +32,12 @@ export class GameListComponent implements OnInit {
     }
 
     async selectGame(game: Game) {
-        this.selectedGame = game;
-        const isValid = await this.isGameAvailable();
-        if (isValid) {
+        if (this.selectedGame !== game) {
+            this.selectedGame = game;
             this.gameSelected.emit(game);
-        } else {
-            alert("Le jeu sélectionné a été supprimé ou caché");
+        }
+        const isValid = await this.isGameAvailable();
+        if (!isValid) {
             this.selectedGame = null;
             this.gameSelected.emit(undefined);
             this.ngOnInit();
