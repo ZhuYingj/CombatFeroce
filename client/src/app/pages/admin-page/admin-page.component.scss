@@ -1,1 +1,16 @@
+.game-buttons {
+    position: fixed;
+    right: 6em;
+    bottom: 10em;
+}
 
+.edit {
+    background-color: green;
+    color:white;
+}
+
+.delete {
+    background-color: pink;
+    color: black;
+    margin-right: 0.5em;
+}
