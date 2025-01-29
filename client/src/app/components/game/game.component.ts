@@ -1,11 +1,12 @@
 import { DatePipe, NgClass } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Game } from '@app/interfaces/game';
+import { AppMaterialModule } from '@app/modules/material.module';
 import { GameService } from '@app/services/game-services/game.service';
 
 @Component({
     selector: 'app-game',
-    imports: [DatePipe, NgClass],
+    imports: [DatePipe, NgClass, AppMaterialModule],
     templateUrl: './game.component.html',
     styleUrl: './game.component.scss',
 })
@@ -25,11 +26,12 @@ export class GameComponent {
     }
 
     toggleVisibility() {
-        this.gameService.updateGameVisibilityById(this.game.id, { isVisible: !this.game.isVisible });
-        console.log("toogle dans game component", this.game.isVisible);
-    }
-
-    functionPrint(): void {
-        console.log("Hello");
+        this.gameService.updateGameVisibilityById(this.game.id, { isVisible: !this.game.isVisible })
+            .subscribe({
+                next: () => {
+                    this.game.isVisible = !this.game.isVisible;
+                },
+                error: (err) => console.error("Error updating game visibility", err)
+            });
     }
 }

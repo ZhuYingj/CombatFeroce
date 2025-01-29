@@ -21,12 +21,11 @@ export class GamesService {
     }
 
     async getAllGames() {
-        const items = await this.dbService.db.collection(this.GAME_LIST_NAME).find().toArray();
+        const items = await this.gamesCollection.find().toArray();
         return items;
     }
 
     async getGamebyId(gameId: string) {
-        // const objectId = new ObjectId(gameId);
         const game = await this.gamesCollection.findOne({ id: gameId });
         return game;
     }
@@ -97,7 +96,7 @@ export class GamesService {
     }
 
     async updateGameVisibilityById(gameId: string, visibility: Partial<{ [key: string]: boolean }>) {
-        const updatedGame = await this.dbService.db.collection(this.GAME_LIST_NAME).findOneAndUpdate({ id: gameId }, visibility, { returnDocument: 'after' })
-        return updatedGame.value ? true : false;
+        const updatedGame = await this.gamesCollection.findOneAndUpdate({ id: gameId }, { $set: visibility }, { returnDocument: 'after' });
+        return updatedGame ? true : false;
     }
 }

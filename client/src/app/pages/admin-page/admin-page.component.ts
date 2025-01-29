@@ -11,11 +11,6 @@ import { HomeButtonComponent } from '@app/components/home-button/home-button.com
 import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
 
-// export interface FormData {
-//     gamemode: string;
-//     gamesize: string;
-// }
-
 @Component({
     selector: 'app-admin-page',
     imports: [HomeButtonComponent, GameListComponent, MatFormFieldModule, MatInputModule, FormsModule, MatButtonModule, MatDialogModule],
@@ -25,7 +20,6 @@ import { GameService } from '@app/services/game-services/game.service';
 export class AdminPageComponent {
     isAdmin: boolean = true;
     readonly dialog = inject(MatDialog);
-    //http = inject(HttpClient);
     games: Game[] = [];
     selectedGame: Game | null = null;
     isGameSelected = false;
@@ -35,7 +29,6 @@ export class AdminPageComponent {
     openDialog() {
         const dialogRef = this.dialog.open(GameCreateFormComponent);
         dialogRef.afterClosed().subscribe((result) => {
-            // console.log(`Dialog result: ${result}`);
         });
     }
 
@@ -43,10 +36,10 @@ export class AdminPageComponent {
         if (this.selectedGame) {
             this.gameService.deleteGame(this.selectedGame.id).subscribe({
                 next: (response) => {
-                    let responseString = JSON.stringify(response);
-                    let responseParsed = JSON.parse(responseString);
+                    const responseString = JSON.stringify(response);
+                    const responseParsed = JSON.parse(responseString);
                     responseParsed.acknowledged ? responseParsed.deletedCount : console.log("Game not deleted");
-                    if (responseParsed.deletedCount == 0) {
+                    if (responseParsed.deletedCount === 0) {
                         alert("Le jeu a déjà été supprimé.");
                     }
                 },
@@ -59,7 +52,7 @@ export class AdminPageComponent {
     }
 
     navigateToEdit(): void {
-        //this.selectedGame?.id;
+        //this.selectedGame.id;
         this.router.navigate(['/edit']);
     }
 

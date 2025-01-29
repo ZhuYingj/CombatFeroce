@@ -97,7 +97,6 @@ export class GameController {
       }
     });
 
-
     this.router.post('/', async (req: Request, res: Response) => {
       try {
         const game = await this.gamesService.addGame(req.body);
@@ -110,8 +109,6 @@ export class GameController {
 
     this.router.patch('/:id', async (req: Request, res: Response) => {
       try {
-        console.log('avant---------------');
-
         const gameId = req.params.id;
         const newVisibility = req.body;
         const isSucessful = await this.gamesService.updateGameVisibilityById(gameId, newVisibility);
@@ -119,12 +116,11 @@ export class GameController {
           res.status(404).json({ message: 'Game not found' });
         }
         else {
-          console.log('dans le patch');
           res.status(200).json({ message: 'Game visibility changed successfuly' });
         }
       } catch (error) {
-        if (!res.headersSent)
-          res.status(500).json({ success: false, error: error.message });
+        console.error(error);
+        res.status(500).json({ success: false, error: error.message });
       }
     });
 

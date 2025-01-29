@@ -45,7 +45,6 @@ export class GameListComponent implements OnInit {
             this.selectedGame = null;
             this.gameSelected.emit(undefined);
             this.ngOnInit();
-            console.log('bbbbbbbrrrrrrrrrrrrrr');
         }
     }
 

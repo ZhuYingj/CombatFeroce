@@ -1,6 +1,6 @@
 <div class="game" [ngClass]="{'selected' : isSelected}">
-  <button [hidden]="!isAdmin" (click)="toggleVisibility()">
-    {{ game.isVisible ? 'Hide' : 'Show' }}
+  <button mat-icon-button class="visibility-button" [hidden]="!isAdmin" (click)="toggleVisibility()">
+    <mat-icon>{{ game.isVisible ? 'visibility' : 'visibility_off' }}</mat-icon>
   </button>
   <div class="game-content" (click)="sendSelectGame()">
     <div class="game-details">
