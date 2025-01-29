@@ -2,6 +2,7 @@ import { GamesService } from '@app/services/games.service';
 import { Request, Response, Router } from 'express';
 // import { StatusCodes } from 'http-status-codes';
 import { Service } from 'typedi';
+import { Game } from '../../../client/src/app/interfaces/game';
 
 @Service()
 export class GameController {
@@ -71,6 +72,23 @@ export class GameController {
       }
     });
 
+    this.router.post('/validateMap', (req: Request, res: Response) => {
+      try {
+          const game: Game = req.body; 
+  
+          if (!game || !game.map || !game.map.tiles) {
+              return res.status(400).json({ valid: false, message: "Invalid game data: Missing map or tiles" });
+          }
+  
+          const isValid = this.gamesService.isValidMap(game); 
+  
+          return res.json({ valid: isValid, message: isValid ? "Map is valid" : "Map is invalid" });
+      } catch (error) {
+          console.error("Error validating map:", error);
+          return res.status(500).json({ valid: false, message: "Internal server error", error: error.message });
+      }
+  });
+  
     this.router.get('/:id', async (req: Request, res: Response) => {
       try {
         console.log("in get route by id");
@@ -124,6 +142,7 @@ export class GameController {
       }
     });
 
+    
     this.router.delete('/:id', async (req: Request, res: Response) => {
       try {
         console.log("in delete route")

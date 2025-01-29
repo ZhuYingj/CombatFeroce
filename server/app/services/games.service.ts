@@ -1,4 +1,6 @@
 import {Game} from '../../../../LOG2990-310/client/src/app/interfaces/game'
+//import { Game } from '@app/interfaces/game';
+
 import { Service } from 'typedi';
 import { DatabaseService } from './database';
 // import { ObjectId } from 'mongodb';
