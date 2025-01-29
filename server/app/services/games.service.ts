@@ -1,4 +1,4 @@
-import { Game } from '@app/interfaces/game';
+import {Game} from '../../../../LOG2990-310/client/src/app/interfaces/game'
 import { Service } from 'typedi';
 import { DatabaseService } from './database';
 // import { ObjectId } from 'mongodb';
@@ -99,4 +99,91 @@ export class GamesService {
         const updatedGame = await this.gamesCollection.findOneAndUpdate({ id: gameId }, { $set: visibility }, { returnDocument: 'after' });
         return updatedGame ? true : false;
     }
+
+    isValidMap(game:Game):boolean{
+        const map=game.map;
+        if (!map|| !map.tiles) return false;
+
+        let terrainCount=0;
+        let startpoints=0;
+        let hasFlag=false;
+        let itemCount=0;
+        let isValidDoor = false;
+
+    
+        for (let y=0;y<map.height;y++){
+            for(let x=0;x<map.width;x++){
+                let tile=map.tiles[x][y];
+
+                //checks if 50% of the map is covered in generic tiles 
+                if (tile.type==='generic') terrainCount++;
+
+                //checks if the flag is set 
+                if(game.mode=='ctf'){
+                    if (tile.object.type=='flag'){
+                        hasFlag=true;
+                    }
+                }
+                
+                //checks if the right ammount of items are placed on the map
+                if (tile.object) itemCount++;
+
+                //checks if the doors are well-placed 
+                if (tile.type === 'door') {
+                    
+    
+                    // Check horizontal placement: Must be between two walls, with terrain above and below
+                    if (
+                        x > 0 && x < map.width - 1 &&
+                        map.tiles[y][x - 1].type === 'wall' &&
+                        map.tiles[y][x + 1].type === 'wall' &&
+                        y > 0 && y < map.height - 1 &&
+                        map.tiles[y - 1][x].type === 'generic' &&
+                        map.tiles[y + 1][x].type === 'generic'
+                    ) {
+                        isValidDoor = true;
+                    }
+    
+                    // Check vertical placement: Must be between two walls, with terrain left and right
+                    if (
+                        y > 0 && y < map.height - 1 &&
+                        map.tiles[y - 1][x].type === 'wall' &&
+                        map.tiles[y + 1][x].type === 'wall' &&
+                        x > 0 && x < map.width - 1 &&
+                        map.tiles[y][x - 1].type === 'generic' &&
+                        map.tiles[y][x + 1].type === 'generic'
+                    ) {
+                        isValidDoor = true;
+                    }
+    
+
+                //checks if the start points are placed
+                if (tile.object?.type==='startpoint') startpoints++;
+            }
+        }
+
+        if (!isValidDoor) return false;
+        if(!hasFlag) return false;
+        if (map.height*map.width /2 <terrainCount) return false;
+        
+        if(map.height==10){
+           if (itemCount!==2 || startpoints!==2){
+            return false;
+           }
+        }
+        else if (map.height==15){
+            if (itemCount!==4 || startpoints!==4){
+                return false;
+               }
+        }
+        else {
+            if (itemCount!==6 || startpoints!==6){
+                return false;
+               }
+        }
+        
+        }
+        return true;
+    }
+    
 }
