@@ -86,12 +86,12 @@ export class GamesService {
     // }
 
     async getAllPublicGames() {
-        const items = await this.dbService.db.collection(this.GAME_LIST_NAME).find({ isVisible: true }).toArray();
+        const items = await this.gamesCollection.find({ isVisible: true }).toArray();
         return items;
     }
 
     async getGameValidity(gameId: string, isAdmin: boolean) {
-        const game = await this.dbService.db.collection(this.GAME_LIST_NAME).findOne({ id: gameId });
+        const game = await this.gamesCollection.findOne({ id: gameId });
         return (game && game.isVisible) || isAdmin ? true : false;
     }
 
