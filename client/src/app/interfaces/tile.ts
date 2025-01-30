@@ -8,6 +8,7 @@ export enum TileTypes{
     DOORCLOSED = 'doorclosed',
     ICE = 'ice',
     WALL = 'wall',
+    NONE = '',
 }
 
 export interface Tile{

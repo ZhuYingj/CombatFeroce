@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { Tile } from '@app/interfaces/tile';
 
@@ -16,16 +16,39 @@ export class TuileComponent {
 
     @Output()
     tileChange = new EventEmitter<string>();
-    
-    tileClicked(){
-        this.tileChange.emit(this.tile.id);
-    }
-    applyTile(){
-        
-    }
-    eraseTile(){
 
+    @Output()
+    tileDelete = new EventEmitter<string>();
+
+    @Output()
+    mouseDown = new EventEmitter<void>();
+
+    @Output()
+    mouseUp = new EventEmitter<void>(); 
+
+    
+
+    
+
+    eraseTile($event: MouseEvent) {
+        $event.preventDefault();
+        this.tileDelete.emit(this.tile.id);
     }
+    checkMouseButton($event: MouseEvent) {
+        console.log($event.button);
+        if ($event.button === 0) { //left click
+            //this.tileChange.emit(this.tile.id);
+            this.mouseDown.emit();
+        }
+        else if ($event.button === 2) { //right click
+            this.eraseTile($event);
+            this.mouseDown.emit();
+        }
+    }
+
+
+
+
     // @Input() id: string;
     // @Input() value: string;
     // @Input() type: string;

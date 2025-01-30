@@ -18,7 +18,7 @@ export class ToolboxComponent {
     selectedComponentEvent = new EventEmitter<TileTypes>();
 
     selectComponent(componentName: string): void {
-        this.selectedComponent = this.selectedComponent === componentName ? 'generic' : componentName;
+        this.selectedComponent = this.selectedComponent === componentName ? '' : componentName;
         let tileType: TileTypes;
         switch(this.selectedComponent){
             case 'generic':
@@ -37,7 +37,7 @@ export class ToolboxComponent {
                 tileType = TileTypes.WALL;
                 break;
             default:
-                tileType = TileTypes.GENERIC;
+                tileType = TileTypes.NONE;
                 break;
         }
         

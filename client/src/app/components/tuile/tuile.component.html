@@ -1,6 +1,12 @@
-<div class="tile" (click)="tileClicked()">
-    <img src={{tile.image}} draggable="false">
+<div
+    class="tile"
+    (contextmenu)="eraseTile($event)"
+    (mousedown)="checkMouseButton($event)"
+    (mouseenter)="this.tileChange.emit(this.tile.id);"
+    (mouseup)="this.mouseUp.emit()"
+>
+    <img src="{{ tile.image }}" draggable="false" />
     @if(tile.hasObject && tile.object) {
-        <img src={{tile.object.imagePath}}>
+        <img src="{{ tile.object.imagePath }}" />
     }
 </div>

@@ -4,7 +4,7 @@
     <mat-grid-list cols={{mapSize}} rowHeight="1:1">
         @for (case of map; track case.id){
         <mat-grid-tile>
-            <app-tuile id={{case.id}} [tile]="case" (tileChange)="changeTile($event)"></app-tuile>
+            <app-tuile id={{case.id}} [tile]="case" (tileChange)="changeTile($event)" (mouseDown)="isMouseDown = true;" (mouseUp)="isMouseDown = false;"></app-tuile>
         </mat-grid-tile>
         }
     </mat-grid-list>

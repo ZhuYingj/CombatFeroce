@@ -20,7 +20,7 @@ export class MapComponent implements OnInit {
     mapSize: number;
 
     map: Tile[] = [];
-
+    isMouseDown: boolean;
     currentSelectedType: TileTypes;
 
 
@@ -49,9 +49,11 @@ export class MapComponent implements OnInit {
     }
 
     changeTile($event: string) {
-        const tileToChange = this.map.find((tile) => tile.id === $event);
-        if (tileToChange) {
-            this.changeTileAttributes(tileToChange);
+        if (this.isMouseDown) {
+            const tileToChange = this.map.find((tile) => tile.id === $event);
+            if (tileToChange) {
+                this.changeTileAttributes(tileToChange);
+            }
         }
     }
     changeTileAttributes(tileToChange: Tile) {
@@ -73,6 +75,7 @@ export class MapComponent implements OnInit {
                 tileToChange.image = 'assets/water.png';
                 break;
             case TileTypes.DOOROPEN:
+                // Change to opened door image
                 tileToChange.image = 'assets/door.png';
                 console.log("door opened");
                 break;
@@ -87,7 +90,6 @@ export class MapComponent implements OnInit {
                 tileToChange.image = 'assets/wall.png';
                 break;
             default:
-                tileToChange.image = 'assets/tuile-base.png';
                 break;
         }
     }
