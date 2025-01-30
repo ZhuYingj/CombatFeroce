@@ -102,7 +102,7 @@ export class GamesService {
         return updatedGame ? true : false;
     }
 
-    isValidMap(game:Game):boolean{
+    async isValidMap(game:Game){
         const map=game.map;
         if (!map|| !map.tiles) return false;
 
@@ -110,7 +110,6 @@ export class GamesService {
         let startpoints=0;
         let hasFlag=false;
         let itemCount=0;
-        let isValidDoor = false;
 
     
         for (let y=0;y<map.height;y++){
@@ -121,10 +120,8 @@ export class GamesService {
                 if (tile.type==='generic') terrainCount++;
 
                 //checks if the flag is set 
-                if(game.mode=='ctf'){
-                    if (tile.object.type=='flag'){
-                        hasFlag=true;
-                    }
+                if (game.mode === 'ctf' && tile.object && tile.object.type === 'flag') {
+                    hasFlag = true;
                 }
                 
                 //checks if the right ammount of items are placed on the map
@@ -132,59 +129,64 @@ export class GamesService {
 
                 //checks if the doors are well-placed 
                 if (tile.type === 'door') {
+                    let isValidDoor = false;
+    
+                    if (
+                        x > 0 && x < map.width - 1 &&
+                        map.tiles[y][x - 1]?.type === 'wall' &&
+                        map.tiles[y][x + 1]?.type === 'wall' &&
+                        y > 0 && y < map.height - 1 &&
+                        map.tiles[y - 1]?.[x]?.type === 'generic' &&
+                        map.tiles[y + 1]?.[x]?.type === 'generic'
+                    ) {
+                        isValidDoor = true;
+                    }
+    
+                    if (
+                        y > 0 && y < map.height - 1 &&
+                        map.tiles[y - 1]?.[x]?.type === 'wall' &&
+                        map.tiles[y + 1]?.[x]?.type === 'wall' &&
+                        x > 0 && x < map.width - 1 &&
+                        map.tiles[y]?.[x - 1]?.type === 'generic' &&
+                        map.tiles[y]?.[x + 1]?.type === 'generic'
+                    ) {
+                        isValidDoor = true;
+                    }
+    
+                    if (!isValidDoor) 
+                        return { valid: false, message: `Porte à la position (${x}, ${y}) n'est pas placé correctement.`, terrainCount };
                     
-    
-                    // Check horizontal placement: Must be between two walls, with terrain above and below
-                    if (
-                        x > 0 && x < map.width - 1 &&
-                        map.tiles[y][x - 1].type === 'wall' &&
-                        map.tiles[y][x + 1].type === 'wall' &&
-                        y > 0 && y < map.height - 1 &&
-                        map.tiles[y - 1][x].type === 'generic' &&
-                        map.tiles[y + 1][x].type === 'generic'
-                    ) {
-                        isValidDoor = true;
-                    }
-    
-                    // Check vertical placement: Must be between two walls, with terrain left and right
-                    if (
-                        y > 0 && y < map.height - 1 &&
-                        map.tiles[y - 1][x].type === 'wall' &&
-                        map.tiles[y + 1][x].type === 'wall' &&
-                        x > 0 && x < map.width - 1 &&
-                        map.tiles[y][x - 1].type === 'generic' &&
-                        map.tiles[y][x + 1].type === 'generic'
-                    ) {
-                        isValidDoor = true;
-                    }
+                }
     
 
                 //checks if the start points are placed
                 if (tile.object?.type==='startpoint') startpoints++;
             }
+        
+    }
+        if (terrainCount < (map.height * map.width) / 2) {
+            return { valid: false, message: "Au moins 50% de la carte doit etre couverte de terrain. ENLEVEZ DES TUILES TOUT DE SUITES" ,terrainCount };
         }
 
-        if (!isValidDoor) return false;
-        if(!hasFlag) return false;
-        if (map.height*map.width /2 <terrainCount) return false;
-        
+        if(!hasFlag)  return { valid: false, message: "Vous devez placer un drapeau dans un mode CTF" };
+
+
         if(map.height==10){
            if (itemCount!==2 || startpoints!==2){
-            return false;
+            return { valid: false, message: "Vous devez placer deux points de departs dans une map 10X10" };
            }
         }
         else if (map.height==15){
             if (itemCount!==4 || startpoints!==4){
-                return false;
-               }
+                return { valid: false, message: "Vous devez placer quatre points de departs dans une map 15X15" };
+            }
         }
         else {
             if (itemCount!==6 || startpoints!==6){
-                return false;
-               }
+                return { valid: false, message: "Vous devez placer six points de departs dans une map 20X20" };
+            }
         }
         
-        }
         return true;
     }
     

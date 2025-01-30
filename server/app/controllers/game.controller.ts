@@ -72,15 +72,15 @@ export class GameController {
       }
     });
 
-    this.router.post('/validateMap', (req: Request, res: Response) => {
+    this.router.post('/validateMap', async (req: Request, res: Response) => {
       try {
           const game: Game = req.body; 
-  
+          console.log(" Received Game Data:", JSON.stringify(game, null, 2));
           if (!game || !game.map || !game.map.tiles) {
               return res.status(400).json({ valid: false, message: "Invalid game data: Missing map or tiles" });
           }
   
-          const isValid = this.gamesService.isValidMap(game); 
+          const isValid= await this.gamesService.isValidMap(game); 
   
           return res.json({ valid: isValid, message: isValid ? "Map is valid" : "Map is invalid" });
       } catch (error) {
@@ -117,8 +117,13 @@ export class GameController {
 
     this.router.post('/', async (req: Request, res: Response) => {
       try {
-        const game = await this.gamesService.addGame(req.body);
-        return res.status(201).json(game);
+        const game: Game = req.body; 
+        const isValid= await this.gamesService.isValidMap(game); 
+        if (!isValid) {
+          return res.status(400).json({ success: false, message: "La carte de jeu ne respecte pas les regles."});
+      }
+        const addedGame = await this.gamesService.addGame(req.body);
+        return res.status(201).json(addedGame);
       } catch (error) {
         console.error('Error adding game:', error);
         return res.status(500).json({ success: false, error: error.message });
