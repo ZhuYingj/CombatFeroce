@@ -1,9 +1,18 @@
 import { GameItem } from './GameObject';
 import { Point } from './Point';
 
+export enum TileTypes{
+    GENERIC = 'generic',
+    WATER = 'water',
+    DOOROPEN = 'dooropen',
+    DOORCLOSED = 'doorclosed',
+    ICE = 'ice',
+    WALL = 'wall',
+}
+
 export interface Tile{
     id:string;
-    type: 'generic' | 'water' | 'door' | 'ice' | 'wall';
+    type: TileTypes;
     position:Point;
     hasObject:boolean;
     object?:GameItem;

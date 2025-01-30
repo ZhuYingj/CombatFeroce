@@ -1,11 +1,10 @@
 <!-- <p>Carte {{mapSize}}x{{mapSize}}</p>
 <p>Type: {{parentType}}</p> -->
-<div class="container" cdkDropList #container="cdkDropList" [cdkDropListData]="map" (cdkDropListDropped)="onDrop($event)">
+<div class="container" cdkDropList #container="cdkDropList" [cdkDropListData]="map">
     <mat-grid-list cols={{mapSize}} rowHeight="1:1">
         @for (case of map; track case.id){
         <mat-grid-tile>
-
-            <app-tuile id={{case.id}} value={{case.value}} [type]="parentType" (typeChange)="onTypeChange($event)"></app-tuile>
+            <app-tuile id={{case.id}} [tile]="case" (tileChange)="changeTile($event)"></app-tuile>
         </mat-grid-tile>
         }
     </mat-grid-list>

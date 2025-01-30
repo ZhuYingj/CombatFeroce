@@ -23,11 +23,11 @@ export class EditPageComponent implements OnInit {
         private route: ActivatedRoute,
     ) {}
 
+    gamemode:string;
+    gamesize:number;
     ngOnInit() {
-        const gamemode = this.route.snapshot.queryParamMap.get('gamemode');
-        const gamesize = this.route.snapshot.queryParamMap.get('gamesize');
-        console.log(gamemode ? gamemode : 'no gamemode query'); // null if none
-        console.log(gamesize ? gamesize : 'no gamesize query');
+        this.gamemode = this.route.snapshot.queryParamMap.get('gamemode') || '';
+        this.gamesize = Number(this.route.snapshot.queryParamMap.get('gamesize')) || 10;
     }
 
     // @Input() set gameName(name: string) {
