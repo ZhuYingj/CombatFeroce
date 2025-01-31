@@ -3,6 +3,8 @@ import {Game} from '../../../../LOG2990-310/client/src/app/interfaces/game'
 
 import { Service } from 'typedi';
 import { DatabaseService } from './database';
+import { TileTypes } from '../../../client/src/app/interfaces/tile';
+
 // import { ObjectId } from 'mongodb';
 
 
@@ -131,17 +133,17 @@ export class GamesService {
                 if (tile.object) itemCount++;
 
                 //checks if the doors are well-placed 
-                if (tile.type === 'door') {
+                if (tile.type === TileTypes.DOORCLOSED || tile.type === TileTypes.DOOROPEN) {
                     
     
                     // Check horizontal placement: Must be between two walls, with terrain above and below
                     if (
                         x > 0 && x < map.width - 1 &&
-                        map.tiles[y][x - 1].type === 'wall' &&
-                        map.tiles[y][x + 1].type === 'wall' &&
+                        map.tiles[y][x - 1].type === TileTypes.WALL &&
+                        map.tiles[y][x + 1].type === TileTypes.WALL &&
                         y > 0 && y < map.height - 1 &&
-                        map.tiles[y - 1][x].type === 'generic' &&
-                        map.tiles[y + 1][x].type === 'generic'
+                        map.tiles[y - 1][x].type === TileTypes.GENERIC &&
+                        map.tiles[y + 1][x].type === TileTypes.GENERIC
                     ) {
                         isValidDoor = true;
                     }
@@ -149,11 +151,11 @@ export class GamesService {
                     // Check vertical placement: Must be between two walls, with terrain left and right
                     if (
                         y > 0 && y < map.height - 1 &&
-                        map.tiles[y - 1][x].type === 'wall' &&
-                        map.tiles[y + 1][x].type === 'wall' &&
+                        map.tiles[y - 1][x].type === TileTypes.WALL &&
+                        map.tiles[y + 1][x].type === TileTypes.WALL &&
                         x > 0 && x < map.width - 1 &&
-                        map.tiles[y][x - 1].type === 'generic' &&
-                        map.tiles[y][x + 1].type === 'generic'
+                        map.tiles[y][x - 1].type === TileTypes.GENERIC &&
+                        map.tiles[y][x + 1].type === TileTypes.GENERIC
                     ) {
                         isValidDoor = true;
                     }
