@@ -10,5 +10,5 @@ export interface Game {
     lastModified: Date;
     isVisible: boolean;
     nStartPoints: number;
-    map?:Map,
+    map?:Map[],
 }
