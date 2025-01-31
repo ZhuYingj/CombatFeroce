@@ -40,8 +40,6 @@ export class ToolboxComponent {
                 tileType = TileTypes.NONE;
                 break;
         }
-        
         this.selectedComponentEvent.emit(tileType);
-        console.log(this.selectedComponent);
     }
 }

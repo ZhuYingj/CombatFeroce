@@ -1,9 +1,9 @@
 <div
     class="tile"
-    (contextmenu)="eraseTile($event)"
-    (mousedown)="checkMouseButton($event)"
-    (mouseenter)="this.tileChange.emit(this.tile.id);"
-    (mouseup)="this.mouseUp.emit()"
+    (contextmenu)="$event.preventDefault();"
+    (mousedown)="onMouseDown($event)"
+    (mouseup)="this.mouseUp.emit();"
+    (mouseover)="this.tileChange.emit(this.tile.id);"
 >
     <img src="{{ tile.image }}" draggable="false" />
     @if(tile.hasObject && tile.object) {

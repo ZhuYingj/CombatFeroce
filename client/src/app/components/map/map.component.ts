@@ -21,6 +21,7 @@ export class MapComponent implements OnInit {
 
     map: Tile[] = [];
     isMouseDown: boolean;
+    currentButtonDown: number;
     currentSelectedType: TileTypes;
 
 
@@ -29,7 +30,7 @@ export class MapComponent implements OnInit {
         this.generateDefaultMap();
     }
 
-    generateDefaultMap() {
+    private generateDefaultMap() {
         for (let row = 0; row < this.mapSize; row++) {
             for (let col = 0; col < this.mapSize; col++) {
                 const tile: Tile = {
@@ -44,19 +45,40 @@ export class MapComponent implements OnInit {
         }
     }
 
+    onMouseDown($event: number){
+        if($event === 0 || $event === 2){
+            this.currentButtonDown = $event;
+            this.isMouseDown = true;
+        }
+    }
+
+    private deleteTile(tileToDelete: Tile){
+        tileToDelete.type = TileTypes.GENERIC;
+        tileToDelete.image = 'assets/tuile-base.png';
+    }
+
     onSelectedComponentChange(selectedComponent: TileTypes) {
         this.currentSelectedType = selectedComponent;
     }
 
     changeTile($event: string) {
+        console.log(this.currentButtonDown);
+        console.log(this.isMouseDown);
         if (this.isMouseDown) {
             const tileToChange = this.map.find((tile) => tile.id === $event);
             if (tileToChange) {
-                this.changeTileAttributes(tileToChange);
+                if(this.currentButtonDown === 0){
+                    this.changeTileAttributes(tileToChange);
+                }
+                else if (this.currentButtonDown === 2){
+                    this.deleteTile(tileToChange);
+                }
             }
+            
         }
     }
-    changeTileAttributes(tileToChange: Tile) {
+
+    private changeTileAttributes(tileToChange: Tile) {
         const needsDoorClosed = this.currentSelectedType === TileTypes.DOOROPEN &&
             tileToChange.type === TileTypes.DOOROPEN;
         const needsDoorOpen = this.currentSelectedType === TileTypes.DOORCLOSED &&
@@ -94,15 +116,6 @@ export class MapComponent implements OnInit {
         }
     }
 
-
-
-
-    // onTypeChange(event: { id: string; newType: string }) {
-    //     const tile = this.map.find((t) => t.id === event.id);
-    //     if (tile) {
-    //         tile.type = event.newType;
-    //     }
-    // }
 
     getNumberOfDoors(): number {
         return this.map.filter((tile) => tile.type === TileTypes.DOOROPEN || tile.type === TileTypes.DOORCLOSED).length;
