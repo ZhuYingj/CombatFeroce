@@ -44,14 +44,6 @@ export class EditPageComponent implements OnInit {
     @Input() gameSize1: number;
 
 
-    ngOnInit() {
-        this.gameMode = this.route.snapshot.queryParamMap.get('gamemode') || '';
-        this.gameSize = this.route.snapshot.queryParamMap.get('gamesize') || '';
-        this.gameSize1 = Number(this.route.snapshot.queryParamMap.get('gamesize')) || 0;
-        console.log(this.gameMode ? this.gameMode : 'no gamemode query'); // null if none
-        console.log(this.gameSize ? this.gameSize : 'no gamesize query');
-    }
-
     // ngOnChanges() {
     //     if (this.currentGame) {
     //         this.currentGame.name = this.gameName;

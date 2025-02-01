@@ -31,6 +31,7 @@ export class AdminPageComponent {
 
     openDialog() {
         const dialogRef = this.dialog.open(GameCreateFormComponent);
+        //delete later
         dialogRef.afterClosed().subscribe((result) => {
         });
     }

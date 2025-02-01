@@ -1,8 +1,8 @@
-import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup, DragDropModule } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup, DragDropModule, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { Component, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
-import { GameItem } from '@app/interfaces/GameObject';
+import { GameItem, GameItemTypes } from '@app/interfaces/GameObject';
 import { Point } from '@app/interfaces/Point';
 
 @Component({
@@ -13,14 +13,12 @@ import { Point } from '@app/interfaces/Point';
     styleUrls: ['./object-toolbar.component.scss'],
 })
 export class ObjectToolbarComponent implements OnInit {
-    onDrop($event: CdkDragDrop<GameItem[], unknown, unknown>) {
-        throw new Error('Method not implemented.');
-    }
+    
     items: GameItem[] = [
         {
             id: 1,
             name: 'Speed Boost',
-            type: 'attribute',
+            type: GameItemTypes.ATTRIBUTE,
             description: 'Augmente la vitesse du joueur.',
             affectsAttribute: true,
             imagePath: 'assets/images/speedboost.png',
@@ -28,7 +26,7 @@ export class ObjectToolbarComponent implements OnInit {
         {
             id: 2,
             name: 'Shield',
-            type: 'attribute',
+            type: GameItemTypes.ATTRIBUTE,
             description: 'Augmente la défense du joueur.',
             affectsAttribute: true,
             imagePath: 'assets/images/shield.png',
@@ -36,7 +34,7 @@ export class ObjectToolbarComponent implements OnInit {
         {
             id: 3,
             name: 'Key',
-            type: 'condition',
+            type: GameItemTypes.CONDITION,
             description: 'Ouvre une porte verrouillée.',
             //condition: (state) => state.hasKey,
             imagePath: 'assets/images/key.png',
@@ -44,7 +42,7 @@ export class ObjectToolbarComponent implements OnInit {
         {
             id: 4,
             name: 'Pass',
-            type: 'condition',
+            type: GameItemTypes.CONDITION,
             description: 'Permet de traverser une zone spécifique.',
             //condition: (state) => state.hasPass,
             imagePath: 'assets/images/pass.png',
@@ -52,7 +50,7 @@ export class ObjectToolbarComponent implements OnInit {
         {
             id: 5,
             name: 'Teleport',
-            type: 'functionality',
+            type: GameItemTypes.FUNCTIONALITY,
             description: 'Permet de se téléporter.',
             modifyGame: () => console.log('Teleport activated!'),
             imagePath: 'assets/images/teleport.png',
@@ -60,7 +58,7 @@ export class ObjectToolbarComponent implements OnInit {
         {
             id: 6,
             name: 'Trap',
-            type: 'functionality',
+            type: GameItemTypes.FUNCTIONALITY,
             description: 'Déclenche un piège.',
             modifyGame: () => console.log('Trap triggered!'),
             imagePath: 'assets/images/trap.png',
@@ -99,7 +97,7 @@ export class ObjectToolbarComponent implements OnInit {
         this.flag = {
             id: 14,
             name: 'Flag',
-            type: 'flag',
+            type: GameItemTypes.FLAG,
             description: 'Le drapeau pour le mode Capture the Flag.',
             imagePath: 'assets/images/flag.png',
         };
@@ -114,7 +112,7 @@ export class ObjectToolbarComponent implements OnInit {
         const startPoint: GameItem = {
             id: 13,
             name: 'Start Point',
-            type: 'random',
+            type: GameItemTypes.STARTPOINT,
             description: 'Possible start point',
             imagePath: 'assets/images/startpoint.png',
         };
@@ -124,24 +122,24 @@ export class ObjectToolbarComponent implements OnInit {
     }
     generateItems() {
         const allItems: GameItem[] = [
-            { id: 7, name: 'Energy Core', type: 'random', description: 'Boosts stamina temporarily.', imagePath: 'assets/images/energycore.png' },
+            { id: 7, name: 'Energy Core', type: GameItemTypes.RANDOM, description: 'Boosts stamina temporarily.', imagePath: 'assets/images/energycore.png' },
             {
                 id: 8,
                 name: 'Camouflage Cloak',
-                type: 'random',
+                type: GameItemTypes.RANDOM,
                 description: 'Grants temporary invisibility.',
                 imagePath: 'assets/images/camouflagecloak.png',
             },
-            { id: 9, name: 'Time Stopper', type: 'random', description: 'Freezes enemies temporarily.', imagePath: 'assets/images/timestopper.png' },
-            { id: 10, name: 'Healing Totem', type: 'random', description: 'Heals allies over time.', imagePath: 'assets/images/healingtotem.png' },
+            { id: 9, name: 'Time Stopper', type: GameItemTypes.RANDOM, description: 'Freezes enemies temporarily.', imagePath: 'assets/images/timestopper.png' },
+            { id: 10, name: 'Healing Totem', type: GameItemTypes.RANDOM, description: 'Heals allies over time.', imagePath: 'assets/images/healingtotem.png' },
             {
                 id: 11,
                 name: 'Power Crystal',
-                type: 'random',
+                type: GameItemTypes.RANDOM,
                 description: 'A glowing purple crystal shard, radiating faint energy waves that symbolize immense power.',
                 imagePath: 'assets/images/crystal.png',
             },
-            { id: 12, name: 'Bomb', type: 'random', description: 'Deals explosive damage to nearby entities.', imagePath: 'assets/images/bomb.png' },
+            { id: 12, name: 'Bomb', type: GameItemTypes.RANDOM, description: 'Deals explosive damage to nearby entities.', imagePath: 'assets/images/bomb.png' },
         ];
 
         const randomItems = this.getRandomItems(allItems, this.numberOfObjects);
@@ -157,12 +155,17 @@ export class ObjectToolbarComponent implements OnInit {
     }
 
     calculateNumberOfItems(size: number): number {
-        if (size == 10) {
+        if (size === 10) {
             return 2;
-        } else if (size == 15) {
+        } else if (size === 15) {
             return 4;
         } else {
             return 6;
         }
     }
 }
+
+// put in another file pls
+export const Items: GameItem[] = [
+
+]
