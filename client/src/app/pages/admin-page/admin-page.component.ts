@@ -61,6 +61,19 @@ export class AdminPageComponent {
         this.router.navigate(['/edit']);
     }
 
+    modifyGame(): void {
+        if (this.selectedGame) {
+            this.router.navigate(['/edit'], {
+                queryParams: {
+                    gameName: this.selectedGame.name,
+                    gameDescription: this.selectedGame.description,
+                    gameMode: this.selectedGame.mode,
+                    gameSize: this.selectedGame.size,
+                },
+            }); 
+        }
+    }
+
     onGameSelected(game: Game): void {
         if (!game) {
             this.selectedGame = null;

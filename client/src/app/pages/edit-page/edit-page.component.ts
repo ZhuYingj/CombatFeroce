@@ -29,6 +29,10 @@ export class EditPageComponent implements OnInit {
         const gamesize = this.route.snapshot.queryParamMap.get('gamesize');
         console.log(gamemode ? gamemode : 'no gamemode query'); // null if none
         console.log(gamesize ? gamesize : 'no gamesize query');
+        const gameName = this.route.snapshot.queryParamMap.get('gameName');
+        this.gameName = gameName ? gameName : '';
+        const gameDescription = this.route.snapshot.queryParamMap.get('gameDescription');
+        this.gameDescription = gameDescription ? gameDescription : '';
     }
 
     @Input() gameName: string;
