@@ -5,9 +5,9 @@
   <div class="game-content" (click)="sendSelectGame()">
     <div class="game-details">
       <h3>{{ game.name }}</h3>
-      <p><strong>Size:</strong> {{ game.size }}</p>
+      <p><strong>Taille:</strong> {{ game.size }}</p>
       <p><strong>Mode:</strong> {{ game.mode }}</p>
-      <p><strong>Last Modified:</strong> {{ game.lastModified | date: 'medium'}}</p>
+      <p><strong>Date de Modification:</strong> {{ game.lastModified | date: 'medium'}}</p>
       <p class="description"><strong>Description:</strong> {{ game.description }}</p>
     </div>
     <img src={{game.imageUrl}} alt="{{ game.name }}" class="game-image" />

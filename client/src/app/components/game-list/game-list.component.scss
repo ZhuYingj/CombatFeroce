@@ -1,11 +1,11 @@
-.game-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-  }
-  
-  .error {
-    color: red;
-    font-weight: bold;
-  }
-  
+.error {
+  color: red;
+  font-weight: bold;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: 1fr;
+  height: auto;
+  margin: 0 auto;
+}

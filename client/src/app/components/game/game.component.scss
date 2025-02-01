@@ -1,5 +1,6 @@
 .game {
-  width: 1000px;
+  width: 80%;
+  height: 250px;
   background: #f4f4f4;
   padding: 10px 20px;
   cursor: pointer;
@@ -11,8 +12,10 @@
   margin: 5px auto;
   border: 1em solid transparent;
   border-radius: 8px;
-  //border-color: yellow;
-  //overflow: auto;
+  font-family: 'Roboto', sans-serif;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  font-size: medium;
+
 
   .description {
     opacity: 0;
@@ -23,13 +26,13 @@
     border-style: solid;
     padding : 10px;
     border-radius: 8px;
-
+  
   }
 
   &:hover .description {
     opacity: 1;
     visibility: visible;
-
+    background-color: #f4f4f4;
   }
 
   .game-content {
@@ -43,16 +46,9 @@
 
   .game-image {
     width: 150px;
-    height: auto;
+    height: 150px;
     border-radius: 8px;
     margin-left: 20px;
-  }
-
-  .game-visibility {
-    display: flex;
-    justify-content: center;
-    margin-top: 10px;
-    width: 100px;
   }
 
 }
@@ -63,5 +59,7 @@
 }
 
 .visibility-button {
-  margin-left: auto;
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
 }
