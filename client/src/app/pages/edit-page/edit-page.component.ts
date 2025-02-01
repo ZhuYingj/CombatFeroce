@@ -7,6 +7,7 @@ import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
 import { ObjectToolbarComponent } from '../../components/object-toolbar/object-toolbar.component';
 import { ActivatedRoute } from '@angular/router';
+import { Map } from '@app/interfaces/map';
 
 @Component({
     selector: 'app-edit-page',
@@ -30,24 +31,10 @@ export class EditPageComponent implements OnInit {
         console.log(gamesize ? gamesize : 'no gamesize query');
     }
 
-    // @Input() set gameName(name: string) {
-    //     if (this.currentGame) {
-    //         this.currentGame.name = name;
-    //     }
-    // }
     @Input() gameName: string;
     @Input() gameDescription: string;
     @Input() gameMode: string;
     @Input() gameSize: string;
-
-    // ngOnChanges() {
-    //     if (this.currentGame) {
-    //         this.currentGame.name = this.gameName;
-    //         this.currentGame.description = this.gameDescription;
-    //         this.currentGame.mode = this.gameMode;
-    //         this.currentGame.size = this.gameSize;
-    //     }
-    // }
 
     selectTile(tile: string) {
         this.currentTile = tile;
@@ -96,5 +83,38 @@ export class EditPageComponent implements OnInit {
         // pour deboggage
         console.log(`Game name: ${name}`);
         console.log(this.currentGame.name);
+    }
+
+    //pour debogage
+    validateMap() {
+        const gameService = new GameService(this.http);
+        const mapInstance : Map = {
+            width: 10,
+            height: 10,
+            tiles : Array.from({ length: 10 }, () => Array.from({ length: 10 }, () => ({
+                id: '',
+                position: { x: 0, y: 0 },
+                hasObject: false,
+                image: '/assets/tuile-base.png',
+                type: 'generic'
+            })))
+        }
+        const gameInstance: Game = {
+            name: this.gameName,
+            size: this.gameSize,
+            mode: this.gameMode,
+            description: this.gameDescription,
+            isVisible: false,
+            lastModified: new Date(),
+            imageUrl: '..\\..\\..\\assets\\jeu7.png',
+            id: '7', // a changer
+            nStartPoints: 6,
+            map: mapInstance,
+        };
+        gameService.validateMap(gameInstance).subscribe((response) => {
+            console.log("Response from validate-Map: ");
+            console.log(response);
+
+        });
     }
 }

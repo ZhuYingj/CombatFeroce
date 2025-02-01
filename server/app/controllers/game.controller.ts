@@ -74,21 +74,21 @@ export class GameController {
 
     this.router.post('/validateMap', async (req: Request, res: Response) => {
       try {
-          const game: Game = req.body; 
-          console.log(" Received Game Data:", JSON.stringify(game, null, 2));
-          if (!game || !game.map || !game.map.tiles) {
-              return res.status(400).json({ valid: false, message: "Invalid game data: Missing map or tiles" });
-          }
-  
-          const isValid= await this.gamesService.isValidMap(game); 
-  
-          return res.json({ valid: isValid, message: isValid ? "Map is valid" : "Map is invalid" });
+        const game: Game = req.body;
+        console.log(" Received Game Data:", JSON.stringify(game, null, 2));
+        if (!game || !game.map || !game.map.tiles) {
+          return res.status(400).json({ valid: false, message: "Invalid game data: Missing map or tiles" });
+        }
+
+        const isValid = await this.gamesService.isValidMap(game);
+
+        return res.json({ valid: isValid, message: isValid ? "Map is valid" : "Map is invalid" });
       } catch (error) {
-          console.error("Error validating map:", error);
-          return res.status(500).json({ valid: false, message: "Internal server error", error: error.message });
+        console.error("Error validating map:", error);
+        return res.status(500).json({ valid: false, message: "Internal server error", error: error.message });
       }
-  });
-  
+    });
+
     this.router.get('/:id', async (req: Request, res: Response) => {
       try {
         console.log("in get route by id");
@@ -115,15 +115,17 @@ export class GameController {
       }
     });
 
-    this.router.post('/', async (req: Request, res: Response) => {
+    this.router.post('/validate-map', async (req: Request, res: Response) => {
       try {
-        const game: Game = req.body; 
-        const isValid= await this.gamesService.isValidMap(game); 
-        if (!isValid) {
-          return res.status(400).json({ success: false, message: "La carte de jeu ne respecte pas les regles."});
-      }
-        const addedGame = await this.gamesService.addGame(req.body);
-        return res.status(201).json(addedGame);
+        const game: Game = req.body;
+        const isValid = await this.gamesService.isValidMap(game);
+        console.log("Game is valid: ", isValid);
+        if (!isValid || !isValid.valid) {
+          return res.status(400).json({ success: false, message: "La carte de jeu ne respecte pas les regles." });
+        } else {
+          const addedGame = await this.gamesService.addGame(req.body);
+          return res.status(201).json(addedGame);
+        }
       } catch (error) {
         console.error('Error adding game:', error);
         return res.status(500).json({ success: false, error: error.message });
@@ -147,7 +149,7 @@ export class GameController {
       }
     });
 
-    
+
     this.router.delete('/:id', async (req: Request, res: Response) => {
       try {
         console.log("in delete route")

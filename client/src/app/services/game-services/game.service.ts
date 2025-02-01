@@ -50,5 +50,8 @@ export class GameService {
     //     return this.http.delete<void>(this.API_URL + `?name=${name}`);
     // }
 
+    validateMap(game: Game): Observable<boolean> {
+        return this.http.post<boolean>(this.API_URL + 'validate-map/', game);
+    }
 
 }
