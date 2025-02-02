@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, inject, Input, OnInit } from '@angular/core';
 import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
+import { GameDataFormService } from '@app/services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 
 import { firstValueFrom } from 'rxjs';
@@ -12,11 +13,11 @@ import { firstValueFrom } from 'rxjs';
 })
 export class GameListComponent implements OnInit {
     @Input() isAdmin: boolean;
-    @Output() gameSelected = new EventEmitter<Game>();
 
     games: Game[] = [];
     error: string | null = null;
-    selectedGame: Game | null = null;
+
+    gameDataForm = inject(GameDataFormService);
 
     constructor(private gameService: GameService) {}
 
@@ -36,22 +37,21 @@ export class GameListComponent implements OnInit {
     }
 
     async selectGame(game: Game) {
-        if (this.selectedGame !== game) {
-            this.selectedGame = game;
-            this.gameSelected.emit(game);
+        if (this.gameDataForm.getSelectedGame() !== game) {
+            this.gameDataForm.setSelectedGame(game);
         }
         const isValid = await this.isGameAvailable();
         if (!isValid) {
-            this.selectedGame = null;
-            this.gameSelected.emit(undefined);
+            this.gameDataForm.clearSelectedGame();
             this.ngOnInit();
         }
     }
 
     async isGameAvailable(): Promise<boolean> {
-        if (this.selectedGame) {
+        const game = this.gameDataForm.getSelectedGame();
+        if (game) {
             try {
-                const isValid = await firstValueFrom(this.gameService.getGameValidity(this.selectedGame.id, this.isAdmin));
+                const isValid = await firstValueFrom(this.gameService.getGameValidity(game.id, this.isAdmin));
                 return isValid;
             } catch (error) {
                 return false;

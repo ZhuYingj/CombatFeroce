@@ -9,6 +9,7 @@ import { GameCreateFormComponent } from '@app/components/game-create-form/game-c
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { Game } from '@app/interfaces/game';
+import { GameDataFormService } from '@app/services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 
 @Component({
@@ -22,10 +23,11 @@ export class AdminPageComponent {
     @ViewChild(GameListComponent) gameListComponent!: GameListComponent;
 
     isAdmin: boolean = true;
-    readonly dialog = inject(MatDialog);
     games: Game[] = [];
-    selectedGame: Game | null = null;
     isGameSelected = false;
+
+    readonly dialog = inject(MatDialog);
+    gameDataForm = inject(GameDataFormService);
 
     constructor(private gameService: GameService, private router: Router) {}
 
@@ -36,14 +38,15 @@ export class AdminPageComponent {
     }
 
     deleteGame(): void {
-        if (this.selectedGame) {
-            this.gameService.deleteGame(this.selectedGame.id).subscribe({
+        const selectedGame = this.gameDataForm.getSelectedGame();
+        if (selectedGame) {
+            this.gameService.deleteGame(selectedGame.id).subscribe({
                 next: (response) => {
                     const responseString = JSON.stringify(response);
                     const responseParsed = JSON.parse(responseString);
                     responseParsed.acknowledged ? responseParsed.deletedCount : console.log("Game not deleted");
                     this.gameListComponent.loadGameList();
-                    this.selectedGame = null;
+                    this.gameDataForm.clearSelectedGame();
                     this.isGameSelected = false;
                     if (responseParsed.deletedCount === 0) {
                         alert("Le jeu a déjà été supprimé.");
@@ -54,34 +57,25 @@ export class AdminPageComponent {
                 },
             });
         }
-        
+
     }
 
-    navigateToEdit(): void {
-        this.router.navigate(['/edit']);
-    }
-
-    modifyGame(): void {
-        if (this.selectedGame) {
+    navigateToEditGame(): void {
+        const selectedGame = this.gameDataForm.getSelectedGame();
+        if (selectedGame) {
             this.router.navigate(['/edit'], {
                 queryParams: {
-                    gameName: this.selectedGame.name,
-                    gameDescription: this.selectedGame.description,
-                    gameMode: this.selectedGame.mode,
-                    gameSize: this.selectedGame.size,
+                    gameName: selectedGame.name,
+                    gameDescription: selectedGame.description,
+                    gameMode: selectedGame.mode,
+                    gameSize: selectedGame.size,
                 },
-            }); 
+            });
         }
     }
 
-    onGameSelected(game: Game): void {
-        if (!game) {
-            this.selectedGame = null;
-            this.isGameSelected = false;
-            return;
-        }
-        this.selectedGame = game;
-        this.isGameSelected = true;
+    onGameSelected(): void {
+        this.isGameSelected = Boolean(this.gameDataForm.getSelectedGame());
     }
 
 }
