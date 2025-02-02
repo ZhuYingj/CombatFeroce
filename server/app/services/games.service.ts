@@ -103,9 +103,8 @@ export class GamesService {
     }
 
     async isValidMap(game: Game) {
-        console.log("validating map");
         const map = game.map;
-        if (!map || !map.tiles) return false;
+        if (!map || !map.tiles) return { valid: false, message: "La carte est invalide" };
 
         let terrainCount = 0;
         let startpoints = 0;
@@ -113,7 +112,7 @@ export class GamesService {
         let itemCount = 0;
 
 
-        for (let y = 0; y < map.height; y++) { 
+        for (let y = 0; y < map.height; y++) {
             for (let x = 0; x < map.width; x++) {
                 let tile = map.tiles[x][y];
 
@@ -169,26 +168,37 @@ export class GamesService {
             return { valid: false, message: "Au moins 50% de la carte doit etre couverte de terrain. ENLEVEZ DES TUILES TOUT DE SUITES", terrainCount };
         }
 
-        if (!hasFlag) return { valid: false, message: "Vous devez placer un drapeau dans un mode CTF" }; // todo: meme en mode classique affiche ce message 
+        if (!hasFlag && game.mode === "ctf") return { valid: false, message: "Vous devez placer un drapeau dans un mode CTF" };
 
-
-        if (map.height == 10) {
-            if (itemCount !== 2 || startpoints !== 2) {
-                return { valid: false, message: "Vous devez placer deux points de departs dans une map 10X10" };
-            }
-        }
-        else if (map.height == 15) {
-            if (itemCount !== 4 || startpoints !== 4) {
-                return { valid: false, message: "Vous devez placer quatre points de departs dans une map 15X15" };
-            }
-        }
-        else {
-            if (itemCount !== 6 || startpoints !== 6) {
-                return { valid: false, message: "Vous devez placer six points de departs dans une map 20X20" };
-            }
-        }
+        // if (map.height == 10) {
+        //     if (itemCount !== 2 || startpoints !== 2) {
+        //         return { valid: false, message: "Vous devez placer deux points de departs dans une map 10X10" };
+        //     }
+        // }
+        // else if (map.height == 15) {
+        //     if (itemCount !== 4 || startpoints !== 4) {
+        //         return { valid: false, message: "Vous devez placer quatre points de departs dans une map 15X15" };
+        //     }
+        // }
+        // else {
+        //     if (itemCount !== 6 || startpoints !== 6) {
+        //         return { valid: false, message: "Vous devez placer six points de departs dans une map 20X20" };
+        //     }
+        // }
 
         return { valid: true, message: "La carte est valide" };
     }
 
+    async updateGame(game: Game) {
+        await this.gamesCollection.findOneAndUpdate(
+            { id: game.id }, 
+            { $set: {
+                name: game.name,
+                description: game.description,
+                lastModified: new Date(),
+                imageUrl: game.imageUrl,
+                nStartPoints: game.nStartPoints,
+                map: game.map,
+            } });
+    }
 }

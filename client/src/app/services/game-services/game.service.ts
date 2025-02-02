@@ -51,7 +51,10 @@ export class GameService {
     // }
 
     validateMap(game: Game): Observable<boolean> {
-        return this.http.post<boolean>(this.API_URL + 'validate-map/', game);
+        return this.http.post<boolean>(this.API_URL, game);
     }
 
+    validateGameAttributes(game: Partial<Game>): Observable<{ valid: boolean; errors?: any }> {
+        return this.http.post<{ valid: boolean; errors?: any }>(this.API_URL + 'validate-game', game);
+    }
 }

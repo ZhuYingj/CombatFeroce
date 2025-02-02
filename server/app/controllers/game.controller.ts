@@ -115,13 +115,15 @@ export class GameController {
       }
     });
 
-    this.router.post('/validate-map', async (req: Request, res: Response) => {
+    this.router.post('/', async (req: Request, res: Response) => {
       try {
         const game: Game = req.body;
         const isValid = await this.gamesService.isValidMap(game);
-        console.log("Game is valid: ", isValid);
         if (!isValid || !isValid.valid) {
           return res.status(400).json({ success: false, message: "La carte de jeu ne respecte pas les regles." });
+        } else if (await this.gamesService.getGamebyId(game.id)) {
+          const updatedGame = await this.gamesService.updateGame(game);
+          return res.status(200).json(updatedGame);
         } else {
           const addedGame = await this.gamesService.addGame(req.body);
           return res.status(201).json(addedGame);
@@ -150,6 +152,22 @@ export class GameController {
     });
 
 
+    this.router.delete('/:id', async (req: Request, res: Response) => {
+      try {
+        console.log("in delete route")
+        const deleted = await this.gamesService.deleteGame(req.params.id);
+        console.log(deleted);
+        if (deleted) {
+          // return res.status(200).json({ success: true, message: 'Game deleted successfully' });
+          return res.status(200).json(deleted);
+        } else {
+          return res.status(404).json({ success: false, message: 'Game not found' });
+        }
+      } catch (error) {
+        console.error('Error deleting game:', error);
+        return res.status(500).json({ success: false, error: error.message });
+      }
+    });
     this.router.delete('/:id', async (req: Request, res: Response) => {
       try {
         console.log("in delete route")

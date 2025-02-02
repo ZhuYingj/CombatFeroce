@@ -1,21 +1,24 @@
 <div>
     <h1>Page d'edition</h1>
     <label for="gameName">Entrez le nom du jeu: </label>
-    <input type="text" [(ngModel)]="gameName" placeholder="Game Name" required><br>
+    <input type="text" [(ngModel)]="currentGame.name" placeholder="Game Name" required><br>
     <label for="gameDescription">Entrez la description du jeu: </label>
-    <input type="text" [(ngModel)]="gameDescription" placeholder="Game Description"><br>
+    <input type="text" [(ngModel)]="currentGame.description" placeholder="Game Description"><br>
 </div>
 <div class = "edit-page">
     <div class = "toolbox-container">
         <app-toolbox (selectedComponentEvent)="mapComponent.onSelectedComponentChange($event)"></app-toolbox>
     </div>
     <div>
-        <app-map #mapComponent></app-map>
+        <app-map [mapSize]="gameSize" #mapComponent></app-map>
     </div>
-    <button class="save-button" (click)="saveGame()">Save Game</button>
     <div class="item-list">
         <app-object-toolbar></app-object-toolbar>
     </div> 
-</div>    
+</div> 
+<div class="button-container">
+    <!-- <button>Rénitialiser la carte </button> -->
+    <!-- <button (click)="saveGame()">Save Game</button> -->
+    <button class="check-map-button" (click)="validateMap()">validateMap</button>
+</div>   
 
-<button class="check-map-button" (click)="validateMap()">validateMap</button>

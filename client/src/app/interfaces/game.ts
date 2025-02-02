@@ -3,7 +3,7 @@ import { Map } from './map';
 export interface Game {
     id: string; // MongoDB ID
     name: string;
-    size: string;
+    size: number;
     mode: string;
     description: string;
     imageUrl: string;

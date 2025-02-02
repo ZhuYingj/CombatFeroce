@@ -25,7 +25,6 @@ export class GameCreateFormComponent {
     });
 
     submitMap() {
-        console.log(`game mode: ${this.gameModeSelected}, game size: ${this.gameSizeSelected}`);
         this.router.navigate(['/edit'], { queryParams: { gamemode: `${this.gameModeSelected}`, gamesize: `${this.gameSizeSelected}` } });
     }
 }

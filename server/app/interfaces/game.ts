@@ -1,5 +1,7 @@
+import { Map } from './map';
+
 export interface Game {
-    id: string; // MongoDB ID
+    id: string;
     name: string;
     size: string;
     mode: string;
@@ -8,4 +10,5 @@ export interface Game {
     lastModified: Date;
     isVisible: boolean;
     nStartPoints: number;
+    map?: Map;
 }

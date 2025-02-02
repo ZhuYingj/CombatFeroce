@@ -18,15 +18,13 @@ import { GameService } from '@app/services/game-services/game.service';
     styleUrl: './admin-page.component.scss',
 })
 export class AdminPageComponent {
-
     @ViewChild(GameListComponent) gameListComponent!: GameListComponent;
-
     isAdmin: boolean = true;
     readonly dialog = inject(MatDialog);
     games: Game[] = [];
     selectedGame: Game | null = null;
     isGameSelected = false;
-
+ 
     constructor(private gameService: GameService, private router: Router) {}
 
     openDialog() {
@@ -65,10 +63,7 @@ export class AdminPageComponent {
         if (this.selectedGame) {
             this.router.navigate(['/edit'], {
                 queryParams: {
-                    gameName: this.selectedGame.name,
-                    gameDescription: this.selectedGame.description,
-                    gameMode: this.selectedGame.mode,
-                    gameSize: this.selectedGame.size,
+                    gameId: this.selectedGame.id,
                 },
             }); 
         }
