@@ -16,10 +16,6 @@ export class GameService {
         return this.http.get<Game[]>(this.API_URL + query);
     }
 
-    // getAllGames(): Observable<Game[]> {
-    //     return this.http.get<Game[]>(this.API_URL);
-    // }
-
     getGameValidity(gameId: string, isAdmin: boolean): Observable<boolean> {
         return this.http.get<boolean>(this.API_URL + 'validity/' + gameId, {
             headers: { 'X-Is-Admin': String(isAdmin) }
@@ -34,10 +30,6 @@ export class GameService {
         return this.http.patch<void>(this.API_URL + gameId, visibility);
     }
 
-    // getGameByName(name: string): Observable<Game> {
-    //     return this.http.get<Game>(this.API_URL + `?name=${name}`);
-    // }
-
     addGame(game: Game): Observable<Game> {
         return this.http.post<Game>(this.API_URL, game);
     }
@@ -45,10 +37,6 @@ export class GameService {
     deleteGame(gameId: string): Observable<void> {
         return this.http.delete<void>(this.API_URL + gameId);
     }
-
-    // deleteGameByName(name: string): Observable<void> {
-    //     return this.http.delete<void>(this.API_URL + `?name=${name}`);
-    // }
 
     validateMap(game: Game): Observable<boolean> {
         return this.http.post<boolean>(this.API_URL, game);

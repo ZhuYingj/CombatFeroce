@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Game } from '@app/interfaces/game';
+import { Map } from '@app/interfaces/map';
 import { GameService } from '@app/services/game-services/game.service';
 import { IdService } from '@app/services/id.service';
-import { Map } from '@app/interfaces/map';
 
 @Injectable({
     providedIn: 'root'
@@ -41,8 +41,9 @@ export class EditGameService {
 
         if (!(this.currentGame.id === '')) {
             this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
-            this.currentGame = game;
-        })};
+                this.currentGame = game;
+            })
+        };
     }
 
     getQueryParam(param: string): string {

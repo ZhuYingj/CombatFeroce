@@ -1,16 +1,9 @@
-import { Game } from '../../../../LOG2990-310/client/src/app/interfaces/game';
-//import { Game } from '@app/interfaces/game';
-
+import { Game } from '@app/interfaces/game';
 import { Service } from 'typedi';
 import { DatabaseService } from './database';
-// import { ObjectId } from 'mongodb';
-
 
 @Service()
 export class GamesService {
-
-
-    //private DATABASE_NAME: string = 'LOG2990';
     private GAME_LIST_NAME = 'GAMES';
 
     constructor(private dbService: DatabaseService) {
@@ -32,11 +25,6 @@ export class GamesService {
         return game;
     }
 
-    // async getGamebyName(gameName: string) {
-    //     const game = await this.gamesCollection.findOne({ name: gameName });
-    //     return game;
-    // }
-
     async addGame(game: Game) {
         try {
             const gameExists = await this.getGamebyId(game.id);
@@ -55,37 +43,15 @@ export class GamesService {
 
     async deleteGame(gameId: string) {
         try {
-            // const game = await this.getGamebyId(gameId);
-            // if (!game) {
-            //   throw new Error("Game not found");
-            // }
-            // const objectId = new ObjectId(gameId);
-            // console.log("calling with: ", objectId)
             const result = await this.gamesCollection.deleteOne({ id: gameId });
             return result;
         }
         catch (error) {
             console.error("Error deleting game", error);
-            // return { success: false, error: error.message };
             return null;
 
         }
     }
-
-    // async deleteGameByName(gameName: string) {
-    //     try {
-    //         const game = await this.getGamebyName(gameName);
-    //         if (!game) {
-    //             throw new Error("Game not found");
-    //         }
-    //         const result = await this.gamesCollection.deleteOne({ name: gameName });
-    //         return result;
-    //     }
-    //     catch (error) {
-    //         console.error("Error deleting game", error);
-    //         return null;
-    //     }
-    // }
 
     async getAllPublicGames() {
         const items = await this.gamesCollection.find({ isVisible: true }).toArray();
@@ -110,7 +76,6 @@ export class GamesService {
         let startpoints = 0;
         let hasFlag = false;
         let itemCount = 0;
-
 
         for (let y = 0; y < map.height; y++) {
             for (let x = 0; x < map.width; x++) {
@@ -158,7 +123,6 @@ export class GamesService {
 
                 }
 
-
                 //checks if the start points are placed
                 if (tile.object?.type === 'startpoint') startpoints++;
             }
@@ -191,14 +155,16 @@ export class GamesService {
 
     async updateGame(game: Game) {
         await this.gamesCollection.findOneAndUpdate(
-            { id: game.id }, 
-            { $set: {
-                name: game.name,
-                description: game.description,
-                lastModified: new Date(),
-                imageUrl: game.imageUrl,
-                nStartPoints: game.nStartPoints,
-                map: game.map,
-            } });
+            { id: game.id },
+            {
+                $set: {
+                    name: game.name,
+                    description: game.description,
+                    lastModified: new Date(),
+                    imageUrl: game.imageUrl,
+                    nStartPoints: game.nStartPoints,
+                    map: game.map,
+                }
+            });
     }
 }
