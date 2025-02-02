@@ -1,28 +1,30 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, inject, Input } from '@angular/core';
 import { Game } from '@app/interfaces/game';
 import { AppMaterialModule } from '@app/modules/material.module';
+import { GameDataFormService } from '@app/services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
+import { MapPreviewComponent } from '@app/components/map-preview/map-preview.component';
 
 @Component({
     selector: 'app-game',
-    imports: [DatePipe, NgClass, AppMaterialModule],
+    imports: [DatePipe, NgClass, AppMaterialModule, MapPreviewComponent],
     templateUrl: './game.component.html',
     styleUrl: './game.component.scss',
 })
 export class GameComponent {
-    @Input() isSelected: boolean = false;
     @Input() game!: Game;
     @Input() isAdmin: boolean;
 
-    @Output() gameSelected = new EventEmitter<Game>();
     error: string;
+    gameDataForm = inject(GameDataFormService);
 
     constructor(private gameService: GameService) {}
 
-    sendSelectGame(): void {
-        this.isSelected = true;
-        this.gameSelected.emit(this.game);
+    updateSelectedGame(): void {
+        this.gameDataForm.setSelectedGame(this.game);
+        this.game.size;
+        console.log(this.game.size);
     }
 
     toggleVisibility() {
