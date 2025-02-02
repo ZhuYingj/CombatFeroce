@@ -1,8 +1,7 @@
 import { GamesService } from '@app/services/games.service';
 import { Request, Response, Router } from 'express';
-// import { StatusCodes } from 'http-status-codes';
 import { Service } from 'typedi';
-import { Game } from '../../../client/src/app/interfaces/game';
+import { Game } from '@app/interfaces/game';
 
 @Service()
 export class GameController {
@@ -14,47 +13,6 @@ export class GameController {
 
   private configureRouter(): void {
     this.router = Router();
-
-    /**
-     * @swagger
-     *
-     * definitions:
-     *   Message:
-     *     type: object
-     *     properties:
-     *       title:
-     *         type: string
-     *       body:
-     *         type: string
-     */
-
-    /**
-     * @swagger
-     * tags:
-     *   - name: Time
-     *     description: Time endpoints
-     */
-
-    /**
-     * @swagger
-     *
-     * /api/date:
-     *   get:
-     *     description: Return current time
-     *     tags:
-     *       - Time
-     *     produces:
-     *       - application/json
-     *     responses:
-     *       200:
-     *         schema:
-     *           $ref: '#/definitions/Message'
-     *         description : l'heure du serveur au moment de l'exécution de la requête
-     *       500:
-     *         schema:
-     *           $ref: '#/definitions/Message'
-     *         description : erreur de traitement
-     */
 
     this.router.get('/', async (req: Request, res: Response) => {
       try {
@@ -158,7 +116,6 @@ export class GameController {
         const deleted = await this.gamesService.deleteGame(req.params.id);
         console.log(deleted);
         if (deleted) {
-          // return res.status(200).json({ success: true, message: 'Game deleted successfully' });
           return res.status(200).json(deleted);
         } else {
           return res.status(404).json({ success: false, message: 'Game not found' });
@@ -174,7 +131,6 @@ export class GameController {
         const deleted = await this.gamesService.deleteGame(req.params.id);
         console.log(deleted);
         if (deleted) {
-          // return res.status(200).json({ success: true, message: 'Game deleted successfully' });
           return res.status(200).json(deleted);
         } else {
           return res.status(404).json({ success: false, message: 'Game not found' });
@@ -185,37 +141,5 @@ export class GameController {
       }
     });
 
-
-    // this.router.get('/name/:name', async (req: Request, res: Response) => {
-    //   try {
-    //     console.log("in get route by name");
-    //     const game = await this.gamesService.getGamebyName(req.params.name);
-    //     if (game) {
-    //       return res.status(200).json(game);
-    //     } else {
-    //       return res.status(404).json({ success: false, message: 'Game not found' });
-    //     }
-    //   } catch (error) {
-    //     console.error('Error fetching game:', error);
-    //     return res.status(500).json({ success: false, error: error.message });
-    //   }
-    // });
-
-    // this.router.delete('/name/:name', async (req: Request, res: Response) => {
-    //   try {
-    //     console.log("in delete route by name")
-    //     console.log(req.params.name);
-    //     const deleted = await this.gamesService.deleteGameByName(req.params.name);
-    //     console.log(deleted);
-    //     if (deleted) {
-    //       return res.status(200).json({ success: true, message: 'Game deleted successfully' });
-    //     } else {
-    //       return res.status(404).json({ success: false, message: 'Game not found' });
-    //     }
-    //   } catch (error) {
-    //     console.error('Error deleting game:', error);
-    //     return res.status(500).json({ success: false, error: error.message });
-    //   }
-    // });
   }
 }

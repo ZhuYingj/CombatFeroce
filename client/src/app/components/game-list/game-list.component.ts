@@ -2,8 +2,8 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
-
 import { firstValueFrom } from 'rxjs';
+
 @Component({
     selector: 'app-game-list',
     imports: [GameComponent],
@@ -18,7 +18,9 @@ export class GameListComponent implements OnInit {
     error: string | null = null;
     selectedGame: Game | null = null;
 
-    constructor(private gameService: GameService) {}
+    constructor(
+        private gameService: GameService,
+    ) {}
 
     ngOnInit() {
         this.loadGameList();

@@ -1,9 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Game } from '@app/interfaces/game';
 import { Map } from '@app/interfaces/map';
 import { GameService } from '@app/services/game-services/game.service';
 import { IdService } from '@app/services/id.service';
+import { Router } from '@angular/router';
 
 @Injectable({
     providedIn: 'root'
@@ -29,6 +30,7 @@ export class EditGameService {
         private route: ActivatedRoute,
         private gameService: GameService,
         private idService: IdService,
+        private router: Router
     ) {}
 
     initializeEditPage() {
@@ -68,11 +70,12 @@ export class EditGameService {
             })))
         };
         this.currentGame.map = mapInstance;
+        // fin deboggage
 
         this.gameService.validateMap(this.currentGame).subscribe((response) => {
             console.log(response);
         });
 
-        window.location.href = './#/admin';
+        this.router.navigate(['/admin']);
     }
 }
