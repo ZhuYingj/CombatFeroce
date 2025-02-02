@@ -1,4 +1,4 @@
-<div cdkDropList class="object-list"  [cdkDropListConnectedTo]="['container']"  [cdkDropListData]="items" (cdkDropListDropped)="onDrop($event)">
+<div class="object-list">
   @for (item of items; track item.id; let idx = $index; let odd = $odd;) {
     <div class="item">
       <img [src]="item.imagePath" [alt]="item.name" class="item-image" />

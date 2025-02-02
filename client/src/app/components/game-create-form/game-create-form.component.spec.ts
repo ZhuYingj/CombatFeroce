@@ -1,22 +1,22 @@
-// import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-// import { GameCreateFormComponent } from './game-create-form.component';
+import { GameCreateFormComponent } from './game-create-form.component';
 
-// describe('GameCreateFormComponent', () => {
-//     let component: GameCreateFormComponent;
-//     let fixture: ComponentFixture<GameCreateFormComponent>;
+describe('GameCreateFormComponent', () => {
+    let component: GameCreateFormComponent;
+    let fixture: ComponentFixture<GameCreateFormComponent>;
 
-//     beforeEach(async () => {
-//         await TestBed.configureTestingModule({
-//             imports: [GameCreateFormComponent],
-//         }).compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [GameCreateFormComponent],
+        }).compileComponents();
 
-//         fixture = TestBed.createComponent(GameCreateFormComponent);
-//         component = fixture.componentInstance;
-//         fixture.detectChanges();
-//     });
+        fixture = TestBed.createComponent(GameCreateFormComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-//     it('should create', () => {
-//         expect(component).toBeTruthy();
-//     });
-// });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
+});

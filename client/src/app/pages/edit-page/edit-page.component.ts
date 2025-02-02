@@ -18,6 +18,8 @@ export class EditPageComponent implements OnInit {
     currentTile: string;
     currentGame: Game;
 
+
+
     constructor(
         // private http: HttpClient,
         private route: ActivatedRoute,
@@ -31,12 +33,6 @@ export class EditPageComponent implements OnInit {
         this.gamesize = Number(this.route.snapshot.queryParamMap.get('gamesize')) || 10;
     }
 
-    // @Input() set gameName(name: string) {
-    //     if (this.currentGame) {
-    //         this.currentGame.name = name;
-    //     }
-    // }
-
     @Input() gameName: string;
     @Input() gameDescription: string;
     @Input() gameMode: string;
@@ -44,14 +40,6 @@ export class EditPageComponent implements OnInit {
     @Input() gameSize1: number;
 
 
-    // ngOnChanges() {
-    //     if (this.currentGame) {
-    //         this.currentGame.name = this.gameName;
-    //         this.currentGame.description = this.gameDescription;
-    //         this.currentGame.mode = this.gameMode;
-    //         this.currentGame.size = this.gameSize;
-    //     }
-    // }
 
     selectTile(tile: string) {
         this.currentTile = tile;

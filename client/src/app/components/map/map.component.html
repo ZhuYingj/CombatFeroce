@@ -7,9 +7,9 @@
             <app-tuile
                 id="{{ case.id }}"
                 [tile]="case"
-                (tileChange)="changeTile($event);"
-                (mouseDown)="onMouseDown($event);"
-                (mouseUp)="isMouseDown = false;"
+                (tileChange)="this.mapEditService.changeTile($event);"
+                (mouseDown)="this.mapEditService.onMouseDown($event);"
+                (mouseUp)="this.mapEditService.isMouseDown = false;"
             ></app-tuile>
         </mat-grid-tile>
         }

@@ -20,7 +20,7 @@
 </div>
 <div class = "edit-page">
     <div class = "toolbox-container">
-        <app-toolbox (selectedComponentEvent)="mapComponent.onSelectedComponentChange($event)"></app-toolbox>
+        <app-toolbox (selectedComponentEvent)="mapComponent.mapEditService.onSelectedComponentChange($event)"></app-toolbox>
     </div>
     <div>
         <app-map #mapComponent [mapSize]="this.gamesize"></app-map>
