@@ -10,6 +10,8 @@ export class MapEditService {
 
 
   map: Tile[] = [];
+  originalMap: Tile[] = [];
+
   isMouseDown: boolean;
   private mapSize: number;
 
@@ -23,6 +25,7 @@ export class MapEditService {
       return;
     }
     this.mapSize = size;
+    this.map = [];
     for (let row = 0; row < this.mapSize; row++) {
       for (let col = 0; col < this.mapSize; col++) {
         const tile: Tile = {
@@ -35,10 +38,16 @@ export class MapEditService {
         this.map.push(tile);
       }
     }
+    this.originalMap = JSON.parse(JSON.stringify(this.map));
+  }
+
+  resetMap() {
+    this.map = JSON.parse(JSON.stringify(this.originalMap));
   }
 
   loadMap(map: Tile[]) {
     this.map = map;
+    this.originalMap = JSON.parse(JSON.stringify(map));
   }
 
   onMouseDown($event: number) {

@@ -20,14 +20,18 @@ export class MapComponent {
     @Input()
     mapSize: number;
 
-    map: Tile[];
 
+    map: Tile[];
+    
 
     mapEditService: MapEditService = inject(MapEditService);
 
 
     ngOnInit(){
         this.mapEditService.generateDefaultMap(this.mapSize);
+        this.map = this.mapEditService.map;
+    }
+    syncMap(){
         this.map = this.mapEditService.map;
     }
 }

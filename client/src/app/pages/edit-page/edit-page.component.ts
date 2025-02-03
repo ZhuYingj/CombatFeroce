@@ -1,12 +1,14 @@
 // import { HttpClient } from '@angular/common/http';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MapComponent } from '@app/components/map/map.component';
 import { ToolboxComponent } from '@app/components/toolbox/toolbox.component';
-import { Game } from '@app/interfaces/game';
+import { Game, Size } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
 import { ObjectToolbarComponent } from '../../components/object-toolbar/object-toolbar.component';
 import { ActivatedRoute } from '@angular/router';
+import { MapEditService } from '@app/services/map-edit.service';
+
 
 @Component({
     selector: 'app-edit-page',
@@ -19,6 +21,7 @@ export class EditPageComponent implements OnInit {
     currentGame: Game;
 
 
+    mapEditService: MapEditService = inject(MapEditService);
 
     constructor(
         // private http: HttpClient,
@@ -26,20 +29,15 @@ export class EditPageComponent implements OnInit {
         private gameService: GameService,
     ) {}
 
-    gamemode:string;
-    gamesize:number;
+    private gameMode: string;
+    protected gameSize: Size;
     ngOnInit() {
-        this.gamemode = this.route.snapshot.queryParamMap.get('gamemode') || '';
-        this.gamesize = Number(this.route.snapshot.queryParamMap.get('gamesize')) || 10;
+        this.gameMode = this.route.snapshot.queryParamMap.get('gamemode') || '';
+        this.gameSize = Number(this.route.snapshot.queryParamMap.get('gamesize')) || 10;
     }
 
     @Input() gameName: string;
     @Input() gameDescription: string;
-    @Input() gameMode: string;
-    @Input() gameSize: string;
-    @Input() gameSize1: number;
-
-
 
     selectTile(tile: string) {
         this.currentTile = tile;
@@ -60,14 +58,15 @@ export class EditPageComponent implements OnInit {
             id: '7', // a changer
             nStartPoints: 6,
         };
-        //TODO : faire les verifications cot'e serveur 
+        //TODO : faire les verifications cot'e serveur
+        console
         if (game.description === undefined || game.description === '') {
             alert('La description du jeu ne peut pas être vide.');
-        } else if (game.size === 'Small' && game.nStartPoints !== 2) {
+        } else if (game.size === Size.SMALL && game.nStartPoints !== 2) {
             alert('Le nombre de points de départ pour un jeu de taille Small doit être de 2.');
-        } else if (game.size === 'Medium' && game.nStartPoints !== 4) {
+        } else if (game.size === Size.MEDIUM && game.nStartPoints !== 4) {
             alert('Le nombre de points de départ pour un jeu de taille Medium doit être de 4.');
-        } else if (game.size === 'Large' && game.nStartPoints !== 6) {
+        } else if (game.size === Size.LARGE && game.nStartPoints !== 6) {
             alert('Le nombre de points de départ pour un jeu de taille Large doit être de 6.');
         } else {
             this.gameService.addGame(game).subscribe((response) => {
@@ -77,6 +76,10 @@ export class EditPageComponent implements OnInit {
             alert('Le jeu a été sauvegardé.');
             window.location.href = './#/admin';
         }
+    }
+
+    resetGame() {
+        this.mapEditService.resetMap();
     }
 
     // pour deboggage
