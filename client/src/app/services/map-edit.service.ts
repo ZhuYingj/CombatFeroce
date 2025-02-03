@@ -10,7 +10,7 @@ export class MapEditService {
 
 
   map: Tile[] = [];
-  originalMap: Tile[] = [];
+  private originalMap: Tile[] = [];
 
   isMouseDown: boolean;
   private mapSize: number;
