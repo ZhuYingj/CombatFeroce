@@ -1,4 +1,5 @@
 import { CdkDrag, CdkDropList, CdkDropListGroup, DragDropModule } from '@angular/cdk/drag-drop';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { Component, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
@@ -8,7 +9,7 @@ import { Point } from '@app/interfaces/Point';
 @Component({
     selector: 'app-object-toolbar',
     standalone: true,
-    imports: [MatToolbarModule, DragDropModule, CdkDropListGroup, CdkDropList, CdkDrag],
+    imports: [MatToolbarModule, DragDropModule, CdkDropListGroup, CdkDropList, CdkDrag, ScrollingModule],
     templateUrl: './object-toolbar.component.html',
     styleUrls: ['./object-toolbar.component.scss'],
 })
@@ -125,7 +126,7 @@ export class ObjectToolbarComponent implements OnInit {
             { id: 7, name: 'Energy Core', type: GameItemTypes.RANDOM, description: 'Boosts stamina temporarily.', imagePath: 'assets/images/energycore.png' },
             {
                 id: 8,
-                name: 'Camouflage Cloak',
+                name: 'Cloak',
                 type: GameItemTypes.RANDOM,
                 description: 'Grants temporary invisibility.',
                 imagePath: 'assets/images/camouflagecloak.png',

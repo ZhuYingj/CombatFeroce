@@ -38,12 +38,14 @@ app-map {
     background-color: #f9f9f9;
     width: auto;
     height: 75%;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Optional: Add shadow */
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
     position: absolute;
     right: 3%;
     top: 6%;
     left: 70%;
     contain: content;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 // app-object-toolbar{
