@@ -1,11 +1,12 @@
 .object-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); /* Two equal columns */
+  grid-template-columns: repeat(auto-fit, minmax(40%, 1fr)); /* Responsive columns */
   gap: 16px; /* Space between items */
   justify-items: center; /* Center items horizontally */
   list-style: none;
   padding: 0;
-  width: 100%;
+  width: 100%; /* Make it fit the container */
+  max-width: 100%; /* Prevent overflow */
   height: 100%;
 }
 

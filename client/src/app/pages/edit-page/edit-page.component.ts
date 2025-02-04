@@ -13,7 +13,7 @@ import { ObjectToolbarComponent } from '../../components/object-toolbar/object-t
 })
 export class EditPageComponent implements OnInit {
     editGameService = inject(EditGameService);
-
+    
     ngOnInit() {
         this.editGameService.initializeEditPage();
     }

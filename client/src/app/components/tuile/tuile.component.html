@@ -1,3 +1,12 @@
-<div class="tile" (click)="applyElement()" (contextmenu)="eraseTile($event)">
-    <img src={{imagePath}} draggable="false" [alt]="type" class="item-image" >
+<div
+    class="tile"
+    (contextmenu)="$event.preventDefault();"
+    (mousedown)="onMouseDown($event)"
+    (mouseup)="this.mouseUp.emit();"
+    (mouseover)="this.tileChange.emit(this.tile.id);"
+>
+    <img src="{{ tile.image }}" draggable="false" />
+    @if(tile.hasObject && tile.object) {
+        <img src="{{ tile.object.imagePath }}" />
+    }
 </div>

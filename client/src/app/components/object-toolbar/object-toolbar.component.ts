@@ -1,4 +1,5 @@
-import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup, DragDropModule } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDropList, CdkDropListGroup, DragDropModule } from '@angular/cdk/drag-drop';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { Component, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
@@ -8,14 +9,12 @@ import { Point } from '@app/interfaces/Point';
 @Component({
     selector: 'app-object-toolbar',
     standalone: true,
-    imports: [MatToolbarModule, DragDropModule, CdkDropListGroup, CdkDropList, CdkDrag],
+    imports: [MatToolbarModule, DragDropModule, CdkDropListGroup, CdkDropList, CdkDrag, ScrollingModule],
     templateUrl: './object-toolbar.component.html',
     styleUrls: ['./object-toolbar.component.scss'],
 })
 export class ObjectToolbarComponent implements OnInit {
-    onDrop($event: CdkDragDrop<GameItem[], unknown, unknown>) {
-        throw new Error('Method not implemented.');
-    }
+
     items: GameItem[] = [
         {
             id: 1,
@@ -109,12 +108,12 @@ export class ObjectToolbarComponent implements OnInit {
     isCaptureTheFlagMode(): boolean {
         return this.gameMode == 'ctf';
     }
-
+    
     addStartPoint() {
         const startPoint: GameItem = {
-            id: 13,
+            id: this.items.length + 1,
             name: 'Start Point',
-            type: GameItemTypes.RANDOM,
+            type: GameItemTypes.STARTPOINT,
             description: 'Possible start point',
             imagePath: 'assets/images/startpoint.png',
         };
@@ -127,7 +126,7 @@ export class ObjectToolbarComponent implements OnInit {
             { id: 7, name: 'Energy Core', type: GameItemTypes.RANDOM, description: 'Boosts stamina temporarily.', imagePath: 'assets/images/energycore.png' },
             {
                 id: 8,
-                name: 'Camouflage Cloak',
+                name: 'Cloak',
                 type: GameItemTypes.RANDOM,
                 description: 'Grants temporary invisibility.',
                 imagePath: 'assets/images/camouflagecloak.png',
@@ -157,12 +156,17 @@ export class ObjectToolbarComponent implements OnInit {
     }
 
     calculateNumberOfItems(size: number): number {
-        if (size == 10) {
+        if (size === 10) {
             return 2;
-        } else if (size == 15) {
+        } else if (size === 15) {
             return 4;
         } else {
             return 6;
         }
     }
 }
+
+// put in another file pls
+export const Items: GameItem[] = [
+
+]
