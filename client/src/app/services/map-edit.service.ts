@@ -1,32 +1,47 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnInit, inject } from '@angular/core';
 import { Tile, TileTypes } from '@app/interfaces/tile';
 import { LARGE_MAP_SIZE, MEDIUM_MAP_SIZE, SMALL_MAP_SIZE } from './constants';
-
+// import { Size } from '@app/interfaces/game';  
+import { GameService } from './game-services/game.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class MapEditService {
-
+export class MapEditService implements OnInit {
+  gameService: GameService = inject(GameService); 
 
   map: Tile[] = [];
   private originalMap: Tile[] = [];
 
   isMouseDown: boolean;
   private mapSize: number;
-
+  
   private currentMouseButtonDown: number;
   private currentSelectedType: TileTypes;
   constructor() {}
 
-  generateMap(map : Tile[]) {
-    this.map = map;
+  // initializeMap(size: Size) { 
+  //   // this.gemeService.getGameById()
+  // }
+  ngOnInit() {
+    this.loadMap(this.map);
+  }
+
+
+  generateMap(id : string) {
+    // if (this.gameService.getGameById(id)) {
+    //   this.gameService.getGameById(id).subscribe((game) => {
+    //     this.map = game.map ?? [];
+    //     this.originalMap = JSON.parse(JSON.stringify(game.map));
+    //   });
+    // }
   }
 
   generateDefaultMap(size: number) {
     if (!([SMALL_MAP_SIZE, MEDIUM_MAP_SIZE, LARGE_MAP_SIZE].includes(size))) {
       return;
     }
+
     this.mapSize = size;
     this.map = [];
     for (let row = 0; row < this.mapSize; row++) {
@@ -50,6 +65,7 @@ export class MapEditService {
 
   loadMap(map: Tile[]) {
     this.map = map;
+    console.log('map de mapEditService:');
     this.originalMap = JSON.parse(JSON.stringify(map));
   }
 
@@ -59,9 +75,11 @@ export class MapEditService {
       this.isMouseDown = true;
     }
   }
+
   onSelectedComponentChange(selectedComponent: TileTypes) {
     this.currentSelectedType = selectedComponent;
   }
+
   changeTile($event: string) {
     console.log(this.currentMouseButtonDown);
     console.log(this.isMouseDown);

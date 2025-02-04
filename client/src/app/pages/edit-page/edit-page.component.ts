@@ -15,7 +15,14 @@ export class EditPageComponent implements OnInit {
     editGameService = inject(EditGameService);
     
     ngOnInit() {
+        
         this.editGameService.initializeEditPage();
+        console.log('hillo');}
+
+    
+
+    update() {
+        console.log(this.editGameService.currentGame);
     }
 
 }

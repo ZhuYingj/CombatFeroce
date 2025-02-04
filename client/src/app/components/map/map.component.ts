@@ -6,7 +6,6 @@ import { Tile } from '@app/interfaces/tile';
 import { MapEditService } from '@app/services/map-edit.service';
 import { TuileComponent } from '../tuile/tuile.component';
 
-
 @Component({
     selector: 'app-map',
     imports: [MatGridListModule, TuileComponent, DragDropModule, FormsModule],
@@ -17,11 +16,11 @@ export class MapComponent {
     @Input() mapSize: number;
     map: Tile[];
     mapEditService: MapEditService = inject(MapEditService);
-    
+
     ngOnInit() {
         this.mapEditService.generateDefaultMap(this.mapSize);
         this.map = this.mapEditService.map;
-
+        console.log("map de mapComponent:", this.map);
     }
 
     syncMap() {

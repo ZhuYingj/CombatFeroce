@@ -45,4 +45,5 @@ export class GameService {
     validateGameAttributes(game: Partial<Game>): Observable<{ valid: boolean; errors?: any }> {
         return this.http.post<{ valid: boolean; errors?: any }>(this.API_URL + 'validate-game/', game);
     }
+
 }

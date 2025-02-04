@@ -1,16 +1,18 @@
-import { Injectable, } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { Game, Size} from '@app/interfaces/game';
-import { Tile, TileTypes } from '@app/interfaces/tile';
+import { Injectable, inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Game, Size } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
 import { IdService } from '@app/services/id.service';
-import { Router } from '@angular/router';
+import { MapEditService } from './map-edit.service';
 
 
 @Injectable({
     providedIn: 'root'
 })
 export class EditGameService {
+
+    mapEditService = inject(MapEditService);
+
     currentGame: Game = {
         name: '',
         size: Size.SMALL,
@@ -21,8 +23,9 @@ export class EditGameService {
         imageUrl: '',
         id: '',
         nStartPoints: 0,
-        map: undefined,
+        map: [],
     };
+
     gameMode: string;
     gameSize: number;
     gameId: string;
@@ -40,7 +43,10 @@ export class EditGameService {
         if (!(this.currentGame.id === '')) {
             this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame = game;
-                console.log(this.currentGame);
+                if (this.currentGame.map) {
+                    console.log('j ai la bonne map dans edit-game.service:', this.currentGame.map);
+                    this.mapEditService.loadMap(this.currentGame.map);
+                }
             })
         };
     }
@@ -49,7 +55,7 @@ export class EditGameService {
         this.currentGame.id = this.getQueryParam('gameId') ? this.getQueryParam('gameId') : '';
         this.currentGame.size = parseInt(this.getQueryParam('gamesize')) ? parseInt(this.getQueryParam('gamesize')) : 0;
         this.currentGame.mode = this.getQueryParam('gamemode') ? this.getQueryParam('gamemode') : '';
-      }
+    }
 
     resetCurrentGame() {
         this.currentGame.name = '';
@@ -80,28 +86,26 @@ export class EditGameService {
             this.currentGame.id = this.idService.generateId();
         }
 
-        // pour deboggage cree un map de tiles
-        let map: Tile [] = [];
-        for (let i = 0; i < this.currentGame.size; i++) {
-            for (let j = 0; j < this.currentGame.size; j++) {
-                let tile: Tile = {
-                    id:  `${i};${j}`,
-                    type: TileTypes.ICE,
-                    position: {x: i, y: j},
-                    hasObject: false,
-                    image: '/assets/ice.png'
-                };
-                map.push(tile);
-            }
-        }
-        console.log(this.currentGame.description);
-        this.currentGame.map = map;
+        // // pour deboggage cree un map de tiles
+        // let map: Tile [] = [];
+        // for (let i = 0; i < this.currentGame.size; i++) {
+        //     for (let j = 0; j < this.currentGame.size; j++) {
+        //         let tile: Tile = {
+        //             id:  `${i};${j}`,
+        //             type: TileTypes.ICE,
+        //             position: {x: i, y: j},
+        //             hasObject: false,
+        //             image: '/assets/ice.png'
+        //         };
+        //         map.push(tile);
+        //     }
+        // }
         // fin deboggage
-
+        this.currentGame.map = this.mapEditService.map;
         this.gameService.addGame(this.currentGame).subscribe((response) => {
             console.log(response);
         });
-        
+
         this.router.navigate(['/admin']).then(() => {
             // window.location.reload();
         });
