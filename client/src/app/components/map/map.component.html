@@ -4,14 +4,15 @@
     <mat-grid-list cols="{{ mapSize }}" rowHeight="1:1">
         @for (case of map; track case.id){
         <mat-grid-tile 
-        (dragover)="onDragOver($event)" 
-        (drop)="onDrop($event, case)">
+        (dragover)="this.dragDropService.onDragOver($event)" 
+        (drop)="this.dragDropService.onDrop($event, case)">
             <app-tuile
                 id="{{ case.id }}"
                 [tile]="case"
                 (tileChange)="this.mapEditService.changeTile($event);"
                 (mouseDown)="this.mapEditService.onMouseDown($event);"
-                (mouseUp)="this.mapEditService.isMouseDown = false;"
+                (mouseUp)="this.mapEditService.isMouseDown = false; this.mapEditService.isPainting = false;"
+                (mouseLeave)="this.mapEditService.changeIsPainting();"
             ></app-tuile>
         </mat-grid-tile>
         }

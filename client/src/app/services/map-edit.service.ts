@@ -1,8 +1,6 @@
-import { inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Tile, TileTypes } from '@app/interfaces/tile';
 import { LARGE_MAP_SIZE, MEDIUM_MAP_SIZE, SMALL_MAP_SIZE } from './constants';
-import { GameItem } from '@app/interfaces/GameObject';
-
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +12,7 @@ export class MapEditService {
   private originalMap: Tile[] = [];
 
   isMouseDown: boolean = false;
+  isPainting: boolean = false;
   private mapSize: number;
 
   private currentMouseButtonDown: number;
@@ -21,18 +20,9 @@ export class MapEditService {
 
   constructor() {}
 
-  changeTileObject(id:string, item:GameItem){
-    const tileToChange = this.map.find(tile=>tile.id === id);
-    if (tileToChange){
-      tileToChange.hasObject = true;
-      tileToChange.object = item;
-    }
-  }
-  removeTileObject(id:string){
-    const tileToChange = this.map.find(tile=>tile.id === id);
-    if (tileToChange){
-      tileToChange.hasObject = false;
-      tileToChange.object = undefined;
+  changeIsPainting(){
+    if (this.isMouseDown){
+      this.isPainting = true;
     }
   }
 
@@ -76,7 +66,7 @@ export class MapEditService {
     this.currentSelectedType = selectedComponent;
   }
   changeTile($event: string) {
-    if (this.isMouseDown) {
+    if (this.isMouseDown && this.isPainting) {
       const tileToChange = this.map.find((tile) => tile.id === $event);
       if (tileToChange) {
         if (this.currentMouseButtonDown === 0) {

@@ -15,13 +15,9 @@ import { DragDropService } from '@app/services/drag-drop.service';
 })
 export class ObjectToolbarComponent implements OnInit {
     draggedItem: GameItem;
+    maxItemCount: number = 14;
 
-    onDragStart(event: DragEvent,item: GameItem) {
-    
-            this.draggedItem = item;
-            event.dataTransfer?.setData('gameItem', JSON.stringify(item)); 
-            event.dataTransfer!.effectAllowed = 'move';
-    }
+    dragDropService = inject(DragDropService);
 
     items: GameItem[] = [
         {

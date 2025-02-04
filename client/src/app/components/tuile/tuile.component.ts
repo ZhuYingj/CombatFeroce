@@ -23,10 +23,14 @@ export class TuileComponent {
     mouseDown = new EventEmitter<number>();
 
     @Output()
-    mouseUp = new EventEmitter<void>(); 
+    mouseUp = new EventEmitter<void>();
+
+    @Output()
+    mouseLeave = new EventEmitter<void>();
 
     onMouseDown($event:MouseEvent){
         this.mouseDown.emit($event.button); 
         this.tileChange.emit(this.tile.id);
     }
+    
 }
