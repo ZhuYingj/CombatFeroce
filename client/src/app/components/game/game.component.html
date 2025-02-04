@@ -1,5 +1,5 @@
-<div class="game" [ngClass]="{'selected' : this.gameDataForm.getSelectedGame() === this.game}">
-  <button mat-icon-button class="visibility-button" [hidden]="!this.gameDataForm.getAdmin()" (click)="toggleVisibility()">
+<div class="game" [ngClass]="{'selected' : this.gameDataForm.selectedGame === this.game}">
+  <button mat-icon-button class="visibility-button" [hidden]="!this.gameDataForm.isAdmin" (click)="toggleVisibility()">
     <mat-icon>{{ game.isVisible ? 'visibility' : 'visibility_off' }}</mat-icon>
   </button>
   <div class="game-content" (click)="updateSelectedGame()">

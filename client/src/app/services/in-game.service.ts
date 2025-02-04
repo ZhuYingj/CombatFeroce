@@ -6,29 +6,9 @@ import { Game } from '@app/interfaces/game';
     providedIn: 'root',
 })
 export class InGameService {
-    private selectedGame: Game | null = null;
-    private players: FormPlayer[] = [];
-    private codeAcess: string | null = null;
-
-    setSelectedGame(game: Game | null): void {
-        this.selectedGame = game;
-    }
-
-    getSelectedGame(): Game | null {
-        return this.selectedGame;
-    }
-
-    clearSelectedGame(): void {
-        this.selectedGame = null;
-    }
-
-    setCodeAccess(codeAccess: string) {
-        this.codeAcess = codeAccess;
-    }
-
-    getCodeAccess(): string | null {
-        return this.codeAcess;
-    }
+    public selectedGame: Game | null = null;
+    public players: FormPlayer[] = [];
+    public codeAcess: string | null = null;
 
     addPlayerToGame(player: FormPlayer | null) {
         if (player) {
@@ -36,7 +16,4 @@ export class InGameService {
         }
     }
 
-    getPlayers(): FormPlayer[] | null {
-        return this.players;
-    }
 }

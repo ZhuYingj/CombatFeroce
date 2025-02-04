@@ -26,7 +26,7 @@ export class GameListComponent implements OnInit {
     }
 
     loadGameList() {
-        this.gameService.getGames(this.gameDataForm.getAdmin()).subscribe({
+        this.gameService.getGames(this.gameDataForm.isAdmin).subscribe({
             next: (game) => {
                 this.games = game;
             },

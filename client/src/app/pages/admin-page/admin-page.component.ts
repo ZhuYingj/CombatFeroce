@@ -26,7 +26,7 @@ export class AdminPageComponent implements OnInit {
     constructor(private router: Router) {}
 
     ngOnInit(): void {
-        this.gameDataForm.setAdmin();
+        this.gameDataForm.isAdmin = true;
     }
 
     openDialog(): void {
@@ -39,7 +39,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     navigateToEditGame(): void {
-        const selectedGame = this.gameDataForm.getSelectedGame();
+        const selectedGame = this.gameDataForm.selectedGame;
         if (selectedGame) {
             this.router.navigate(['/edit'], {
                 queryParams: {

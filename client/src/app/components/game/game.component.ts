@@ -19,8 +19,8 @@ export class GameComponent {
 
     constructor(private gameService: GameService) {}
 
-    async updateSelectedGame() {
-        await this.gameDataForm.setSelectedGame(this.game);
+    updateSelectedGame() {
+        this.gameDataForm.selectedGame = this.game;
     }
 
     toggleVisibility() {

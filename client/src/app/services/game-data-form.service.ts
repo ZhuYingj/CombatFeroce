@@ -10,9 +10,9 @@ import { GameService } from './game-services/game.service';
 })
 export class GameDataFormService {
     reloadEvent = new EventEmitter<void>();
-    private selectedGame: Game | null = null;
-    private formInfo: FormPlayer | null = null;
-    private isAdmin: boolean = false;
+    public selectedGame: Game | null = null;
+    public formInfo: FormPlayer | null = null;
+    public isAdmin: boolean = false;
 
     constructor(
         private router: Router,
@@ -25,36 +25,12 @@ export class GameDataFormService {
         });
     }
 
-    getAdmin() {
-        return this.isAdmin;
-    }
-
-    setAdmin() {
-        this.isAdmin = true;
-    }
-
-    setSelectedGame(game: Game): void {
-        this.selectedGame = game;
-    }
-
     clearSelectedGame(): void {
         this.selectedGame = null;
     }
 
     isGameAndFormValid(): boolean {
         return this.selectedGame !== null && this.formInfo !== null;
-    }
-
-    getSelectedGame(): Game | null {
-        return this.selectedGame;
-    }
-
-    setFormInfo(form: FormPlayer) {
-        this.formInfo = form;
-    }
-
-    getFormInfo(): FormPlayer | null {
-        return this.formInfo;
     }
 
     clearStoredData() {

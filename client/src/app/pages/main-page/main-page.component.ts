@@ -42,7 +42,7 @@ export class MainPageComponent {
     }
 
     navigateToGameOrLobby() {
-        if (this.inGameService.getSelectedGame() && this.inGameService.getPlayers()) {
+        if (this.inGameService.selectedGame && this.inGameService.players) {
             this.router.navigate(['/lobby']);
         } else {
             this.router.navigate(['/game']);

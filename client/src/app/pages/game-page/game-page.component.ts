@@ -31,19 +31,19 @@ export class GamePageComponent {
     constructor(private router: Router) {}
 
     onFormCompleted(form: FormPlayer) {
-        this.gameDataForm.setFormInfo(form);
+        this.gameDataForm.formInfo = form;
     }
 
     async goToNextTab() {
         await this.checkGameAvailability();
-        if (this.gameDataForm.getSelectedGame()) {
+        if (this.gameDataForm.selectedGame) {
             this.currentTabIndex += 1;
         }
     }
 
     async goToPreviousTab() {
         await this.checkGameAvailability();
-        if (this.gameDataForm.getSelectedGame()) {
+        if (this.gameDataForm.selectedGame) {
             this.currentTabIndex -= 1;
         }
     }
@@ -59,8 +59,8 @@ export class GamePageComponent {
     async navigateToLobby() {
         await this.checkGameAvailability();
         if (this.gameDataForm.isGameAndFormValid()) {
-            this.inGameService.addPlayerToGame(this.gameDataForm.getFormInfo());
-            this.inGameService.setSelectedGame(this.gameDataForm.getSelectedGame());
+            this.inGameService.addPlayerToGame(this.gameDataForm.formInfo);
+            this.inGameService.selectedGame = this.gameDataForm.selectedGame;
             this.router.navigate(['/lobby']);
         }
     }
