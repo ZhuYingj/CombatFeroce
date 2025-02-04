@@ -1,20 +1,21 @@
-import { CdkDrag, CdkDropList, CdkDropListGroup, DragDropModule } from '@angular/cdk/drag-drop';
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { GameItem, GameItemTypes } from '@app/interfaces/GameObject';
 import { Point } from '@app/interfaces/Point';
+import { DragDropService } from '@app/services/drag-drop.service';
 
 @Component({
     selector: 'app-object-toolbar',
     standalone: true,
-    imports: [MatToolbarModule, DragDropModule, CdkDropListGroup, CdkDropList, CdkDrag, ScrollingModule],
+    imports: [MatToolbarModule, ScrollingModule],
     templateUrl: './object-toolbar.component.html',
     styleUrls: ['./object-toolbar.component.scss'],
 })
 export class ObjectToolbarComponent implements OnInit {
-
+    private maxItemCount = 14;
+    dragDropService = inject(DragDropService);
     items: GameItem[] = [
         {
             id: 1,
@@ -106,12 +107,12 @@ export class ObjectToolbarComponent implements OnInit {
     }
 
     isCaptureTheFlagMode(): boolean {
-        return this.gameMode == 'ctf';
+        return this.gameMode === 'ctf';
     }
     
     addStartPoint() {
         const startPoint: GameItem = {
-            id: this.items.length + 1,
+            id: this.maxItemCount++,
             name: 'Start Point',
             type: GameItemTypes.STARTPOINT,
             description: 'Possible start point',
@@ -164,6 +165,7 @@ export class ObjectToolbarComponent implements OnInit {
             return 6;
         }
     }
+    
 }
 
 // put in another file pls

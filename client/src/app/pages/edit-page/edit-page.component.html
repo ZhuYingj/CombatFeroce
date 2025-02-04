@@ -16,7 +16,7 @@
 </div>
 <div class = "edit-page">
     <div class = "toolbox-container">
-        <app-toolbox (selectedComponentEvent)="mapComponent.mapEditService.onSelectedComponentChange($event)"></app-toolbox>
+        <app-toolbox (selectedComponentEvent)="this.mapEditService.onSelectedComponentChange($event)"></app-toolbox>
     </div>
     <div>
         <app-map #mapComponent [mapSize]="this.gameSize"></app-map>
@@ -29,7 +29,7 @@
     </div>
 
     <div class="button-container">
-        <button (click)="resetGame();mapComponent.syncMap()">Rénitialiser la carte </button>
+        <button (click)="resetGame(); mapComponent.syncMap()">Rénitialiser la carte </button>
         <button (click)="saveGame()">Save Game</button>
     </div>   
 </div> 

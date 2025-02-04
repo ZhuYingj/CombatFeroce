@@ -4,9 +4,11 @@
     (mousedown)="onMouseDown($event)"
     (mouseup)="this.mouseUp.emit();"
     (mouseover)="this.tileChange.emit(this.tile.id);"
+
 >
     <img src="{{ tile.image }}" draggable="false" />
     @if(tile.hasObject && tile.object) {
         <img src="{{ tile.object.imagePath }}" />
     }
+    
 </div>
