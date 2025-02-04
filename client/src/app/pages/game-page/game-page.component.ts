@@ -10,6 +10,8 @@ import { FormPlayer } from '@app/interfaces/form-player';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 
+const DEFAULT_TAB_INDEX = 0;
+
 @Component({
     selector: 'app-game-page',
     templateUrl: './game-page.component.html',
@@ -18,29 +20,20 @@ import { GameDataFormService } from '@app/services/game-data-form.service';
 })
 export class GamePageComponent {
     @ViewChild(GameListComponent) gameListComponent: GameListComponent;
-    @Output() adminStatus = new EventEmitter<boolean>();
 
+    @Output() gameSelectedEvent = new EventEmitter<void>();
+
+    currentTabIndex = DEFAULT_TAB_INDEX;
     isFormValid = false;
-    currentTabIndex = 0;
-    //readonly isAdmin = false;
+
     readonly dialog = inject(MatDialog);
-    readonly gameDataForm = inject(GameDataFormService); //rajouter le readonly
-    private isGameSelected = false;
+    readonly gameDataForm = inject(GameDataFormService);
 
     constructor(private router: Router) {
     }
 
-    // ngOnInit(): void {
-    //     //this.adminStatus.emit(this.isAdmin);
-
-    // }
-
     formValidityCheck(validity: boolean) {
         this.isFormValid = validity;
-    }
-
-    onGameSelected(): void {
-        this.isGameSelected = Boolean(this.gameDataForm.getSelectedGame());
     }
 
     onFormCompleted(form: FormPlayer) {
@@ -62,12 +55,14 @@ export class GamePageComponent {
     }
 
     async checkGameAvailability() {
-        const hadSelectedGame = this.isGameSelected;
-        const game = this.gameDataForm.getSelectedGame();
-        if (game)
-            await this.gameListComponent.selectGame(game);
-        if (!this.isGameSelected && hadSelectedGame) {
-            this.currentTabIndex = 0;
+        //const hadSelectedGame = this.isGameSelected;
+        // const game = this.gameDataForm.getSelectedGame();
+        // if (game)
+        //     await this.gameListComponent.selectGame(game);
+        const isGameValid = await this.gameDataForm.isGameAvailable();
+        if (!isGameValid) {//this.isGameSelected && hadSelectedGame
+            this.currentTabIndex = DEFAULT_TAB_INDEX;
+            this.gameListComponent.loadGameList();
             this.dialog.open(PopupDialogComponent);
         }
     }

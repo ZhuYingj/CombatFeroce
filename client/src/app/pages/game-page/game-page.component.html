@@ -3,7 +3,7 @@
 </div>
 <mat-tab-group [(selectedIndex)]="currentTabIndex">
     <mat-tab label="{{ gameDataForm.getSelectedGame() ? 'Jeu sélectionné: ' + gameDataForm.getSelectedGame()?.name : 'Sélection du jeu' }}" (click)="checkGameAvailability()">
-        <app-game-list (gameSelected)="onGameSelected()"></app-game-list>
+        <app-game-list></app-game-list>
         <div class="button-container">
             <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!gameDataForm.getSelectedGame()">
                 Suivant

@@ -10,7 +10,6 @@ import { GameListComponent } from '@app/components/game-list/game-list.component
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { Game } from '@app/interfaces/game';
 import { GameDataFormService } from '@app/services/game-data-form.service';
-import { GameService } from '@app/services/game-services/game.service';
 
 @Component({
     selector: 'app-admin-page',
@@ -22,12 +21,12 @@ export class AdminPageComponent implements OnInit {
     @ViewChild(GameListComponent) gameListComponent!: GameListComponent;
 
     games: Game[] = [];
-    isGameSelected = false;
+    //isGameSelected = false;
 
     readonly dialog = inject(MatDialog);
     readonly gameDataForm = inject(GameDataFormService);
 
-    constructor(private gameService: GameService, private router: Router) {}
+    constructor(private router: Router) {}
 
     ngOnInit(): void {
         this.gameDataForm.setAdmin();
@@ -39,27 +38,28 @@ export class AdminPageComponent implements OnInit {
         });
     }
 
-    deleteGame(): void {
-        const selectedGame = this.gameDataForm.getSelectedGame();
-        if (selectedGame) {
-            this.gameService.deleteGame(selectedGame.id).subscribe({
-                next: (response) => {
-                    const responseString = JSON.stringify(response);
-                    const responseParsed = JSON.parse(responseString);
-                    responseParsed.acknowledged ? responseParsed.deletedCount : console.log("Game not deleted");
-                    this.gameListComponent.loadGameList();
-                    this.gameDataForm.clearSelectedGame();
-                    this.isGameSelected = false;
-                    if (responseParsed.deletedCount === 0) {
-                        alert("Le jeu a déjà été supprimé.");
-                    }
-                },
-                error: (error) => {
-                    error = `Error deleting game: ${error.message}`;
-                },
-            });
-        }
-
+    deleteGame() {
+        // const selectedGame = this.gameDataForm.getSelectedGame();
+        // if (selectedGame) {
+        //     this.gameService.deleteGame(selectedGame.id).subscribe({
+        //         next: (response) => {
+        //             const responseString = JSON.stringify(response);
+        //             const responseParsed = JSON.parse(responseString);
+        //             responseParsed.acknowledged ? responseParsed.deletedCount : console.log("Game not deleted");
+        //             this.gameListComponent.loadGameList();
+        //             this.gameDataForm.clearSelectedGame();
+        //             this.isGameSelected = false;
+        //             if (responseParsed.deletedCount === 0) {
+        //                 alert("Le jeu a déjà été supprimé.");
+        //             }
+        //         },
+        //         error: (error) => {
+        //             error = `Error deleting game: ${error.message}`;
+        //         },
+        //     });
+        // }
+        this.gameDataForm.deleteSelectedGame();
+        this.gameListComponent.loadGameList();
     }
 
     navigateToEditGame(): void {
@@ -76,8 +76,8 @@ export class AdminPageComponent implements OnInit {
         }
     }
 
-    onGameSelected(): void {
-        this.isGameSelected = Boolean(this.gameDataForm.getSelectedGame());
-    }
+    // onGameSelected(): void {
+    //     this.isGameSelected = Boolean(this.gameDataForm.getSelectedGame());
+    // }
 
 }

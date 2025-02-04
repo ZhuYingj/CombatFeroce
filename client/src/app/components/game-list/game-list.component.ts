@@ -4,7 +4,6 @@ import { Game } from '@app/interfaces/game';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 
-import { firstValueFrom } from 'rxjs';
 @Component({
     selector: 'app-game-list',
     imports: [GameComponent],
@@ -32,29 +31,5 @@ export class GameListComponent implements OnInit {
                 this.error = error;
             },
         });
-    }
-
-    async selectGame(game: Game) {
-        if (this.gameDataForm.getSelectedGame() !== game) {
-            this.gameDataForm.setSelectedGame(game);
-        }
-        const isValid = await this.isGameAvailable();
-        if (!isValid) {
-            this.gameDataForm.clearSelectedGame();
-            this.ngOnInit();
-        }
-    }
-
-    async isGameAvailable(): Promise<boolean> {
-        const game = this.gameDataForm.getSelectedGame();
-        if (game) {
-            try {
-                const isValid = await firstValueFrom(this.gameService.getGameValidity(game.id, this.gameDataForm.getAdmin()));
-                return isValid;
-            } catch (error) {
-                return false;
-            }
-        }
-        return false;
     }
 }

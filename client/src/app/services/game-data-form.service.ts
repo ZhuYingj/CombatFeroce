@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { FormPlayer } from '@app/interfaces/form-player';
 import { Game } from '@app/interfaces/game';
+import { firstValueFrom } from 'rxjs';
+import { GameService } from './game-services/game.service';
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +15,7 @@ export class GameDataFormService {
   private codeAcess: string | null = null;
   private isAdmin: boolean = false;
 
-  constructor(private router: Router) {
+  constructor(private router: Router, private gameService: GameService) {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.clearStoredData();
@@ -29,7 +31,7 @@ export class GameDataFormService {
     this.isAdmin = true;
   }
 
-  setSelectedGame(game: Game) {
+  setSelectedGame(game: Game): void {
     this.selectedGame = game;
   }
 
@@ -66,6 +68,38 @@ export class GameDataFormService {
     this.selectedGame = null;
     this.formInfo = null;
     this.codeAcess = null;
+  }
+
+  async isGameAvailable(): Promise<boolean> {
+    if (this.selectedGame) {
+      try {
+        const isValid = await firstValueFrom(this.gameService.getGameValidity(this.selectedGame.id, this.isAdmin));
+        if (!isValid) this.clearSelectedGame();
+        return isValid;
+      } catch (error) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  deleteSelectedGame() {
+    if (this.selectedGame) {
+      this.gameService.deleteGame(this.selectedGame.id).subscribe({
+        next: (response) => {
+          const responseString = JSON.stringify(response);
+          const responseParsed = JSON.parse(responseString);
+          responseParsed.acknowledged ? responseParsed.deletedCount : console.log("Game not deleted");
+          this.clearSelectedGame();
+          if (responseParsed.deletedCount === 0) {
+            alert("Le jeu a déjà été supprimé.");
+          }
+        },
+        error: (error) => {
+          error = `Error deleting game: ${error.message}`;
+        },
+      });
+    }
   }
 
 }
