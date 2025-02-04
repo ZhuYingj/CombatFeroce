@@ -14,24 +14,17 @@ import { TuileComponent } from '../tuile/tuile.component';
     styleUrl: './map.component.scss',
 })
 export class MapComponent {
-
-
-
-    @Input()
-    mapSize: number;
-
-
+    @Input() mapSize: number;
     map: Tile[];
-    
-
     mapEditService: MapEditService = inject(MapEditService);
-
-
-    ngOnInit(){
+    
+    ngOnInit() {
         this.mapEditService.generateDefaultMap(this.mapSize);
         this.map = this.mapEditService.map;
+
     }
-    syncMap(){
+
+    syncMap() {
         this.map = this.mapEditService.map;
     }
 }

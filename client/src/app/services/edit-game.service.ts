@@ -1,10 +1,11 @@
 import { Injectable, } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Game } from '@app/interfaces/game';
+import { Game, Size} from '@app/interfaces/game';
 import { Tile, TileTypes } from '@app/interfaces/tile';
 import { GameService } from '@app/services/game-services/game.service';
 import { IdService } from '@app/services/id.service';
 import { Router } from '@angular/router';
+
 
 @Injectable({
     providedIn: 'root'
@@ -12,7 +13,7 @@ import { Router } from '@angular/router';
 export class EditGameService {
     currentGame: Game = {
         name: '',
-        size: 0,
+        size: Size.SMALL,
         mode: '',
         description: '',
         isVisible: false,
@@ -85,10 +86,10 @@ export class EditGameService {
             for (let j = 0; j < this.currentGame.size; j++) {
                 let tile: Tile = {
                     id:  `${i};${j}`,
-                    type: TileTypes.GENERIC,
+                    type: TileTypes.ICE,
                     position: {x: i, y: j},
                     hasObject: false,
-                    image: '/assets/tuile-base.png'
+                    image: '/assets/ice.png'
                 };
                 map.push(tile);
             }

@@ -19,6 +19,9 @@ export class MapEditService {
   private currentSelectedType: TileTypes;
   constructor() {}
 
+  generateMap(map : Tile[]) {
+    this.map = map;
+  }
 
   generateDefaultMap(size: number) {
     if (!([SMALL_MAP_SIZE, MEDIUM_MAP_SIZE, LARGE_MAP_SIZE].includes(size))) {
