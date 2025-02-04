@@ -1,7 +1,7 @@
 import { Injectable, } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Game } from '@app/interfaces/game';
-import { Map } from '@app/interfaces/map';
+import { Tile, TileTypes } from '@app/interfaces/tile';
 import { GameService } from '@app/services/game-services/game.service';
 import { IdService } from '@app/services/id.service';
 import { Router } from '@angular/router';
@@ -39,6 +39,7 @@ export class EditGameService {
         if (!(this.currentGame.id === '')) {
             this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame = game;
+                console.log(this.currentGame);
             })
         };
     }
@@ -62,7 +63,6 @@ export class EditGameService {
         this.gameService.validateGameAttributes(this.currentGame).subscribe({
             next: (response) => {
                 if (response.valid) {
-                    // alert('Le jeu est valide.');
                     this.saveMap();
                 }
             },
@@ -79,27 +79,30 @@ export class EditGameService {
             this.currentGame.id = this.idService.generateId();
         }
 
-        // pour deboggage
-        const mapInstance: Map = {
-            width: 10,
-            height: 10,
-            tiles: Array.from({ length: 10 }, () => Array.from({ length: 10 }, () => ({
-                id: '',
-                position: { x: 0, y: 0 },
-                hasObject: false,
-                image: '/assets/tuile-base.png',
-                type: 'generic'
-            })))
-        };
-        this.currentGame.map = mapInstance;
+        // pour deboggage cree un map de tiles
+        let map: Tile [] = [];
+        for (let i = 0; i < this.currentGame.size; i++) {
+            for (let j = 0; j < this.currentGame.size; j++) {
+                let tile: Tile = {
+                    id:  `${i};${j}`,
+                    type: TileTypes.GENERIC,
+                    position: {x: i, y: j},
+                    hasObject: false,
+                    image: '/assets/tuile-base.png'
+                };
+                map.push(tile);
+            }
+        }
+        console.log(this.currentGame.description);
+        this.currentGame.map = map;
         // fin deboggage
 
-        this.gameService.validateMap(this.currentGame).subscribe((response) => {
+        this.gameService.addGame(this.currentGame).subscribe((response) => {
             console.log(response);
         });
         
         this.router.navigate(['/admin']).then(() => {
-            window.location.reload();
+            // window.location.reload();
         });
     }
 }

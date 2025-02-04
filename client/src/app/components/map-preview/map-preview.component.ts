@@ -12,7 +12,7 @@ export class MapPreviewComponent implements OnInit {
   @Input() tiles: number[] = [];
 
   ngOnInit(): void {
+    // TODO : changer pour la vraie map
     this.tiles = Array.from({ length: Math.pow(this.mapSize, 2) }, (_, i) => i);
   }
-
 }

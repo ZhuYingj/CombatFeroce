@@ -70,69 +70,69 @@ export class GamesService {
 
     async isValidMap(game: Game) {
         const map = game.map;
-        if (!map || !map.tiles) return { valid: false, message: "La carte est invalide" };
+        if ( !map ) return { valid: false, message: "La carte est invalide" };
 
-        let terrainCount = 0;
-        let startpoints = 0;
-        let hasFlag = false;
-        let itemCount = 0;
+        // let terrainCount = 0;
+        // let startpoints = 0;
+        // let hasFlag = false;
+        // let itemCount = 0;
 
-        for (let y = 0; y < map.height; y++) {
-            for (let x = 0; x < map.width; x++) {
-                let tile = map.tiles[x][y];
+        // for (let y = 0; y < map.height; y++) {
+        //     for (let x = 0; x < map.width; x++) {
+        //         let tile = map.tiles[x][y];
 
-                //checks if 50% of the map is covered in generic tiles 
-                if (tile.type === 'generic') terrainCount++;
+        //         //checks if 50% of the map is covered in generic tiles 
+        //         if (tile.type === 'generic') terrainCount++;
 
-                //checks if the flag is set 
-                if (game.mode === 'ctf' && tile.object && tile.object.type === 'flag') {
-                    hasFlag = true;
-                }
+        //         //checks if the flag is set 
+        //         if (game.mode === 'ctf' && tile.object && tile.object.type === 'flag') {
+        //             hasFlag = true;
+        //         }
 
-                //checks if the right ammount of items are placed on the map
-                if (tile.object) itemCount++;
+        //         //checks if the right ammount of items are placed on the map
+        //         if (tile.object) itemCount++;
 
-                //checks if the doors are well-placed 
-                if (tile.type === 'door') {
-                    let isValidDoor = false;
+        //         //checks if the doors are well-placed 
+        //         if (tile.type === 'door') {
+        //             let isValidDoor = false;
 
-                    if (
-                        x > 0 && x < map.width - 1 &&
-                        map.tiles[y][x - 1]?.type === 'wall' &&
-                        map.tiles[y][x + 1]?.type === 'wall' &&
-                        y > 0 && y < map.height - 1 &&
-                        map.tiles[y - 1]?.[x]?.type === 'generic' &&
-                        map.tiles[y + 1]?.[x]?.type === 'generic'
-                    ) {
-                        isValidDoor = true;
-                    }
+        //             if (
+        //                 x > 0 && x < map.width - 1 &&
+        //                 map.tiles[y][x - 1]?.type === 'wall' &&
+        //                 map.tiles[y][x + 1]?.type === 'wall' &&
+        //                 y > 0 && y < map.height - 1 &&
+        //                 map.tiles[y - 1]?.[x]?.type === 'generic' &&
+        //                 map.tiles[y + 1]?.[x]?.type === 'generic'
+        //             ) {
+        //                 isValidDoor = true;
+        //             }
 
-                    if (
-                        y > 0 && y < map.height - 1 &&
-                        map.tiles[y - 1]?.[x]?.type === 'wall' &&
-                        map.tiles[y + 1]?.[x]?.type === 'wall' &&
-                        x > 0 && x < map.width - 1 &&
-                        map.tiles[y]?.[x - 1]?.type === 'generic' &&
-                        map.tiles[y]?.[x + 1]?.type === 'generic'
-                    ) {
-                        isValidDoor = true;
-                    }
+        //             if (
+        //                 y > 0 && y < map.height - 1 &&
+        //                 map.tiles[y - 1]?.[x]?.type === 'wall' &&
+        //                 map.tiles[y + 1]?.[x]?.type === 'wall' &&
+        //                 x > 0 && x < map.width - 1 &&
+        //                 map.tiles[y]?.[x - 1]?.type === 'generic' &&
+        //                 map.tiles[y]?.[x + 1]?.type === 'generic'
+        //             ) {
+        //                 isValidDoor = true;
+        //             }
 
-                    if (!isValidDoor)
-                        return { valid: false, message: `Porte à la position (${x}, ${y}) n'est pas placé correctement.`, terrainCount };
+        //             if (!isValidDoor)
+        //                 return { valid: false, message: `Porte à la position (${x}, ${y}) n'est pas placé correctement.`, terrainCount };
 
-                }
+        //         }
 
-                //checks if the start points are placed
-                if (tile.object?.type === 'startpoint') startpoints++;
-            }
+        //         //checks if the start points are placed
+        //         if (tile.object?.type === 'startpoint') startpoints++;
+        //     }
 
-        }
-        if (terrainCount < (map.height * map.width) / 2) {
-            return { valid: false, message: "Au moins 50% de la carte doit etre couverte de terrain. ENLEVEZ DES TUILES TOUT DE SUITES", terrainCount };
-        }
+        // }
+        // if (terrainCount < (map.height * map.width) / 2) {
+        //     return { valid: false, message: "Au moins 50% de la carte doit etre couverte de terrain. ENLEVEZ DES TUILES TOUT DE SUITES", terrainCount };
+        // }
 
-        if (!hasFlag && game.mode === "ctf") return { valid: false, message: "Vous devez placer un drapeau dans un mode CTF" };
+        // if (!hasFlag && game.mode === "ctf") return { valid: false, message: "Vous devez placer un drapeau dans un mode CTF" };
 
         // if (map.height == 10) {
         //     if (itemCount !== 2 || startpoints !== 2) {
@@ -154,6 +154,7 @@ export class GamesService {
     }
 
     async updateGame(game: Game) {
+        // console.log("Updating game", game.map.tiles);
         await this.gamesCollection.findOneAndUpdate(
             { id: game.id },
             {
