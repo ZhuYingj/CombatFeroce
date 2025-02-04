@@ -34,13 +34,8 @@ export class EditGameService {
     ) {}
 
     initializeEditPage() {
-        const gamemode = this.getQueryParam('gamemode');
-        this.currentGame.mode = gamemode ? gamemode : '';
-        const gamesize = Number(this.getQueryParam('gamesize'));
-        this.currentGame.size = gamesize ? gamesize : 0;
-        const gameId = this.getQueryParam('gameId');
-        this.currentGame.id = gameId ? gameId : '';
-
+        this.resetCurrentGame();
+        this.setGamePropertiesFromQueryParams();
         if (!(this.currentGame.id === '')) {
             this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame = game;
@@ -48,11 +43,38 @@ export class EditGameService {
         };
     }
 
+    setGamePropertiesFromQueryParams() {
+        this.currentGame.id = this.getQueryParam('gameId') ? this.getQueryParam('gameId') : '';
+        this.currentGame.size = parseInt(this.getQueryParam('gamesize')) ? parseInt(this.getQueryParam('gamesize')) : 0;
+        this.currentGame.mode = this.getQueryParam('gamemode') ? this.getQueryParam('gamemode') : '';
+      }
+
+    resetCurrentGame() {
+        this.currentGame.name = '';
+        this.currentGame.description = '';
+    }
+
     getQueryParam(param: string): string {
         return this.route.snapshot.queryParams[param];
     }
 
-    validateMap() { //changer le nom pour save map
+    validateMap() {
+        this.gameService.validateGameAttributes(this.currentGame).subscribe({
+            next: (response) => {
+                if (response.valid) {
+                    // alert('Le jeu est valide.');
+                    this.saveMap();
+                }
+            },
+            error: (error) => {
+                console.log(error.error.errors.message);
+                alert('Le jeu n\'est pas valide : \n' + error.error.errors);
+            }
+        });
+
+    }
+
+    saveMap() { //changer le nom pour save map
         if (this.currentGame.id === '') {
             this.currentGame.id = this.idService.generateId();
         }
@@ -75,7 +97,9 @@ export class EditGameService {
         this.gameService.validateMap(this.currentGame).subscribe((response) => {
             console.log(response);
         });
-
-        this.router.navigate(['/admin']);
+        
+        this.router.navigate(['/admin']).then(() => {
+            window.location.reload();
+        });
     }
 }

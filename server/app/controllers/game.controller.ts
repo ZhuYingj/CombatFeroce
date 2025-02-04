@@ -33,7 +33,7 @@ export class GameController {
     this.router.post('/validateMap', async (req: Request, res: Response) => {
       try {
         const game: Game = req.body;
-        console.log(" Received Game Data:", JSON.stringify(game, null, 2));
+        console.log(" Received Game Data:", game);
         if (!game || !game.map || !game.map.tiles) {
           return res.status(400).json({ valid: false, message: "Invalid game data: Missing map or tiles" });
         }
@@ -76,6 +76,7 @@ export class GameController {
     this.router.post('/', async (req: Request, res: Response) => {
       try {
         const game: Game = req.body;
+        console.log(" Received Game Data:", game); 
         const isValid = await this.gamesService.isValidMap(game);
         if (!isValid || !isValid.valid) {
           return res.status(400).json({ success: false, message: "La carte de jeu ne respecte pas les regles." });
@@ -112,9 +113,7 @@ export class GameController {
 
     this.router.delete('/:id', async (req: Request, res: Response) => {
       try {
-        console.log("in delete route")
         const deleted = await this.gamesService.deleteGame(req.params.id);
-        console.log(deleted);
         if (deleted) {
           return res.status(200).json(deleted);
         } else {
@@ -125,6 +124,7 @@ export class GameController {
         return res.status(500).json({ success: false, error: error.message });
       }
     });
+
     this.router.delete('/:id', async (req: Request, res: Response) => {
       try {
         console.log("in delete route")
@@ -141,5 +141,26 @@ export class GameController {
       }
     });
 
+    this.router.post('/validate-game', async (req: Request, res: Response) => {
+      const game = req.body;
+      console.log("in validate game route");
+      console.log(game);
+
+      let errors = '';
+
+      if (!game.name || game.name.length > 20) {
+        errors += '- Le nom du jeu doit être entre 0 et 20 caractères. \n';
+      }
+
+      if (!game.description || game.description.length > 150) {
+        errors += '- La description du jeu doit être entre 0 et 150 caractères. \n';
+      }
+
+      if (errors) {
+        return res.status(400).json({ valid: false, errors: errors.trim() });
+      }
+
+      return res.status(200).json({ valid: true });
+    });
   }
 }
