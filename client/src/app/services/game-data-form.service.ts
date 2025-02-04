@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { EventEmitter, Injectable } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { FormPlayer } from '@app/interfaces/form-player';
 import { Game } from '@app/interfaces/game';
@@ -9,7 +9,7 @@ import { GameService } from './game-services/game.service';
   providedIn: 'root'
 })
 export class GameDataFormService {
-
+  reloadEvent = new EventEmitter<void>;
   private selectedGame: Game | null = null;
   private formInfo: FormPlayer | null = null;
   private codeAcess: string | null = null;
@@ -70,11 +70,16 @@ export class GameDataFormService {
     this.codeAcess = null;
   }
 
+
+
   async isGameAvailable(): Promise<boolean> {
     if (this.selectedGame) {
       try {
         const isValid = await firstValueFrom(this.gameService.getGameValidity(this.selectedGame.id, this.isAdmin));
-        if (!isValid) this.clearSelectedGame();
+        if (!isValid) {
+          this.clearSelectedGame()
+        };
+        this.reloadEvent.emit();
         return isValid;
       } catch (error) {
         return false;
@@ -91,8 +96,9 @@ export class GameDataFormService {
           const responseParsed = JSON.parse(responseString);
           responseParsed.acknowledged ? responseParsed.deletedCount : console.log("Game not deleted");
           this.clearSelectedGame();
+          this.reloadEvent.emit();
           if (responseParsed.deletedCount === 0) {
-            alert("Le jeu a déjà été supprimé.");
+            throw new Error("Game not deleted");
           }
         },
         error: (error) => {

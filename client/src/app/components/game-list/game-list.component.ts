@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit } from '@angular/core';
 import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
 import { GameDataFormService } from '@app/services/game-data-form.service';
@@ -11,6 +11,8 @@ import { GameService } from '@app/services/game-services/game.service';
     styleUrl: './game-list.component.scss',
 })
 export class GameListComponent implements OnInit {
+    @Input() reloadEvent: EventEmitter<void>;
+    
     games: Game[] = [];
     error: string | null = null;
 
@@ -19,6 +21,7 @@ export class GameListComponent implements OnInit {
     constructor(private gameService: GameService) {}
 
     ngOnInit() {
+        this.gameDataForm.reloadEvent.subscribe(() => this.loadGameList());
         this.loadGameList();
     }
 

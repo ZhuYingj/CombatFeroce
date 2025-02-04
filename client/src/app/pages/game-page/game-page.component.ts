@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Router } from '@angular/router';
@@ -19,9 +19,7 @@ const DEFAULT_TAB_INDEX = 0;
     imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent],
 })
 export class GamePageComponent {
-    @ViewChild(GameListComponent) gameListComponent: GameListComponent;
-
-    @Output() gameSelectedEvent = new EventEmitter<void>();
+    reloadEvent = new EventEmitter<void>;
 
     currentTabIndex = DEFAULT_TAB_INDEX;
     isFormValid = false;
@@ -55,14 +53,9 @@ export class GamePageComponent {
     }
 
     async checkGameAvailability() {
-        //const hadSelectedGame = this.isGameSelected;
-        // const game = this.gameDataForm.getSelectedGame();
-        // if (game)
-        //     await this.gameListComponent.selectGame(game);
         const isGameValid = await this.gameDataForm.isGameAvailable();
-        if (!isGameValid) {//this.isGameSelected && hadSelectedGame
+        if (!isGameValid) {
             this.currentTabIndex = DEFAULT_TAB_INDEX;
-            this.gameListComponent.loadGameList();
             this.dialog.open(PopupDialogComponent);
         }
     }

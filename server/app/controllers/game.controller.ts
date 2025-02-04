@@ -152,11 +152,10 @@ export class GameController {
 
     this.router.delete('/:id', async (req: Request, res: Response) => {
       try {
-        console.log("in delete route")
+        //console.log("in delete route")
         const deleted = await this.gamesService.deleteGame(req.params.id);
-        console.log(deleted);
+        //console.log(deleted);
         if (deleted) {
-          // return res.status(200).json({ success: true, message: 'Game deleted successfully' });
           return res.status(200).json(deleted);
         } else {
           return res.status(404).json({ success: false, message: 'Game not found' });
