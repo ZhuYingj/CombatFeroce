@@ -22,7 +22,7 @@ export class GameService {
 
     getGameValidity(gameId: string, isAdmin: boolean = false): Observable<boolean> {
         return this.http.get<boolean>(this.API_URL + 'validity/' + gameId, {
-            headers: { 'X-Is-Admin': String(isAdmin) }
+            headers: { 'X-Is-Admin': String(isAdmin) },
         });
     }
 
@@ -30,7 +30,7 @@ export class GameService {
         return this.http.get<Game>(this.API_URL + gameId);
     }
 
-    updateGameVisibilityById(gameId: string, visibility: Partial<{ [key: string]: any }>): Observable<void> {
+    updateGameVisibilityById(gameId: string, visibility: Partial<{ [key: string]: unknown }>): Observable<void> {
         return this.http.patch<void>(this.API_URL + gameId, visibility);
     }
 
@@ -53,5 +53,4 @@ export class GameService {
     validateMap(game: Game): Observable<boolean> {
         return this.http.post<boolean>(this.API_URL + 'validate-map/', game);
     }
-
 }

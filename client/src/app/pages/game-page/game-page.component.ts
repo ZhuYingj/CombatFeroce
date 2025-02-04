@@ -24,17 +24,16 @@ export class GamePageComponent {
     @Output() gameSelectedEvent = new EventEmitter<void>();
 
     currentTabIndex = DEFAULT_TAB_INDEX;
-    isFormValid = false;
+    // isFormValid = false;
 
     readonly dialog = inject(MatDialog);
     readonly gameDataForm = inject(GameDataFormService);
 
-    constructor(private router: Router) {
-    }
-
+    constructor(private router: Router) {}
+    /*
     formValidityCheck(validity: boolean) {
         this.isFormValid = validity;
-    }
+    }*/
 
     onFormCompleted(form: FormPlayer) {
         this.gameDataForm.setFormInfo(form);
@@ -55,12 +54,13 @@ export class GamePageComponent {
     }
 
     async checkGameAvailability() {
-        //const hadSelectedGame = this.isGameSelected;
+        // const hadSelectedGame = this.isGameSelected;
         // const game = this.gameDataForm.getSelectedGame();
         // if (game)
         //     await this.gameListComponent.selectGame(game);
         const isGameValid = await this.gameDataForm.isGameAvailable();
-        if (!isGameValid) {//this.isGameSelected && hadSelectedGame
+        if (!isGameValid) {
+            // this.isGameSelected && hadSelectedGame
             this.currentTabIndex = DEFAULT_TAB_INDEX;
             this.gameListComponent.loadGameList();
             this.dialog.open(PopupDialogComponent);

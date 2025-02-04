@@ -11,17 +11,17 @@
         </div>
     </mat-tab>
     <mat-tab label="Création du personnage" [disabled]="!gameDataForm.getSelectedGame()" (click)="checkGameAvailability()">
-        <app-character-form (formValidityChanged)="formValidityCheck($event)" (formInfoPlayer) = "onFormCompleted($event)"></app-character-form>
+        <app-character-form></app-character-form>
         <div class="button-container">
             <button mat-fab extended class="previous" (click)="goToPreviousTab()">
                 Retour
             </button>
-            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!isFormValid || !gameDataForm.getSelectedGame()">
+            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!gameDataForm.getFormInfo() || !gameDataForm.getSelectedGame()">
                 Suivant
             </button>
         </div>
     </mat-tab>
-    <mat-tab label="Confirmation" [disabled]="!isFormValid || !gameDataForm.getSelectedGame()" (click)="checkGameAvailability()">
+    <mat-tab label="Confirmation" [disabled]="!gameDataForm.getFormInfo() || !gameDataForm.getSelectedGame()" (click)="checkGameAvailability()">
         <div class="confirmation">
             <ul> 
                 <li>Jeu sélectionné: {{ gameDataForm.getSelectedGame()?.name }}</li>

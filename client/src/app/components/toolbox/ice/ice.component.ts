@@ -8,6 +8,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     styleUrl: './ice.component.scss',
 })
 export class IceComponent {
-    isHovered: boolean = false;
     @Input() isSelected: boolean = false;
+    isHovered: boolean = false;
 }

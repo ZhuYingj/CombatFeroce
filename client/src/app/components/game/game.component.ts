@@ -24,12 +24,11 @@ export class GameComponent {
     }
 
     toggleVisibility() {
-        this.gameService.updateGameVisibilityById(this.game.id, { isVisible: !this.game.isVisible })
-            .subscribe({
-                next: () => {
-                    this.game.isVisible = !this.game.isVisible;
-                },
-                error: (err) => console.error("Error updating game visibility", err)
-            });
+        this.gameService.updateGameVisibilityById(this.game.id, { isVisible: !this.game.isVisible }).subscribe({
+            next: () => {
+                this.game.isVisible = !this.game.isVisible;
+            },
+            error: (err) => console.error('Error updating game visibility', err),
+        });
     }
 }

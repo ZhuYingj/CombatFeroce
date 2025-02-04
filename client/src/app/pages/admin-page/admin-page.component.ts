@@ -21,7 +21,7 @@ export class AdminPageComponent implements OnInit {
     @ViewChild(GameListComponent) gameListComponent!: GameListComponent;
 
     games: Game[] = [];
-    //isGameSelected = false;
+    // isGameSelected = false;
 
     readonly dialog = inject(MatDialog);
     readonly gameDataForm = inject(GameDataFormService);
@@ -34,8 +34,7 @@ export class AdminPageComponent implements OnInit {
 
     openDialog() {
         const dialogRef = this.dialog.open(GameCreateFormComponent);
-        dialogRef.afterClosed().subscribe((result) => {
-        });
+        dialogRef.afterClosed().subscribe((result) => {});
     }
 
     deleteGame() {
@@ -79,5 +78,4 @@ export class AdminPageComponent implements OnInit {
     // onGameSelected(): void {
     //     this.isGameSelected = Boolean(this.gameDataForm.getSelectedGame());
     // }
-
 }

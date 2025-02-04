@@ -16,7 +16,6 @@ export class TuileComponent {
     imagePath: string = 'assets/tuile-base.png';
 
     applyElement() {
-        console.log(this.type);
         let newType = this.type;
         switch (this.type) {
             case 'tile':
@@ -39,16 +38,15 @@ export class TuileComponent {
                 newType = 'ice';
                 break;
             default:
-                //this.eraseTile();
+                // this.eraseTile();
                 newType = 'tile';
                 break;
         }
-        console.log('emitted : ', newType);
+
         this.typeChange.emit({ id: this.id, newType });
     }
 
     applyTile() {
-        console.log(this.id);
         // changer image selon
         this.imagePath = 'assets/tuile-base.png';
     }
@@ -69,7 +67,7 @@ export class TuileComponent {
         this.imagePath = 'assets/ice.png';
     }
 
-    eraseTile($event:MouseEvent) {
+    eraseTile($event: MouseEvent) {
         // trouver image blanche pour case vide
         $event.preventDefault();
         this.imagePath = 'assets/tuile-base.png';

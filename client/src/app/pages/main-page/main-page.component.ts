@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { RouterLink, Router} from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { CommunicationService } from '@app/services/communication.service';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 import { Message } from '@common/message';
@@ -17,7 +17,11 @@ export class MainPageComponent {
     readonly title: string = 'LOG2990';
     message: BehaviorSubject<string> = new BehaviorSubject<string>('');
 
-    constructor(private readonly communicationService: CommunicationService, private gameDataFormService : GameDataFormService, private router : Router) {}
+    constructor(
+        private readonly communicationService: CommunicationService,
+        private gameDataFormService: GameDataFormService,
+        private router: Router,
+    ) {}
 
     sendTimeToServer(): void {
         const newTimeMessage: Message = {
@@ -39,10 +43,10 @@ export class MainPageComponent {
 
     navigateToGameOrLobby() {
         if (this.gameDataFormService.getSelectedGame() && this.gameDataFormService.getFormInfo()) {
-            this.router.navigate(['/lobby']); 
-          } else {
-            this.router.navigate(['/game']); 
-          }
+            this.router.navigate(['/lobby']);
+        } else {
+            this.router.navigate(['/game']);
+        }
     }
 
     getMessagesFromServer(): void {

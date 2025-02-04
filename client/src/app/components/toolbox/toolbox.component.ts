@@ -11,14 +11,12 @@ import { DoorComponent } from './door/door.component';
     styleUrl: './toolbox.component.scss',
 })
 export class ToolboxComponent {
-    selectedComponent: string | undefined = undefined;
+    @Output() selectedComponentEvent = new EventEmitter<string>();
 
-    @Output()
-    selectedComponentEvent = new EventEmitter<string>();
+    selectedComponent: string | undefined = undefined;
 
     selectComponent(componentName: string): void {
         this.selectedComponent = this.selectedComponent === componentName ? undefined : componentName;
         this.selectedComponentEvent.emit(this.selectedComponent);
-        console.log(this.selectedComponent);
     }
 }
