@@ -14,6 +14,14 @@ import { Point } from '@app/interfaces/Point';
     styleUrls: ['./object-toolbar.component.scss'],
 })
 export class ObjectToolbarComponent implements OnInit {
+    draggedItem: GameItem;
+
+    onDragStart(event: DragEvent,item: GameItem) {
+    
+            this.draggedItem = item;
+            event.dataTransfer?.setData('gameItem', JSON.stringify(item)); 
+            event.dataTransfer!.effectAllowed = 'move';
+    }
 
     items: GameItem[] = [
         {

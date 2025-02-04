@@ -1,8 +1,7 @@
 <div class="object-list">
   @for (item of items; track item.id; let idx = $index; let odd = $odd;) {
-    <div class="item">
+    <div class="item" draggable="true"  (dragstart)="onDragStart($event, item)" >
       <img [src]="item.imagePath" [alt]="item.name" class="item-image" />
-      <h3>{{ item.name }}</h3>
     </div>
   }
   @empty {
