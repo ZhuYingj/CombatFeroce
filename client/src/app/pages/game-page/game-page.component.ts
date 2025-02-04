@@ -9,6 +9,7 @@ import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.
 import { FormPlayer } from '@app/interfaces/form-player';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form.service';
+import { InGameService } from '@app/services/in-game.service';
 
 const DEFAULT_TAB_INDEX = 0;
 
@@ -19,19 +20,15 @@ const DEFAULT_TAB_INDEX = 0;
     imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent],
 })
 export class GamePageComponent {
-    reloadEvent = new EventEmitter<void>;
+    reloadEvent = new EventEmitter<void>();
 
     currentTabIndex = DEFAULT_TAB_INDEX;
-    // isFormValid = false;
 
     readonly dialog = inject(MatDialog);
     readonly gameDataForm = inject(GameDataFormService);
+    readonly inGameService = inject(InGameService);
 
     constructor(private router: Router) {}
-    /*
-    formValidityCheck(validity: boolean) {
-        this.isFormValid = validity;
-    }*/
 
     onFormCompleted(form: FormPlayer) {
         this.gameDataForm.setFormInfo(form);
@@ -62,6 +59,8 @@ export class GamePageComponent {
     async navigateToLobby() {
         await this.checkGameAvailability();
         if (this.gameDataForm.isGameAndFormValid()) {
+            this.inGameService.addPlayerToGame(this.gameDataForm.getFormInfo());
+            this.inGameService.setSelectedGame(this.gameDataForm.getSelectedGame());
             this.router.navigate(['/lobby']);
         }
     }

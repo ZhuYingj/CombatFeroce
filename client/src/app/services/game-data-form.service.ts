@@ -9,11 +9,10 @@ import { GameService } from './game-services/game.service';
     providedIn: 'root',
 })
 export class GameDataFormService {
-  reloadEvent = new EventEmitter<void>;
-  private selectedGame: Game | null = null;
-  private formInfo: FormPlayer | null = null;
-  private codeAcess: string | null = null;
-  private isAdmin: boolean = false;
+    reloadEvent = new EventEmitter<void>();
+    private selectedGame: Game | null = null;
+    private formInfo: FormPlayer | null = null;
+    private isAdmin: boolean = false;
 
     constructor(
         private router: Router,
@@ -58,57 +57,45 @@ export class GameDataFormService {
         return this.formInfo;
     }
 
-    setCodeAccess(codeAccess: string) {
-        this.codeAcess = codeAccess;
+    clearStoredData() {
+        this.isAdmin = false;
+        this.selectedGame = null;
+        this.formInfo = null;
     }
 
-    getCodeAccess(): string | null {
-        return this.codeAcess;
-    }
-
-  clearStoredData() {
-    this.isAdmin = false;
-    this.selectedGame = null;
-    this.formInfo = null;
-    this.codeAcess = null;
-  }
-
-
-
-  async isGameAvailable(): Promise<boolean> {
-    if (this.selectedGame) {
-      try {
-        const isValid = await firstValueFrom(this.gameService.getGameValidity(this.selectedGame.id, this.isAdmin));
-        if (!isValid) {
-          this.clearSelectedGame()
-        };
-        this.reloadEvent.emit();
-        return isValid;
-      } catch (error) {
+    async isGameAvailable(): Promise<boolean> {
+        if (this.selectedGame) {
+            try {
+                const isValid = await firstValueFrom(this.gameService.getGameValidity(this.selectedGame.id, this.isAdmin));
+                if (!isValid) {
+                    this.clearSelectedGame();
+                }
+                this.reloadEvent.emit();
+                return isValid;
+            } catch (error) {
+                return false;
+            }
+        }
         return false;
-      }
     }
-    return false;
-  }
 
-  deleteSelectedGame() {
-    if (this.selectedGame) {
-      this.gameService.deleteGame(this.selectedGame.id).subscribe({
-        next: (response) => {
-          const responseString = JSON.stringify(response);
-          const responseParsed = JSON.parse(responseString);
-          responseParsed.acknowledged ? responseParsed.deletedCount : console.log("Game not deleted");
-          this.clearSelectedGame();
-          this.reloadEvent.emit();
-          if (responseParsed.deletedCount === 0) {
-            throw new Error("Game not deleted");
-          }
-        },
-        error: (error) => {
-          error = `Error deleting game: ${error.message}`;
-        },
-      });
+    deleteSelectedGame() {
+        if (this.selectedGame) {
+            this.gameService.deleteGame(this.selectedGame.id).subscribe({
+                next: (response) => {
+                    const responseString = JSON.stringify(response);
+                    const responseParsed = JSON.parse(responseString);
+                    responseParsed.acknowledged ? responseParsed.deletedCount : console.log('Game not deleted');
+                    this.clearSelectedGame();
+                    this.reloadEvent.emit();
+                    if (responseParsed.deletedCount === 0) {
+                        throw new Error('Game not deleted');
+                    }
+                },
+                error: (error) => {
+                    error = `Error deleting game: ${error.message}`;
+                },
+            });
+        }
     }
-  }
-
 }

@@ -12,7 +12,7 @@ import { GameService } from '@app/services/game-services/game.service';
 })
 export class GameListComponent implements OnInit {
     @Input() reloadEvent: EventEmitter<void>;
-    
+
     games: Game[] = [];
     error: string | null = null;
 

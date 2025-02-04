@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
 import { CommunicationService } from '@app/services/communication.service';
-import { GameDataFormService } from '@app/services/game-data-form.service';
+import { InGameService } from '@app/services/in-game.service';
 import { Message } from '@common/message';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -19,7 +19,7 @@ export class MainPageComponent {
 
     constructor(
         private readonly communicationService: CommunicationService,
-        private gameDataFormService: GameDataFormService,
+        private inGameService: InGameService,
         private router: Router,
     ) {}
 
@@ -42,7 +42,7 @@ export class MainPageComponent {
     }
 
     navigateToGameOrLobby() {
-        if (this.gameDataFormService.getSelectedGame() && this.gameDataFormService.getFormInfo()) {
+        if (this.inGameService.getSelectedGame() && this.inGameService.getPlayers()) {
             this.router.navigate(['/lobby']);
         } else {
             this.router.navigate(['/game']);

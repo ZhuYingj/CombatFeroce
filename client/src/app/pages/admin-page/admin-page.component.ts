@@ -18,7 +18,6 @@ import { GameDataFormService } from '@app/services/game-data-form.service';
     styleUrl: './admin-page.component.scss',
 })
 export class AdminPageComponent implements OnInit {
-    
     games: Game[] = [];
 
     readonly dialog = inject(MatDialog);
@@ -32,7 +31,7 @@ export class AdminPageComponent implements OnInit {
 
     openDialog(): void {
         const dialogRef = this.dialog.open(GameCreateFormComponent);
-        dialogRef.afterClosed().subscribe((result) => {});
+        dialogRef.afterClosed().subscribe();
     }
 
     deleteGame(): void {
@@ -52,5 +51,4 @@ export class AdminPageComponent implements OnInit {
             });
         }
     }
-
 }

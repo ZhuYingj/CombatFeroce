@@ -64,7 +64,6 @@ export class CharacterFormComponent {
                             defense: this.defense,
                         },
                     };
-
                     this.gameDataFormService.setFormInfo(formInfo);
                 }
             });
