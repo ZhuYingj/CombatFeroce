@@ -108,10 +108,10 @@ export class ObjectToolbarComponent implements OnInit {
     isCaptureTheFlagMode(): boolean {
         return this.gameMode == 'ctf';
     }
-
+    
     addStartPoint() {
         const startPoint: GameItem = {
-            id: 13,
+            id: this.items.length + 1,
             name: 'Start Point',
             type: GameItemTypes.STARTPOINT,
             description: 'Possible start point',
