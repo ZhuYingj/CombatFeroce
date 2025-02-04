@@ -20,7 +20,7 @@ export class GameService {
     //     return this.http.get<Game[]>(this.API_URL);
     // }
 
-    getGameValidity(gameId: string, isAdmin: boolean): Observable<boolean> {
+    getGameValidity(gameId: string, isAdmin: boolean = false): Observable<boolean> {
         return this.http.get<boolean>(this.API_URL + 'validity/' + gameId, {
             headers: { 'X-Is-Admin': String(isAdmin) }
         });

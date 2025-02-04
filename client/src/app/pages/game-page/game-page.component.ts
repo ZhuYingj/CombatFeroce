@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject, Output, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Router } from '@angular/router';
@@ -16,23 +16,24 @@ import { GameDataFormService } from '@app/services/game-data-form.service';
     styleUrls: ['./game-page.component.scss'],
     imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent],
 })
-export class GamePageComponent implements OnInit {
+export class GamePageComponent {
     @ViewChild(GameListComponent) gameListComponent: GameListComponent;
     @Output() adminStatus = new EventEmitter<boolean>();
 
     isFormValid = false;
     currentTabIndex = 0;
-    readonly isAdmin = false;
+    //readonly isAdmin = false;
     readonly dialog = inject(MatDialog);
-    gameDataForm = inject(GameDataFormService);
+    readonly gameDataForm = inject(GameDataFormService); //rajouter le readonly
     private isGameSelected = false;
 
     constructor(private router: Router) {
     }
 
-    ngOnInit(): void {
-        this.adminStatus.emit(this.isAdmin);
-    }
+    // ngOnInit(): void {
+    //     //this.adminStatus.emit(this.isAdmin);
+
+    // }
 
     formValidityCheck(validity: boolean) {
         this.isFormValid = validity;

@@ -13,10 +13,9 @@ import { GameService } from '@app/services/game-services/game.service';
 })
 export class GameComponent {
     @Input() game!: Game;
-    @Input() isAdmin: boolean;
 
     error: string;
-    gameDataForm = inject(GameDataFormService);
+    readonly gameDataForm = inject(GameDataFormService);
 
     constructor(private gameService: GameService) {}
 

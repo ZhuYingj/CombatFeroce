@@ -11,6 +11,7 @@ export class GameDataFormService {
   private selectedGame: Game | null = null;
   private formInfo: FormPlayer | null = null;
   private codeAcess: string | null = null;
+  private isAdmin: boolean = false;
 
   constructor(private router: Router) {
     this.router.events.subscribe((event) => {
@@ -18,6 +19,14 @@ export class GameDataFormService {
         this.clearStoredData();
       }
     });
+  }
+
+  getAdmin() {
+    return this.isAdmin;
+  }
+
+  setAdmin() {
+    this.isAdmin = true;
   }
 
   setSelectedGame(game: Game) {
@@ -32,7 +41,7 @@ export class GameDataFormService {
     return this.selectedGame !== null && this.formInfo !== null;
   }
 
-  getSelectedGame() {
+  getSelectedGame(): Game | null {
     return this.selectedGame;
   }
 
@@ -40,7 +49,7 @@ export class GameDataFormService {
     this.formInfo = form;
   }
 
-  getFormInfo() {
+  getFormInfo(): FormPlayer | null {
     return this.formInfo;
   }
 
@@ -48,11 +57,12 @@ export class GameDataFormService {
     this.codeAcess = codeAccess;
   }
 
-  getCodeAccess() {
+  getCodeAccess(): string | null {
     return this.codeAcess;
   }
 
   clearStoredData() {
+    this.isAdmin = false;
     this.selectedGame = null;
     this.formInfo = null;
     this.codeAcess = null;

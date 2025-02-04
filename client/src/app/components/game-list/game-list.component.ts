@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
 import { GameDataFormService } from '@app/services/game-data-form.service';
@@ -12,12 +12,10 @@ import { firstValueFrom } from 'rxjs';
     styleUrl: './game-list.component.scss',
 })
 export class GameListComponent implements OnInit {
-    @Input() isAdmin: boolean;
-
     games: Game[] = [];
     error: string | null = null;
 
-    gameDataForm = inject(GameDataFormService);
+    readonly gameDataForm = inject(GameDataFormService);
 
     constructor(private gameService: GameService) {}
 
@@ -26,7 +24,7 @@ export class GameListComponent implements OnInit {
     }
 
     loadGameList() {
-        this.gameService.getGames(this.isAdmin).subscribe({
+        this.gameService.getGames(this.gameDataForm.getAdmin()).subscribe({
             next: (game) => {
                 this.games = game;
             },
@@ -51,7 +49,7 @@ export class GameListComponent implements OnInit {
         const game = this.gameDataForm.getSelectedGame();
         if (game) {
             try {
-                const isValid = await firstValueFrom(this.gameService.getGameValidity(game.id, this.isAdmin));
+                const isValid = await firstValueFrom(this.gameService.getGameValidity(game.id, this.gameDataForm.getAdmin()));
                 return isValid;
             } catch (error) {
                 return false;

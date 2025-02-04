@@ -1,4 +1,4 @@
-import { Component, inject, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -18,18 +18,20 @@ import { GameService } from '@app/services/game-services/game.service';
     templateUrl: './admin-page.component.html',
     styleUrl: './admin-page.component.scss',
 })
-export class AdminPageComponent {
-
+export class AdminPageComponent implements OnInit {
     @ViewChild(GameListComponent) gameListComponent!: GameListComponent;
 
-    isAdmin: boolean = true;
     games: Game[] = [];
     isGameSelected = false;
 
     readonly dialog = inject(MatDialog);
-    gameDataForm = inject(GameDataFormService);
+    readonly gameDataForm = inject(GameDataFormService);
 
     constructor(private gameService: GameService, private router: Router) {}
+
+    ngOnInit(): void {
+        this.gameDataForm.setAdmin();
+    }
 
     openDialog() {
         const dialogRef = this.dialog.open(GameCreateFormComponent);
