@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
-import { TuileComponent } from '../tuile/tuile.component';
+import { TuileComponent } from './../tuile/tuile.component';
 import { FormsModule } from '@angular/forms';
 import { DragDropModule, CdkDragDrop } from '@angular/cdk/drag-drop';
 
@@ -11,18 +11,13 @@ import { DragDropModule, CdkDragDrop } from '@angular/cdk/drag-drop';
     styleUrl: './map.component.scss',
 })
 export class MapComponent implements OnInit {
-    onDrop($event: CdkDragDrop<{ id: string; value: string; type: string }[], unknown, unknown>) {
-        throw new Error('Method not implemented.');
-    }
-    @Input()
-    mapSize: number = 15;
+    @Input() mapSize: number = 15;
 
     num: number = 1;
     map: { id: string; value: string; type: string }[] = [];
 
     parentType: string;
 
-    constructor() {}
     ngOnInit() {
         this.generateNewMap();
     }
@@ -60,5 +55,9 @@ export class MapComponent implements OnInit {
     getNumberOfTiles() {
         console.log(this.map.filter((tile) => tile.type === 'tile').length);
         return this.map.filter((tile) => tile.value === 'tile').length;
+    }
+
+    onDrop($event: CdkDragDrop<{ id: string; value: string; type: string }[], unknown, unknown>) {
+        throw new Error('Method not implemented.');
     }
 }

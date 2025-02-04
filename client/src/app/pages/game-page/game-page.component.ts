@@ -22,17 +22,16 @@ export class GamePageComponent {
     reloadEvent = new EventEmitter<void>;
 
     currentTabIndex = DEFAULT_TAB_INDEX;
-    isFormValid = false;
+    // isFormValid = false;
 
     readonly dialog = inject(MatDialog);
     readonly gameDataForm = inject(GameDataFormService);
 
-    constructor(private router: Router) {
-    }
-
+    constructor(private router: Router) {}
+    /*
     formValidityCheck(validity: boolean) {
         this.isFormValid = validity;
-    }
+    }*/
 
     onFormCompleted(form: FormPlayer) {
         this.gameDataForm.setFormInfo(form);

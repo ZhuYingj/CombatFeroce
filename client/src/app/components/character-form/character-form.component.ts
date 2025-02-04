@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormPlayer } from '@app/interfaces/form-player';
-import {MatFormFieldModule} from '@angular/material/form-field';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { GameDataFormService } from '@app/services/game-data-form.service';
 
 const DEFAULT_VALUE = 4;
 
@@ -16,9 +17,6 @@ const DEFAULT_VALUE = 4;
     styleUrl: './character-form.component.scss',
 })
 export class CharacterFormComponent {
-    @Output() formValidityChanged = new EventEmitter<boolean>();
-    @Output() formInfoPlayer = new EventEmitter<FormPlayer>();
-
     avatars = [
         'assets/avatar1.jpg',
         'assets/avatar2.jpg',
@@ -50,7 +48,7 @@ export class CharacterFormComponent {
         selectedAvatar: new FormControl<null | number>(null, Validators.required),
     });
 
-    constructor() {
+    constructor(private gameDataFormService: GameDataFormService) {
         this.nameForm.statusChanges.subscribe(() => {
             setTimeout(() => {
                 if (this.nameForm.valid) {
@@ -66,10 +64,9 @@ export class CharacterFormComponent {
                             defense: this.defense,
                         },
                     };
-                    this.formInfoPlayer.emit(formInfo);
-                }
 
-                this.formValidityChanged.emit(this.nameForm.valid);
+                    this.gameDataFormService.setFormInfo(formInfo);
+                }
             });
         });
     }

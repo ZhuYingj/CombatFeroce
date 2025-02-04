@@ -1,9 +1,9 @@
-import { Point } from './Point';
+import { Point } from './point';
 
 export interface GameItem {
     id: number;
     name: string;
-    type: 'attribute' | 'condition' | 'functionality' | 'flag' | 'random'|'startpoint';
+    type: 'attribute' | 'condition' | 'functionality' | 'flag' | 'random' | 'startpoint';
     description: string;
     affectsAttribute?: boolean;
     condition?: (state: unknown) => boolean;

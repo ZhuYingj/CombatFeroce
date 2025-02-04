@@ -32,8 +32,7 @@ export class AdminPageComponent implements OnInit {
 
     openDialog(): void {
         const dialogRef = this.dialog.open(GameCreateFormComponent);
-        dialogRef.afterClosed().subscribe((result) => {
-        });
+        dialogRef.afterClosed().subscribe((result) => {});
     }
 
     deleteGame(): void {

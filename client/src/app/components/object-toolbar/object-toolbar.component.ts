@@ -2,8 +2,8 @@ import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup, DragDropModule } f
 import { Component, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
-import { GameItem } from '@app/interfaces/GameObject';
-import { Point } from '@app/interfaces/Point';
+import { GameItem } from '@app/interfaces/game-object';
+import { Point } from '@app/interfaces/point';
 
 @Component({
     selector: 'app-object-toolbar',
@@ -13,9 +13,6 @@ import { Point } from '@app/interfaces/Point';
     styleUrls: ['./object-toolbar.component.scss'],
 })
 export class ObjectToolbarComponent implements OnInit {
-    onDrop($event: CdkDragDrop<GameItem[], unknown, unknown>) {
-        throw new Error('Method not implemented.');
-    }
     items: GameItem[] = [
         {
             id: 1,
@@ -38,7 +35,7 @@ export class ObjectToolbarComponent implements OnInit {
             name: 'Key',
             type: 'condition',
             description: 'Ouvre une porte verrouillée.',
-            //condition: (state) => state.hasKey,
+            // condition: (state) => state.hasKey,
             imagePath: 'assets/images/key.png',
         },
         {
@@ -46,7 +43,7 @@ export class ObjectToolbarComponent implements OnInit {
             name: 'Pass',
             type: 'condition',
             description: 'Permet de traverser une zone spécifique.',
-            //condition: (state) => state.hasPass,
+            // condition: (state) => state.hasPass,
             imagePath: 'assets/images/pass.png',
         },
         {
@@ -107,7 +104,7 @@ export class ObjectToolbarComponent implements OnInit {
     }
 
     isCaptureTheFlagMode(): boolean {
-        return this.gameMode == 'ctf';
+        return this.gameMode === 'ctf';
     }
 
     addStartPoint() {
@@ -157,12 +154,15 @@ export class ObjectToolbarComponent implements OnInit {
     }
 
     calculateNumberOfItems(size: number): number {
-        if (size == 10) {
+        if (size === 10) {
             return 2;
-        } else if (size == 15) {
+        } else if (size === 15) {
             return 4;
         } else {
             return 6;
         }
+    }
+    onDrop($event: CdkDragDrop<GameItem[], unknown, unknown>) {
+        throw new Error('Method not implemented.');
     }
 }

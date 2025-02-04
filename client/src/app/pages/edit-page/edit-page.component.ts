@@ -5,7 +5,7 @@ import { MapComponent } from '@app/components/map/map.component';
 import { ToolboxComponent } from '@app/components/toolbox/toolbox.component';
 import { Game } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
-import { ObjectToolbarComponent } from '../../components/object-toolbar/object-toolbar.component';
+import { ObjectToolbarComponent } from './../../components/object-toolbar/object-toolbar.component';
 import { ActivatedRoute } from '@angular/router';
 import { Map } from '@app/interfaces/map';
 
@@ -16,6 +16,11 @@ import { Map } from '@app/interfaces/map';
     imports: [ToolboxComponent, MapComponent, ObjectToolbarComponent, FormsModule],
 })
 export class EditPageComponent implements OnInit {
+    @Input() gameName: string;
+    @Input() gameDescription: string;
+    @Input() gameMode: string;
+    @Input() gameSize: string;
+
     currentTile: string;
     currentGame: Game;
 
@@ -34,11 +39,6 @@ export class EditPageComponent implements OnInit {
         const gameDescription = this.route.snapshot.queryParamMap.get('gameDescription');
         this.gameDescription = gameDescription ? gameDescription : '';
     }
-
-    @Input() gameName: string;
-    @Input() gameDescription: string;
-    @Input() gameMode: string;
-    @Input() gameSize: string;
 
     selectTile(tile: string) {
         this.currentTile = tile;
@@ -89,20 +89,22 @@ export class EditPageComponent implements OnInit {
         console.log(this.currentGame.name);
     }
 
-    //pour debogage
+    // pour debogage
     validateMap() {
         const gameService = new GameService(this.http);
-        const mapInstance : Map = {
+        const mapInstance: Map = {
             width: 10,
             height: 10,
-            tiles : Array.from({ length: 10 }, () => Array.from({ length: 10 }, () => ({
-                id: '',
-                position: { x: 0, y: 0 },
-                hasObject: false,
-                image: '/assets/tuile-base.png',
-                type: 'generic'
-            })))
-        }
+            tiles: Array.from({ length: 10 }, () =>
+                Array.from({ length: 10 }, () => ({
+                    id: '',
+                    position: { x: 0, y: 0 },
+                    hasObject: false,
+                    image: '/assets/tuile-base.png',
+                    type: 'generic',
+                })),
+            ),
+        };
         const gameInstance: Game = {
             name: this.gameName,
             size: this.gameSize,
@@ -116,9 +118,8 @@ export class EditPageComponent implements OnInit {
             map: mapInstance,
         };
         gameService.validateMap(gameInstance).subscribe((response) => {
-            console.log("Response from validate-Map: ");
+            console.log('Response from validate-Map: ');
             console.log(response);
-
         });
     }
 }

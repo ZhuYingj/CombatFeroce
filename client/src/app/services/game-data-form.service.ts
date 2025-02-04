@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { GameService } from './game-services/game.service';
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root',
 })
 export class GameDataFormService {
   reloadEvent = new EventEmitter<void>;
@@ -15,53 +15,56 @@ export class GameDataFormService {
   private codeAcess: string | null = null;
   private isAdmin: boolean = false;
 
-  constructor(private router: Router, private gameService: GameService) {
-    this.router.events.subscribe((event) => {
-      if (event instanceof NavigationStart) {
-        this.clearStoredData();
-      }
-    });
-  }
+    constructor(
+        private router: Router,
+        private gameService: GameService,
+    ) {
+        this.router.events.subscribe((event) => {
+            if (event instanceof NavigationStart) {
+                this.clearStoredData();
+            }
+        });
+    }
 
-  getAdmin() {
-    return this.isAdmin;
-  }
+    getAdmin() {
+        return this.isAdmin;
+    }
 
-  setAdmin() {
-    this.isAdmin = true;
-  }
+    setAdmin() {
+        this.isAdmin = true;
+    }
 
-  setSelectedGame(game: Game): void {
-    this.selectedGame = game;
-  }
+    setSelectedGame(game: Game): void {
+        this.selectedGame = game;
+    }
 
-  clearSelectedGame(): void {
-    this.selectedGame = null;
-  }
+    clearSelectedGame(): void {
+        this.selectedGame = null;
+    }
 
-  isGameAndFormValid(): boolean {
-    return this.selectedGame !== null && this.formInfo !== null;
-  }
+    isGameAndFormValid(): boolean {
+        return this.selectedGame !== null && this.formInfo !== null;
+    }
 
-  getSelectedGame(): Game | null {
-    return this.selectedGame;
-  }
+    getSelectedGame(): Game | null {
+        return this.selectedGame;
+    }
 
-  setFormInfo(form: FormPlayer) {
-    this.formInfo = form;
-  }
+    setFormInfo(form: FormPlayer) {
+        this.formInfo = form;
+    }
 
-  getFormInfo(): FormPlayer | null {
-    return this.formInfo;
-  }
+    getFormInfo(): FormPlayer | null {
+        return this.formInfo;
+    }
 
-  setCodeAccess(codeAccess: string) {
-    this.codeAcess = codeAccess;
-  }
+    setCodeAccess(codeAccess: string) {
+        this.codeAcess = codeAccess;
+    }
 
-  getCodeAccess(): string | null {
-    return this.codeAcess;
-  }
+    getCodeAccess(): string | null {
+        return this.codeAcess;
+    }
 
   clearStoredData() {
     this.isAdmin = false;
