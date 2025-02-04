@@ -5,6 +5,7 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { Tile } from '@app/interfaces/tile';
 import { MapEditService } from '@app/services/map-edit.service';
 import { TuileComponent } from '../tuile/tuile.component';
+import { GameItem } from '@app/interfaces/GameObject';
 
 
 @Component({
@@ -15,6 +16,7 @@ import { TuileComponent } from '../tuile/tuile.component';
 })
 export class MapComponent {
 
+    
 
 
     @Input()
@@ -26,7 +28,24 @@ export class MapComponent {
 
     mapEditService: MapEditService = inject(MapEditService);
 
-
+    onDrop(event: DragEvent, tile: Tile) {
+        event.preventDefault();
+        
+        const droppedItemData = event.dataTransfer?.getData('gameItem');
+        if (droppedItemData) {
+          const droppedItem: GameItem = JSON.parse(droppedItemData);
+    
+          console.log(`Dropped item: ${droppedItem.name} on tile (${tile.position.x}, ${tile.position.y})`);
+    
+          tile.object = droppedItem;
+          tile.hasObject = true;
+          //tile.image = droppedItem.imagePath; 
+        }
+      }
+    onDragOver(event: DragEvent) {
+        event.preventDefault();
+        event.dataTransfer!.dropEffect = 'move';
+      }
     ngOnInit(){
         this.mapEditService.generateDefaultMap(this.mapSize);
         this.map = this.mapEditService.map;
