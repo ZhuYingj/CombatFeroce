@@ -48,8 +48,7 @@ export class MapEditService {
 
   loadMap(map: Tile[]) {
     this.map = map;
-    console.log('map de mapEditService:', map);
-    this.originalMap = JSON.parse(JSON.stringify(map));
+    // this.originalMap = JSON.parse(JSON.stringify(map));
   }
 
   onMouseDown($event: number) {

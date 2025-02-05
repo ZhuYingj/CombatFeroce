@@ -34,6 +34,10 @@ export class GameService {
         return this.http.post<Game>(this.API_URL, game);
     }
 
+    updateGame(game: Game): Observable<Game> {
+        return this.http.put<Game>(this.API_URL + game.id, game);
+    }
+
     deleteGame(gameId: string): Observable<void> {
         return this.http.delete<void>(this.API_URL + gameId);
     }

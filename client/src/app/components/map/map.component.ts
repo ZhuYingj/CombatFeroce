@@ -6,6 +6,9 @@ import { Tile } from '@app/interfaces/tile';
 import { MapEditService } from '@app/services/map-edit.service';
 import { TuileComponent } from '../tuile/tuile.component';
 
+import { GameService } from '@app/services/game-services/game.service';
+import { EditGameService } from '@app/services/edit-game.service';
+
 @Component({
     selector: 'app-map',
     imports: [MatGridListModule, TuileComponent, DragDropModule, FormsModule],
@@ -18,6 +21,10 @@ export class MapComponent {
 
     map: Tile[];
     mapEditService: MapEditService = inject(MapEditService);
+    gameService: GameService = inject(GameService); 
+    editGameService: EditGameService = inject(EditGameService);
+
+    constructor() { }
 
     ngOnInit() {
         if(this.mapSize) {

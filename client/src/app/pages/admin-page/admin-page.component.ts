@@ -65,6 +65,8 @@ export class AdminPageComponent {
             this.router.navigate(['/edit'], {
                 queryParams: {
                     gameId: selectedGame.id,
+                    gameMode: selectedGame.mode,
+                    gameSize: selectedGame.size,
                 },
             });
         }
