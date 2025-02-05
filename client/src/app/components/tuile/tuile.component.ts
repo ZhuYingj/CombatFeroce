@@ -32,5 +32,12 @@ export class TuileComponent {
         this.mouseDown.emit($event.button); 
         this.tileChange.emit(this.tile.id);
     }
+    removeObject($event:MouseEvent){
+        $event.preventDefault();
+        if (this.tile.hasObject && this.tile.object){
+            this.tile.hasObject = false;
+            this.tile.object = undefined;
+        }
+    }
     
 }

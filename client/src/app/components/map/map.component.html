@@ -11,8 +11,8 @@
                 [tile]="case"
                 (tileChange)="this.mapEditService.changeTile($event);"
                 (mouseDown)="this.mapEditService.onMouseDown($event);"
-                (mouseUp)="this.mapEditService.isMouseDown = false; this.mapEditService.isPainting = false;"
-                (mouseLeave)="this.mapEditService.changeIsPainting();"
+                (mouseUp)="this.mapEditService.isMouseDown = false;"
+                
             ></app-tuile>
         </mat-grid-tile>
         }

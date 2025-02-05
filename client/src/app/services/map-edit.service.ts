@@ -12,19 +12,12 @@ export class MapEditService {
   private originalMap: Tile[] = [];
 
   isMouseDown: boolean = false;
-  isPainting: boolean = false;
   private mapSize: number;
 
   private currentMouseButtonDown: number;
   private currentSelectedType: TileTypes;
 
   constructor() {}
-
-  changeIsPainting(){
-    if (this.isMouseDown){
-      this.isPainting = true;
-    }
-  }
 
   generateDefaultMap(size: number) {
     if (!([SMALL_MAP_SIZE, MEDIUM_MAP_SIZE, LARGE_MAP_SIZE].includes(size))) {
@@ -66,7 +59,7 @@ export class MapEditService {
     this.currentSelectedType = selectedComponent;
   }
   changeTile($event: string) {
-    if (this.isMouseDown && this.isPainting) {
+    if (this.isMouseDown) {
       const tileToChange = this.map.find((tile) => tile.id === $event);
       if (tileToChange) {
         if (this.currentMouseButtonDown === 0) {
