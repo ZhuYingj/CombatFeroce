@@ -80,13 +80,13 @@ export class ObjectToolbarComponent implements OnInit {
             this.mapSize = Number(params.get('gamesize')) || 0;
             this.gameMode = params.get('gamemode') || '';
 
-            console.log('gameSize: ', this.mapSize);
-            console.log('gameMode: ', this.gameMode);
+            // console.log('gameSize: ', this.mapSize);
+            // console.log('gameMode: ', this.gameMode);
 
             this.numberOfObjects = this.calculateNumberOfItems(this.mapSize);
             this.generateItems();
-            console.log('Number of Objects: ', this.numberOfObjects);
-            console.log('Items: ', this.items);
+            // console.log('Number of Objects: ', this.numberOfObjects);
+            // console.log('Items: ', this.items);
 
             if (this.isCaptureTheFlagMode()) {
                 this.generateFlag();

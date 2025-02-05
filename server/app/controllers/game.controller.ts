@@ -75,8 +75,8 @@ export class GameController {
 
     this.router.post('/', async (req: Request, res: Response) => {
       try {
-        // const game: Game = req.body;
-        // console.log(" Received Game Data:", game); 
+        const game: Game = req.body;
+        console.log(" Received Game Data:", game); 
         // const isValid = await this.gamesService.isValidMap(game);
         // if (!isValid || !isValid.valid) {
         //   return res.status(400).json({ success: false, message: "La carte de jeu ne respecte pas les regles." });
@@ -107,6 +107,16 @@ export class GameController {
       } catch (error) {
         console.error(error);
         res.status(500).json({ success: false, error: error.message });
+      }
+    });
+
+    this.router.put('/:id', async (req: Request, res: Response) => {
+      try {
+        const updatedGame = await this.gamesService.updateGame(req.body);
+        return res.status(200).json(updatedGame);
+      } catch (error) {
+        console.error('Error updating game:', error);
+        return res.status(500).json({ success: false, error: error.message });
       }
     });
 

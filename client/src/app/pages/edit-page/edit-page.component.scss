@@ -20,9 +20,12 @@
 }
 
 app-map {
-    width: 54.6%;
+    width: 50%;
     position: absolute;
+    align-items: center;
+    justify-content: center;
     top: 6%;
+    left: 15%;
 }
 
 .item-list{

@@ -4,6 +4,7 @@ import { Game, Size } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
 import { IdService } from '@app/services/id.service';
 import { MapEditService } from './map-edit.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 
 @Injectable({
@@ -34,7 +35,9 @@ export class EditGameService {
         private route: ActivatedRoute,
         private gameService: GameService,
         private idService: IdService,
-        private router: Router
+        private router: Router,
+        private snackBar: MatSnackBar
+
     ) {}
 
     initializeEditPage() {
@@ -44,9 +47,10 @@ export class EditGameService {
             this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame = game;
                 if (this.currentGame.map) {
-                    console.log('j ai la bonne map dans edit-game.service:', this.currentGame.map);
                     this.mapEditService.loadMap(this.currentGame.map);
+                    this.currentGame.map = this.mapEditService.map;
                 }
+                
             })
         };
     }
@@ -66,46 +70,35 @@ export class EditGameService {
         return this.route.snapshot.queryParams[param];
     }
 
-    validateMap() {
+    validateAndSaveGame() {
         this.gameService.validateGameAttributes(this.currentGame).subscribe({
             next: (response) => {
                 if (response.valid) {
-                    this.saveMap();
+                    this.saveOrUpdateGame();
                 }
             },
             error: (error) => {
                 console.log(error.error.errors.message);
-                alert('Le jeu n\'est pas valide : \n' + error.error.errors);
+                this.snackBar.open('Le jeu n\'est pas valide : \n' + error.error.errors, 'Fermer', {
+                    duration: 5000,
+                });
             }
         });
-
     }
 
-    saveMap() { //changer le nom pour save map
+    saveOrUpdateGame() {
         if (this.currentGame.id === '') {
             this.currentGame.id = this.idService.generateId();
+            this.currentGame.map = this.mapEditService.map;
+            this.gameService.addGame(this.currentGame).subscribe((response) => {
+                console.log(response);
+            });
+        } else {
+            this.currentGame.map = this.mapEditService.map;
+            this.gameService.updateGame(this.currentGame).subscribe((response) => {
+                console.log(response);
+            });
         }
-
-        // // pour deboggage cree un map de tiles
-        // let map: Tile [] = [];
-        // for (let i = 0; i < this.currentGame.size; i++) {
-        //     for (let j = 0; j < this.currentGame.size; j++) {
-        //         let tile: Tile = {
-        //             id:  `${i};${j}`,
-        //             type: TileTypes.ICE,
-        //             position: {x: i, y: j},
-        //             hasObject: false,
-        //             image: '/assets/ice.png'
-        //         };
-        //         map.push(tile);
-        //     }
-        // }
-        // fin deboggage
-        this.currentGame.map = this.mapEditService.map;
-        this.gameService.addGame(this.currentGame).subscribe((response) => {
-            console.log(response);
-        });
-
         this.router.navigate(['/admin']).then(() => {
             // window.location.reload();
         });

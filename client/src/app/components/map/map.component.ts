@@ -6,6 +6,9 @@ import { Tile } from '@app/interfaces/tile';
 import { MapEditService } from '@app/services/map-edit.service';
 import { TuileComponent } from '../tuile/tuile.component';
 
+import { GameService } from '@app/services/game-services/game.service';
+import { EditGameService } from '@app/services/edit-game.service';
+
 @Component({
     selector: 'app-map',
     imports: [MatGridListModule, TuileComponent, DragDropModule, FormsModule],
@@ -16,11 +19,23 @@ export class MapComponent {
     @Input() mapSize: number;
     map: Tile[];
     mapEditService: MapEditService = inject(MapEditService);
+    gameService: GameService = inject(GameService); 
+    editGameService: EditGameService = inject(EditGameService);
+
+    constructor() { }
 
     ngOnInit() {
-        this.mapEditService.generateDefaultMap(this.mapSize);
-        this.map = this.mapEditService.map;
-        console.log("map de mapComponent:", this.map);
+        const gameId = this.editGameService.getQueryParam('gameId');
+        if(gameId) {
+            this.gameService.getGameById(gameId).subscribe((game) => {
+                this.map = game.map ?? [];
+                this.mapEditService.loadMap(this.map);
+            });
+        }
+        else {
+            this.mapEditService.generateDefaultMap(this.mapSize);
+            this.map = this.mapEditService.map;
+        }
     }
 
     syncMap() {
