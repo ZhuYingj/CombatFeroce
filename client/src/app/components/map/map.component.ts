@@ -29,13 +29,14 @@ export class MapComponent {
     ngOnInit() {
         if(this.mapSize) {
             this.mapEditService.generateDefaultMap(this.mapSize);
+            this.map = this.mapEditService.map;
         }
         else if(this.mapId){
             this.mapEditService.gameService.getGameById(this.mapId).subscribe((game) => {
-                this.map = game.map;
+                this.mapEditService.map = game.map;
+                this.map = this.mapEditService.map;
             });
         }
-        this.map = this.mapEditService.map;
     }
 
     syncMap() {
