@@ -43,10 +43,6 @@ export class EditGameService {
         if (!(this.currentGame.id === '')) {
             this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame = game;
-                if (this.currentGame.map) {
-                    console.log('j ai la bonne map dans edit-game.service:', this.currentGame.map);
-                    this.mapEditService.loadMap(this.currentGame.map);
-                }
             })
         };
     }

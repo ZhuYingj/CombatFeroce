@@ -14,13 +14,21 @@ import { TuileComponent } from '../tuile/tuile.component';
 })
 export class MapComponent {
     @Input() mapSize: number;
+    @Input() mapId: string;
+
     map: Tile[];
     mapEditService: MapEditService = inject(MapEditService);
 
     ngOnInit() {
-        this.mapEditService.generateDefaultMap(this.mapSize);
+        if(this.mapSize) {
+            this.mapEditService.generateDefaultMap(this.mapSize);
+        }
+        else if(this.mapId){
+            this.mapEditService.gameService.getGameById(this.mapId).subscribe((game) => {
+                this.map = game.map;
+            });
+        }
         this.map = this.mapEditService.map;
-        console.log("map de mapComponent:", this.map);
     }
 
     syncMap() {

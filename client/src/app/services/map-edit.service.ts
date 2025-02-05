@@ -1,4 +1,4 @@
-import { Injectable, OnInit, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Tile, TileTypes } from '@app/interfaces/tile';
 import { LARGE_MAP_SIZE, MEDIUM_MAP_SIZE, SMALL_MAP_SIZE } from './constants';
 // import { Size } from '@app/interfaces/game';  
@@ -7,7 +7,7 @@ import { GameService } from './game-services/game.service';
 @Injectable({
   providedIn: 'root'
 })
-export class MapEditService implements OnInit {
+export class MapEditService {
   gameService: GameService = inject(GameService); 
 
   map: Tile[] = [];
@@ -19,23 +19,6 @@ export class MapEditService implements OnInit {
   private currentMouseButtonDown: number;
   private currentSelectedType: TileTypes;
   constructor() {}
-
-  // initializeMap(size: Size) { 
-  //   // this.gemeService.getGameById()
-  // }
-  ngOnInit() {
-    this.loadMap(this.map);
-  }
-
-
-  generateMap(id : string) {
-    // if (this.gameService.getGameById(id)) {
-    //   this.gameService.getGameById(id).subscribe((game) => {
-    //     this.map = game.map ?? [];
-    //     this.originalMap = JSON.parse(JSON.stringify(game.map));
-    //   });
-    // }
-  }
 
   generateDefaultMap(size: number) {
     if (!([SMALL_MAP_SIZE, MEDIUM_MAP_SIZE, LARGE_MAP_SIZE].includes(size))) {
@@ -65,7 +48,7 @@ export class MapEditService implements OnInit {
 
   loadMap(map: Tile[]) {
     this.map = map;
-    console.log('map de mapEditService:');
+    console.log('map de mapEditService:', map);
     this.originalMap = JSON.parse(JSON.stringify(map));
   }
 
@@ -81,8 +64,6 @@ export class MapEditService implements OnInit {
   }
 
   changeTile($event: string) {
-    console.log(this.currentMouseButtonDown);
-    console.log(this.isMouseDown);
     if (this.isMouseDown) {
       const tileToChange = this.map.find((tile) => tile.id === $event);
       if (tileToChange) {

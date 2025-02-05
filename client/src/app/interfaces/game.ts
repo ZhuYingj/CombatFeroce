@@ -10,7 +10,7 @@ export interface Game {
     lastModified: Date;
     isVisible: boolean;
     nStartPoints: number;
-    map?: Tile[];
+    map: Tile[];
 }
 
 export enum Size {

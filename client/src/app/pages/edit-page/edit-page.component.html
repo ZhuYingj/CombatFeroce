@@ -13,7 +13,7 @@
             (selectedComponentEvent)="mapComponent.mapEditService.onSelectedComponentChange($event)"></app-toolbox>
     </div>
     <div>
-        <app-map [mapSize]="editGameService.currentGame.size" #mapComponent></app-map>
+        <app-map [mapSize]="editGameService.currentGame.size" [mapId]="editGameService.currentGame.id" #mapComponent></app-map>
     </div>
     <div class="item-list">
         <app-object-toolbar></app-object-toolbar>

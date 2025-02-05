@@ -17,9 +17,7 @@ export class EditPageComponent implements OnInit {
     ngOnInit() {
         
         this.editGameService.initializeEditPage();
-        console.log('hillo');}
-
-    
+    }
 
     update() {
         console.log(this.editGameService.currentGame);
