@@ -65,7 +65,7 @@ export class MapEditService {
         if (this.currentMouseButtonDown === 0) {
           this.changeTileAttributes(tileToChange);
         }
-        else if (this.currentMouseButtonDown === 2) {
+        else if (this.currentMouseButtonDown === 2 && !tileToChange.hasObject) {
           this.deleteTile(tileToChange);
         }
       }
