@@ -1,18 +1,15 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { MatGridListModule, MatGridTile } from '@angular/material/grid-list';
+import { Tile } from '@app/interfaces/tile';
+import { TuileComponent } from '../tuile/tuile.component';
 
 @Component({
   selector: 'app-map-preview',
-  imports: [MatGridListModule, MatGridTile],
+  imports: [MatGridListModule, MatGridTile, TuileComponent],
   templateUrl: './map-preview.component.html',
   styleUrl: './map-preview.component.scss'
 })
-export class MapPreviewComponent implements OnInit {
+export class MapPreviewComponent {
   @Input() mapSize: number;
-  @Input() tiles: number[] = [];
-
-  ngOnInit(): void {
-    // TODO : changer pour la vraie map
-    this.tiles = Array.from({ length: Math.pow(this.mapSize, 2) }, (_, i) => i);
-  }
+  @Input() tiles: Tile[];
 }

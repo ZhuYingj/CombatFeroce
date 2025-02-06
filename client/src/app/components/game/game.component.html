@@ -10,6 +10,6 @@
       <p><strong>Date de Modification:</strong> {{ game.lastModified | date: 'medium'}}</p>
       <p class="description"><strong>Description:</strong> {{ game.description }}</p>
     </div>
-    <app-map-preview [mapSize]=game.size></app-map-preview>
+    <app-map-preview [mapSize]="game.size" [tiles]="game.map"></app-map-preview>
   </div>
 </div>

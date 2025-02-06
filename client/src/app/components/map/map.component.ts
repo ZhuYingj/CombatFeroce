@@ -6,8 +6,8 @@ import { Tile } from '@app/interfaces/tile';
 import { MapEditService } from '@app/services/map-edit.service';
 import { TuileComponent } from '../tuile/tuile.component';
 
-import { GameService } from '@app/services/game-services/game.service';
 import { EditGameService } from '@app/services/edit-game.service';
+import { GameService } from '@app/services/game-services/game.service';
 
 @Component({
     selector: 'app-map',
@@ -21,21 +21,21 @@ export class MapComponent {
 
     map: Tile[];
     mapEditService: MapEditService = inject(MapEditService);
-    gameService: GameService = inject(GameService); 
+    gameService: GameService = inject(GameService);
     editGameService: EditGameService = inject(EditGameService);
 
-    constructor() { }
+    constructor() {}
 
     ngOnInit() {
-        if(this.mapSize) {
-            this.mapEditService.generateDefaultMap(this.mapSize);
-            this.map = this.mapEditService.map;
-        }
-        else if(this.mapId){
+        if (this.mapId) {
             this.mapEditService.gameService.getGameById(this.mapId).subscribe((game) => {
                 this.mapEditService.map = game.map;
                 this.map = this.mapEditService.map;
             });
+        }
+        else if (this.mapSize) {
+            this.mapEditService.generateDefaultMap(this.mapSize);
+            this.map = this.mapEditService.map;
         }
     }
 

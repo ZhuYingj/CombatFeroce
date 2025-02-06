@@ -1,6 +1,6 @@
 .game {
-  width: 80%;
-  height: 250px;
+  width: 600px;
+  height: 400px;
   background: #f4f4f4;
   padding: 10px 20px;
   cursor: pointer;
@@ -44,18 +44,9 @@
     flex: 1;
   }
 
-  .game-image {
-    width: 150px;
-    height: 150px;
-    border-radius: 8px;
-    margin-left: 20px;
-  }
-
   app-map-preview {
-    width: 150px;
-    height: 150px;
-    border-radius: 8px;
-    margin-left: 20px;
+    width: 350px;
+    height: 350px;
   }
 
 }

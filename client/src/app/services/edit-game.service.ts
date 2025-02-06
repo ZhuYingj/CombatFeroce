@@ -41,7 +41,7 @@ export class EditGameService {
     ) {}
 
     initializeEditPage() {
-        this.resetCurrentGame();
+        this.resetCurrentGameInfo();
         this.setGamePropertiesFromQueryParams();
         if (!(this.currentGame.id === '')) {
             this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
@@ -56,7 +56,7 @@ export class EditGameService {
         this.currentGame.mode = this.getQueryParam('gamemode') ? this.getQueryParam('gamemode') : '';
     }
 
-    resetCurrentGame() {
+    resetCurrentGameInfo() {
         this.currentGame.name = '';
         this.currentGame.description = '';
     }
