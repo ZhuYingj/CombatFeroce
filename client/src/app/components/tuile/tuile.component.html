@@ -5,12 +5,11 @@
     (mouseup)="this.mouseUp.emit();"
     (mouseover)="this.tileChange.emit(this.tile.id);"
     (mouseleave)="this.mouseLeave.emit();"
-    (click)="removeObject($event)"
 >
     <img src="{{ tile.image }}" draggable="false" />
     @if(tile.hasObject && tile.object) {
         <div class="item-container">
-            <img src="{{ tile.object.imagePath }}"/>
+            <img src="{{ tile.object.imagePath }}" draggable="true"/>
         </div>
     }
     
