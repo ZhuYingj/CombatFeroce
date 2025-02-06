@@ -2,10 +2,14 @@
   color: red;
   font-weight: bold;
 }
-
 .container {
-  display: grid;
-  grid-template-columns: 1fr;
-  height: auto;
-  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: left;
+  gap: 20px;
+  
+} 
+
+.game-card {
+  display: flex;
 }

@@ -4,9 +4,10 @@
   background: #f4f4f4;
   padding: 10px 20px;
   cursor: pointer;
-  display: grid;
-  grid-row: auto;
-  grid-column: auto;
+  display: flex;
+  // display: grid;
+  // grid-row: auto;
+  // grid-column: auto;
   flex-direction: column;
   position: relative;
   margin: 5px auto;
