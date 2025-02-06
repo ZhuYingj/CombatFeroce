@@ -34,7 +34,7 @@ export class TuileComponent {
     }
     removeObject($event:MouseEvent){
         $event.preventDefault();
-        if (this.tile.hasObject && this.tile.object){
+        if (this.tile.hasObject && this.tile.object && $event.button === 2){
             this.tile.hasObject = false;
             this.tile.object = undefined;
         }

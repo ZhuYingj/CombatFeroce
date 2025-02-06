@@ -77,9 +77,9 @@ export class MapEditService {
     tileToDelete.image = 'assets/tuile-base.png';
   }
   private changeTileAttributes(tileToChange: Tile) {
-    const needsDoorClosed = this.currentSelectedType === TileTypes.DOOROPEN &&
+    const needsDoorClosed:boolean = this.currentSelectedType === TileTypes.DOOROPEN &&
       tileToChange.type === TileTypes.DOOROPEN;
-    const needsDoorOpen = this.currentSelectedType === TileTypes.DOORCLOSED &&
+    const needsDoorOpen:boolean = this.currentSelectedType === TileTypes.DOORCLOSED &&
       tileToChange.type === TileTypes.DOORCLOSED;
     if (needsDoorClosed)
       tileToChange.type = TileTypes.DOORCLOSED;
