@@ -11,10 +11,20 @@ import { HomeButtonComponent } from '@app/components/home-button/home-button.com
 import { Game } from '@app/interfaces/game';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 @Component({
     selector: 'app-admin-page',
-    imports: [HomeButtonComponent, GameListComponent, MatFormFieldModule, MatInputModule, FormsModule, MatButtonModule, MatDialogModule],
+    imports: [
+        HomeButtonComponent,
+        GameListComponent,
+        MatFormFieldModule,
+        MatInputModule,
+        FormsModule,
+        MatButtonModule,
+        MatDialogModule,
+        MatSnackBarModule,
+    ],
     templateUrl: './admin-page.component.html',
     styleUrl: './admin-page.component.scss',
 })
@@ -26,6 +36,7 @@ export class AdminPageComponent {
 
     readonly dialog = inject(MatDialog);
     gameDataForm = inject(GameDataFormService);
+    snackBar = inject(MatSnackBar);
 
     constructor(
         private gameService: GameService,
@@ -34,23 +45,20 @@ export class AdminPageComponent {
 
     openDialog() {
         const dialogRef = this.dialog.open(GameCreateFormComponent);
-        // delete later
-        dialogRef.afterClosed().subscribe(() => {});
+        dialogRef.afterClosed().subscribe();
     }
 
     deleteGame(): void {
         const selectedGame = this.gameDataForm.getSelectedGame();
         if (selectedGame) {
             this.gameService.deleteGame(selectedGame.id).subscribe({
-                next: (response) => {
-                    const responseString = JSON.stringify(response);
-                    const responseParsed = JSON.parse(responseString);
+                next: () => {
                     this.gameListComponent.loadGameList();
                     this.gameDataForm.clearSelectedGame();
                     this.isGameSelected = false;
-                    if (responseParsed.deletedCount === 0) {
-                        alert('Le jeu a déjà été supprimé.');
-                    }
+                    this.snackBar.open('Le jeu a déjà été supprimé.', 'Fermer', {
+                        duration: 3000,
+                    });
                 },
             });
         }

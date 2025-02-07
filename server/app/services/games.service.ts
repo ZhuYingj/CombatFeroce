@@ -4,7 +4,7 @@ import { DatabaseService } from './database';
 
 @Service()
 export class GamesService {
-    private GAME_LIST_NAME = 'GAMES';
+    private gameListName = 'GAMES';
 
     constructor(private dbService: DatabaseService) {
         this.dbService = dbService;
@@ -12,44 +12,34 @@ export class GamesService {
     }
 
     get gamesCollection() {
-        return this.dbService.db.collection(this.GAME_LIST_NAME);
+        return this.dbService.db.collection(this.gameListName);
     }
 
     async getAllGames() {
-        const items = await this.gamesCollection.find().toArray();
-        return items;
+        return await this.gamesCollection.find().toArray();
     }
 
     async getGamebyId(gameId: string) {
-        const game = await this.gamesCollection.findOne({ id: gameId });
-        return game;
+        return await this.gamesCollection.findOne({ id: gameId });
     }
 
     async addGame(game: Game) {
         try {
             const gameExists = await this.getGamebyId(game.id);
-
             if (gameExists) {
-                throw new Error("Game already exists");
+                throw new Error('Game already exists');
             }
-
-            const result = await this.gamesCollection.insertOne(game);
-            return result;
+            return await this.gamesCollection.insertOne(game);
         } catch (error) {
-            console.error("Error adding game", error);
-            return { success: false, error: error.message };
+            return null;
         }
     }
 
     async deleteGame(gameId: string) {
         try {
-            const result = await this.gamesCollection.deleteOne({ id: gameId });
-            return result;
-        }
-        catch (error) {
-            console.error("Error deleting game", error);
+            return await this.gamesCollection.deleteOne({ id: gameId });
+        } catch (error) {
             return null;
-
         }
     }
 
@@ -70,7 +60,7 @@ export class GamesService {
 
     async isValidMap(game: Game) {
         const map = game.map;
-        if ( !map ) return { valid: false, message: "La carte est invalide" };
+        if (!map) return { valid: false, message: 'La carte est invalide' };
 
         // let terrainCount = 0;
         // let startpoints = 0;
@@ -81,10 +71,10 @@ export class GamesService {
         //     for (let x = 0; x < map.width; x++) {
         //         let tile = map.tiles[x][y];
 
-        //         //checks if 50% of the map is covered in generic tiles 
+        //         //checks if 50% of the map is covered in generic tiles
         //         if (tile.type === 'generic') terrainCount++;
 
-        //         //checks if the flag is set 
+        //         //checks if the flag is set
         //         if (game.mode === 'ctf' && tile.object && tile.object.type === 'flag') {
         //             hasFlag = true;
         //         }
@@ -92,7 +82,7 @@ export class GamesService {
         //         //checks if the right ammount of items are placed on the map
         //         if (tile.object) itemCount++;
 
-        //         //checks if the doors are well-placed 
+        //         //checks if the doors are well-placed
         //         if (tile.type === 'door') {
         //             let isValidDoor = false;
 
@@ -150,11 +140,11 @@ export class GamesService {
         //     }
         // }
 
-        return { valid: true, message: "La carte est valide" };
+        // TODO: a enlever lorsque les verifications marchent bien
+        return { valid: true, message: 'La carte est valide' };
     }
 
     async updateGame(game: Game) {
-        // console.log("Updating game", game.map.tiles);
         await this.gamesCollection.findOneAndUpdate(
             { id: game.id },
             {
@@ -165,7 +155,8 @@ export class GamesService {
                     imageUrl: game.imageUrl,
                     nStartPoints: game.nStartPoints,
                     map: game.map,
-                }
-            });
+                },
+            },
+        );
     }
 }
