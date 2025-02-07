@@ -11,16 +11,13 @@ import { firstValueFrom } from 'rxjs';
     templateUrl: './game-list.component.html',
     styleUrl: './game-list.component.scss',
 })
-
 export class GameListComponent implements OnInit {
     @Input() isAdmin: boolean;
     games: Game[] = [];
     error: string | null = null;
     gameDataForm = inject(GameDataFormService);
 
-    constructor(
-        private gameService: GameService,
-    ) {}
+    constructor(private gameService: GameService) {}
 
     ngOnInit() {
         this.loadGameList();

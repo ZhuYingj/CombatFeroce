@@ -16,13 +16,12 @@ import { Router } from '@angular/router';
 export class GameCreateFormComponent {
     gameModeSelected: string;
     gameSizeSelected: string;
-
-    constructor(private router: Router) {}
-
     createForm = new FormGroup({
         gamemode: new FormControl('', [Validators.required]),
         mapsize: new FormControl('', [Validators.required]),
     });
+
+    constructor(private router: Router) {}
 
     submitMap() {
         this.router.navigate(['/edit'], { queryParams: { gamemode: `${this.gameModeSelected}`, gamesize: `${this.gameSizeSelected}` } });

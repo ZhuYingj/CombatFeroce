@@ -1,17 +1,15 @@
 import { Injectable, inject } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Game, Size } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
 import { IdService } from '@app/services/id.service';
 import { MapEditService } from './map-edit.service';
-import { MatSnackBar } from '@angular/material/snack-bar';
-
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class EditGameService {
-
     mapEditService = inject(MapEditService);
 
     currentGame: Game = {
@@ -36,8 +34,7 @@ export class EditGameService {
         private gameService: GameService,
         private idService: IdService,
         private router: Router,
-        private snackBar: MatSnackBar
-
+        private snackBar: MatSnackBar,
     ) {}
 
     initializeEditPage() {
@@ -46,13 +43,13 @@ export class EditGameService {
         if (!(this.currentGame.id === '')) {
             this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame = game;
-            })
-        };
+            });
+        }
     }
 
     setGamePropertiesFromQueryParams() {
         this.currentGame.id = this.getQueryParam('gameId') ? this.getQueryParam('gameId') : '';
-        this.currentGame.size = parseInt(this.getQueryParam('gamesize')) ? parseInt(this.getQueryParam('gamesize')) : 0;
+        this.currentGame.size = parseInt(this.getQueryParam('gamesize'), 10) ? parseInt(this.getQueryParam('gamesize'), 10) : 0;
         this.currentGame.mode = this.getQueryParam('gamemode') ? this.getQueryParam('gamemode') : '';
     }
 
@@ -73,11 +70,10 @@ export class EditGameService {
                 }
             },
             error: (error) => {
-                console.log(error.error.errors.message);
-                this.snackBar.open('Le jeu n\'est pas valide : \n' + error.error.errors, 'Fermer', {
+                this.snackBar.open("Le jeu n'est pas valide : \n" + error.error.errors, 'Fermer', {
                     duration: 5000,
                 });
-            }
+            },
         });
     }
 
@@ -85,17 +81,11 @@ export class EditGameService {
         if (this.currentGame.id === '') {
             this.currentGame.id = this.idService.generateId();
             this.currentGame.map = this.mapEditService.map;
-            this.gameService.addGame(this.currentGame).subscribe((response) => {
-                console.log(response);
-            });
+            this.gameService.addGame(this.currentGame).subscribe();
         } else {
             this.currentGame.map = this.mapEditService.map;
-            this.gameService.updateGame(this.currentGame).subscribe((response) => {
-                console.log(response);
-            });
+            this.gameService.updateGame(this.currentGame).subscribe();
         }
-        this.router.navigate(['/admin']).then(() => {
-            // window.location.reload();
-        });
+        this.router.navigate(['/admin']);
     }
 }

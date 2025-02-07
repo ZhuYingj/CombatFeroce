@@ -23,18 +23,16 @@ export class GameComponent {
 
     updateSelectedGame(): void {
         this.gameDataForm.setSelectedGame(this.game);
-        this.game.size;
-        console.log(this.game.size);
-        console.log(this.game.map)
     }
 
     toggleVisibility() {
-        this.gameService.updateGameVisibilityById(this.game.id, { isVisible: !this.game.isVisible })
-            .subscribe({
-                next: () => {
-                    this.game.isVisible = !this.game.isVisible;
-                },
-                error: (err) => console.error("Error updating game visibility", err)
-            });
+        this.gameService.updateGameVisibilityById(this.game.id, { isVisible: !this.game.isVisible }).subscribe({
+            next: () => {
+                this.game.isVisible = !this.game.isVisible;
+            },
+            error: (err) => {
+                this.error = err;
+            },
+        });
     }
 }

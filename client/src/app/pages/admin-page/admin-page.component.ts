@@ -27,13 +27,15 @@ export class AdminPageComponent {
     readonly dialog = inject(MatDialog);
     gameDataForm = inject(GameDataFormService);
 
-    constructor(private gameService: GameService, private router: Router) {}
+    constructor(
+        private gameService: GameService,
+        private router: Router,
+    ) {}
 
     openDialog() {
         const dialogRef = this.dialog.open(GameCreateFormComponent);
-        //delete later
-        dialogRef.afterClosed().subscribe((result) => {
-        });
+        // delete later
+        dialogRef.afterClosed().subscribe(() => {});
     }
 
     deleteGame(): void {
@@ -43,20 +45,15 @@ export class AdminPageComponent {
                 next: (response) => {
                     const responseString = JSON.stringify(response);
                     const responseParsed = JSON.parse(responseString);
-                    responseParsed.acknowledged ? responseParsed.deletedCount : console.log("Game not deleted");
                     this.gameListComponent.loadGameList();
                     this.gameDataForm.clearSelectedGame();
                     this.isGameSelected = false;
                     if (responseParsed.deletedCount === 0) {
-                        alert("Le jeu a déjà été supprimé.");
+                        alert('Le jeu a déjà été supprimé.');
                     }
-                },
-                error: (error) => {
-                    error = `Error deleting game: ${error.message}`;
                 },
             });
         }
-
     }
 
     navigateToEditGame(): void {
@@ -75,5 +72,4 @@ export class AdminPageComponent {
     onGameSelected(): void {
         this.isGameSelected = Boolean(this.gameDataForm.getSelectedGame());
     }
-
 }
