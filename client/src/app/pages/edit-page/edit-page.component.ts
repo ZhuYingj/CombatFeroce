@@ -2,9 +2,9 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { MapComponent } from '@app/components/map/map.component';
+import { ObjectToolbarComponent } from '@app/components/object-toolbar/object-toolbar.component';
 import { ToolboxComponent } from '@app/components/toolbox/toolbox.component';
 import { EditGameService } from '@app/services/edit-game.service';
-import { ObjectToolbarComponent } from '../../components/object-toolbar/object-toolbar.component';
 
 @Component({
     selector: 'app-edit-page',
