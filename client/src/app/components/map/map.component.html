@@ -1,5 +1,4 @@
-<!-- <p>Carte {{mapSize}}x{{mapSize}}</p>
-<p>Type: {{parentType}}</p> -->
+
 <div class="container" cdkDropList #container="cdkDropList" [cdkDropListData]="map">
     <mat-grid-list cols="{{ mapSize }}" rowHeight="1:1">
         @for (case of map; track case.id){
@@ -15,6 +14,3 @@
         }
     </mat-grid-list>
 </div>
-
-<!-- <button (click)="getNumberOfDoors()">getNumberOfDoors</button>
-<button (click)="getNumberOfTiles()">getNumberOfTiles</button> -->
