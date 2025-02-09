@@ -63,7 +63,8 @@ export class EditGameService {
     }
 
     validateAndSaveGame() {
-        this.gameService.validateGameAttributes(this.currentGame).subscribe({
+        this.currentGame.map = this.mapEditService.map;
+        this.gameService.validateGame(this.currentGame).subscribe({
             next: (response) => {
                 if (response.valid) {
                     this.saveOrUpdateGame();
@@ -80,10 +81,8 @@ export class EditGameService {
     saveOrUpdateGame() {
         if (this.currentGame.id === '') {
             this.currentGame.id = this.idService.generateId();
-            this.currentGame.map = this.mapEditService.map;
             this.gameService.addGame(this.currentGame).subscribe();
         } else {
-            this.currentGame.map = this.mapEditService.map;
             this.gameService.updateGame(this.currentGame).subscribe();
         }
         this.router.navigate(['/admin']);

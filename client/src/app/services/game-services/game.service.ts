@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Game } from '@app/interfaces/game';
 import { Observable } from 'rxjs';
 
+
 @Injectable({
     providedIn: 'root',
 })
@@ -42,11 +43,7 @@ export class GameService {
         return this.http.delete<void>(this.apiUrl + gameId);
     }
 
-    validateMap(game: Game): Observable<boolean> {
-        return this.http.post<boolean>(this.apiUrl, game);
-    }
-
-    validateGameAttributes(game: Partial<Game>): Observable<{ valid: boolean; errors?: unknown }> {
-        return this.http.post<{ valid: boolean; errors?: unknown }>(this.apiUrl + 'validate-game/', game);
+    validateGame(game: Partial<Game>): Observable<{ valid: boolean; errors?: unknown }> {
+        return this.http.post<{ valid: boolean; errors?: unknown }>(this.apiUrl + 'validateGame', game);
     }
 }

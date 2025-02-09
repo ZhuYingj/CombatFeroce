@@ -4,6 +4,7 @@ import { Request, Response, Router } from 'express';
 import { Service } from 'typedi';
 import { StatusCodes } from 'http-status-codes';
 
+
 const MAX_GAME_NAME_LENGTH = 20;
 const MAX_GAME_DESCRIPTION_LENGTH = 150;
 
@@ -30,21 +31,6 @@ export class GameController {
                 }
             } catch (error) {
                 res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: 'Error fetching games', error });
-            }
-        });
-
-        this.router.post('/validateMap', async (req: Request, res: Response) => {
-            try {
-                const game: Game = req.body;
-                if (!game || !game.map) {
-                    return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, message: 'Invalid game data: Missing map or tiles' });
-                }
-
-                const isValid = await this.gamesService.isValidMap(game);
-
-                return res.json({ valid: isValid, message: isValid ? 'Map is valid' : 'Map is invalid' });
-            } catch (error) {
-                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ valid: false, message: 'Internal server error', error: error.message });
             }
         });
 
@@ -140,19 +126,24 @@ export class GameController {
             }
         });
 
-        this.router.post('/validate-game', async (req: Request, res: Response) => {
+        this.router.post('/validateGame', async (req: Request, res: Response) => {
             let errors = '';
             const game = req.body;
             if (!game.name || game.name.length > MAX_GAME_NAME_LENGTH) {
-                errors += '- Le nom du jeu doit être entre 0 et 20 caractères. \n';
+                errors += '- Le nom du jeu doit être entre 1 et 20 caractères. \n';
             }
             if (!game.description || game.description.length > MAX_GAME_DESCRIPTION_LENGTH) {
                 errors += '- La description du jeu doit être entre 0 et 150 caractères. \n';
             }
+            if (!game || !game.map) {
+                return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, message: 'Invalid game data: Missing map or tiles' });
+            }
+            const isValid = await this.gamesService.isValidMap(game);
+            isValid.valid ? '' : errors += '- La carte est invalide \n';
             if (errors) {
                 return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, errors: errors.trim() });
             }
-            return res.status(StatusCodes.OK).json({ valid: true });
+            return res.json({ valid: isValid, message: isValid ? 'Game is valid' : 'Game is invalid' });
         });
     }
 }
