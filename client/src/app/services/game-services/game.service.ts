@@ -3,7 +3,6 @@ import { Injectable } from '@angular/core';
 import { Game } from '@app/interfaces/game';
 import { Observable } from 'rxjs';
 
-
 @Injectable({
     providedIn: 'root',
 })

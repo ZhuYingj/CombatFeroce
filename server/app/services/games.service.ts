@@ -1,6 +1,17 @@
 import { Game } from '@app/interfaces/game';
+import { GameItemTypes } from '@app/interfaces/GameObject';
+import { TileTypes } from '@app/interfaces/tile';
 import { Service } from 'typedi';
 import { DatabaseService } from './database';
+
+const SMALL_MAP_SIZE = 10;
+const MEDIUM_MAP_SIZE = 15;
+const SMALL_MAP_ITEMS = 2;
+const MEDIUM_MAP_ITEMS = 4;
+const LARGE_MAP_ITEMS = 6;
+const SMALL_MAP_STARTPOINTS = 2;
+const MEDIUM_MAP_STARTPOINTS = 4;
+const LARGE_MAP_STARTPOINTS = 6;
 
 @Service()
 export class GamesService {
@@ -58,89 +69,99 @@ export class GamesService {
         return updatedGame ? true : false;
     }
 
+    // eslint-disable-next-line complexity
     async isValidMap(game: Game) {
         const map = game.map;
-        if (!map) return { valid: false, message: 'La carte est invalide' };
+        if (!map) return { valid: false, message: 'La carte est manquante' };
 
-        // let terrainCount = 0;
-        // let startpoints = 0;
-        // let hasFlag = false;
-        // let itemCount = 0;
+        let terrainCount = 0;
+        let hasFlag = false;
+        let startpoints = 0;
+        let itemCount = 0;
 
-        // for (let y = 0; y < map.height; y++) {
-        //     for (let x = 0; x < map.width; x++) {
-        //         let tile = map.tiles[x][y];
+        const height = Math.sqrt(map.length);
+        const width = height;
 
-        //         //checks if 50% of the map is covered in generic tiles
-        //         if (tile.type === 'generic') terrainCount++;
+        for (let i = 0; i < map.length; i++) {
+            const tile = map[i];
 
-        //         //checks if the flag is set
-        //         if (game.mode === 'ctf' && tile.object && tile.object.type === 'flag') {
-        //             hasFlag = true;
-        //         }
+            // checks if 50% of the map is covered in generic tiles
+            if (tile.type === TileTypes.GENERIC) terrainCount++;
 
-        //         //checks if the right ammount of items are placed on the map
-        //         if (tile.object) itemCount++;
+            // checks if the item count is correct
+            if (tile.object && tile.object.type !== GameItemTypes.FLAG && tile.object.type !== GameItemTypes.STARTPOINT) itemCount++;
 
-        //         //checks if the doors are well-placed
-        //         if (tile.type === 'door') {
-        //             let isValidDoor = false;
+            // checks if the flag is set
+            if (game.mode === 'ctf' && tile.object && tile.object.type === GameItemTypes.FLAG) {
+                hasFlag = true;
+            }
 
-        //             if (
-        //                 x > 0 && x < map.width - 1 &&
-        //                 map.tiles[y][x - 1]?.type === 'wall' &&
-        //                 map.tiles[y][x + 1]?.type === 'wall' &&
-        //                 y > 0 && y < map.height - 1 &&
-        //                 map.tiles[y - 1]?.[x]?.type === 'generic' &&
-        //                 map.tiles[y + 1]?.[x]?.type === 'generic'
-        //             ) {
-        //                 isValidDoor = true;
-        //             }
+            // checks if the startpoints are set
+            if (tile.object && tile.object.type === GameItemTypes.STARTPOINT) {
+                startpoints++;
+            }
 
-        //             if (
-        //                 y > 0 && y < map.height - 1 &&
-        //                 map.tiles[y - 1]?.[x]?.type === 'wall' &&
-        //                 map.tiles[y + 1]?.[x]?.type === 'wall' &&
-        //                 x > 0 && x < map.width - 1 &&
-        //                 map.tiles[y]?.[x - 1]?.type === 'generic' &&
-        //                 map.tiles[y]?.[x + 1]?.type === 'generic'
-        //             ) {
-        //                 isValidDoor = true;
-        //             }
+            if (tile.type === TileTypes.DOORCLOSED || tile.type === TileTypes.DOOROPEN) {
+                let isValidDoor = false;
+                const x = i % width;
+                const y = Math.floor(i / width);
 
-        //             if (!isValidDoor)
-        //                 return { valid: false, message: `Porte à la position (${x}, ${y}) n'est pas placé correctement.`, terrainCount };
+                if (
+                    x > 0 &&
+                    x < width - 1 &&
+                    map[i - 1]?.type === TileTypes.WALL &&
+                    map[i + 1]?.type === TileTypes.WALL &&
+                    y > 0 &&
+                    y < height - 1 &&
+                    map[i - width]?.type === TileTypes.GENERIC &&
+                    map[i + width]?.type === TileTypes.GENERIC
+                ) {
+                    isValidDoor = true;
+                }
 
-        //         }
+                if (
+                    y > 0 &&
+                    y < height - 1 &&
+                    map[i - width]?.type === TileTypes.WALL &&
+                    map[i + width]?.type === TileTypes.WALL &&
+                    x > 0 &&
+                    x < width - 1 &&
+                    map[i - 1]?.type === TileTypes.GENERIC &&
+                    map[i + 1]?.type === TileTypes.GENERIC
+                ) {
+                    isValidDoor = true;
+                }
 
-        //         //checks if the start points are placed
-        //         if (tile.object?.type === 'startpoint') startpoints++;
-        //     }
+                if (!isValidDoor) return { valid: false, message: `Porte à la position (${x}, ${y}) n'est pas placé correctement.` };
+            }
+        }
 
-        // }
-        // if (terrainCount < (map.height * map.width) / 2) {
-        //     return { valid: false, message: "Au moins 50% de la carte doit etre couverte de terrain. ENLEVEZ DES TUILES TOUT DE SUITES", terrainCount };
-        // }
+        if (terrainCount < (height * width) / 2) {
+            return { valid: false, message: 'Au moins 50% de la carte doit etre couverte de terrain.', terrainCount };
+        }
 
-        // if (!hasFlag && game.mode === "ctf") return { valid: false, message: "Vous devez placer un drapeau dans un mode CTF" };
+        if (!hasFlag && game.mode === 'ctf') return { valid: false, message: 'Vous devez placer un drapeau dans un mode CTF' };
 
-        // if (map.height == 10) {
-        //     if (itemCount !== 2 || startpoints !== 2) {
-        //         return { valid: false, message: "Vous devez placer deux points de departs dans une map 10X10" };
-        //     }
-        // }
-        // else if (map.height == 15) {
-        //     if (itemCount !== 4 || startpoints !== 4) {
-        //         return { valid: false, message: "Vous devez placer quatre points de departs dans une map 15X15" };
-        //     }
-        // }
-        // else {
-        //     if (itemCount !== 6 || startpoints !== 6) {
-        //         return { valid: false, message: "Vous devez placer six points de departs dans une map 20X20" };
-        //     }
-        // }
+        if (height === SMALL_MAP_SIZE) {
+            if (startpoints !== SMALL_MAP_STARTPOINTS) {
+                return { valid: false, message: 'Vous devez placer deux points de departs dans une map 10X10' };
+            } else if (itemCount !== SMALL_MAP_ITEMS) {
+                return { valid: false, message: 'Vous devez placer deux objets dans une map 10X10' };
+            }
+        } else if (height === MEDIUM_MAP_SIZE) {
+            if (startpoints !== MEDIUM_MAP_STARTPOINTS) {
+                return { valid: false, message: 'Vous devez placer quatre points de departs dans une map 15X15' };
+            } else if (itemCount !== MEDIUM_MAP_ITEMS) {
+                return { valid: false, message: 'Vous devez placer quatre objets dans une map 15X15' };
+            }
+        } else {
+            if (startpoints !== LARGE_MAP_STARTPOINTS) {
+                return { valid: false, message: 'Vous devez placer six points de departs dans une map 20X20' };
+            } else if (itemCount !== LARGE_MAP_ITEMS) {
+                return { valid: false, message: 'Vous devez placer six objets dans une map 20X20' };
+            }
+        }
 
-        // TODO: a enlever lorsque les verifications marchent bien
         return { valid: true, message: 'La carte est valide' };
     }
 

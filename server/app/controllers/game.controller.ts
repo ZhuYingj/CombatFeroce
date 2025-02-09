@@ -4,7 +4,6 @@ import { Request, Response, Router } from 'express';
 import { Service } from 'typedi';
 import { StatusCodes } from 'http-status-codes';
 
-
 const MAX_GAME_NAME_LENGTH = 20;
 const MAX_GAME_DESCRIPTION_LENGTH = 150;
 
@@ -61,10 +60,7 @@ export class GameController {
         this.router.post('/', async (req: Request, res: Response) => {
             try {
                 const game: Game = req.body;
-                const isValid = await this.gamesService.isValidMap(game);
-                if (!isValid || !isValid.valid) {
-                    return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'La carte de jeu ne respecte pas les regles.' });
-                } else if (await this.gamesService.getGamebyId(game.id)) {
+                if (await this.gamesService.getGamebyId(game.id)) {
                     const updatedGame = await this.gamesService.updateGame(game);
                     return res.status(StatusCodes.OK).json(updatedGame);
                 } else {
@@ -139,11 +135,12 @@ export class GameController {
                 return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, message: 'Invalid game data: Missing map or tiles' });
             }
             const isValid = await this.gamesService.isValidMap(game);
-            isValid.valid ? '' : errors += '- La carte est invalide \n';
-            if (errors) {
+            if (isValid.valid === false) {
+                errors += isValid.message;
                 return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, errors: errors.trim() });
+            } else {
+                return res.json({ valid: isValid.valid, message: isValid.message });
             }
-            return res.json({ valid: isValid, message: isValid ? 'Game is valid' : 'Game is invalid' });
         });
     }
 }
