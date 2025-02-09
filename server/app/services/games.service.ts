@@ -80,8 +80,10 @@ export class GamesService {
         const structureValidation = this.validateMapStructure(game, map, width, height);
         if (!structureValidation.valid) return structureValidation;
     
-        const accessibilityValidation = this.validateMapAccessibility(map, width, height);
-        if (!accessibilityValidation.valid) return accessibilityValidation;
+        const inaccessibleTiles = this.findInaccessibleTiles(map, width, height);
+        if (inaccessibleTiles.length > 0) {
+            return { valid: false, message: `Certaines tuiles sont inaccessibles à cause des murs : ${inaccessibleTiles[0]}` };
+        }
     
         return { valid: true, message: 'La carte est valide' };
     }
@@ -155,34 +157,55 @@ export class GamesService {
         return { valid: true };
     }
     
-    private validateMapAccessibility(map: Tile[], width: number, height: number) {
+    private findInaccessibleTiles(map: Tile[], width: number, height: number): number[][] {
+        const directions = [-1, 1, -width, width];
         const visited = new Set<number>();
-        const stack = [0];
-        const directions = [1, -1, width, -width];
+        const inaccessibleTiles: number[][] = []; 
     
-        while (stack.length > 0) {
-            const index = stack.pop();
-            if (index === undefined || visited.has(index)) continue;
-            visited.add(index);
+        let startTileIndex = -1;
+        for (let i = 0; i < map.length; i++) {
+            if (map[i].type === TileTypes.GENERIC) {
+                startTileIndex = i;
+                break;
+            }
+        }
     
-            for (const dir of directions) {
-                const neighbor = index + dir;
+        if (startTileIndex === -1) return [];
+    
+        const queue: number[] = [startTileIndex];
+        visited.add(startTileIndex);
+    
+        while (queue.length > 0) {
+            const index = queue.shift()!;
+    
+            for (const direction of directions) {
+                const neighbor = index + direction;
+    
+                const x = index % width;
+                const y = Math.floor(index / width);
+                const neighborX = neighbor % width;
+                const neighborY = Math.floor(neighbor / width);
+    
+                if (Math.abs(x - neighborX) > 1 || Math.abs(y - neighborY) > 1) continue;
+    
                 if (
-                    neighbor >= 0 && neighbor < map.length &&
-                    !visited.has(neighbor) && map[neighbor].type !== TileTypes.WALL
+                    neighbor >= 0 &&
+                    neighbor < map.length &&
+                    !visited.has(neighbor) &&
+                    map[neighbor].type !== TileTypes.WALL
                 ) {
-                    stack.push(neighbor);
+                    visited.add(neighbor);
+                    queue.push(neighbor);
                 }
             }
         }
     
         for (let i = 0; i < map.length; i++) {
             if (map[i].type === TileTypes.GENERIC && !visited.has(i)) {
-                return { valid: false, message: `La tuile de terrain à la position (${i % width}, ${Math.floor(i / width)}) est inaccessible.` };
+                inaccessibleTiles.push([map[i].position.y, map[i].position.x]);
             }
         }
-    
-        return { valid: true };
+        return inaccessibleTiles;
     }
     
 
