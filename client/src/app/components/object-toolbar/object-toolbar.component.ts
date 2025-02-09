@@ -2,7 +2,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { Component, inject, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
-import { GameItem, GameItemTypes} from '@app/interfaces/GameObject';
+import { GameItem, GameItemTypes} from '@app/interfaces/game-item';
 import { Point } from '@app/interfaces/point';
 import { DragDropService } from '@app/services/drag-drop.service';
 

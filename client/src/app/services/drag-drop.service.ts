@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { GameItem } from '@app/interfaces/GameObject';
+import { GameItem } from '@app/interfaces/game-item';
 import { Tile } from '@app/interfaces/tile';
 
 @Injectable({
