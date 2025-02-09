@@ -1,4 +1,4 @@
-import { Map } from './map';
+import { Tile } from './tile';
 
 export interface Game {
     id: string; // MongoDB ID
@@ -10,7 +10,7 @@ export interface Game {
     lastModified: Date;
     isVisible: boolean;
     nStartPoints: number;
-    map?:Map,
+    map: Tile[];
 }
 
 export enum Size {

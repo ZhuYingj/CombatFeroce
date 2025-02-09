@@ -1,11 +1,18 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Tile, TileTypes } from '@app/interfaces/tile';
 import { LARGE_MAP_SIZE, MEDIUM_MAP_SIZE, SMALL_MAP_SIZE } from './constants';
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root',
 })
 export class MapEditService {
+    gameService: GameService = inject(GameService);
+    map: Tile[] = [];
+    isMouseDown: boolean;
+    private originalMap: Tile[] = [];
+    private mapSize: number;
+    private currentMouseButtonDown: number;
+    private currentSelectedType: TileTypes;
 
 
   map: Tile[] = [];
@@ -70,6 +77,21 @@ export class MapEditService {
         }
       }
 
+        this.mapSize = size;
+        this.map = [];
+        for (let row = 0; row < this.mapSize; row++) {
+            for (let col = 0; col < this.mapSize; col++) {
+                const tile: Tile = {
+                    type: TileTypes.GENERIC,
+                    position: { x: row, y: col },
+                    hasObject: false,
+                    image: 'assets/tuile-base.png',
+                    id: `${row};${col}`,
+                };
+                this.map.push(tile);
+            }
+        }
+        this.originalMap = JSON.parse(JSON.stringify(this.map));
     }
   }
   private deleteTile(tileToDelete: Tile) {
@@ -112,5 +134,4 @@ export class MapEditService {
       default:
         break;
     }
-  }
 }

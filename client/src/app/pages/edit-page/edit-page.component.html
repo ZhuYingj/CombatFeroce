@@ -1,35 +1,31 @@
-<div>
-    <h1>Page d'edition</h1>
-    <label for="gameName">Entrez le nom du jeu: </label>
-    <input type="text" [(ngModel)]="gameName" placeholder="Game Name" required maxlength="20"/><br>
-    <!-- <button (click)="showName(gameName)">showName</button>" -->
-    <!-- <label for="gameMode">Choisissez le mode de jeu: </label>
-    <select [(ngModel)]="gameMode">
-        <option value="normal">Normal</option>
-        <option value="CTF">CTF</option>
-    </select><br>
-    <button (click)="showMode(gameMode)">showMode</button><br> -->
-    <label for="gameDescription">Entrez la description du jeu: </label><br>
-    <textarea type="text" [(ngModel)]="gameDescription" placeholder="Game Description" maxlength="200" rows="4" cols="50">
-        </textarea>
-    <br>    
-</div>
-<div class = "edit-page">
-    <div class = "toolbox-container">
-        <app-toolbox (selectedComponentEvent)="this.mapEditService.onSelectedComponentChange($event)"></app-toolbox>
+<app-home-button></app-home-button>
+<main>
+    <h1>Edition de jeu</h1>
+    <div class="edit-page">
+        <div class="form-container">
+            <label for="gameName">Nom du jeu:</label>
+            <input type="text" [(ngModel)]="editGameService.currentGame.name" placeholder="Game Name" required
+                maxlength="20"><br>
+            <label for="gameDescription">Description du jeu:</label>
+            <textarea [(ngModel)]="editGameService.currentGame.description" placeholder="Game Description"
+                maxlength="200" rows="4" cols="50"></textarea>
+            <div class="button-container">
+                <!-- <button (click)="resetGame();mapComponent.syncMap()">Rénitialiser la carte </button> -->
+                <button class="save-button" (click)="editGameService.validateAndSaveGame()">Save Game</button>
+            </div>
+        </div>
+        <div class="edit-container">
+            <div class="toolbox-container">
+                <app-toolbox
+                    (selectedComponentEvent)="mapComponent.mapEditService.onSelectedComponentChange($event)"></app-toolbox>
+            </div>
+            <div class="map-container">
+                <app-map [mapSize]="editGameService.currentGame.size" [mapId]="editGameService.currentGame.id"
+                    #mapComponent></app-map>
+            </div>
+            <div class="item-list">
+                <app-object-toolbar></app-object-toolbar>
+            </div>
+        </div>
     </div>
-    <div>
-        <app-map #mapComponent [mapSize]="this.gameSize"></app-map>
-    </div>
-    
-    <!-- <app-map [mapSize]="10"></app-map>
-    <button class="save">Sauvegarder le jeu </button> -->
-    <div class="item-list">
-        <app-object-toolbar></app-object-toolbar>
-    </div>
-
-    <div class="button-container">
-        <button (click)="resetGame(); mapComponent.syncMap()">Rénitialiser la carte </button>
-        <button (click)="saveGame()">Save Game</button>
-    </div>   
-</div> 
+</main>

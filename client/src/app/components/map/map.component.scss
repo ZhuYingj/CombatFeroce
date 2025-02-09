@@ -1,3 +1,11 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    position: relative;
+}
+
 mat-grid-tile {
     border-right: 2px solid black;
     border-bottom: 2px solid black;
@@ -6,8 +14,8 @@ mat-grid-tile {
 }
 
 mat-grid-list {
-    border-left: 2px solid black; /* Add left border for the grid */
-    border-top: 2px solid black;  /* Add top border for the grid */
+    border-left: 2px solid black;
+    border-top: 2px solid black; 
 }
 
 app-tuile{

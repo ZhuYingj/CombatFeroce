@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { NavigationStart, Router } from '@angular/router';
 import { FormPlayer } from '@app/interfaces/form-player';
 import { Game } from '@app/interfaces/game';
 
@@ -8,20 +9,34 @@ import { Game } from '@app/interfaces/game';
 export class GameDataFormService {
 
   private selectedGame: Game | null = null;
-  private formInfo: FormPlayer | null = null;
-  private codeAcess: string | null = null;
+  private formInfo: FormPlayer | null = null;
+  private codeAcess: string | null = null;
 
-  constructor() {}
+  constructor(private router: Router) {
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        this.clearStoredData();
+      }
+    });
+  }
 
-  setSelectedGame (game : Game) {
+  setSelectedGame(game: Game) {
     this.selectedGame = game;
   }
-  
-  getSelectedGame () {
+
+  clearSelectedGame(): void {
+    this.selectedGame = null;
+  }
+
+  isGameAndFormValid(): boolean {
+    return this.selectedGame !== null && this.formInfo !== null;
+  }
+
+  getSelectedGame() {
     return this.selectedGame;
   }
 
-  setFormInfo(form : FormPlayer) {
+  setFormInfo(form: FormPlayer) {
     this.formInfo = form;
   }
 
@@ -29,7 +44,7 @@ export class GameDataFormService {
     return this.formInfo;
   }
 
-  setCodeAccess(codeAccess : string) {
+  setCodeAccess(codeAccess: string) {
     this.codeAcess = codeAccess;
   }
 

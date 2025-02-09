@@ -1,0 +1,21 @@
+.mat-dialog-container {
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    max-width: 900px;
+    height: 100%; 
+
+}
+
+mat-dialog-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: center;
+}
+
+mat-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+}

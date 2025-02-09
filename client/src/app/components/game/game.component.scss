@@ -1,18 +1,22 @@
 .game {
-  width: 1000px;
+  width: 600px;
+  height: 400px;
   background: #f4f4f4;
   padding: 10px 20px;
   cursor: pointer;
-  display: grid;
-  grid-row: auto;
-  grid-column: auto;
+  display: flex;
+  // display: grid;
+  // grid-row: auto;
+  // grid-column: auto;
   flex-direction: column;
   position: relative;
   margin: 5px auto;
   border: 1em solid transparent;
   border-radius: 8px;
-  //border-color: yellow;
-  //overflow: auto;
+  font-family: 'Roboto', sans-serif;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  font-size: medium;
+
 
   .description {
     opacity: 0;
@@ -23,13 +27,13 @@
     border-style: solid;
     padding : 10px;
     border-radius: 8px;
-
+  
   }
 
   &:hover .description {
     opacity: 1;
     visibility: visible;
-
+    background-color: #f4f4f4;
   }
 
   .game-content {
@@ -41,18 +45,9 @@
     flex: 1;
   }
 
-  .game-image {
-    width: 150px;
-    height: auto;
-    border-radius: 8px;
-    margin-left: 20px;
-  }
-
-  .game-visibility {
-    display: flex;
-    justify-content: center;
-    margin-top: 10px;
-    width: 100px;
+  app-map-preview {
+    width: 350px;
+    height: 350px;
   }
 
 }
@@ -63,5 +58,7 @@
 }
 
 .visibility-button {
-  margin-left: auto;
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
 }
