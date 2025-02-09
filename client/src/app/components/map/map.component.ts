@@ -5,6 +5,7 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { Tile } from '@app/interfaces/tile';
 import { MapEditService } from '@app/services/map-edit.service';
 import { TuileComponent } from '../tuile/tuile.component';
+import { DragDropService } from '@app/services/drag-drop.service';
 
 import { EditGameService } from '@app/services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';

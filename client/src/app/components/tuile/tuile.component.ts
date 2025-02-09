@@ -23,10 +23,21 @@ export class TuileComponent {
     mouseDown = new EventEmitter<number>();
 
     @Output()
-    mouseUp = new EventEmitter<void>(); 
+    mouseUp = new EventEmitter<void>();
+
+    @Output()
+    mouseLeave = new EventEmitter<void>();
 
     onMouseDown($event:MouseEvent){
         this.mouseDown.emit($event.button); 
         this.tileChange.emit(this.tile.id);
     }
+    removeObject($event:MouseEvent){
+        $event.preventDefault();
+        if (this.tile.hasObject && this.tile.object && $event.button === 2){
+            this.tile.hasObject = false;
+            this.tile.object = undefined;
+        }
+    }
+    
 }
