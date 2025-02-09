@@ -1,9 +1,8 @@
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit } from '@angular/core';
 import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
-import { firstValueFrom } from 'rxjs';
 
 @Component({
     selector: 'app-game-list',
@@ -12,19 +11,22 @@ import { firstValueFrom } from 'rxjs';
     styleUrl: './game-list.component.scss',
 })
 export class GameListComponent implements OnInit {
-    @Input() isAdmin: boolean;
+    @Input() reloadEvent: EventEmitter<void>;
+
     games: Game[] = [];
     error: string | null = null;
-    gameDataForm = inject(GameDataFormService);
+
+    readonly gameDataForm = inject(GameDataFormService);
 
     constructor(private gameService: GameService) {}
 
     ngOnInit() {
+        this.gameDataForm.reloadEvent.subscribe(() => this.loadGameList());
         this.loadGameList();
     }
 
     loadGameList() {
-        this.gameService.getGames(this.isAdmin).subscribe({
+        this.gameService.getGames(this.gameDataForm.isAdmin).subscribe({
             next: (game) => {
                 this.games = game;
             },
@@ -32,29 +34,5 @@ export class GameListComponent implements OnInit {
                 this.error = error;
             },
         });
-    }
-
-    async selectGame(game: Game) {
-        if (this.gameDataForm.getSelectedGame() !== game) {
-            this.gameDataForm.setSelectedGame(game);
-        }
-        const isValid = await this.isGameAvailable();
-        if (!isValid) {
-            this.gameDataForm.clearSelectedGame();
-            this.ngOnInit();
-        }
-    }
-
-    async isGameAvailable(): Promise<boolean> {
-        const game = this.gameDataForm.getSelectedGame();
-        if (game) {
-            try {
-                const isValid = await firstValueFrom(this.gameService.getGameValidity(game.id, this.isAdmin));
-                return isValid;
-            } catch (error) {
-                return false;
-            }
-        }
-        return false;
     }
 }

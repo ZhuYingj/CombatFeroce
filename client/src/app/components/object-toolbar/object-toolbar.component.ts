@@ -3,7 +3,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { GameItem, GameItemTypes} from '@app/interfaces/GameObject';
-import { Point } from '@app/interfaces/Point';
+import { Point } from '@app/interfaces/point';
 import { DragDropService } from '@app/services/drag-drop.service';
 
 @Component({
@@ -197,3 +197,4 @@ export class ObjectToolbarComponent implements OnInit {
 export const Items: GameItem[] = [
 
 ]
+

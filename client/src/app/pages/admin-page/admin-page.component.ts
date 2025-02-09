@@ -1,4 +1,4 @@
-import { Component, inject, ViewChild } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -10,7 +10,6 @@ import { GameListComponent } from '@app/components/game-list/game-list.component
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { Game } from '@app/interfaces/game';
 import { GameDataFormService } from '@app/services/game-data-form.service';
-import { GameService } from '@app/services/game-services/game.service';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 @Component({
@@ -29,43 +28,30 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
     styleUrl: './admin-page.component.scss',
 })
 export class AdminPageComponent {
-    @ViewChild(GameListComponent) gameListComponent!: GameListComponent;
-    isAdmin: boolean = true;
+
     games: Game[] = [];
-    isGameSelected = false;
 
     readonly dialog = inject(MatDialog);
-    gameDataForm = inject(GameDataFormService);
+    readonly gameDataForm = inject(GameDataFormService);
+
+    constructor(private router: Router) {}
     snackBar = inject(MatSnackBar);
 
-    constructor(
-        private gameService: GameService,
-        private router: Router,
-    ) {}
+    ngOnInit(): void {
+        this.gameDataForm.isAdmin = true;
+    }
 
-    openDialog() {
+    openDialog(): void {
         const dialogRef = this.dialog.open(GameCreateFormComponent);
         dialogRef.afterClosed().subscribe();
     }
 
     deleteGame(): void {
-        const selectedGame = this.gameDataForm.getSelectedGame();
-        if (selectedGame) {
-            this.gameService.deleteGame(selectedGame.id).subscribe({
-                next: () => {
-                    this.gameListComponent.loadGameList();
-                    this.gameDataForm.clearSelectedGame();
-                    this.isGameSelected = false;
-                    this.snackBar.open('Le jeu a déjà été supprimé.', 'Fermer', {
-                        duration: 3000,
-                    });
-                },
-            });
-        }
+        this.gameDataForm.deleteSelectedGame();
     }
 
     navigateToEditGame(): void {
-        const selectedGame = this.gameDataForm.getSelectedGame();
+        const selectedGame = this.gameDataForm.selectedGame;
         if (selectedGame) {
             this.router.navigate(['/edit'], {
                 queryParams: {
@@ -77,7 +63,4 @@ export class AdminPageComponent {
         }
     }
 
-    onGameSelected(): void {
-        this.isGameSelected = Boolean(this.gameDataForm.getSelectedGame());
-    }
 }

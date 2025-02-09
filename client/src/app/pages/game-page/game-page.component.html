@@ -2,37 +2,37 @@
     <app-home-button></app-home-button> 
 </div>
 <mat-tab-group [(selectedIndex)]="currentTabIndex">
-    <mat-tab label="{{ gameDataForm.getSelectedGame() ? 'Jeu sélectionné: ' + gameDataForm.getSelectedGame()?.name : 'Sélection du jeu' }}" (click)="checkGameAvailability()">
-        <app-game-list (gameSelected)="onGameSelected()" [isAdmin]="isAdmin"></app-game-list>
+    <mat-tab label="{{ gameDataForm.selectedGame ? 'Jeu sélectionné: ' + gameDataForm.selectedGame.name : 'Sélection du jeu' }}" (click)="checkGameAvailability()">
+        <app-game-list [reloadEvent]="reloadEvent"></app-game-list>
         <div class="button-container">
-            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!gameDataForm.getSelectedGame()">
+            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!gameDataForm.selectedGame">
                 Suivant
             </button>
         </div>
     </mat-tab>
-    <mat-tab label="Création du personnage" [disabled]="!gameDataForm.getSelectedGame()" (click)="checkGameAvailability()">
-        <app-character-form (formValidityChanged)="formValidityCheck($event)" (formInfoPlayer) = "onFormCompleted($event)"></app-character-form>
+    <mat-tab label="Création du personnage" [disabled]="!gameDataForm.selectedGame" (click)="checkGameAvailability()">
+        <app-character-form></app-character-form>
         <div class="button-container">
             <button mat-fab extended class="previous" (click)="goToPreviousTab()">
                 Retour
             </button>
-            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!isFormValid || !gameDataForm.getSelectedGame()">
+            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!gameDataForm.formInfo || !gameDataForm.selectedGame">
                 Suivant
             </button>
         </div>
     </mat-tab>
-    <mat-tab label="Confirmation" [disabled]="!isFormValid || !gameDataForm.getSelectedGame()" (click)="checkGameAvailability()">
+    <mat-tab label="Confirmation" [disabled]="!gameDataForm.formInfo || !gameDataForm.selectedGame" (click)="checkGameAvailability()">
         <div class="confirmation">
             <ul> 
-                <li>Jeu sélectionné: {{ gameDataForm.getSelectedGame()?.name }}</li>
-                <li><img src = {{this.gameDataForm.getFormInfo()?.imageAvatarUrl}}></li>
-                <li>Nom : {{this.gameDataForm.getFormInfo()?.name}}</li>
-                <li>Vie : {{this.gameDataForm.getFormInfo()?.stats?.vie}}</li>
-                <li>Rapidité : {{this.gameDataForm.getFormInfo()?.stats?.rapidite}}</li>
-                <li>Attaque : {{this.gameDataForm.getFormInfo()?.stats?.attaque}}</li>
-                <li>Défense : {{this.gameDataForm.getFormInfo()?.stats?.defense}}</li>
-                <li>De6 associé à l'attribut : {{this.gameDataForm.getFormInfo()?.dice6Value}}</li>
-                <li>De4 associé à l'attribut : {{this.gameDataForm.getFormInfo()?.dice4Value}}</li>
+                <li>Jeu sélectionné: {{ gameDataForm.selectedGame?.name }}</li>
+                <li><img src = {{this.gameDataForm.formInfo?.imageAvatarUrl}}></li>
+                <li>Nom : {{this.gameDataForm.formInfo?.name}}</li>
+                <li>Vie : {{this.gameDataForm.formInfo?.stats?.vie}}</li>
+                <li>Rapidité : {{this.gameDataForm.formInfo?.stats?.rapidite}}</li>
+                <li>Attaque : {{this.gameDataForm.formInfo?.stats?.attaque}}</li>
+                <li>Défense : {{this.gameDataForm.formInfo?.stats?.defense}}</li>
+                <li>De6 associé à l'attribut : {{this.gameDataForm.formInfo?.dice6Value}}</li>
+                <li>De4 associé à l'attribut : {{this.gameDataForm.formInfo?.dice4Value}}</li>
             </ul>
             <p>Message de confirmation</p>
             <button mat-fab extended class="previous" (click)="goToPreviousTab()">

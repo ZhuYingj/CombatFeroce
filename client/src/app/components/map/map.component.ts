@@ -1,11 +1,11 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { Component, inject, Input } from '@angular/core';
+import { Component, inject, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { Tile } from '@app/interfaces/tile';
+import { DragDropService } from '@app/services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit.service';
 import { TuileComponent } from '../tuile/tuile.component';
-import { DragDropService } from '@app/services/drag-drop.service';
 
 import { EditGameService } from '@app/services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
@@ -16,7 +16,7 @@ import { GameService } from '@app/services/game-services/game.service';
     templateUrl: './map.component.html',
     styleUrl: './map.component.scss',
 })
-export class MapComponent {
+export class MapComponent implements OnInit {
     @Input() mapSize: number;
     @Input() mapId: string;
 
@@ -24,8 +24,7 @@ export class MapComponent {
     mapEditService: MapEditService = inject(MapEditService);
     gameService: GameService = inject(GameService);
     editGameService: EditGameService = inject(EditGameService);
-
-    constructor() {}
+    dragDropService: DragDropService = inject(DragDropService);
 
     ngOnInit() {
         if (this.mapId) {
@@ -33,8 +32,7 @@ export class MapComponent {
                 this.mapEditService.map = game.map;
                 this.map = this.mapEditService.map;
             });
-        }
-        else if (this.mapSize) {
+        } else if (this.mapSize) {
             this.mapEditService.generateDefaultMap(this.mapSize);
             this.map = this.mapEditService.map;
         }
@@ -44,3 +42,4 @@ export class MapComponent {
         this.map = this.mapEditService.map;
     }
 }
+

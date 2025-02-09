@@ -1,4 +1,5 @@
-import { Point } from './Point';
+import { Point } from "./point";
+
 
 export enum GameItemTypes{
     ATTRIBUTE = 'attribute',
@@ -21,3 +22,4 @@ export interface GameItem {
     position?: Point;
     //count: number;
 }
+
