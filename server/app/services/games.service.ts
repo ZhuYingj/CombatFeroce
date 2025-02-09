@@ -1,6 +1,10 @@
-import { Game } from '@app/interfaces/game';
+import {Game} from '../../../../LOG2990-310/client/src/app/interfaces/game'
+//import { Game } from '@app/interfaces/game';
+
 import { Service } from 'typedi';
 import { DatabaseService } from './database';
+import { TileTypes } from '../../../client/src/app/interfaces/tile';
+
 // import { ObjectId } from 'mongodb';
 
 
@@ -21,24 +25,23 @@ export class GamesService {
     }
 
     async getAllGames() {
-        const items = await this.dbService.db.collection(this.GAME_LIST_NAME).find().toArray();
+        const items = await this.gamesCollection.find().toArray();
         return items;
     }
 
     async getGamebyId(gameId: string) {
-        // const objectId = new ObjectId(gameId);
         const game = await this.gamesCollection.findOne({ id: gameId });
         return game;
     }
 
-    async getGamebyName(gameName: string) {
-        const game = await this.gamesCollection.findOne({ name: gameName });
-        return game;
-    }
+    // async getGamebyName(gameName: string) {
+    //     const game = await this.gamesCollection.findOne({ name: gameName });
+    //     return game;
+    // }
 
     async addGame(game: Game) {
         try {
-            const gameExists = await this.getGamebyName(game.name);
+            const gameExists = await this.getGamebyId(game.id);
 
             if (gameExists) {
                 throw new Error("Game already exists");
@@ -71,29 +74,120 @@ export class GamesService {
         }
     }
 
-    async deleteGameByName(gameName: string) {
-        try {
-            const game = await this.getGamebyName(gameName);
-            if (!game) {
-                throw new Error("Game not found");
-            }
-            const result = await this.gamesCollection.deleteOne({ name: gameName });
-            return result;
-        }
-        catch (error) {
-            console.error("Error deleting game", error);
-            return null;
-        }
-    }
-
+    // async deleteGameByName(gameName: string) {
+    //     try {
+    //         const game = await this.getGamebyName(gameName);
+    //         if (!game) {
+    //             throw new Error("Game not found");
+    //         }
+    //         const result = await this.gamesCollection.deleteOne({ name: gameName });
+    //         return result;
+    //     }
+    //     catch (error) {
+    //         console.error("Error deleting game", error);
+    //         return null;
+    //     }
+    // }
 
     async getAllPublicGames() {
-        const items = await this.dbService.db.collection(this.GAME_LIST_NAME).find({ isVisible: true }).toArray();
+        const items = await this.gamesCollection.find({ isVisible: true }).toArray();
         return items;
     }
 
-    async getGameValidity(gameId: string) {
-        const game = await this.dbService.db.collection(this.GAME_LIST_NAME).findOne({ id: gameId });
-        return game && game.isVisible ? true : false;
+    async getGameValidity(gameId: string, isAdmin: boolean) {
+        const game = await this.gamesCollection.findOne({ id: gameId });
+        return (game && game.isVisible) || isAdmin ? true : false;
     }
+
+    async updateGameVisibilityById(gameId: string, visibility: Partial<{ [key: string]: boolean }>) {
+        const updatedGame = await this.gamesCollection.findOneAndUpdate({ id: gameId }, { $set: visibility }, { returnDocument: 'after' });
+        return updatedGame ? true : false;
+    }
+
+    isValidMap(game:Game):boolean{
+        const map=game.map;
+        if (!map|| !map.tiles) return false;
+
+        let terrainCount=0;
+        let startpoints=0;
+        let hasFlag=false;
+        let itemCount=0;
+        let isValidDoor = false;
+
+    
+        for (let y=0;y<map.height;y++){
+            for(let x=0;x<map.width;x++){
+                let tile=map.tiles[x][y];
+
+                //checks if 50% of the map is covered in generic tiles 
+                if (tile.type==='generic') terrainCount++;
+
+                //checks if the flag is set 
+                if(game.mode=='ctf'){
+                    if (tile.object.type=='flag'){
+                        hasFlag=true;
+                    }
+                }
+                
+                //checks if the right ammount of items are placed on the map
+                if (tile.object) itemCount++;
+
+                //checks if the doors are well-placed 
+                if (tile.type === TileTypes.DOORCLOSED || tile.type === TileTypes.DOOROPEN) {
+                    
+    
+                    // Check horizontal placement: Must be between two walls, with terrain above and below
+                    if (
+                        x > 0 && x < map.width - 1 &&
+                        map.tiles[y][x - 1].type === TileTypes.WALL &&
+                        map.tiles[y][x + 1].type === TileTypes.WALL &&
+                        y > 0 && y < map.height - 1 &&
+                        map.tiles[y - 1][x].type === TileTypes.GENERIC &&
+                        map.tiles[y + 1][x].type === TileTypes.GENERIC
+                    ) {
+                        isValidDoor = true;
+                    }
+    
+                    // Check vertical placement: Must be between two walls, with terrain left and right
+                    if (
+                        y > 0 && y < map.height - 1 &&
+                        map.tiles[y - 1][x].type === TileTypes.WALL &&
+                        map.tiles[y + 1][x].type === TileTypes.WALL &&
+                        x > 0 && x < map.width - 1 &&
+                        map.tiles[y][x - 1].type === TileTypes.GENERIC &&
+                        map.tiles[y][x + 1].type === TileTypes.GENERIC
+                    ) {
+                        isValidDoor = true;
+                    }
+    
+
+                //checks if the start points are placed
+                if (tile.object?.type==='startpoint') startpoints++;
+            }
+        }
+
+        if (!isValidDoor) return false;
+        if(!hasFlag) return false;
+        if (map.height*map.width /2 <terrainCount) return false;
+        
+        if(map.height==10){
+           if (itemCount!==2 || startpoints!==2){
+            return false;
+           }
+        }
+        else if (map.height==15){
+            if (itemCount!==4 || startpoints!==4){
+                return false;
+               }
+        }
+        else {
+            if (itemCount!==6 || startpoints!==6){
+                return false;
+               }
+        }
+        
+        }
+        return true;
+    }
+    
 }

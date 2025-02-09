@@ -9,6 +9,7 @@ import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.
 import { FormPlayer } from '@app/interfaces/form-player';
 import { Game } from '@app/interfaces/game';
 import { AppMaterialModule } from '@app/modules/material.module';
+import { GameDataFormService } from '@app/services/game-data-form.service';
 
 @Component({
     selector: 'app-game-page',
@@ -30,7 +31,7 @@ export class GamePageComponent implements OnInit {
 
     readonly dialog = inject(MatDialog);
 
-    constructor(private router: Router) {}
+    constructor(private router: Router, private gameDataForm: GameDataFormService) {}
 
     ngOnInit(): void {
         this.adminStatus.emit(this.isAdmin);
@@ -80,6 +81,8 @@ export class GamePageComponent implements OnInit {
     async navigateToLobby() {
         await this.checkGameAvailability();
         if (this.selectedGame && this.formInfo) {
+            this.gameDataForm.setFormInfo(this.formInfo);
+            this.gameDataForm.setSelectedGame(this.selectedGame);
             this.router.navigate(['/lobby']);
         }
     }

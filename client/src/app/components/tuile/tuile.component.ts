@@ -1,5 +1,7 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
+import { Tile } from '@app/interfaces/tile';
+
 
 @Component({
     selector: 'app-tuile',
@@ -8,70 +10,34 @@ import { MatGridListModule } from '@angular/material/grid-list';
     styleUrl: './tuile.component.scss',
 })
 export class TuileComponent {
-    @Input() id: string;
-    @Input() value: string;
-    @Input() type: string;
-    @Output() typeChange = new EventEmitter<{ id: string; newType: string }>();
+    @Input()
+    tile: Tile;
 
-    imagePath: string = 'assets/tuile-base.png';
+    @Output()
+    tileChange = new EventEmitter<string>();
 
-    applyElement() {
-        console.log(this.type);
-        let newType = this.type;
-        switch (this.type) {
-            case 'tile':
-                this.applyTile();
-                break;
-            case 'door':
-                this.applyDoor();
-                newType = 'door';
-                break;
-            case 'wall':
-                this.applyWall();
-                newType = 'wall';
-                break;
-            case 'water':
-                this.applyWater();
-                newType = 'water';
-                break;
-            case 'ice':
-                this.applyIce();
-                newType = 'ice';
-                break;
-            default:
-                //this.eraseTile();
-                newType = 'tile';
-                break;
-        }
-        console.log('emitted : ', newType);
-        this.typeChange.emit({ id: this.id, newType });
+    @Output()
+    tileDelete = new EventEmitter<string>();
+
+    @Output()
+    mouseDown = new EventEmitter<number>();
+
+    @Output()
+    mouseUp = new EventEmitter<void>();
+
+    @Output()
+    mouseLeave = new EventEmitter<void>();
+
+    onMouseDown($event:MouseEvent){
+        this.mouseDown.emit($event.button); 
+        this.tileChange.emit(this.tile.id);
     }
-
-    applyTile() {
-        console.log(this.id);
-        // changer image selon
-        this.imagePath = 'assets/tuile-base.png';
-    }
-
-    applyDoor() {
-        this.imagePath = 'assets/door.png';
-    }
-
-    applyWall() {
-        this.imagePath = 'assets/wall.png';
-    }
-
-    applyWater() {
-        this.imagePath = 'assets/water.png';
-    }
-
-    applyIce() {
-        this.imagePath = 'assets/ice.png';
-    }
-
-    eraseTile($event:MouseEvent) {
-        // trouver image blanche pour case vide
+    removeObject($event:MouseEvent){
         $event.preventDefault();
-        this.imagePath = 'assets/tuile-base.png';
+        if (this.tile.hasObject && this.tile.object && $event.button === 2){
+            this.tile.hasObject = false;
+            this.tile.object = undefined;
+        }
     }
+    
 }

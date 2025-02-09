@@ -16,31 +16,39 @@ export class GameService {
         return this.http.get<Game[]>(this.API_URL + query);
     }
 
-    getAllGames(): Observable<Game[]> {
-        return this.http.get<Game[]>(this.API_URL);
+    // getAllGames(): Observable<Game[]> {
+    //     return this.http.get<Game[]>(this.API_URL);
+    // }
+
+    getGameValidity(gameId: string, isAdmin: boolean): Observable<boolean> {
+        return this.http.get<boolean>(this.API_URL + 'validity/' + gameId, {
+            headers: { 'X-Is-Admin': String(isAdmin) }
+        });
     }
 
-    getGameValidity(gameId: string): Observable<boolean> {
-        return this.http.get<boolean>(this.API_URL + gameId);
+    getGameById(gameId: string): Observable<Game> {
+        return this.http.get<Game>(this.API_URL + gameId);
     }
 
-    getGameById(id: string): Observable<Game> {
-        return this.http.get<Game>(this.API_URL + 'id/' + id);
+    updateGameVisibilityById(gameId: string, visibility: Partial<{ [key: string]: any }>): Observable<void> {
+        return this.http.patch<void>(this.API_URL + gameId, visibility);
     }
 
-    getGameByName(name: string): Observable<Game> {
-        return this.http.get<Game>(this.API_URL + 'name/' + name);
-    }
+    // getGameByName(name: string): Observable<Game> {
+    //     return this.http.get<Game>(this.API_URL + `?name=${name}`);
+    // }
 
     addGame(game: Game): Observable<Game> {
         return this.http.post<Game>(this.API_URL, game);
     }
 
-    deleteGame(id: string): Observable<void> {
-        return this.http.delete<void>(this.API_URL + id);
+    deleteGame(gameId: string): Observable<void> {
+        return this.http.delete<void>(this.API_URL + gameId);
     }
 
-    deleteGameByName(name: string): Observable<void> {
-        return this.http.delete<void>(this.API_URL + 'name/' + name);
-    }
+    // deleteGameByName(name: string): Observable<void> {
+    //     return this.http.delete<void>(this.API_URL + `?name=${name}`);
+    // }
+
+
 }

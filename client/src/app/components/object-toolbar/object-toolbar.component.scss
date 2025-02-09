@@ -1,11 +1,12 @@
 .object-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); /* Two equal columns */
+  grid-template-columns: repeat(auto-fit, minmax(40%, 1fr)); /* Responsive columns */
   gap: 16px; /* Space between items */
   justify-items: center; /* Center items horizontally */
   list-style: none;
   padding: 0;
-  width: 100%;
+  width: 100%; /* Make it fit the container */
+  max-width: 100%; /* Prevent overflow */
   height: 100%;
 }
 
@@ -31,4 +32,16 @@
 
 h3 {
   margin: 0%;
+}
+
+.description-box {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 14px;
+  top: 100px;
+  left: 50%;
+  transform: translateX(-50%);
 }

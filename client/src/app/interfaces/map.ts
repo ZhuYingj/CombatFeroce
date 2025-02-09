@@ -1,5 +1,7 @@
-import { Tuile } from "./tuile";
 
+import { Tile } from './tile';
 export interface Map{
-    map : Tuile[],
+    width:number;
+    height:number;
+    tiles:Tile[][];
 }

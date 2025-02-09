@@ -1,12 +1,14 @@
 // import { HttpClient } from '@angular/common/http';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MapComponent } from '@app/components/map/map.component';
 import { ToolboxComponent } from '@app/components/toolbox/toolbox.component';
-import { Game } from '@app/interfaces/game';
+import { Game, Size } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
 import { ObjectToolbarComponent } from '../../components/object-toolbar/object-toolbar.component';
 import { ActivatedRoute } from '@angular/router';
+import { MapEditService } from '@app/services/map-edit.service';
+
 
 @Component({
     selector: 'app-edit-page',
@@ -18,41 +20,24 @@ export class EditPageComponent implements OnInit {
     currentTile: string;
     currentGame: Game;
 
+
+    mapEditService: MapEditService = inject(MapEditService);
+
     constructor(
         // private http: HttpClient,
         private route: ActivatedRoute,
         private gameService: GameService,
     ) {}
 
-    // @Input() set gameName(name: string) {
-    //     if (this.currentGame) {
-    //         this.currentGame.name = name;
-    //     }
-    // }
+    private gameMode: string;
+    protected gameSize: Size;
+    ngOnInit() {
+        this.gameMode = this.route.snapshot.queryParamMap.get('gamemode') || '';
+        this.gameSize = Number(this.route.snapshot.queryParamMap.get('gamesize')) || 10;
+    }
 
     @Input() gameName: string;
     @Input() gameDescription: string;
-    @Input() gameMode: string;
-    @Input() gameSize: string;
-    @Input() gameSize1: number;
-
-
-    ngOnInit() {
-        this.gameMode = this.route.snapshot.queryParamMap.get('gamemode') || '';
-        this.gameSize = this.route.snapshot.queryParamMap.get('gamesize') || '';
-        this.gameSize1 = Number(this.route.snapshot.queryParamMap.get('gamesize')) || 0;
-        console.log(this.gameMode ? this.gameMode : 'no gamemode query'); // null if none
-        console.log(this.gameSize ? this.gameSize : 'no gamesize query');
-    }
-
-    // ngOnChanges() {
-    //     if (this.currentGame) {
-    //         this.currentGame.name = this.gameName;
-    //         this.currentGame.description = this.gameDescription;
-    //         this.currentGame.mode = this.gameMode;
-    //         this.currentGame.size = this.gameSize;
-    //     }
-    // }
 
     selectTile(tile: string) {
         this.currentTile = tile;
@@ -73,14 +58,15 @@ export class EditPageComponent implements OnInit {
             id: '7', // a changer
             nStartPoints: 6,
         };
-        //TODO : faire les verifications cot'e serveur 
+        //TODO : faire les verifications cot'e serveur
+        console
         if (game.description === undefined || game.description === '') {
             alert('La description du jeu ne peut pas être vide.');
-        } else if (game.size === 'Small' && game.nStartPoints !== 2) {
+        } else if (game.size === Size.SMALL && game.nStartPoints !== 2) {
             alert('Le nombre de points de départ pour un jeu de taille Small doit être de 2.');
-        } else if (game.size === 'Medium' && game.nStartPoints !== 4) {
+        } else if (game.size === Size.MEDIUM && game.nStartPoints !== 4) {
             alert('Le nombre de points de départ pour un jeu de taille Medium doit être de 4.');
-        } else if (game.size === 'Large' && game.nStartPoints !== 6) {
+        } else if (game.size === Size.LARGE && game.nStartPoints !== 6) {
             alert('Le nombre de points de départ pour un jeu de taille Large doit être de 6.');
         } else {
             this.gameService.addGame(game).subscribe((response) => {
@@ -90,6 +76,10 @@ export class EditPageComponent implements OnInit {
             alert('Le jeu a été sauvegardé.');
             window.location.href = './#/admin';
         }
+    }
+
+    resetGame() {
+        this.mapEditService.resetMap();
     }
 
     // pour deboggage

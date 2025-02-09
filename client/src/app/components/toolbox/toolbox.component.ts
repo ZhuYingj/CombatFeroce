@@ -3,6 +3,7 @@ import { WallComponent } from './wall/wall.component';
 import { IceComponent } from './ice/ice.component';
 import { WaterComponent } from './water/water.component';
 import { DoorComponent } from './door/door.component';
+import { TileTypes } from '@app/interfaces/tile';
 
 @Component({
     selector: 'app-toolbox',
@@ -11,14 +12,34 @@ import { DoorComponent } from './door/door.component';
     styleUrl: './toolbox.component.scss',
 })
 export class ToolboxComponent {
-    selectedComponent: string | undefined = undefined;
+    selectedComponent: string = 'generic';
 
     @Output()
-    selectedComponentEvent = new EventEmitter<string>();
+    selectedComponentEvent = new EventEmitter<TileTypes>();
 
     selectComponent(componentName: string): void {
-        this.selectedComponent = this.selectedComponent === componentName ? undefined : componentName;
-        this.selectedComponentEvent.emit(this.selectedComponent);
-        console.log(this.selectedComponent);
+        this.selectedComponent = this.selectedComponent === componentName ? '' : componentName;
+        let tileType: TileTypes;
+        switch(this.selectedComponent){
+            case 'generic':
+                tileType = TileTypes.GENERIC;
+                break;
+            case 'water':
+                tileType = TileTypes.WATER;
+                break;
+            case 'door':
+                tileType = TileTypes.DOORCLOSED;
+                break;
+            case 'ice':
+                tileType = TileTypes.ICE;
+                break;
+            case 'wall':
+                tileType = TileTypes.WALL;
+                break;
+            default:
+                tileType = TileTypes.NONE;
+                break;
+        }
+        this.selectedComponentEvent.emit(tileType);
     }
 }

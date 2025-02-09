@@ -12,6 +12,7 @@
   border: 1em solid transparent;
   border-radius: 8px;
   //border-color: yellow;
+  //overflow: auto;
 
   .description {
     opacity: 0;
@@ -59,4 +60,8 @@
 .selected {
   border-color: yellow;
   box-shadow: 0 0 20px yellow;
+}
+
+.visibility-button {
+  margin-left: auto;
 }

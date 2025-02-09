@@ -1,8 +1,6 @@
-import { GamesService } from './services/games.service';
 import { HttpException } from '@app/classes/http.exception';
 import { DateController } from '@app/controllers/date.controller';
 import { ExampleController } from '@app/controllers/example.controller';
-import { GameController } from './controllers/game.controller';
 import * as cookieParser from 'cookie-parser';
 import * as cors from 'cors';
 import * as express from 'express';
@@ -10,7 +8,9 @@ import { StatusCodes } from 'http-status-codes';
 import * as swaggerJSDoc from 'swagger-jsdoc';
 import * as swaggerUi from 'swagger-ui-express';
 import { Service } from 'typedi';
+import { GameController } from './controllers/game.controller';
 import { DatabaseService } from './services/database';
+import { GamesService } from './services/games.service';
 
 @Service()
 export class Application {
