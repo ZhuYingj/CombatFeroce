@@ -162,6 +162,42 @@ export class GamesService {
             }
         }
 
+        const visited = new Set<number>();
+        const stack = [0];
+
+        const directions = [
+            { dx: 1, dy: 0 },
+            { dx: -1, dy: 0 },
+            { dx: 0, dy: 1 },
+            { dx: 0, dy: -1 },
+        ];
+
+        while (stack.length > 0) {
+            const index = stack.pop();
+            if (index === undefined) continue;
+            if (visited.has(index)) continue;
+            visited.add(index);
+
+            const x = index % width;
+            const y = Math.floor(index / width);
+
+            for (const { dx, dy } of directions) {
+                const newX = x + dx;
+                const newY = y + dy;
+                const newIndex = newY * width + newX;
+
+                if (newX >= 0 && newX < width && newY >= 0 && newY < height && !visited.has(newIndex) && map[newIndex].type !== TileTypes.WALL) {
+                    stack.push(newIndex);
+                }
+            }
+        }
+
+        for (let i = 0; i < map.length; i++) {
+            if (map[i].type === TileTypes.GENERIC && !visited.has(i)) {
+                return { valid: false, message: `La tuile de terrain à la position (${i % width}, ${Math.floor(i / width)}) est inaccessible.` };
+            }
+        }
+
         return { valid: true, message: 'La carte est valide' };
     }
 
