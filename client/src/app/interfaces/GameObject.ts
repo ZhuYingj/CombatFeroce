@@ -1,13 +1,23 @@
 import { Point } from './Point';
 
+export enum GameItemTypes{
+    ATTRIBUTE = 'attribute',
+    CONDITION = 'condition',
+    FUNCTIONALITY = 'functionality',
+    FLAG = 'flag',
+    RANDOM = 'random',
+    STARTPOINT = 'startpoint',
+
+}
 export interface GameItem {
     id: number;
     name: string;
-    type: 'attribute' | 'condition' | 'functionality' | 'flag' | 'random';
+    type: GameItemTypes;
     description: string;
     affectsAttribute?: boolean;
     condition?: (state: unknown) => boolean;
     modifyGame?: () => void;
     imagePath: string;
     position?: Point;
+    //count: number;
 }

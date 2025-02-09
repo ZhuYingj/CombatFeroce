@@ -3,11 +3,13 @@
 </div>
 
 <div id = form > 
-    <form [formGroup] = "nameForm" class = "form rounded-border"> 
-        <div id = "name-player" class = "radio-group"> 
-            <label>Nom du personnage :</label>
-            <input type = "text" formControlName="name" class = "rounded-border" [ngClass]="{ 'selected-avatar': dice4Value === 'attaque' }">     
-        </div>
+    <form [formGroup] = "nameForm" class = "rounded-border"> 
+
+        <mat-form-field hintLabel="Max 12 characters">
+            <mat-label>Nom de personnage : </mat-label>
+            <input matInput #input maxlength="12" formControlName= "name"/>
+          </mat-form-field>
+      
         <div>
             <label for = "avatar">Avatar :</label> 
             <ul>
