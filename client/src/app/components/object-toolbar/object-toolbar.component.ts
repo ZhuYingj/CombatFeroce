@@ -14,6 +14,7 @@ import { DragDropService } from '@app/services/drag-drop.service';
     styleUrls: ['./object-toolbar.component.scss'],
 })
 export class ObjectToolbarComponent implements OnInit {
+
     draggedItem: GameItem;
     maxItemCount: number = 14;
 
@@ -22,51 +23,65 @@ export class ObjectToolbarComponent implements OnInit {
     items: GameItem[] = [
         {
             id: 1,
-            name: 'Speed Boost',
+            name: 'Potion de vitesse',
             type: GameItemTypes.ATTRIBUTE,
-            description: 'Augmente la vitesse du joueur.',
+            description: 'Une potion permettant de te donner de la vitesse !',
             affectsAttribute: true,
             imagePath: 'assets/images/speedboost.png',
         },
         {
             id: 2,
-            name: 'Shield',
+            name: 'Bouclier',
             type: GameItemTypes.ATTRIBUTE,
-            description: 'Augmente la défense du joueur.',
+            description: 'Un bouclier permettant de te défendre contre tes ennemis !',
             affectsAttribute: true,
-            imagePath: 'assets/images/shield.png',
+            imagePath: 'assets/images/bouclier.jpg',
         },
         {
             id: 3,
-            name: 'Key',
+            name: 'Clé magique',
             type: GameItemTypes.CONDITION,
-            description: 'Ouvre une porte verrouillée.',
+            description: 'Une clé magique pour accéder aux portes de tes ennemis !',
             //condition: (state) => state.hasKey,
             imagePath: 'assets/images/key.png',
         },
         {
             id: 4,
-            name: 'Pass',
+            name: 'Épée',
             type: GameItemTypes.CONDITION,
-            description: 'Permet de traverser une zone spécifique.',
+            description: 'Une épee permettant de combattre tes ennemis !',
             //condition: (state) => state.hasPass,
-            imagePath: 'assets/images/pass.png',
+            imagePath: 'assets/images/epee.jpg',
         },
         {
             id: 5,
-            name: 'Teleport',
-            type: GameItemTypes.FUNCTIONALITY,
-            description: 'Permet de se téléporter.',
-            modifyGame: () => console.log('Teleport activated!'),
-            imagePath: 'assets/images/teleport.png',
+            name: 'Crystal de pouvoir',
+            type: GameItemTypes.RANDOM,
+            description: 'Un crystal permettant de bouster ton pouvoir !',
+            imagePath: 'assets/images/crystal.jpg',
         },
         {
             id: 6,
-            name: 'Trap',
+            name: 'Piège',
             type: GameItemTypes.FUNCTIONALITY,
-            description: 'Déclenche un piège.',
-            modifyGame: () => console.log('Trap triggered!'),
+            description: 'Un piège permettant de capturer tes ennemis !',
+            modifyGame: () => console.log('Piège en place'),
             imagePath: 'assets/images/trap.png',
+        },
+        {
+            id: 7,
+            name: 'Objet aléatoire',
+            type: GameItemTypes.FUNCTIONALITY,
+            description: 'Objet aléatoire magique.',
+            modifyGame: () => console.log('Objet aléatoire'),
+            imagePath: 'assets/images/random.png',
+        },
+        {
+            id: 8,
+            name: 'Point de départ',
+            type: GameItemTypes.STARTPOINT,
+            description: 'Point de départ',
+            imagePath: 'assets/images/startpoint.png',
         },
     ];
     numberOfObjects: number = 0;
@@ -75,6 +90,7 @@ export class ObjectToolbarComponent implements OnInit {
     mapSize: number = 0;
     gameMode: string = '';
     position: Point;
+    currentDescription: string | null = null;
 
     constructor(private route: ActivatedRoute) {}
 
@@ -88,7 +104,7 @@ export class ObjectToolbarComponent implements OnInit {
             console.log('gameMode: ', this.gameMode);
 
             this.numberOfObjects = this.calculateNumberOfItems(this.mapSize);
-            this.generateItems();
+            //this.generateItems();
             console.log('Number of Objects: ', this.numberOfObjects);
             console.log('Items: ', this.items);
 
@@ -100,11 +116,11 @@ export class ObjectToolbarComponent implements OnInit {
 
     generateFlag() {
         this.flag = {
-            id: 14,
-            name: 'Flag',
+            id: 9,
+            name: 'Drapeau',
             type: GameItemTypes.FLAG,
             description: 'Le drapeau pour le mode Capture the Flag.',
-            imagePath: 'assets/images/flag.png',
+            imagePath: 'assets/images/drapeau.jpg',
         };
         this.items.push(this.flag);
     }
@@ -125,35 +141,35 @@ export class ObjectToolbarComponent implements OnInit {
         this.numberOfStartPoints++;
         this.items = [...this.items, startPoint];
     }
-    generateItems() {
-        const allItems: GameItem[] = [
-            { id: 7, name: 'Energy Core', type: GameItemTypes.RANDOM, description: 'Boosts stamina temporarily.', imagePath: 'assets/images/energycore.png' },
-            {
-                id: 8,
-                name: 'Cloak',
-                type: GameItemTypes.RANDOM,
-                description: 'Grants temporary invisibility.',
-                imagePath: 'assets/images/camouflagecloak.png',
-            },
-            { id: 9, name: 'Time Stopper', type: GameItemTypes.RANDOM, description: 'Freezes enemies temporarily.', imagePath: 'assets/images/timestopper.png' },
-            { id: 10, name: 'Healing Totem', type: GameItemTypes.RANDOM, description: 'Heals allies over time.', imagePath: 'assets/images/healingtotem.png' },
-            {
-                id: 11,
-                name: 'Power Crystal',
-                type: GameItemTypes.RANDOM,
-                description: 'A glowing purple crystal shard, radiating faint energy waves that symbolize immense power.',
-                imagePath: 'assets/images/crystal.png',
-            },
-            { id: 12, name: 'Bomb', type: GameItemTypes.RANDOM, description: 'Deals explosive damage to nearby entities.', imagePath: 'assets/images/bomb.png' },
-        ];
+    // generateItems() {
+    //     // const allItems: GameItem[] = [
+    //     //     { id: 7, name: 'Energy Core', type: GameItemTypes.RANDOM, description: 'Boosts stamina temporarily.', imagePath: 'assets/images/energycore.png' },
+    //     //     {
+    //     //         id: 8,
+    //     //         name: 'Cloak',
+    //     //         type: GameItemTypes.RANDOM,
+    //     //         description: 'Grants temporary invisibility.',
+    //     //         imagePath: 'assets/images/camouflagecloak.png',
+    //     //     },
+    //     //     { id: 9, name: 'Time Stopper', type: GameItemTypes.RANDOM, description: 'Freezes enemies temporarily.', imagePath: 'assets/images/timestopper.png' },
+    //     //     { id: 10, name: 'Healing Totem', type: GameItemTypes.RANDOM, description: 'Heals allies over time.', imagePath: 'assets/images/healingtotem.png' },
+    //     //     {
+    //     //         id: 11,
+    //     //         name: 'Power Crystal',
+    //     //         type: GameItemTypes.RANDOM,
+    //     //         description: 'A glowing purple crystal shard, radiating faint energy waves that symbolize immense power.',
+    //     //         imagePath: 'assets/images/crystal.jpg',
+    //     //     },
+    //     //     { id: 12, name: 'Bomb', type: GameItemTypes.RANDOM, description: 'Deals explosive damage to nearby entities.', imagePath: 'assets/images/bomb.png' },
+    //     // ];
 
-        const randomItems = this.getRandomItems(allItems, this.numberOfObjects);
-        this.items = [...this.items, ...randomItems];
+    //     const randomItems = this.getRandomItems(this.items, this.numberOfObjects);
+    //     this.items = [...this.items, ...randomItems];
 
-        for (let i = 0; i < this.numberOfObjects; i++) {
-            this.addStartPoint();
-        }
-    }
+    //     for (let i = 0; i < this.numberOfObjects; i++) {
+    //         this.addStartPoint();
+    //     }
+    // }
 
     getRandomItems(allItems: GameItem[], count: number): GameItem[] {
         return allItems.sort(() => Math.random() - 0.5).slice(0, count);
@@ -167,6 +183,12 @@ export class ObjectToolbarComponent implements OnInit {
         } else {
             return 6;
         }
+    }
+    showDescription(item:GameItem) {
+        this.currentDescription=item.description;
+    }
+    hideDescription(item:GameItem){
+        this.currentDescription=null;
     }
     
 }

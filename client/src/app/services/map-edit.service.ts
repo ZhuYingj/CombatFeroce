@@ -96,7 +96,7 @@ export class MapEditService {
         break;
       case TileTypes.DOOROPEN:
         // Change to opened door image
-        tileToChange.image = 'assets/door.png';
+        tileToChange.image = 'assets/opened-door.png';
         console.log("door opened");
         break;
       case TileTypes.DOORCLOSED:
