@@ -2,7 +2,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { Component, inject, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
-import { GameItem, GameItemTypes } from '@app/interfaces/GameObject';
+import { GameItem, GameItemTypes} from '@app/interfaces/GameObject';
 import { Point } from '@app/interfaces/Point';
 import { DragDropService } from '@app/services/drag-drop.service';
 
@@ -100,8 +100,8 @@ export class ObjectToolbarComponent implements OnInit {
             this.mapSize = Number(params.get('gamesize')) || 0;
             this.gameMode = params.get('gamemode') || '';
 
-            console.log('gameSize: ', this.mapSize);
-            console.log('gameMode: ', this.gameMode);
+            // console.log('gameSize: ', this.mapSize);
+            // console.log('gameMode: ', this.gameMode);
 
             this.numberOfObjects = this.calculateNumberOfItems(this.mapSize);
             //this.generateItems();

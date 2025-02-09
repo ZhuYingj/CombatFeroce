@@ -1,0 +1,9 @@
+<div class="map-preview">
+    <mat-grid-list [cols]="mapSize" rowHeight="1:1">
+        @for (case of tiles; track $index){
+        <mat-grid-tile>
+            <app-tuile [tile]="case"></app-tuile>
+        </mat-grid-tile>
+        }
+    </mat-grid-list>
+</div>
