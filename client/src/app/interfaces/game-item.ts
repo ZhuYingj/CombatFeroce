@@ -1,4 +1,4 @@
-import { Point } from "./point";
+import { Point } from "./Point";
 
 
 export enum GameItemTypes{
@@ -20,6 +20,6 @@ export interface GameItem {
     modifyGame?: () => void;
     imagePath: string;
     position?: Point;
-    //count: number;
+    isPlaced?: boolean;
 }
 

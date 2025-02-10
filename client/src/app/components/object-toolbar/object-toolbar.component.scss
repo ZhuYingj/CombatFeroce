@@ -44,3 +44,10 @@ p {
   left: 50%;
   transform: translateX(-50%);
 }
+
+.item.grayed, .item img.grayed {
+  filter: grayscale(100%) brightness(0.6);
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
