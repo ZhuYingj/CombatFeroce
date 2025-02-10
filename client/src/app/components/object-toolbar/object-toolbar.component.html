@@ -5,7 +5,7 @@
         [draggable]="!mapEditService.isObjectPlaced(item)"  
         (dragstart)="onDragStart($event, item)"
         (mouseover)="showDescription(item)" 
-        (mouseout)="hideDescription()">
+        >
       
       <img [src]="item.imagePath" [alt]="item.name" 
            class="item-image" 
@@ -14,7 +14,9 @@
            [class.grayed]="mapEditService.isObjectPlaced(item)"/>
       
       @if (currentDescription === item.description) {
-        <div class="popup-box">
+        <div class="popup-box"
+        (mouseover)="showDescription(item)" 
+        (mouseout)="hideDescription()">
           {{ currentDescription }}
         </div>
       }
@@ -28,7 +30,8 @@
 
     </div>
 
-    <h3 draggable="false">{{ item.name }}</h3>
+    <h3 draggable="false"
+    >{{ item.name }}</h3>
   }
 
   @empty {
