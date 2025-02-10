@@ -1,16 +1,132 @@
 import { TestBed } from '@angular/core/testing';
 
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Game } from '@app/interfaces/game';
 import { GameService } from './game.service';
 
 describe('GameService', () => {
     let service: GameService;
+    let httpMock: HttpTestingController;
 
     beforeEach(() => {
-        TestBed.configureTestingModule({});
+        TestBed.configureTestingModule({
+            imports: [],
+            providers: [GameService, provideHttpClient(), provideHttpClientTesting()],
+        });
         service = TestBed.inject(GameService);
+        httpMock = TestBed.inject(HttpTestingController);
+    });
+
+    afterEach(() => {
+        httpMock.verify();
     });
 
     it('should be created', () => {
         expect(service).toBeTruthy();
+    });
+
+    it('should fetch games for admin', () => {
+        const dummyGames = [
+            { id: '1', name: 'Game 1' },
+            { id: '2', name: 'Game 2' },
+        ] as Game[];
+        service.getGames(true).subscribe((games) => {
+            expect(games.length).toBe(2);
+            expect(games).toEqual(dummyGames);
+        });
+
+        const req = httpMock.expectOne(`${service['apiUrl']}?role=admin`);
+        expect(req.request.method).toBe('GET');
+        req.flush(dummyGames);
+    });
+
+    it('should fetch games for user', () => {
+        const dummyGames = [{ id: '1', name: 'Game 1', isVisible: true }] as Game[];
+        service.getGames(false).subscribe((games) => {
+            expect(games.length).toBe(1);
+            expect(games).toEqual(dummyGames);
+        });
+
+        const req = httpMock.expectOne(`${service['apiUrl']}?role=user`);
+        expect(req.request.method).toBe('GET');
+        req.flush(dummyGames);
+    });
+
+    it('should fetch game by id', () => {
+        const dummyGame = { id: '1', name: 'Game 1', isVisible: true } as Game;
+        service.getGameById('1').subscribe((game) => {
+            expect(game).toEqual(dummyGame);
+        });
+
+        const req = httpMock.expectOne(`${service['apiUrl']}${dummyGame.id}`);
+        expect(req.request.method).toBe('GET');
+        req.flush(dummyGame);
+    });
+
+    it('should validate game', () => {
+        const dummyResponse = { valid: true };
+        service.validateGame({ name: 'Game 1' }).subscribe((response) => {
+            expect(response).toEqual(dummyResponse);
+        });
+
+        const req = httpMock.expectOne(`${service['apiUrl']}validateGame`);
+        expect(req.request.method).toBe('POST');
+        req.flush(dummyResponse);
+    });
+
+    it('should add a new game', () => {
+        const newGame = { id: '3', name: 'Game 3' } as Game;
+        service.addGame(newGame).subscribe((game) => {
+            expect(game).toEqual(newGame);
+        });
+
+        const req = httpMock.expectOne(`${service['apiUrl']}`);
+        expect(req.request.method).toBe('POST');
+        req.flush(newGame);
+    });
+
+    it('should update a game', () => {
+        const updatedGame = { id: '1', name: 'Updated Game' } as Game;
+        service.updateGame(updatedGame).subscribe((game) => {
+            expect(game).toEqual(updatedGame);
+        });
+
+        const req = httpMock.expectOne(`${service['apiUrl']}${updatedGame.id}`);
+        expect(req.request.method).toBe('PUT');
+        req.flush(updatedGame);
+    });
+
+    it('should delete a game', () => {
+        const gameId = '1';
+        service.deleteGame(gameId).subscribe((response) => {
+            expect(response).toBeNull();
+        });
+
+        const req = httpMock.expectOne(`${service['apiUrl']}${gameId}`);
+        expect(req.request.method).toBe('DELETE');
+        req.flush(null);
+    });
+
+    it('should update game visibility', () => {
+        const gameId = '1';
+        service.updateGameVisibilityById(gameId, { visible: true }).subscribe((response) => {
+            expect(response).toBeNull();
+        });
+
+        const req = httpMock.expectOne(`${service['apiUrl']}${gameId}`);
+        expect(req.request.method).toBe('PATCH');
+        req.flush(null);
+    });
+
+    it('should check game validity', () => {
+        const gameId = '1';
+        service.getGameValidity(gameId, true).subscribe((isValid) => {
+            expect(isValid).toBe(true);
+        });
+
+        const req = httpMock.expectOne(`${service['apiUrl']}validity/${gameId}`);
+        expect(req.request.method).toBe('GET');
+        req.flush(true);
     });
 });
