@@ -9,6 +9,8 @@ import { TuileComponent } from '../tuile/tuile.component';
 
 import { EditGameService } from '@app/services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
+import { GameItem } from '@app/interfaces/game-item';
+
 
 @Component({
     selector: 'app-map',
@@ -41,4 +43,11 @@ export class MapComponent implements OnInit {
     syncMap() {
         this.map = this.mapEditService.map;
     }
+
+    handleTileDelete(object: GameItem) {
+        console.log("Deleting object:", object.name);
+        this.mapEditService.unmarkAsPlaced(object);
+    }
+
 }
+

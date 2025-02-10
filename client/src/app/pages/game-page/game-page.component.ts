@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Router } from '@angular/router';
@@ -9,6 +9,9 @@ import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.
 import { FormPlayer } from '@app/interfaces/form-player';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form.service';
+import { InGameService } from '@app/services/in-game.service';
+
+const DEFAULT_TAB_INDEX = 0;
 
 @Component({
     selector: 'app-game-page',
@@ -16,57 +19,39 @@ import { GameDataFormService } from '@app/services/game-data-form.service';
     styleUrls: ['./game-page.component.scss'],
     imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent],
 })
-export class GamePageComponent implements OnInit {
-    @ViewChild(GameListComponent) gameListComponent: GameListComponent;
-    @Output() adminStatus = new EventEmitter<boolean>();
+export class GamePageComponent {
+    reloadEvent = new EventEmitter<void>();
 
-    isFormValid = false;
-    currentTabIndex = 0;
-    readonly isAdmin = false;
+    currentTabIndex = DEFAULT_TAB_INDEX;
+
     readonly dialog = inject(MatDialog);
-    gameDataForm = inject(GameDataFormService);
-    private isGameSelected = false;
+    readonly gameDataForm = inject(GameDataFormService);
+    readonly inGameService = inject(InGameService);
 
-    constructor(private router: Router) {
-    }
-
-    ngOnInit(): void {
-        this.adminStatus.emit(this.isAdmin);
-    }
-
-    formValidityCheck(validity: boolean) {
-        this.isFormValid = validity;
-    }
-
-    onGameSelected(): void {
-        this.isGameSelected = Boolean(this.gameDataForm.getSelectedGame());
-    }
+    constructor(private router: Router) {}
 
     onFormCompleted(form: FormPlayer) {
-        this.gameDataForm.setFormInfo(form);
+        this.gameDataForm.formInfo = form;
     }
 
     async goToNextTab() {
         await this.checkGameAvailability();
-        if (this.gameDataForm.getSelectedGame()) {
+        if (this.gameDataForm.selectedGame) {
             this.currentTabIndex += 1;
         }
     }
 
     async goToPreviousTab() {
         await this.checkGameAvailability();
-        if (this.gameDataForm.getSelectedGame()) {
+        if (this.gameDataForm.selectedGame) {
             this.currentTabIndex -= 1;
         }
     }
 
     async checkGameAvailability() {
-        const hadSelectedGame = this.isGameSelected;
-        const game = this.gameDataForm.getSelectedGame();
-        if (game)
-            await this.gameListComponent.selectGame(game);
-        if (!this.isGameSelected && hadSelectedGame) {
-            this.currentTabIndex = 0;
+        const isGameValid = await this.gameDataForm.isGameAvailable();
+        if (!isGameValid) {
+            this.currentTabIndex = DEFAULT_TAB_INDEX;
             this.dialog.open(PopupDialogComponent);
         }
     }
@@ -74,6 +59,8 @@ export class GamePageComponent implements OnInit {
     async navigateToLobby() {
         await this.checkGameAvailability();
         if (this.gameDataForm.isGameAndFormValid()) {
+            this.inGameService.addPlayerToGame(this.gameDataForm.formInfo);
+            this.inGameService.selectedGame = this.gameDataForm.selectedGame;
             this.router.navigate(['/lobby']);
         }
     }

@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { GameDataFormService } from '@app/services/game-data-form.service';
+import { InGameService } from '@app/services/in-game.service';
 @Component({
     selector: 'app-game-lobby-page',
     imports: [HomeButtonComponent],
@@ -9,16 +9,14 @@ import { GameDataFormService } from '@app/services/game-data-form.service';
 })
 export class GameLobbyPageComponent implements OnInit {
     lobbyCode: string = '';
-    // le jeu et les characters, probably saved dans le session storage. Le lobby et sont code doit persister au refresh de la page aussi
-
-    constructor(private gameDataFormService : GameDataFormService) {}
+    readonly inGameService = inject(InGameService);
 
     ngOnInit(): void {
-        let existingCode = this.gameDataFormService.getCodeAccess();
+        const existingCode = this.inGameService.codeAcess;
         if (existingCode) {
-          this.lobbyCode = existingCode; 
+            this.lobbyCode = existingCode;
         } else {
-          this.generateLobbyCode();
+            this.generateLobbyCode();
         }
     }
 
@@ -28,6 +26,6 @@ export class GameLobbyPageComponent implements OnInit {
         for (let i = 0; i < codeLength; i++) {
             this.lobbyCode += Math.floor(Math.random() * baseDecimal);
         }
-        this.gameDataFormService.setCodeAccess(this.lobbyCode);
+        this.inGameService.codeAcess = this.lobbyCode;
     }
 }

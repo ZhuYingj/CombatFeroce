@@ -18,3 +18,4 @@ export enum Size {
     MEDIUM = 15,
     LARGE = 20,
 }
+

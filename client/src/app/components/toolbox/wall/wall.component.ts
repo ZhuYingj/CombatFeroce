@@ -8,6 +8,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     styleUrl: './wall.component.scss',
 })
 export class WallComponent {
-    isHovered: boolean = false;
     @Input() isSelected: boolean = false;
+    isHovered: boolean = false;
 }

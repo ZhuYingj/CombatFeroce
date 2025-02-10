@@ -1,11 +1,8 @@
-<div class="container">
-    @for(game of games; track game.id; let idx = $index; let odd = $odd;) {
-        <app-game (gameSelected)="selectGame(game)"
-        class="game-card"
-        [game]="game"
-        [isAdmin]="isAdmin"        
-    ></app-game>
-    }@empty {
-        <li>Aucun jeu disponible</li>
-    }
-</div>
+@for(game of games; track game.id; let idx = $index; let odd = $odd;) {
+    <app-game
+       class="container"
+       [game]="game"   
+   ></app-game>
+}@empty {
+    <li>Aucun jeu disponible</li>
+}

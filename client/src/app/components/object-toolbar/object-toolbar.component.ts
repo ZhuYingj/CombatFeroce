@@ -2,9 +2,10 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { Component, inject, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
-import { GameItem, GameItemTypes} from '@app/interfaces/GameObject';
+import { GameItem, GameItemTypes} from '@app/interfaces/game-item';
 import { Point } from '@app/interfaces/Point';
 import { DragDropService } from '@app/services/drag-drop.service';
+import { MapEditService } from '@app/services/map-edit.service';
 
 @Component({
     selector: 'app-object-toolbar',
@@ -19,6 +20,14 @@ export class ObjectToolbarComponent implements OnInit {
     maxItemCount: number = 14;
 
     dragDropService = inject(DragDropService);
+    mapEditService: MapEditService = inject(MapEditService);
+
+    placedObjects = new Set<number>();
+
+    remainingRandomObjects = 0;
+    remainingStartPoints=0;
+
+    gameItemTypes = GameItemTypes;
 
     items: GameItem[] = [
         {
@@ -56,7 +65,7 @@ export class ObjectToolbarComponent implements OnInit {
         {
             id: 5,
             name: 'Crystal de pouvoir',
-            type: GameItemTypes.RANDOM,
+            type: GameItemTypes.FUNCTIONALITY,
             description: 'Un crystal permettant de bouster ton pouvoir !',
             imagePath: 'assets/images/crystal.jpg',
         },
@@ -71,7 +80,7 @@ export class ObjectToolbarComponent implements OnInit {
         {
             id: 7,
             name: 'Objet aléatoire',
-            type: GameItemTypes.FUNCTIONALITY,
+            type: GameItemTypes.RANDOM,
             description: 'Objet aléatoire magique.',
             modifyGame: () => console.log('Objet aléatoire'),
             imagePath: 'assets/images/random.png',
@@ -94,17 +103,34 @@ export class ObjectToolbarComponent implements OnInit {
 
     constructor(private route: ActivatedRoute) {}
 
+    calculateNumberOfRandomItems(size: number): number {
+        if (size === 10) {
+            return 2;
+        } else if (size === 15) {
+            return 4;
+        } else {
+            return 6;
+        }
+    }
+
+    onDragStart(event: DragEvent, item: GameItem) {
+        if (this.placedObjects.has(item.id)) {
+          event.preventDefault();
+          console.log("Cannot drag! Item is placed:", item.name);
+        } else {
+          this.dragDropService.onDragStart(event, item);
+          console.log(" Dragging item:", item.name);
+        }
+    }
+
     ngOnInit() {
         this.route.queryParamMap.subscribe((params) => {
-            // Use queryParamMap for normal query params
+           
             this.mapSize = Number(params.get('gamesize')) || 0;
             this.gameMode = params.get('gamemode') || '';
 
-            // console.log('gameSize: ', this.mapSize);
-            // console.log('gameMode: ', this.gameMode);
-
             this.numberOfObjects = this.calculateNumberOfItems(this.mapSize);
-            //this.generateItems();
+          
             console.log('Number of Objects: ', this.numberOfObjects);
             console.log('Items: ', this.items);
 
@@ -112,6 +138,16 @@ export class ObjectToolbarComponent implements OnInit {
                 this.generateFlag();
             }
         });
+
+        this.mapEditService.placedRandomObjects$.subscribe(count => {
+            this.remainingRandomObjects = this.mapEditService.getRemainingRandomObjects();
+            console.log("Remaining Random Objects:", this.remainingRandomObjects);
+        });
+        this.mapEditService.placedStartPoints$.subscribe(count => {
+            this.remainingStartPoints= this.mapEditService.getRemainingStartPoints();
+            console.log("Remaining startpoints:", this.remainingStartPoints);
+        });
+
     }
 
     generateFlag() {
@@ -141,35 +177,6 @@ export class ObjectToolbarComponent implements OnInit {
         this.numberOfStartPoints++;
         this.items = [...this.items, startPoint];
     }
-    // generateItems() {
-    //     // const allItems: GameItem[] = [
-    //     //     { id: 7, name: 'Energy Core', type: GameItemTypes.RANDOM, description: 'Boosts stamina temporarily.', imagePath: 'assets/images/energycore.png' },
-    //     //     {
-    //     //         id: 8,
-    //     //         name: 'Cloak',
-    //     //         type: GameItemTypes.RANDOM,
-    //     //         description: 'Grants temporary invisibility.',
-    //     //         imagePath: 'assets/images/camouflagecloak.png',
-    //     //     },
-    //     //     { id: 9, name: 'Time Stopper', type: GameItemTypes.RANDOM, description: 'Freezes enemies temporarily.', imagePath: 'assets/images/timestopper.png' },
-    //     //     { id: 10, name: 'Healing Totem', type: GameItemTypes.RANDOM, description: 'Heals allies over time.', imagePath: 'assets/images/healingtotem.png' },
-    //     //     {
-    //     //         id: 11,
-    //     //         name: 'Power Crystal',
-    //     //         type: GameItemTypes.RANDOM,
-    //     //         description: 'A glowing purple crystal shard, radiating faint energy waves that symbolize immense power.',
-    //     //         imagePath: 'assets/images/crystal.jpg',
-    //     //     },
-    //     //     { id: 12, name: 'Bomb', type: GameItemTypes.RANDOM, description: 'Deals explosive damage to nearby entities.', imagePath: 'assets/images/bomb.png' },
-    //     // ];
-
-    //     const randomItems = this.getRandomItems(this.items, this.numberOfObjects);
-    //     this.items = [...this.items, ...randomItems];
-
-    //     for (let i = 0; i < this.numberOfObjects; i++) {
-    //         this.addStartPoint();
-    //     }
-    // }
 
     getRandomItems(allItems: GameItem[], count: number): GameItem[] {
         return allItems.sort(() => Math.random() - 0.5).slice(0, count);
@@ -187,7 +194,7 @@ export class ObjectToolbarComponent implements OnInit {
     showDescription(item:GameItem) {
         this.currentDescription=item.description;
     }
-    hideDescription(item:GameItem){
+    hideDescription(){
         this.currentDescription=null;
     }
     
@@ -197,3 +204,4 @@ export class ObjectToolbarComponent implements OnInit {
 export const Items: GameItem[] = [
 
 ]
+
