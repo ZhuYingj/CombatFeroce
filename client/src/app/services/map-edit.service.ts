@@ -197,6 +197,15 @@ export class MapEditService {
         tileToDelete.type = TileTypes.GENERIC;
         tileToDelete.image = 'assets/tuile-base.png';
     }
+
+    private placeItemBack(tileToPlaceBack : Tile){
+        if (tileToPlaceBack.hasObject && tileToPlaceBack.object) {
+            this.unmarkAsPlaced(tileToPlaceBack.object);
+            tileToPlaceBack.hasObject = false;
+            tileToPlaceBack.object = undefined;
+        }
+    }
+
     private changeTileAttributes(tileToChange: Tile) {
         const needsDoorClosed: boolean = this.currentSelectedType === TileTypes.DOOROPEN && tileToChange.type === TileTypes.DOOROPEN;
         const needsDoorOpen: boolean = this.currentSelectedType === TileTypes.DOORCLOSED && tileToChange.type === TileTypes.DOORCLOSED;
@@ -212,15 +221,18 @@ export class MapEditService {
                 break;
             case TileTypes.DOOROPEN:
                 tileToChange.image = 'assets/opened-door.png';
+                this.placeItemBack(tileToChange);
                 break;
             case TileTypes.DOORCLOSED:
                 tileToChange.image = 'assets/door.png';
+                this.placeItemBack(tileToChange);
                 break;
             case TileTypes.ICE:
                 tileToChange.image = 'assets/ice.png';
                 break;
             case TileTypes.WALL:
                 tileToChange.image = 'assets/wall.png';
+                this.placeItemBack(tileToChange);
                 break;
             default:
                 break;
