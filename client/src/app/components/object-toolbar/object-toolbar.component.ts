@@ -34,7 +34,7 @@ export class ObjectToolbarComponent implements OnInit {
             }
         });
 
-        this.objectToolbarService.mapEditService.placedRandomObjects$.subscribe(count => {
+        this.mapEditService.placedRandomObjects$.subscribe(count => {
             this.objectToolbarService.remainingRandomObjects = this.mapEditService.getRemainingRandomObjects();
             console.log("Remaining Random Objects:", this.objectToolbarService.remainingRandomObjects);
         });
