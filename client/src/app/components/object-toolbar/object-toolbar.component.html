@@ -1,11 +1,11 @@
 <div class="object-list">
-  @for (item of items; track item.id; let idx = $index; let odd = $odd;) {
+  @for (item of objectToolbarService.items; track item.id; let idx = $index; let odd = $odd;) {
     <div class="item"
         [class.grayed]="mapEditService.isObjectPlaced(item)"  
         [draggable]="!mapEditService.isObjectPlaced(item)"  
-        (dragstart)="onDragStart($event, item)"
-        (mouseover)="showDescription(item)" 
-        (mouseout)="hideDescription()">
+        (dragstart)="objectToolbarService.onDragStart($event, item)"
+        (mouseover)="objectToolbarService.showDescription(item)" 
+        (mouseout)="objectToolbarService.hideDescription()">
       
       <img [src]="item.imagePath" [alt]="item.name" 
            class="item-image" 
@@ -13,16 +13,16 @@
            
            [class.grayed]="mapEditService.isObjectPlaced(item)"/>
       
-      @if (currentDescription === item.description) {
+      @if (objectToolbarService.currentDescription === item.description) {
         <div class="popup-box">
-          {{ currentDescription }}
+          {{ objectToolbarService.currentDescription }}
         </div>
       }
-      @if (item.type === gameItemTypes.RANDOM) {
+      @if (item.type === objectToolbarService.gameItemTypes.RANDOM) {
 
         <span class="object-counter"> Objets aléatoires restants: {{ mapEditService.getRemainingRandomObjects() }}</span>
       }
-      @if (item.type === gameItemTypes.STARTPOINT) {
+      @if (item.type === objectToolbarService.gameItemTypes.STARTPOINT) {
         <span class="object-counter"> Points de départs restants:  {{ mapEditService.getRemainingStartPoints() }}</span>
       }
 

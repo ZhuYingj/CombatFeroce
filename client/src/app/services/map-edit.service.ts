@@ -70,16 +70,13 @@ export class MapEditService {
       } else {
           return;
       }
-
-      
-  }
-
-  if (object.type === GameItemTypes.STARTPOINT) {  
-    if (this.placedStartPoints < this.maxRandomObjects) {
-        this.placedStartPoints++;
-        this.placedStartPoints$.next(this.placedStartPoints);
     }
-}
+    if (object.type === GameItemTypes.STARTPOINT) {  
+      if (this.placedStartPoints < this.maxRandomObjects) {
+          this.placedStartPoints++;
+          this.placedStartPoints$.next(this.placedStartPoints);
+      }
+    }
   }
 
   unmarkAsPlaced(object: GameItem) {

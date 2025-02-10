@@ -13,6 +13,14 @@ describe('CharacterFormComponent', () => {
     let spySyncValues : jasmine.Spy;
     const DEFAULT_VALUE = 4;
 
+    const setValidFormValues = () => {
+        component.nameForm.controls['name'].setValue('test');
+        component.nameForm.controls['bonusValue'].setValue('vie');
+        component.nameForm.controls['dice6Value'].setValue('attaque');
+        component.nameForm.controls['dice4Value'].setValue('defense');
+        component.nameForm.controls['selectedAvatar'].setValue(0);
+    };
+
     beforeEach(async () => {
         
         gameDataFormServiceSpy = jasmine.createSpyObj('GameDataFormService', ['clearSelectedGame', 'isGameAndFormValid','clearStoredData','isGameAvailable', 'deleteSelectedGame']);
@@ -79,14 +87,14 @@ describe('CharacterFormComponent', () => {
         expect(component.dice4Value).toBe('defense');
     });
 
-    it('should update vie and rapidite attributes when bonusValue is vie', () => {
+    it('when bonusValue is vie, rapidite should be 4 and vie 6', () => {
         component.bonusValue = 'vie'; 
         component.attributeChange(); 
         expect(component.vie).toBe(DEFAULT_VALUE + 2); 
         expect(component.rapidite).toBe(DEFAULT_VALUE); 
     });
     
-    it('should update rapidite and vie attributes when bonusValue is rapidite', () => {
+    it('when bonusValue is rapidite, rapidite should be 6 and vie 4', () => {
         component.bonusValue = 'rapidite'; 
         component.attributeChange(); 
         expect(component.rapidite).toBe(DEFAULT_VALUE + 2);
@@ -95,54 +103,47 @@ describe('CharacterFormComponent', () => {
 
     it('should not call updateGameDataForm if form is invalid', () => {
         const spy = spyOn<any>(component, 'updateGameDataForm').and.callThrough();
-
         component.nameForm.controls['name'].setValue('');
         component.nameForm.controls['bonusValue'].setValue('');
         component.nameForm.controls['dice6Value'].setValue('');
         component.nameForm.controls['dice4Value'].setValue('');
         component.nameForm.controls['selectedAvatar'].setValue(null); 
         component.nameForm.markAsTouched();
-
         expect(component.nameForm.valid).toBe(false);
         expect(spy).not.toHaveBeenCalled();
     });
 
     it('form should be valid if everything is selected', () => {
-
-        component.nameForm.controls['name'].setValue('test');
-        component.nameForm.controls['bonusValue'].setValue('vie');
-        component.nameForm.controls['dice6Value'].setValue('attaque');
-        component.nameForm.controls['dice4Value'].setValue('defense');
-        component.nameForm.controls['selectedAvatar'].setValue(0); 
-       
+        setValidFormValues();
         expect(component.nameForm.valid).toBe(true);
       });
 
     it('should call updateGameDataForm when form status changes to valid', fakeAsync (() => {
         const spy = spyOn<any>(component, 'updateGameDataForm').and.callThrough();
-        component.nameForm.controls['name'].setValue('test');
-        component.nameForm.controls['bonusValue'].setValue('vie');
-        component.vie = DEFAULT_VALUE + 2;
-        component.nameForm.controls['dice6Value'].setValue('attaque');
-        component.nameForm.controls['dice4Value'].setValue('defense');
-        component.nameForm.controls['selectedAvatar'].setValue(0);
+        setValidFormValues();
+        component.attributeChange();
 
         tick();
         expect(spy).toHaveBeenCalled();
+    }));
 
+    it('when form is valid, the gameDataFormService and the form should have the same player information', fakeAsync (() => {
+        setValidFormValues();
+        component.attributeChange();
+
+        tick();
         const formPlayer = {
             name: "test",
             imageAvatarUrl: "assets/avatar1.jpg",
             stats: {
-                vie: DEFAULT_VALUE + 2,
-                rapidite: DEFAULT_VALUE,
-                attaque: DEFAULT_VALUE,
-                defense: DEFAULT_VALUE,
+                vie: component.vie,
+                rapidite: component.rapidite,
+                attaque: component.attaque,
+                defense: component.defense,
             },
-            dice4Value: "defense",
-            dice6Value: "attaque",
+            dice4Value: component.dice4Value,
+            dice6Value: component.dice6Value,
         }
-        expect(gameDataFormServiceSpy.formInfo?.stats.vie).toBe(DEFAULT_VALUE + 2);
         expect(gameDataFormServiceSpy.formInfo).toEqual(formPlayer);
     }));
 });

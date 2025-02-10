@@ -23,7 +23,7 @@ export class DragDropService {
     event.dataTransfer!.effectAllowed = 'move';
   }
 
-  onDrop(event: DragEvent, tile: Tile) { //static?
+  onDrop(event: DragEvent, tile: Tile) {
     event.preventDefault();
     if (tile.hasObject) {
       return; 
