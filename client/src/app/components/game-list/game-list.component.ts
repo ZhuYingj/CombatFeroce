@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { Component, inject, Input, OnChanges, OnInit } from '@angular/core';
 import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
 import { GameDataFormService } from '@app/services/game-data-form.service';
@@ -11,7 +11,7 @@ import { firstValueFrom } from 'rxjs';
     templateUrl: './game-list.component.html',
     styleUrl: './game-list.component.scss',
 })
-export class GameListComponent implements OnInit {
+export class GameListComponent implements OnChanges, OnInit {
     @Input() isAdmin: boolean;
     games: Game[] = [];
     error: string | null = null;
@@ -20,6 +20,10 @@ export class GameListComponent implements OnInit {
     constructor(private gameService: GameService) {}
 
     ngOnInit() {
+        this.loadGameList();
+    }
+
+    ngOnChanges() {
         this.loadGameList();
     }
 
