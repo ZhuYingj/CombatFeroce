@@ -45,13 +45,13 @@ describe('GameLobbyPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should generate a lobby code if no code exists in the service', () => {
+    it('should generate a lobby code on ngOnInit if no code exists', () => {
         component.ngOnInit();
         expect(component.lobbyCode).toEqual(inGameServiceSpy.codeAcess ?? ''); 
         expect(spyGenerateLobbyCode).toHaveBeenCalled();
     });
 
-    it('should not call generateLobbyCode if lobby code exists in the service', () => {
+    it('should not call generateLobbyCode if lobby code already exists', () => {
         const mockCode = '1234';
         inGameServiceSpy.codeAcess = mockCode; 
         component.ngOnInit();
