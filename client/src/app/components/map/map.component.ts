@@ -33,6 +33,7 @@ export class MapComponent implements OnInit {
             this.mapEditService.gameService.getGameById(this.mapId).subscribe((game) => {
                 this.mapEditService.loadMap(game.map);
                 this.map = this.mapEditService.map;
+                console.log(game.map);
             });
         } else if (this.mapSize) {
             this.mapEditService.generateDefaultMap(this.mapSize);

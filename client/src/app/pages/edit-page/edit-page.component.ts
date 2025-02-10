@@ -19,6 +19,7 @@ export class EditPageComponent implements OnInit {
 
     ngOnInit() {
         this.editGameService.initializeEditPage();
+        this.mapEditService.resetMap();
     }
 
 }

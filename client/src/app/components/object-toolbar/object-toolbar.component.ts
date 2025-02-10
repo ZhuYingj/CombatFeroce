@@ -18,7 +18,10 @@ export class ObjectToolbarComponent implements OnInit {
     objectToolbarService: ObjectToolbarService = inject(ObjectToolbarService);
     mapEditService: MapEditService = inject(MapEditService);
     constructor(private route: ActivatedRoute) {}
+    
     ngOnInit() {
+
+    
         this.route.queryParamMap.subscribe((params) => {
            
             this.objectToolbarService.mapSize = Number(params.get('gamesize')) || 0;
@@ -34,6 +37,7 @@ export class ObjectToolbarComponent implements OnInit {
             }
         });
 
+        
         this.mapEditService.placedRandomObjects$.subscribe(count => {
             this.objectToolbarService.remainingRandomObjects = this.mapEditService.getRemainingRandomObjects();
         });

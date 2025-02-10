@@ -47,6 +47,7 @@ export class EditGameService {
                 this.currentGame = game;
             });
         }
+        
     }
 
     setGamePropertiesFromQueryParams() {

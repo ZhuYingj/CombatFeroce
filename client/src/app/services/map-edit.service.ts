@@ -67,15 +67,19 @@ export class MapEditService {
         if (object.type === GameItemTypes.RANDOM) {
             if (this.placedRandomObjects < this.maxRandomObjects) {
                 this.placedRandomObjects++;
-                console.log("Placed a Random Object. Remaining:", this.getRemainingRandomObjects());
+                this.placedRandomObjects$.next(this.placedRandomObjects);
+                console.log("Remaining random objects:", this.getRemainingRandomObjects());
             } else {
-                return;
+                console.log("Can't place more random objects");
             }
         }
         if (object.type === GameItemTypes.STARTPOINT) {
             if (this.placedStartPoints < this.maxStartPoints) {
                 this.placedStartPoints++;
                 this.placedStartPoints$.next(this.placedStartPoints);
+                console.log("Remaining start points:", this.getRemainingStartPoints());
+            } else {
+                console.log("Can't place more start points");
             }
         }
     }
@@ -89,11 +93,11 @@ export class MapEditService {
             this.placedRandomObjects--;
             this.placedRandomObjects$.next(this.getRemainingRandomObjects());
             this.placedRandomObjects$.next(this.placedRandomObjects);
-            //console.log("Remaining Random Objects Updated:", this.getRemainingRandomObjects());
         }
 
         if (object.type === GameItemTypes.STARTPOINT) {  
             this.placedStartPoints--;
+            this.placedRandomObjects$.next(this.getRemainingStartPoints());
             this.placedStartPoints$.next(this.placedStartPoints);
         }
     }
@@ -128,6 +132,7 @@ export class MapEditService {
         }
         this.setMaxRandomObjects(this.calculateNumberOfRandomItems(this.mapSize));
         this.setMaxStartPoints(this.calculateNumberOfRandomItems(this.mapSize));
+        this.objectVerification();
         this.originalMap = JSON.parse(JSON.stringify(this.map));
     }
 
@@ -158,6 +163,7 @@ export class MapEditService {
             }
         }
     }
+
     loadMap(map: Tile[]) {
         this.map = map;
         this.originalMap = JSON.parse(JSON.stringify(map));
@@ -205,7 +211,6 @@ export class MapEditService {
                 tileToChange.image = 'assets/water.png';
                 break;
             case TileTypes.DOOROPEN:
-                // Change to opened door image
                 tileToChange.image = 'assets/opened-door.png';
                 break;
             case TileTypes.DOORCLOSED:
