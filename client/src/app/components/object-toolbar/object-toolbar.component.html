@@ -14,7 +14,9 @@
            [class.grayed]="mapEditService.isObjectPlaced(item)"/>
       
       @if (objectToolbarService.currentDescription === item.description) {
-        <div class="popup-box">
+        <div class="popup-box"
+        (mouseover)="objectToolbarService.showDescription(item)" 
+        (mouseout)="objectToolbarService.hideDescription()">
           {{ objectToolbarService.currentDescription }}
         </div>
       }
@@ -28,7 +30,8 @@
 
     </div>
 
-    <h3 draggable="false">{{ item.name }}</h3>
+    <h3 draggable="false"
+    >{{ item.name }}</h3>
   }
 
   @empty {
