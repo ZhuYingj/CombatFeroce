@@ -5,6 +5,7 @@ import { MapComponent } from '@app/components/map/map.component';
 import { ObjectToolbarComponent } from '@app/components/object-toolbar/object-toolbar.component';
 import { ToolboxComponent } from '@app/components/toolbox/toolbox.component';
 import { EditGameService } from '@app/services/edit-game.service';
+import { MapEditService } from '@app/services/map-edit.service';
 
 @Component({
     selector: 'app-edit-page',
@@ -14,8 +15,10 @@ import { EditGameService } from '@app/services/edit-game.service';
 })
 export class EditPageComponent implements OnInit {
     editGameService = inject(EditGameService);
+    mapEditService= inject(MapEditService);
 
     ngOnInit() {
         this.editGameService.initializeEditPage();
     }
+
 }

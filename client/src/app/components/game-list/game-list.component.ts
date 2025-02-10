@@ -25,6 +25,10 @@ export class GameListComponent implements OnInit {
         this.loadGameList();
     }
 
+    ngOnChanges() {
+        this.loadGameList();
+    }
+
     loadGameList() {
         this.gameService.getGames(this.gameDataForm.isAdmin).subscribe({
             next: (game) => {
