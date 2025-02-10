@@ -43,6 +43,6 @@ export class GameService {
     }
 
     validateGame(game: Partial<Game>): Observable<{ valid: boolean; errors?: unknown }> {
-        return this.http.post<{ valid: boolean; errors?: unknown }>(this.apiUrl + 'validateGame', game);
+        return this.http.post<{ valid: boolean; errors?: unknown }>(this.API_URL + 'validateGame', game);
     }
 }

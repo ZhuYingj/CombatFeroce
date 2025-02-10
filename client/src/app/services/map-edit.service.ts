@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
+import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
 import { Tile, TileTypes } from '@app/interfaces/tile';
+import { BehaviorSubject } from 'rxjs';
 import { LARGE_MAP_SIZE, MEDIUM_MAP_SIZE, SMALL_MAP_SIZE } from './constants';
 import { GameService } from './game-services/game.service';
-import { BehaviorSubject } from 'rxjs';
-import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
 
 @Injectable({
     providedIn: 'root',
@@ -15,7 +15,7 @@ export class MapEditService {
     private originalMap: Tile[] = [];
     private mapSize: number;
     private currentMouseButtonDown: number;
-    private currentSelectedType: TileTypes;
+    currentSelectedType: TileTypes;
 
     private placedObjects = new Set<number>();
 

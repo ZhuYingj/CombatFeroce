@@ -3,13 +3,14 @@
     <div class="item"
         [class.grayed]="mapEditService.isObjectPlaced(item)"  
         [draggable]="!mapEditService.isObjectPlaced(item)"  
-        (dragstart)="onDragStart($event, item)">
+        (dragstart)="onDragStart($event, item)"
+        (mouseover)="showDescription(item)" 
+        (mouseout)="hideDescription()">
       
       <img [src]="item.imagePath" [alt]="item.name" 
            class="item-image" 
            draggable="false" 
-           (mouseover)="showDescription(item)" 
-           (mouseout)="hideDescription()"
+           
            [class.grayed]="mapEditService.isObjectPlaced(item)"/>
       
       @if (currentDescription === item.description) {

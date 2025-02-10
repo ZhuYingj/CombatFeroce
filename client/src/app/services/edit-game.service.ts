@@ -5,6 +5,7 @@ import { Game, Size } from '@app/interfaces/game';
 import { GameService } from '@app/services/game-services/game.service';
 import { IdService } from '@app/services/id.service';
 import { MapEditService } from './map-edit.service';
+import { TileTypes } from '@app/interfaces/tile';
 
 @Injectable({
     providedIn: 'root',
@@ -40,6 +41,7 @@ export class EditGameService {
     initializeEditPage() {
         this.resetCurrentGameInfo();
         this.setGamePropertiesFromQueryParams();
+        this.mapEditService.currentSelectedType = TileTypes.NONE;
         if (!(this.currentGame.id === '')) {
             this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame = game;
