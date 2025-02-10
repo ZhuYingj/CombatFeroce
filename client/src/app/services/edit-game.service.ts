@@ -62,6 +62,14 @@ export class EditGameService {
 
     resetGame() {
         this.mapEditService.resetMap();
+        if (!(this.currentGame.id === '')) {
+            this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
+                this.currentGame.name = game.name;
+                this.currentGame.description = game.description;
+            });
+        } else {
+            this.resetCurrentGameInfo();
+        }
     }
 
     getQueryParam(param: string): string {

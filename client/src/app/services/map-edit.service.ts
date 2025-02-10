@@ -19,92 +19,91 @@ export class MapEditService {
 
     private placedObjects = new Set<number>();
 
-  private maxRandomObjects = 0;
-  private placedRandomObjects = 0;
+    private maxRandomObjects = 0;
+    private placedRandomObjects = 0;
 
-  private placedStartPoints = 0;
-  
-  placedRandomObjects$ = new BehaviorSubject<number>(0);
-  placedStartPoints$ = new BehaviorSubject<number>(0); 
-
-
-  setMaxStartPoints(numberOfStartPoints: number) {
-    this.placedStartPoints = 0;
-    this.placedStartPoints$.next(this.placedStartPoints);
-  }
-
-  getRemainingStartPoints(): number {
-    return this.maxRandomObjects - this.placedStartPoints;
-  }
-
-  setMaxRandomObjects(numberOfRandomObjects: number) {
-    this.maxRandomObjects=this.calculateNumberOfRandomItems(this.mapSize);
-    this.placedRandomObjects$.next(this.placedRandomObjects); 
-  }
+    private placedStartPoints = 0;
+    
+    placedRandomObjects$ = new BehaviorSubject<number>(0);
+    placedStartPoints$ = new BehaviorSubject<number>(0); 
 
 
-  getRemainingRandomObjects(): number {
-    return this.maxRandomObjects - this.placedRandomObjects;
-  }
-
-  calculateNumberOfRandomItems(size: number): number {
-    if (size === 10) {
-        return 2;
-    } else if (size === 15) {
-        return 4;
-    } else {
-        return 6;
-    }
-  }
-
-  markAsPlaced(object: GameItem) {
-    object.isPlaced = true;
-    this.placedObjects.add(object.id);
-    console.log("Object placed:", object.name);
-    console.log(this.maxRandomObjects);
-    if (object.type === GameItemTypes.RANDOM) {
-     
-      if (this.placedRandomObjects < this.maxRandomObjects) {
-          this.placedRandomObjects++;
-          console.log("Placed a Random Object. Remaining:", this.getRemainingRandomObjects());
-      } else {
-          return;
-      }
-    }
-    if (object.type === GameItemTypes.STARTPOINT) {  
-      if (this.placedStartPoints < this.maxRandomObjects) {
-          this.placedStartPoints++;
-          this.placedStartPoints$.next(this.placedStartPoints);
-      }
-    }
-  }
-
-  unmarkAsPlaced(object: GameItem) {
-    object.isPlaced = false;
-    this.placedObjects.delete(object.id);
-    console.log("Object removed:", object.name);
-
-    if (object.type === GameItemTypes.RANDOM) {
-      this.placedRandomObjects--;
-      this.placedRandomObjects$.next(this.getRemainingRandomObjects());
-      console.log("Remaining Random Objects Updated:", this.getRemainingRandomObjects());
+    setMaxStartPoints(numberOfStartPoints: number) {
+        this.placedStartPoints = 0;
+        this.placedStartPoints$.next(this.placedStartPoints);
     }
 
-    if (object.type === GameItemTypes.STARTPOINT) {  
-      this.placedStartPoints--;
-      this.placedStartPoints$.next(this.placedStartPoints);
-  }
-  }
+    getRemainingStartPoints(): number {
+        return this.maxRandomObjects - this.placedStartPoints;
+    }
 
-  isObjectPlaced(object: GameItem): boolean {
-    if (object.type === GameItemTypes.RANDOM) {
-      return this.placedRandomObjects >= this.maxRandomObjects; 
-  }
-  if (object.type === GameItemTypes.STARTPOINT) {
-    return this.placedStartPoints >= this.maxRandomObjects; 
-}
-    return this.placedObjects.has(object.id);
-  }
+    setMaxRandomObjects(numberOfRandomObjects: number) {
+        this.maxRandomObjects=this.calculateNumberOfRandomItems(this.mapSize);
+        this.placedRandomObjects$.next(this.placedRandomObjects); 
+    }
+
+
+    getRemainingRandomObjects(): number {
+        return this.maxRandomObjects - this.placedRandomObjects;
+    }
+
+    calculateNumberOfRandomItems(size: number): number {
+        if (size === 10) {
+            return 2;
+        } else if (size === 15) {
+            return 4;
+        } else {
+            return 6;
+        }
+    }
+
+    markAsPlaced(object: GameItem) {
+        object.isPlaced = true;
+        this.placedObjects.add(object.id);
+        console.log("Object placed:", object.name);
+        console.log(this.maxRandomObjects);
+        if (object.type === GameItemTypes.RANDOM) {
+            if (this.placedRandomObjects < this.maxRandomObjects) {
+                this.placedRandomObjects++;
+                console.log("Placed a Random Object. Remaining:", this.getRemainingRandomObjects());
+            } else {
+                return;
+            }
+        }
+        if (object.type === GameItemTypes.STARTPOINT) {
+            if (this.placedStartPoints < this.maxRandomObjects) {
+                this.placedStartPoints++;
+                this.placedStartPoints$.next(this.placedStartPoints);
+            }
+        }
+    }
+
+    unmarkAsPlaced(object: GameItem) {
+        object.isPlaced = false;
+        this.placedObjects.delete(object.id);
+        console.log("Object removed:", object.name);
+
+        if (object.type === GameItemTypes.RANDOM) {
+        this.placedRandomObjects--;
+        this.placedRandomObjects$.next(this.getRemainingRandomObjects());
+        console.log("Remaining Random Objects Updated:", this.getRemainingRandomObjects());
+        }
+
+        if (object.type === GameItemTypes.STARTPOINT) {  
+        this.placedStartPoints--;
+        this.placedStartPoints$.next(this.placedStartPoints);
+    }
+    }
+
+    isObjectPlaced(object: GameItem): boolean {
+        if (object.type === GameItemTypes.RANDOM) {
+        return this.placedRandomObjects >= this.maxRandomObjects; 
+    }
+    if (object.type === GameItemTypes.STARTPOINT) {
+        return this.placedStartPoints >= this.maxRandomObjects; 
+    }
+        return this.placedObjects.has(object.id);
+    }
 
     generateDefaultMap(size: number) {
         if (![SMALL_MAP_SIZE, MEDIUM_MAP_SIZE, LARGE_MAP_SIZE].includes(size)) {
