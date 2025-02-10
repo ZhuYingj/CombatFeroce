@@ -141,7 +141,27 @@ export class MapEditService {
 
     loadMap(map: Tile[]) {
         this.map = map;
-        this.originalMap = JSON.parse(JSON.stringify(this.map));
+        this.originalMap = JSON.parse(JSON.stringify(map));
+        this.mapSize= Math.sqrt(map.length);
+
+        this.placedObjects.clear();
+        this.placedRandomObjects = 0;
+        this.placedStartPoints = 0;
+
+        this.setMaxStartPoints(this.calculateNumberOfRandomItems(this.mapSize));
+        this.setMaxRandomObjects(this.calculateNumberOfRandomItems(this.mapSize));
+        for (const tile of this.map) {
+          if (tile.hasObject && tile.object) {
+              this.placedObjects.add(tile.object.id);
+
+              if (tile.object.type === GameItemTypes.RANDOM) {
+                  this.placedRandomObjects++;
+              }
+              if (tile.object.type === GameItemTypes.STARTPOINT) {
+                  this.placedStartPoints++;
+              }
+            }
+        }
     }
 
     onMouseDown($event: number) {
