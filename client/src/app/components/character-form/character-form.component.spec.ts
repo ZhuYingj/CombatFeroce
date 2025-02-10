@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CharacterFormComponent } from './character-form.component';
 import { GameDataFormService } from '@app/services/game-data-form.service';
@@ -60,7 +60,7 @@ describe('CharacterFormComponent', () => {
         expect(component.nameForm.get('selectedAvatar')?.value).toBe(random);
     });
 
-    it('dice6 value should be attaque if dice4Value is defense', () => {
+    it('should set dice6Value to attaque when dice4Value is defense', () => {
         component.dice4Value = 'defense';
         component.syncDeValuesdice4();
         expect(spySyncValues).toHaveBeenCalled();
@@ -68,7 +68,7 @@ describe('CharacterFormComponent', () => {
         expect(component.dice6Value).toBe('attaque');
     });
 
-    it('dice6 value should be defense if dice4Value is attaque', () => {
+    it('should set dice6Value to defense to attaque when dice4Value is attaque', () => {
         component.dice4Value = 'attaque';
         component.syncDeValuesdice4();
         expect(spySyncValues).toHaveBeenCalled();
@@ -76,7 +76,7 @@ describe('CharacterFormComponent', () => {
         expect(component.dice6Value).toBe('defense');
     });
 
-    it('dice4 value should be attaque if dice6Value is defense', () => {
+    it('should set dice4Value to attaque when dice6Value is defense', () => {
         component.dice6Value = 'defense';
         component.syncDeValuesdice6();
         expect(spySyncValues).toHaveBeenCalled();
@@ -84,7 +84,7 @@ describe('CharacterFormComponent', () => {
         expect(component.dice4Value).toBe('attaque');
     });
 
-    it('dice4 value should be defense if dice6Value is attaque', () => {
+    it('should set dice4Value to defense when dice6Value is attaque', () => {
         component.dice6Value = 'attaque';
         component.syncDeValuesdice6();
         expect(spySyncValues).toHaveBeenCalled();
@@ -106,36 +106,33 @@ describe('CharacterFormComponent', () => {
         expect(component.vie).toBe(DEFAULT_VALUE); 
     });
 
-    it('should not call updateGameDataForm if form is invalid', fakeAsync (() => {
+    it('should not call updateGameDataForm if form is invalid',  async () => {
         const spy = spyOn<any>(component, 'updateGameDataForm').and.callThrough();
         component.nameForm.controls['name'].setValue('');
-        component.nameForm.controls['bonusValue'].setValue('');
-        component.nameForm.controls['dice6Value'].setValue('');
-        component.nameForm.controls['dice4Value'].setValue('');
+        component.nameForm.controls['bonusValue'].setValue('vie');
+        component.nameForm.controls['dice6Value'].setValue('attaque');
+        component.nameForm.controls['dice4Value'].setValue('defense');
         component.nameForm.controls['selectedAvatar'].setValue(null); 
 
-        tick();
-   
+        await fixture.whenStable();
         expect(component.nameForm.valid).toBe(false);
         expect(spy).not.toHaveBeenCalled();
-    }));
+    });
 
-    it('should call updateGameDataForm when form status changes to valid', fakeAsync (() => {
+    it('should call updateGameDataForm when form status changes to valid', async () => {
         const spy = spyOn<any>(component, 'updateGameDataForm').and.callThrough();
         setValidFormValues();
         component.attributeChange();
-
-        tick();
+    
+        await fixture.whenStable();
         expect(spy).toHaveBeenCalled();
-    }));
+    });
 
-    it('when form is valid, the gameDataFormService and the form should have the same player information', fakeAsync (() => {
+    it('when form is valid, the gameDataFormService and the form should have the same player information',  async () => {
         setValidFormValues();
         component.attributeChange();
         component.selectAvatar(0);
-
-        tick();
-
+        await fixture.whenStable();
         const formPlayer = {
             name: component.name,
             imageAvatarUrl:'assets/avatar1.jpg',
@@ -148,7 +145,6 @@ describe('CharacterFormComponent', () => {
             dice4Value: component.nameForm.get('dice4Value')?.value || '',
             dice6Value: component.nameForm.get('dice6Value')?.value || '',
         }
-
         expect(gameDataFormServiceSpy.formInfo).toEqual(formPlayer);
-    }));
+    });
 });
