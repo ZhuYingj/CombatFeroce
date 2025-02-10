@@ -33,21 +33,6 @@ export class GameController {
             }
         });
 
-        this.router.post('/validateMap', async (req: Request, res: Response) => {
-            try {
-                const game: Game = req.body;
-                if (!game || !game.map) {
-                    return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, message: 'Invalid game data: Missing map or tiles' });
-                }
-
-                const isValid = await this.gamesService.isValidMap(game);
-
-                return res.json({ valid: isValid, message: isValid ? 'Map is valid' : 'Map is invalid' });
-            } catch (error) {
-                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ valid: false, message: 'Internal server error', error: error.message });
-            }
-        });
-
         this.router.get('/:id', async (req: Request, res: Response) => {
             try {
                 const game = await this.gamesService.getGamebyId(req.params.id);
@@ -75,10 +60,7 @@ export class GameController {
         this.router.post('/', async (req: Request, res: Response) => {
             try {
                 const game: Game = req.body;
-                const isValid = await this.gamesService.isValidMap(game);
-                if (!isValid || !isValid.valid) {
-                    return res.status(StatusCodes.BAD_REQUEST).json({ success: false, message: 'La carte de jeu ne respecte pas les regles.' });
-                } else if (await this.gamesService.getGamebyId(game.id)) {
+                if (await this.gamesService.getGamebyId(game.id)) {
                     const updatedGame = await this.gamesService.updateGame(game);
                     return res.status(StatusCodes.OK).json(updatedGame);
                 } else {
@@ -140,19 +122,25 @@ export class GameController {
             }
         });
 
-        this.router.post('/validate-game', async (req: Request, res: Response) => {
+        this.router.post('/validateGame', async (req: Request, res: Response) => {
             let errors = '';
             const game = req.body;
             if (!game.name || game.name.length > MAX_GAME_NAME_LENGTH) {
-                errors += '- Le nom du jeu doit être entre 0 et 20 caractères. \n';
+                errors += '- Le nom du jeu doit être entre 1 et 20 caractères. \n';
             }
             if (!game.description || game.description.length > MAX_GAME_DESCRIPTION_LENGTH) {
                 errors += '- La description du jeu doit être entre 0 et 150 caractères. \n';
             }
-            if (errors) {
-                return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, errors: errors.trim() });
+            if (!game || !game.map) {
+                return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, message: 'Invalid game data: Missing map or tiles' });
             }
-            return res.status(StatusCodes.OK).json({ valid: true });
+            const isValid = await this.gamesService.isValidMap(game);
+            if (isValid.valid === false) {
+                errors += isValid.message;
+                return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, errors: errors.trim() });
+            } else {
+                return res.json({ valid: isValid.valid, message: isValid.message });
+            }
         });
     }
 }

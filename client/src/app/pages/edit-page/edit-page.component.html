@@ -10,8 +10,8 @@
             <textarea [(ngModel)]="editGameService.currentGame.description" placeholder="Game Description"
                 maxlength="200" rows="4" cols="50"></textarea>
             <div class="button-container">
-                <!-- <button (click)="resetGame();mapComponent.syncMap()">Rénitialiser la carte </button> -->
-                <button class="save-button" (click)="editGameService.validateAndSaveGame()">Save Game</button>
+                <button class="buttons"(click)="editGameService.resetGame();mapComponent.syncMap()">Rénitialiser la carte </button>
+                <button class="buttons" (click)="editGameService.validateAndSaveGame()">Save Game</button>
             </div>
         </div>
         <div class="edit-container">
