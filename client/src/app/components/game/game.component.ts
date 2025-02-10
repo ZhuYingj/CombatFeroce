@@ -1,5 +1,5 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, inject, Input } from '@angular/core';
+import { Component, inject, Input, OnInit } from '@angular/core';
 import { MapPreviewComponent } from '@app/components/map-preview/map-preview.component';
 import { Game } from '@app/interfaces/game';
 import { AppMaterialModule } from '@app/modules/material.module';
@@ -12,13 +12,28 @@ import { GameService } from '@app/services/game-services/game.service';
     templateUrl: './game.component.html',
     styleUrl: './game.component.scss',
 })
-export class GameComponent {
+export class GameComponent implements OnInit {
     @Input() game!: Game;
 
     error: string;
     readonly gameDataForm = inject(GameDataFormService);
 
     constructor(private gameService: GameService) {}
+
+    ngOnInit() {
+        this.updateMapPreview();
+    }
+
+    updateMapPreview() {
+        this.gameService.getGameById(this.game.id).subscribe({
+            next: (game) => {
+                this.game.map = game.map;
+            },
+            error: () => {
+                throw new Error('Error getting game map');
+            },
+        });
+    }
 
     updateSelectedGame() {
         this.gameDataForm.selectedGame = this.game;
@@ -29,7 +44,9 @@ export class GameComponent {
             next: () => {
                 this.game.isVisible = !this.game.isVisible;
             },
-            error: (err) => console.error('Error updating game visibility', err),
+            error: () => {
+                throw new Error('Error updating game visibility');
+            },
         });
     }
 }
