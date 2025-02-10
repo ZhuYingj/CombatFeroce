@@ -29,7 +29,7 @@ export class MapComponent implements OnInit {
     ngOnInit() {
         if (this.mapId) {
             this.mapEditService.gameService.getGameById(this.mapId).subscribe((game) => {
-                this.mapEditService.map = game.map;
+                this.mapEditService.loadMap(game.map);
                 this.map = this.mapEditService.map;
             });
         } else if (this.mapSize) {

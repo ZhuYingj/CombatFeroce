@@ -58,6 +58,10 @@ export class EditGameService {
         this.currentGame.description = '';
     }
 
+    resetGame() {
+        this.mapEditService.resetMap();
+    }
+
     getQueryParam(param: string): string {
         return this.route.snapshot.queryParams[param];
     }

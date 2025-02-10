@@ -42,7 +42,7 @@ export class MapEditService {
 
     loadMap(map: Tile[]) {
         this.map = map;
-        this.originalMap = JSON.parse(JSON.stringify(map));
+        this.originalMap = JSON.parse(JSON.stringify(this.map));
     }
 
     onMouseDown($event: number) {
@@ -64,7 +64,6 @@ export class MapEditService {
                     this.deleteTile(tileToChange);
                 }
             }
-            this.originalMap = JSON.parse(JSON.stringify(this.map));
         }
     }
     private deleteTile(tileToDelete: Tile) {
