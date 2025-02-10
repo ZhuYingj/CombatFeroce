@@ -22,19 +22,19 @@ export class MapEditService {
     private maxRandomObjects = 0;
     private placedRandomObjects = 0;
 
+    private maxStartPoints = 0; 
     private placedStartPoints = 0;
-    
-    placedRandomObjects$ = new BehaviorSubject<number>(0);
-    placedStartPoints$ = new BehaviorSubject<number>(0); 
 
+    placedRandomObjects$ = new BehaviorSubject<number>(0);
+    placedStartPoints$ = new BehaviorSubject<number>(0);
 
     setMaxStartPoints(numberOfStartPoints: number) {
-        this.placedStartPoints = 0;
+        this.maxStartPoints=this.calculateNumberOfRandomItems(this.mapSize);
         this.placedStartPoints$.next(this.placedStartPoints);
     }
 
     getRemainingStartPoints(): number {
-        return this.maxRandomObjects - this.placedStartPoints;
+        return this.maxStartPoints - this.placedStartPoints;
     }
 
     setMaxRandomObjects(numberOfRandomObjects: number) {
@@ -62,6 +62,8 @@ export class MapEditService {
         this.placedObjects.add(object.id);
         console.log("Object placed:", object.name);
         console.log(this.maxRandomObjects);
+        console.log(this.maxStartPoints);
+
         if (object.type === GameItemTypes.RANDOM) {
             if (this.placedRandomObjects < this.maxRandomObjects) {
                 this.placedRandomObjects++;
@@ -71,7 +73,7 @@ export class MapEditService {
             }
         }
         if (object.type === GameItemTypes.STARTPOINT) {
-            if (this.placedStartPoints < this.maxRandomObjects) {
+            if (this.placedStartPoints < this.maxStartPoints) {
                 this.placedStartPoints++;
                 this.placedStartPoints$.next(this.placedStartPoints);
             }
@@ -84,24 +86,25 @@ export class MapEditService {
         console.log("Object removed:", object.name);
 
         if (object.type === GameItemTypes.RANDOM) {
-        this.placedRandomObjects--;
-        this.placedRandomObjects$.next(this.getRemainingRandomObjects());
-        console.log("Remaining Random Objects Updated:", this.getRemainingRandomObjects());
+            this.placedRandomObjects--;
+            this.placedRandomObjects$.next(this.getRemainingRandomObjects());
+            this.placedRandomObjects$.next(this.placedRandomObjects);
+            //console.log("Remaining Random Objects Updated:", this.getRemainingRandomObjects());
         }
 
         if (object.type === GameItemTypes.STARTPOINT) {  
-        this.placedStartPoints--;
-        this.placedStartPoints$.next(this.placedStartPoints);
-    }
+            this.placedStartPoints--;
+            this.placedStartPoints$.next(this.placedStartPoints);
+        }
     }
 
     isObjectPlaced(object: GameItem): boolean {
         if (object.type === GameItemTypes.RANDOM) {
-        return this.placedRandomObjects >= this.maxRandomObjects; 
-    }
-    if (object.type === GameItemTypes.STARTPOINT) {
-        return this.placedStartPoints >= this.maxRandomObjects; 
-    }
+            return this.placedRandomObjects >= this.maxRandomObjects; 
+        }
+        if (object.type === GameItemTypes.STARTPOINT) {
+            return this.placedStartPoints >= this.maxStartPoints; 
+        }
         return this.placedObjects.has(object.id);
     }
 
@@ -124,31 +127,24 @@ export class MapEditService {
             }
         }
         this.setMaxRandomObjects(this.calculateNumberOfRandomItems(this.mapSize));
+        this.setMaxStartPoints(this.calculateNumberOfRandomItems(this.mapSize));
         this.originalMap = JSON.parse(JSON.stringify(this.map));
     }
 
     resetMap() {
       this.map = JSON.parse(JSON.stringify(this.originalMap));
-      this.placedObjects.clear(); 
-      this.placedRandomObjects = 0;
-      this.placedRandomObjects$.next(this.placedRandomObjects);
-
-      this.placedStartPoints = 0;
-      this.placedStartPoints$.next(this.placedStartPoints);
-
+      this.objectVerification();
     }
 
-    loadMap(map: Tile[]) {
-        this.map = map;
-        this.originalMap = JSON.parse(JSON.stringify(map));
-        this.mapSize= Math.sqrt(map.length);
-
+    objectVerification (){
         this.placedObjects.clear();
+
         this.placedRandomObjects = 0;
         this.placedStartPoints = 0;
 
         this.setMaxStartPoints(this.calculateNumberOfRandomItems(this.mapSize));
         this.setMaxRandomObjects(this.calculateNumberOfRandomItems(this.mapSize));
+
         for (const tile of this.map) {
           if (tile.hasObject && tile.object) {
               this.placedObjects.add(tile.object.id);
@@ -161,6 +157,13 @@ export class MapEditService {
               }
             }
         }
+    }
+    loadMap(map: Tile[]) {
+        this.map = map;
+        this.originalMap = JSON.parse(JSON.stringify(map));
+        this.mapSize= Math.sqrt(map.length);
+        this.objectVerification();
+        console.log(map);
     }
 
     onMouseDown($event: number) {

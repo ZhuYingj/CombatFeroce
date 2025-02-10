@@ -10,17 +10,29 @@ import { DragDropService } from './drag-drop.service';
 export class ObjectToolbarService {
 
       draggedItem: GameItem;
-      maxItemCount: number = 14;
+      maxItemCount: number = 8;
   
       dragDropService = inject(DragDropService);
       mapEditService: MapEditService = inject(MapEditService);
   
       placedObjects = new Set<number>();
-  
+      numberOfObjects: number = 0;
+
       remainingRandomObjects = 0;
+
+      numberOfStartPoints: number = 0;
       remainingStartPoints=0;
   
       gameItemTypes = GameItemTypes;
+    
+      flag: GameItem | null = null;
+
+      gameMode: string = '';
+      mapSize: number = 0;
+     
+      position: Point;
+
+      currentDescription: string | null = null;
   
       items: GameItem[] = [
           {
@@ -44,7 +56,6 @@ export class ObjectToolbarService {
               name: 'Clé magique',
               type: GameItemTypes.CONDITION,
               description: 'Une clé magique pour accéder aux portes de tes ennemis !',
-              //condition: (state) => state.hasKey,
               imagePath: 'assets/images/key.png',
           },
           {
@@ -52,7 +63,6 @@ export class ObjectToolbarService {
               name: 'Épée',
               type: GameItemTypes.CONDITION,
               description: 'Une épee permettant de combattre tes ennemis !',
-              //condition: (state) => state.hasPass,
               imagePath: 'assets/images/epee.jpg',
           },
           {
@@ -86,25 +96,11 @@ export class ObjectToolbarService {
               imagePath: 'assets/images/startpoint.png',
           },
       ];
-      numberOfObjects: number = 0;
-      numberOfStartPoints: number = 0;
-      flag: GameItem | null = null;
-      mapSize: number = 0;
-      gameMode: string = '';
-      position: Point;
-      currentDescription: string | null = null;
+    
   
       
   
-      calculateNumberOfRandomItems(size: number): number {
-          if (size === 10) {
-              return 2;
-          } else if (size === 15) {
-              return 4;
-          } else {
-              return 6;
-          }
-      }
+      
   
       onDragStart(event: DragEvent, item: GameItem) {
           if (this.placedObjects.has(item.id)) {
@@ -144,10 +140,6 @@ export class ObjectToolbarService {
   
           this.numberOfStartPoints++;
           this.items = [...this.items, startPoint];
-      }
-  
-      getRandomItems(allItems: GameItem[], count: number): GameItem[] {
-          return allItems.sort(() => Math.random() - 0.5).slice(0, count);
       }
   
       calculateNumberOfItems(size: number): number {
