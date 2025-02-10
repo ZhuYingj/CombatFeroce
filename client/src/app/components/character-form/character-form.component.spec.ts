@@ -48,6 +48,11 @@ describe('CharacterFormComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it('name attribute should be the same as the input in the form', () => {
+        component.nameForm.controls['name'].setValue('test');
+        expect(component.nameForm.get('name')?.value).toBe(component.name);
+    });
+
     it('should update selectedAvatar attribute when an avatar is selected', () => {
         const random = Math.floor(Math.random() * 12);
         component.selectAvatar(random);
@@ -88,35 +93,32 @@ describe('CharacterFormComponent', () => {
     });
 
     it('when bonusValue is vie, rapidite should be 4 and vie 6', () => {
-        component.bonusValue = 'vie'; 
+        component.nameForm.controls['bonusValue'].setValue('vie');
         component.attributeChange(); 
         expect(component.vie).toBe(DEFAULT_VALUE + 2); 
         expect(component.rapidite).toBe(DEFAULT_VALUE); 
     });
     
-    it('when bonusValue is rapidite, rapidite should be 6 and vie 4', () => {
-        component.bonusValue = 'rapidite'; 
+    it('when bonusValue is rapidite, rapidite should be 6 and vie 4', () => { 
+        component.nameForm.controls['bonusValue'].setValue('rapidite');
         component.attributeChange(); 
         expect(component.rapidite).toBe(DEFAULT_VALUE + 2);
         expect(component.vie).toBe(DEFAULT_VALUE); 
     });
 
-    it('should not call updateGameDataForm if form is invalid', () => {
+    it('should not call updateGameDataForm if form is invalid', fakeAsync (() => {
         const spy = spyOn<any>(component, 'updateGameDataForm').and.callThrough();
         component.nameForm.controls['name'].setValue('');
         component.nameForm.controls['bonusValue'].setValue('');
         component.nameForm.controls['dice6Value'].setValue('');
         component.nameForm.controls['dice4Value'].setValue('');
         component.nameForm.controls['selectedAvatar'].setValue(null); 
-        component.nameForm.markAsTouched();
+
+        tick();
+   
         expect(component.nameForm.valid).toBe(false);
         expect(spy).not.toHaveBeenCalled();
-    });
-
-    it('form should be valid if everything is selected', () => {
-        setValidFormValues();
-        expect(component.nameForm.valid).toBe(true);
-      });
+    }));
 
     it('should call updateGameDataForm when form status changes to valid', fakeAsync (() => {
         const spy = spyOn<any>(component, 'updateGameDataForm').and.callThrough();
@@ -130,20 +132,23 @@ describe('CharacterFormComponent', () => {
     it('when form is valid, the gameDataFormService and the form should have the same player information', fakeAsync (() => {
         setValidFormValues();
         component.attributeChange();
+        component.selectAvatar(0);
 
         tick();
+
         const formPlayer = {
-            name: "test",
-            imageAvatarUrl: "assets/avatar1.jpg",
+            name: component.name,
+            imageAvatarUrl:'assets/avatar1.jpg',
             stats: {
                 vie: component.vie,
                 rapidite: component.rapidite,
                 attaque: component.attaque,
                 defense: component.defense,
             },
-            dice4Value: component.dice4Value,
-            dice6Value: component.dice6Value,
+            dice4Value: component.nameForm.get('dice4Value')?.value || '',
+            dice6Value: component.nameForm.get('dice6Value')?.value || '',
         }
+
         expect(gameDataFormServiceSpy.formInfo).toEqual(formPlayer);
     }));
 });

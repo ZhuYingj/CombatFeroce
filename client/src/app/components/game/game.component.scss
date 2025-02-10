@@ -1,18 +1,15 @@
 .game {
-  width: 80%;
-  height: 250px;
-  border: 1em solid transparent;
-  border-radius: 8px;
-  background-color: #f4f4f4;
+  width: 600px;
+  height: 400px;
+  background: #f4f4f4;
   padding: 10px 20px;
   cursor: pointer;
   display: flex;
-  // display: grid;
-  // grid-row: auto;
-  // grid-column: auto;
   flex-direction: column;
   position: relative;
   margin: 5px auto;
+  border: 1em solid transparent;
+  border-radius: 8px;
   font-family: 'Roboto', sans-serif;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
   font-size: medium;
@@ -53,8 +50,8 @@
 }
 
 .selected {
-  border-color: rgb(255, 230, 0);
-  box-shadow: 0 0 1em rgb(255, 230, 0);
+  border-color: yellow;
+  box-shadow: 0 0 20px yellow;
 }
 
 .visibility-button {

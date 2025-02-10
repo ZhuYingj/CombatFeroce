@@ -39,6 +39,7 @@ export class CharacterFormComponent {
     bonusValue: string = '';
     dice6Value: string = '';
     dice4Value: string = '';
+    name : string = '';
 
     nameForm = new FormGroup({
         name: new FormControl('', Validators.required),
@@ -91,9 +92,9 @@ export class CharacterFormComponent {
 
     private updateGameDataForm() {
         const formInfo: FormPlayer = {
-            name: this.nameForm.get('name')?.value || '',
-            dice6Value: this.nameForm.get('dice6Value')?.value || '',
-            dice4Value: this.nameForm.get('dice4Value')?.value || '',
+            name: this.name,
+            dice6Value: this.dice6Value,
+            dice4Value: this.dice4Value,
             imageAvatarUrl: this.selectedAvatar !== null ? this.avatars[this.selectedAvatar] : 'assets/avatar1.jpg',
             stats: {
                 vie: this.vie,
