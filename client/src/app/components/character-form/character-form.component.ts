@@ -49,22 +49,10 @@ export class CharacterFormComponent {
     });
 
     constructor(private gameDataFormService: GameDataFormService) {
-        this.nameForm.statusChanges.subscribe(() => {
+        this.nameForm.statusChanges.subscribe((status) => {
             setTimeout(() => {
                 if (this.nameForm.valid) {
-                    const formInfo: FormPlayer = {
-                        name: this.nameForm.get('name')?.value || '',
-                        dice6Value: this.nameForm.get('dice6Value')?.value || '',
-                        dice4Value: this.nameForm.get('dice4Value')?.value || '',
-                        imageAvatarUrl: this.selectedAvatar !== null ? this.avatars[this.selectedAvatar] : 'assets/avatar1.jpg',
-                        stats: {
-                            vie: this.vie,
-                            rapidite: this.rapidite,
-                            attaque: this.attaque,
-                            defense: this.defense,
-                        },
-                    };
-                    this.gameDataFormService.formInfo = formInfo;
+                    this.updateGameDataForm();
                 }
             });
         });
@@ -78,26 +66,43 @@ export class CharacterFormComponent {
     attributeChange() {
         if (this.bonusValue === 'vie') {
             this.vie += 2;
-            this.rapidite = 4;
+            this.rapidite = DEFAULT_VALUE;
         } else if (this.bonusValue === 'rapidite') {
             this.rapidite += 2;
-            this.vie = 4;
+            this.vie = DEFAULT_VALUE;
         }
     }
 
     syncDeValuesdice6() {
-        if (this.dice6Value === 'attaque') {
-            this.dice4Value = 'defense';
-        } else if (this.dice6Value === 'defense') {
-            this.dice4Value = 'attaque';
+        this.syncDiceValues('dice6Value', 'dice4Value');
+    }
+    
+    syncDeValuesdice4() {
+        this.syncDiceValues('dice4Value', 'dice6Value');
+    }
+
+    private syncDiceValues(source: 'dice6Value' | 'dice4Value', target: 'dice6Value' | 'dice4Value') {
+        if (this[source] === 'attaque') {
+            this[target] = 'defense';
+        } else if (this[source] === 'defense') {
+            this[target] = 'attaque';
         }
     }
 
-    syncDeValuesdice4() {
-        if (this.dice4Value === 'attaque') {
-            this.dice6Value = 'defense';
-        } else if (this.dice4Value === 'defense') {
-            this.dice6Value = 'attaque';
-        }
+    private updateGameDataForm() {
+        const formInfo: FormPlayer = {
+            name: this.nameForm.get('name')?.value || '',
+            dice6Value: this.nameForm.get('dice6Value')?.value || '',
+            dice4Value: this.nameForm.get('dice4Value')?.value || '',
+            imageAvatarUrl: this.selectedAvatar !== null ? this.avatars[this.selectedAvatar] : 'assets/avatar1.jpg',
+            stats: {
+                vie: this.vie,
+                rapidite: this.rapidite,
+                attaque: this.attaque,
+                defense: this.defense,
+            },
+        };
+        this.gameDataFormService.formInfo = formInfo;
     }
+
 }
