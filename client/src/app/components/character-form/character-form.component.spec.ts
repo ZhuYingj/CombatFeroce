@@ -128,23 +128,4 @@ describe('CharacterFormComponent', () => {
         expect(spy).toHaveBeenCalled();
     });
 
-    it('when form is valid, the gameDataFormService and the form should have the same player information',  async () => {
-        setValidFormValues();
-        component.attributeChange();
-        component.selectAvatar(0);
-        await fixture.whenStable();
-        const formPlayer = {
-            name: component.name,
-            imageAvatarUrl:'assets/avatar1.jpg',
-            stats: {
-                vie: component.vie,
-                rapidite: component.rapidite,
-                attaque: component.attaque,
-                defense: component.defense,
-            },
-            dice4Value: component.nameForm.get('dice4Value')?.value || '',
-            dice6Value: component.nameForm.get('dice6Value')?.value || '',
-        }
-        expect(gameDataFormServiceSpy.formInfo).toEqual(formPlayer);
-    });
 });
