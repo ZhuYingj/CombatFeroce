@@ -128,4 +128,27 @@ describe('CharacterFormComponent', () => {
         expect(spy).toHaveBeenCalled();
     });
 
+    it('should synchronize gameDataFormService with form data when form is valid', async () => {
+        setValidFormValues();
+        component.attributeChange();
+        component.selectAvatar(0);
+
+        await fixture.whenStable();
+
+        const expectedFormData = {
+            name: 'test',
+            imageAvatarUrl: 'assets/avatar1.jpg',
+            stats: {
+                vie: DEFAULT_VALUE + 2,
+                rapidite: DEFAULT_VALUE,
+                attaque: DEFAULT_VALUE,
+                defense: DEFAULT_VALUE,
+            },
+            dice4Value: 'defense',
+            dice6Value: 'attaque',
+        };
+
+        expect(gameDataFormServiceSpy.formInfo).toEqual(expectedFormData);
+    });
+
 });

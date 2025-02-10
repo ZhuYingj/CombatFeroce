@@ -4,6 +4,7 @@ import { GameDataFormService } from './game-data-form.service';
 import { GameService } from './game-services/game.service';
 import { FormPlayer } from '@app/interfaces/form-player';
 import { Game, Size } from '@app/interfaces/game';
+import { of } from 'rxjs';
 
 describe('GameDataFormService', () => {
     let service: GameDataFormService;
@@ -16,9 +17,9 @@ describe('GameDataFormService', () => {
         gameServiceSpy = jasmine.createSpyObj('GameService', ['validateMap', 
             'deleteGame', 'addGame', 'updateGameVisibilityById',
             'getGameById', 'getGameValidity', 'getGames']);
-
+            
         TestBed.overrideProvider(GameService, { useValue: gameServiceSpy });
-        
+
         formPlayer = {
             name: "test",
             imageAvatarUrl: "",
@@ -87,6 +88,40 @@ describe('GameDataFormService', () => {
     it('delete game method of gameService should not be called if selectedGame is null', () => {
         service.deleteSelectedGame();
         expect(gameServiceSpy.deleteGame).not.toHaveBeenCalled();
+    });
+
+    it('should return false if selectedGame is null', async () => {
+        service.selectedGame = null;
+        const isAvailable = await service.isGameAvailable();
+        expect(isAvailable).toBeFalse();
+    });
+
+    it('should return false if getGameValidity throws an error', async () => {
+        service.selectedGame = game;
+        gameServiceSpy.getGameValidity.and.throwError('Error');
+        const isAvailable = await service.isGameAvailable();
+        expect(isAvailable).toBeFalse();
+    });
+
+    it('should emit reloadEvent and return true if getGameValidity returns true', async () => {
+        service.selectedGame = game;
+        gameServiceSpy.getGameValidity.and.returnValue(of(true));
+        spyOn(service.reloadEvent, 'emit');
+        const isAvailable = await service.isGameAvailable();
+        expect(service.reloadEvent.emit).toHaveBeenCalled();
+        expect(isAvailable).toBeTrue();
+    });
+
+    it('should call clearSelectedGame and return false if getGameValidity returns false', async () => {
+        service.selectedGame = game;
+        service.isAdmin = true;
+        gameServiceSpy.getGameValidity.and.returnValue(of(false));
+        spyOn(service.reloadEvent, 'emit');
+        spyOn(service, 'clearSelectedGame');
+        const isAvailable = await service.isGameAvailable();
+        expect(isAvailable).toBeFalse();
+        expect(service.reloadEvent.emit).toHaveBeenCalled();
+        expect(service.clearSelectedGame).toHaveBeenCalled();
     });
 
 });
