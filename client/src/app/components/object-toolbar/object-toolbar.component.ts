@@ -14,7 +14,8 @@ import { ObjectToolbarService } from '@app/services/object-toolbar.service';
     styleUrls: ['./object-toolbar.component.scss'],
 })
 export class ObjectToolbarComponent implements OnInit {
-
+    readonly GAME_MODE='gameMode';
+    readonly GAME_SIZE='gamesize';
     objectToolbarService: ObjectToolbarService = inject(ObjectToolbarService);
     mapEditService: MapEditService = inject(MapEditService);
     constructor(private route: ActivatedRoute) {}
@@ -24,10 +25,10 @@ export class ObjectToolbarComponent implements OnInit {
     
         this.route.queryParamMap.subscribe((params) => {
            
-            this.objectToolbarService.mapSize = Number(params.get('gamesize')) || 0;
-            this.objectToolbarService.gameMode = params.get('gameMode') || '';
+            this.objectToolbarService.mapSize = Number(params.get(this.GAME_SIZE)) || 0; 
+            this.objectToolbarService.gameMode = params.get(this.GAME_MODE) || '';
 
-            this.objectToolbarService.numberOfObjects = this.objectToolbarService.calculateNumberOfItems(this.objectToolbarService.mapSize);
+            this.objectToolbarService.numberOfObjects = this.mapEditService.calculateNumberOfRandomItems(this.objectToolbarService.mapSize);
         
 
             if (this.objectToolbarService.isCaptureTheFlagMode()) {

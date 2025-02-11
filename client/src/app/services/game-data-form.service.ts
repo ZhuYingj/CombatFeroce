@@ -58,18 +58,12 @@ export class GameDataFormService {
     deleteSelectedGame() {
         if (this.selectedGame) {
             this.gameService.deleteGame(this.selectedGame.id).subscribe({
-                next: (response) => {
-                    const responseString = JSON.stringify(response);
-                    const responseParsed = JSON.parse(responseString);
-                    responseParsed.acknowledged ? responseParsed.deletedCount : console.log('Game not deleted');
+                next: () => {
                     this.clearSelectedGame();
                     this.reloadEvent.emit();
-                    if (responseParsed.deletedCount === 0) {
-                        throw new Error('Game not deleted');
-                    }
                 },
                 error: (error) => {
-                    error = `Error deleting game: ${error.message}`;
+                    console.error(`Error deleting game: ${error.message}`);
                 },
             });
         }

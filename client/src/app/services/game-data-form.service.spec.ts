@@ -2,9 +2,10 @@ import { TestBed } from '@angular/core/testing';
 
 import { FormPlayer } from '@app/interfaces/form-player';
 import { Game, MapSize } from '@app/interfaces/game';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { GameDataFormService } from './game-data-form.service';
 import { GameService } from './game-services/game.service';
+import { NavigationStart } from '@angular/router';
 
 describe('GameDataFormService', () => {
     let service: GameDataFormService;
@@ -103,25 +104,48 @@ describe('GameDataFormService', () => {
         expect(isAvailable).toBeFalse();
     });
 
-    it('should emit reloadEvent and return true if getGameValidity returns true', async () => {
+    it('should return true if getGameValidity is valid', async () => {
         service.selectedGame = game;
         gameServiceSpy.getGameValidity.and.returnValue(of(true));
-        spyOn(service.reloadEvent, 'emit');
+        spyOn(service, 'clearSelectedGame');
         const isAvailable = await service.isGameAvailable();
-        expect(service.reloadEvent.emit).toHaveBeenCalled();
         expect(isAvailable).toBeTrue();
+        expect(service.clearSelectedGame).not.toHaveBeenCalled();
     });
 
     it('should call clearSelectedGame and return false if getGameValidity returns false', async () => {
         service.selectedGame = game;
         service.isAdmin = true;
         gameServiceSpy.getGameValidity.and.returnValue(of(false));
-        spyOn(service.reloadEvent, 'emit');
         spyOn(service, 'clearSelectedGame');
         const isAvailable = await service.isGameAvailable();
         expect(isAvailable).toBeFalse();
-        expect(service.reloadEvent.emit).toHaveBeenCalled();
         expect(service.clearSelectedGame).toHaveBeenCalled();
     });
 
+    it('should handle error when deleteGame request was not succesful', () => {
+        const errorMessage = 'Game not deleted';
+        service.selectedGame = game;
+        gameServiceSpy.deleteGame.and.returnValue(throwError(() => new Error(errorMessage)));
+        spyOn(console, 'error');
+        service.deleteSelectedGame();
+        expect(console.error).toHaveBeenCalledWith(`Error deleting game: ${errorMessage}`);
+    });
+
+    it('should clear selected game and emit reload event if game is successfully deleted', () => {
+        service.selectedGame = game;
+        gameServiceSpy.deleteGame.and.returnValue(of(undefined));
+        spyOn(service.reloadEvent, 'emit');
+        spyOn(service, 'clearSelectedGame');
+        service.deleteSelectedGame();
+        expect(service.reloadEvent.emit).toHaveBeenCalled();
+        expect(service.clearSelectedGame).toHaveBeenCalled();
+    });    
+
+    it('should call clearStoredData on NavigationStart event', () => {
+        spyOn(service, 'clearStoredData');
+        const eventsSubject = (service['router'].events as Subject<any>);
+        eventsSubject.next(new NavigationStart(0, '/game'));
+        expect(service.clearStoredData).toHaveBeenCalled();
+    });
 });
