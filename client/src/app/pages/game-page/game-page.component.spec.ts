@@ -1,23 +1,162 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { GamePageComponent } from './game-page.component';
+import { InGameService } from '@app/services/in-game.service';
+import { GameDataFormService } from '@app/services/game-data-form.service';
+import { provideRouter, Router, Routes } from '@angular/router';
+import { Game, MapSize } from '@app/interfaces/game';
+import { FormPlayer } from '@app/interfaces/form-player';
+import SpyObj = jasmine.SpyObj;
+import { provideHttpClient } from '@angular/common/http';
+import { Component } from '@angular/core';
+import { GameListComponent } from '@app/components/game-list/game-list.component';
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
+import { By } from '@angular/platform-browser';
+
+const routes: Routes = [];
+const DEFAULT_STAT_VALUE = 4;
+const ADDED_STAT_VALUE = 2;
+
+@Component({
+    selector: 'app-game-list',
+    template: '',
+    standalone: true,
+})
+export class MockGameListComponent {}
+
+@Component({
+    selector: 'app-home-button',
+    template: '',
+    standalone: true,
+})
+export class MockHomeButtonComponent {}
+
+@Component({
+    selector: 'app-character-form',
+    template: '',
+    standalone: true,
+})
+export class MockCharacterFormComponent {}
+
 
 describe('GamePageComponent', () => {
     let component: GamePageComponent;
     let fixture: ComponentFixture<GamePageComponent>;
+    let inGameServiceSpy: SpyObj<InGameService>;
+    let gameDataFormSpy: SpyObj<GameDataFormService>;
+    let routerSpy: SpyObj<Router>;
+
+    const mockGame: Game = { id: '1', name: 'testGame', size: MapSize.SMALL, mode: 'classique', description: 'test', imageUrl: '', lastModified: new Date(), isVisible: true, nStartPoints: 0, map: [] };
+    const mockCharacterForm: FormPlayer= {
+        name: 'testForm', 
+        imageAvatarUrl: 'test',
+        stats: {
+            vie: DEFAULT_STAT_VALUE,
+            rapidite: DEFAULT_STAT_VALUE + ADDED_STAT_VALUE,
+            attaque: DEFAULT_STAT_VALUE,
+            defense: DEFAULT_STAT_VALUE,
+        },
+        dice4Value: 'attaque',
+        dice6Value: 'defense',
+    };
 
     beforeEach(async () => {
+        gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAvailable', 'isGameAndFormValid'], {
+            selectedGame: mockGame,
+            formInfo: mockCharacterForm,
+        });
+
+        gameDataFormSpy.isGameAndFormValid.and.returnValue(true);
+        inGameServiceSpy = jasmine.createSpyObj('InGameService', ['addPlayerToGame'], {
+            selectedGame: mockGame,
+        });
+        routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+
         await TestBed.configureTestingModule({
-            imports: [GamePageComponent],
+            imports: [GamePageComponent, BrowserAnimationsModule],
+            providers: [
+                { provide: GameDataFormService, useValue: gameDataFormSpy },
+                { provide: InGameService, useValue: inGameServiceSpy },
+                { provide: Router, useValue: routerSpy },
+
+                provideHttpClient(),
+                provideRouter(routes),
+            ],
         }).compileComponents();
     });
 
     beforeEach(() => {
+        TestBed.overrideComponent(GamePageComponent, {
+                    add: { imports: [MockHomeButtonComponent, MockGameListComponent, MockCharacterFormComponent] },
+                    remove: { imports: [HomeButtonComponent, GameListComponent, CharacterFormComponent] }
+                  });
         fixture = TestBed.createComponent(GamePageComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+        component = fixture.debugElement.componentInstance;
+        fixture.autoDetectChanges();
     });
 
     it('should create', () => {
         expect(component).toBeTruthy();
     });
+
+    it('should increment tab index by one when goToNextTab is called', fakeAsync(() => {
+        gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
+        component.goToNextTab();
+        tick();
+        expect(component.currentTabIndex).toBe(1);
+    }));
+
+    it('should decrease tab index when goToPreviousTab is called', fakeAsync(() => {
+        gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
+        component.currentTabIndex = 1;
+        component.goToPreviousTab();
+        tick();
+        expect(component.currentTabIndex).toBe(0);
+    }));
+
+    it('should open the dialog and reset tab index if game is unavailable', fakeAsync( () => {
+        spyOn(component.dialog, 'open');
+        gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(false));
+        component.currentTabIndex = 2;
+        component.checkGameAvailability();
+        tick();
+        expect(component.currentTabIndex).toBe(0);
+        expect(component.dialog.open).toHaveBeenCalledWith(PopupDialogComponent);
+    }));
+
+    it('should navigate to lobby and save game and form if they are valid', fakeAsync(() => {
+        gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
+        gameDataFormSpy.isGameAndFormValid.and.returnValue(true);
+        component.navigateToLobby();
+        tick();
+        expect(inGameServiceSpy.addPlayerToGame).toHaveBeenCalledWith(mockCharacterForm);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/lobby']);
+    }));
+
+    it('should not navigate if game or form is invalid', fakeAsync(() => {
+        gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
+        gameDataFormSpy.isGameAndFormValid.and.returnValue(false);
+        component.navigateToLobby();
+        tick();
+        expect(inGameServiceSpy.addPlayerToGame).not.toHaveBeenCalled();
+        expect(routerSpy.navigate).not.toHaveBeenCalled();
+    }));
+
+    // it('should disable "Suivant" button if no game is selected', () => {
+    //     component.gameDataForm.selectedGame = null;
+    //     fixture.detectChanges();
+    //     const nextButton = fixture.debugElement.query(By.css('.next')).nativeElement;
+    //     expect(component.gameDataForm.selectedGame).toBeNull();
+    //     expect(nextButton.disabled).toBeTrue();
+    // });
+
+    // it('should call checkGameAvailability() when a tab is clicked', () => {
+    //     spyOn(component, 'checkGameAvailability');
+    //     const tab = fixture.debugElement.query(By.css('mat-tab'));
+    //     tab.triggerEventHandler('click', null);
+    //     expect(component.checkGameAvailability).toHaveBeenCalled();
+    // });
+
 });

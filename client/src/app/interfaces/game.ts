@@ -18,4 +18,3 @@ export enum MapSize {
     MEDIUM = 15,
     LARGE = 20,
 }
-

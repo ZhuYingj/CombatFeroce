@@ -35,31 +35,31 @@
                 ?
             </span></label> 
             <div class="display-stats">
-                <label [ngClass]="{ 'selected-bonus': bonusValue === 'vie' }">Vie : {{vie}}</label>
-                <label [ngClass]="{ 'selected-bonus': bonusValue === 'rapidite' }">Rapidité : {{rapidite}}</label>
+                <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'vie' }">Vie : {{vie}}</label>
+                <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'rapidite' }">Rapidité : {{rapidite}}</label>
                 <label>Attaque : {{attaque}}</label>
                 <label>Défense : {{defense}}</label>
             </div>
         </div>
         <div class = "radio-group"> 
             <label>Quel attribut ajouter un bonus de 2 :</label>
-            <mat-radio-group class="radio-group" name = "bonus" [(ngModel)] = "bonusValue" (change) = "attributeChange()" formControlName="bonusValue">
-                <mat-radio-button value = "vie" [ngClass]="{ 'bold-font': bonusValue === 'vie' }">Vie</mat-radio-button>
-                <mat-radio-button value = "rapidite" [ngClass]="{ 'bold-font': bonusValue === 'rapidite' }">Rapidité</mat-radio-button>
+            <mat-radio-group class="radio-group" name = "bonus" (change) = "attributeChange()" formControlName="bonusValue">
+                <mat-radio-button value = "vie">Vie</mat-radio-button>
+                <mat-radio-button value = "rapidite">Rapidité</mat-radio-button>
             </mat-radio-group>
         </div>
             <div class = "radio-group">
                 <label>Dé à 6 faces (D6) assigné à :</label>
-                <mat-radio-group class="radio-group" [(ngModel)]="dice6Value" (change)="syncDeValuesdice6()" name = "dice6" formControlName="dice6Value">
-                    <mat-radio-button value = "attaque" [ngClass]="{ 'bold-font': dice6Value === 'attaque' }">Attaque</mat-radio-button>
-                    <mat-radio-button value = "defense" [ngClass]="{ 'bold-font': dice6Value === 'defense' }">Defense</mat-radio-button>
+                <mat-radio-group class="radio-group" (change)="syncDeValuesdice6()" name = "dice6" formControlName="dice6Value">
+                    <mat-radio-button value = "attaque">Attaque</mat-radio-button>
+                    <mat-radio-button value = "defense">Defense</mat-radio-button>
                 </mat-radio-group>
         </div>
         <div class = "radio-group">
             <label>Dé à 4 faces (D4) assigné à :</label>
-            <mat-radio-group class="radio-group" [(ngModel)]="dice4Value" (change)="syncDeValuesdice4()" name = "dice4" formControlName="dice4Value">
-                <mat-radio-button value = "attaque" [ngClass]="{ 'bold-font': dice4Value === 'attaque' }">Attaque</mat-radio-button>
-                <mat-radio-button value = "defense" [ngClass]="{ 'bold-font': dice4Value === 'defense' }">Defense</mat-radio-button>
+            <mat-radio-group class="radio-group" (change)="syncDeValuesdice4()" name = "dice4" formControlName="dice4Value">
+                <mat-radio-button value = "attaque">Attaque</mat-radio-button>
+                <mat-radio-button value = "defense">Defense</mat-radio-button>
             </mat-radio-group>
         </div>
     </form>

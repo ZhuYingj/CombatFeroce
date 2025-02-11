@@ -5,13 +5,13 @@
             <p>Choisissez le mode de jeu</p>
             <mat-form-field>
                 <mat-label>Mode de jeu</mat-label>
-                <mat-select formControlName="gamemode" [(ngModel)]="gameModeSelected">
+                <mat-select formControlName="gamemode">
                     <mat-option value="classique">Classique</mat-option>
                     <mat-option value="ctf" disabled="true">CTF</mat-option>
                 </mat-select>
             </mat-form-field>
             <p>Choisissez la taille de la carte</p>
-            <mat-radio-group aria-label="Choisissez la taille de la carte" formControlName="mapsize" [(ngModel)]="gameSizeSelected">
+            <mat-radio-group aria-label="Choisissez la taille de la carte" formControlName="mapsize">
                 <mat-radio-button value="10" (click)="$event.stopPropagation()">Petite (10x10)</mat-radio-button>
                 <mat-radio-button value="15" (click)="$event.stopPropagation()">Moyenne (15x15)</mat-radio-button>
                 <mat-radio-button value="20" (click)="$event.stopPropagation()">Grande (20x20)</mat-radio-button>

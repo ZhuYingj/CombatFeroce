@@ -34,11 +34,12 @@ describe('GameCreateFormComponent', () => {
 
         expect(routerSpy.navigate).not.toHaveBeenCalled();
 
-        component.gameModeSelected = 'classic';
-        component.gameSizeSelected = '10';
+        component.createForm.controls['gamemode'].setValue('classic');
+        component.createForm.controls['mapsize'].setValue('10');
 
         component.submitMap();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/edit'], { queryParams: { gamemode: component.gameModeSelected, gamesize: component.gameSizeSelected } });
 
     });
+
 });
