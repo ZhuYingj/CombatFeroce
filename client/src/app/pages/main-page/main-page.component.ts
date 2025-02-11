@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { RouterLink, Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommunicationService } from '@app/services/communication.service';
 import { InGameService } from '@app/services/in-game.service';
 import { Message } from '@common/message';

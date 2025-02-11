@@ -85,9 +85,8 @@ describe('TuileComponent', () => {
     });
 
     it('should not remove GameItem from its tile when removeObject is called and tile has object', () => {
-        mockTile.hasObject = true;
-        mockTile.object = {} as GameItem;
-        component.tile = mockTile;
+        component.tile.hasObject = true;
+        component.tile.object = {} as GameItem;
         spyOn(component.ObjectDelete, 'emit');
         expect(component.tile.object).toBeTruthy();
         expect(component.tile.hasObject).toBeTrue();

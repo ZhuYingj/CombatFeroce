@@ -19,8 +19,8 @@ describe('HomeButtonComponent', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(HomeButtonComponent);
         component = fixture.componentInstance;
-        fixture.detectChanges();
         homeButton = fixture.debugElement.nativeElement.querySelector('#home-button');
+        fixture.detectChanges();
     })
 
     it('should create', () => {
