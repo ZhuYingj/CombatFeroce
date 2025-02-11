@@ -50,6 +50,11 @@ export class CharacterFormComponent {
     });
 
     constructor(private gameDataFormService: GameDataFormService) {
+
+        this.nameForm.get('name')?.valueChanges.subscribe(value => {
+            this.name = value || ''; 
+        });
+    
         this.nameForm.statusChanges.subscribe((status) => {
             setTimeout(() => {
                 if (this.nameForm.valid) {
