@@ -28,9 +28,7 @@ export class ObjectToolbarComponent implements OnInit {
             this.objectToolbarService.gameMode = params.get('gamemode') || '';
 
             this.objectToolbarService.numberOfObjects = this.objectToolbarService.calculateNumberOfItems(this.objectToolbarService.mapSize);
-          
-            console.log('Number of Objects: ', this.objectToolbarService.numberOfObjects);
-            console.log('Items: ', this.objectToolbarService.items);
+        
 
             if (this.objectToolbarService.isCaptureTheFlagMode()) {
                 this.objectToolbarService.generateFlag();

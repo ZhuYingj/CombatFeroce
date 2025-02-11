@@ -1,7 +1,9 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { GameItem } from '@app/interfaces/game-item';
 import { Tile } from '@app/interfaces/tile';
+import { DragDropService } from '@app/services/drag-drop.service';
+import { ObjectToolbarService } from '@app/services/object-toolbar.service';
 
 
 @Component({
@@ -12,6 +14,10 @@ import { Tile } from '@app/interfaces/tile';
     styleUrl: './tuile.component.scss',
 })
 export class TuileComponent {
+
+    objectToolbarService: ObjectToolbarService = inject(ObjectToolbarService);
+    dragDropService: DragDropService = inject(DragDropService);
+    
     @Input()
     tile: Tile;
 
@@ -43,5 +49,5 @@ export class TuileComponent {
             this.tile.object = undefined;
         }
     }
-    
+
 }
