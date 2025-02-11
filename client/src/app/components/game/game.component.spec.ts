@@ -27,7 +27,7 @@ describe('GameComponent', () => {
         isVisible: true,
         nStartPoints: 0,
         map: [],
-    }
+    };
 
     beforeEach(async () => {
         gameServiceSpy = jasmine.createSpyObj('GameService', ['getGameById', 'updateGameVisibilityById']);
