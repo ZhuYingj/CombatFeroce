@@ -52,9 +52,10 @@ export class MapEditService {
             return 2;
         } else if (size === 15) {
             return 4;
-        } else {
+        } else if (size === 20) {
             return 6;
         }
+        return 0;
     }
 
     markAsPlaced(object: GameItem) {
