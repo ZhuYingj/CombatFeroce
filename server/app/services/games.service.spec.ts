@@ -1,22 +1,25 @@
 /* eslint-disable no-unused-expressions */
+// import * as chai from "chai";
 import { expect } from 'chai';
 import { describe } from 'mocha';
 import { DatabaseServiceMock } from './database.service.mock';
-import { Game, MapSize } from '@app/interfaces/game';
-import { Tile } from '@app/interfaces/tile';
+import { Game } from '@app/interfaces/game';
+import { Tile, TileTypes } from '@app/interfaces/tile';
 import { GamesService } from '@app/services/games.service';
+import { GameItemTypes } from '@app/interfaces/GameObject';
+
 
 describe('GamesService', () => {
     let gamesService: GamesService;
     let dbService: DatabaseServiceMock;
-    let testGame: Game[];
+    let testGames: Game[];
 
     beforeEach(async () => {
         dbService = new DatabaseServiceMock();
         await dbService.start();
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         gamesService = new GamesService(dbService as any);
-        testGame = [
+        testGames = [
             {
                 id: '1234',
                 name: 'Test Game',
@@ -42,7 +45,7 @@ describe('GamesService', () => {
                 nStartPoints: 0,
             },
         ];
-        await gamesService.gamesCollection.insertMany(testGame);
+        await gamesService.gamesCollection.insertMany(testGames);
     });
 
     afterEach(async () => {
@@ -55,8 +58,8 @@ describe('GamesService', () => {
     });
 
     it('should get a game by id', async () => {
-        const game = await gamesService.getGamebyId(testGame[0].id);
-        expect(game).to.deep.equal(testGame[0]);
+        const game = await gamesService.getGamebyId(testGames[0].id);
+        expect(game).to.deep.equal(testGames[0]);
     });
 
     it('should add a new game', async () => {
@@ -98,10 +101,16 @@ describe('GamesService', () => {
     });
 
     it('should delete a game', async () => {
-        await gamesService.deleteGame(testGame[0].id);
-        const game = await gamesService.gamesCollection.findOne({ id: testGame[0].id });
+        await gamesService.deleteGame(testGames[0].id);
+        const game = await gamesService.gamesCollection.findOne({ id: testGames[0].id });
         // eslint-disable-next-line @typescript-eslint/no-unused-expressions
         expect(game).to.be.null;
+    });
+
+    it('should not delete a game if id is incorrect', async () => {
+        await gamesService.deleteGame('INVALID_ID');
+        const game = await gamesService.gamesCollection.findOne({ id: testGames[0].id });
+        expect(game).to.not.be.null;
     });
 
     it('should get all public games', async () => {
@@ -110,20 +119,31 @@ describe('GamesService', () => {
     });
 
     it('should get game validity', async () => {
-        const game = await gamesService.getGameValidity(testGame[0].id, false);
+        const game = await gamesService.getGameValidity(testGames[0].id, false);
         // eslint-disable-next-line @typescript-eslint/no-unused-expressions
         expect(game).to.be.true;
     });
 
+    it('should return false if game exists but is not visible and user is not admin', async () => {
+        const game = await gamesService.getGameValidity(testGames[1].id, false);
+        expect(game).to.be.false;
+    });
+
     it('should update game visibility', async () => {
-        const updated = await gamesService.updateGameVisibilityById(testGame[1].id, { isVisible: true });
+        const updated = await gamesService.updateGameVisibilityById(testGames[1].id, { isVisible: true });
         // eslint-disable-next-line @typescript-eslint/no-unused-expressions
         expect(updated).to.be.true;
     });
 
+    it('should not update game visibility if game does not exist', async () => {
+        const updated = await gamesService.updateGameVisibilityById('fakeID', { isVisible: true });
+        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+        expect(updated).to.be.false;
+    });
+
     it('should update a game', async () => {
         const updatedGame: Game = {
-            id: testGame[0].id,
+            id: testGames[0].id,
             name: 'Updated Game',
             isVisible: true,
             mode: 'classique',
@@ -160,4 +180,5 @@ describe('GamesService', () => {
         // eslint-disable-next-line @typescript-eslint/no-unused-expressions
         expect(game).to.be.null;
     });
+
 });

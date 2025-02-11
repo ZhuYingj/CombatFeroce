@@ -9,6 +9,7 @@ import { FormPlayer } from '@app/interfaces/form-player';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 
 const DEFAULT_VALUE = 4;
+const ADDED_STAT_VALUE = 2;
 
 @Component({
     selector: 'app-character-form',
@@ -31,15 +32,16 @@ export class CharacterFormComponent {
         'assets/avatar11.png',
         'assets/avatar12.png',
     ];
-    selectedAvatar: number | null = null;
+
     vie = DEFAULT_VALUE;
     rapidite = DEFAULT_VALUE;
     attaque = DEFAULT_VALUE;
     defense = DEFAULT_VALUE;
-    bonusValue: string = '';
-    dice6Value: string = '';
-    dice4Value: string = '';
     name : string = '';
+    bonusValue = '';
+    dice6Value = '';
+    dice4Value = '';
+    selectedAvatar: number | null = null;
 
     nameForm = new FormGroup({
         name: new FormControl('', Validators.required),
@@ -50,12 +52,12 @@ export class CharacterFormComponent {
     });
 
     constructor(private gameDataFormService: GameDataFormService) {
-
-        this.nameForm.get('name')?.valueChanges.subscribe(value => {
-            this.name = value || ''; 
-        });
-    
         this.nameForm.statusChanges.subscribe((status) => {
+            this.name = this.nameForm.get('name')?.value || '';
+            this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
+            this.dice6Value = this.nameForm.get('dice6Value')?.value || '';
+            this.dice4Value = this.nameForm.get('dice4Value')?.value || '';
+            this.selectedAvatar = this.nameForm.get('selectedAvatar')?.value || null;
             setTimeout(() => {
                 if (this.nameForm.valid) {
                     this.updateGameDataForm();
@@ -70,11 +72,11 @@ export class CharacterFormComponent {
     }
 
     attributeChange() {
-        if (this.bonusValue === 'vie') {
-            this.vie += 2;
+        if (this.nameForm.get('bonusValue')?.value === 'vie') {
+            this.vie += ADDED_STAT_VALUE;
             this.rapidite = DEFAULT_VALUE;
-        } else if (this.bonusValue === 'rapidite') {
-            this.rapidite += 2;
+        } else if (this.nameForm.get('bonusValue')?.value === 'rapidite') {
+            this.rapidite += ADDED_STAT_VALUE;
             this.vie = DEFAULT_VALUE;
         }
     }
@@ -88,25 +90,25 @@ export class CharacterFormComponent {
     }
 
     private syncDiceValues(source: 'dice6Value' | 'dice4Value', target: 'dice6Value' | 'dice4Value') {
-        if (this[source] === 'attaque') {
-            this[target] = 'defense';
-        } else if (this[source] === 'defense') {
-            this[target] = 'attaque';
+        if (this.nameForm.get(source)?.value === 'attaque') {
+            this.nameForm.controls[target].setValue('defense');
+        } else if (this.nameForm.get(source)?.value === 'defense') {
+            this.nameForm.controls[target].setValue('attaque');
         }
     }
 
     private updateGameDataForm() {
         const formInfo: FormPlayer = {
-            name: this.name,
-            dice6Value: this.dice6Value,
-            dice4Value: this.dice4Value,
-            imageAvatarUrl: this.avatars[this.selectedAvatar ?? 0],
             stats: {
                 vie: this.vie,
                 rapidite: this.rapidite,
                 attaque: this.attaque,
                 defense: this.defense,
             },
+            name: this.name,
+            dice6Value: this.dice6Value,
+            dice4Value: this.dice4Value,
+            imageAvatarUrl: this.avatars[this.selectedAvatar ?? 0],
         };
         this.gameDataFormService.formInfo = formInfo;
     }
