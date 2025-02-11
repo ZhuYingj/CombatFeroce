@@ -78,7 +78,6 @@ export class ObjectToolbarService {
               name: 'Piège',
               type: GameItemTypes.FUNCTIONALITY,
               description: 'Un piège permettant de capturer tes ennemis !',
-              modifyGame: () => console.log('Piège en place'),
               imagePath: 'assets/images/trap.png',
           },
           {
@@ -86,7 +85,6 @@ export class ObjectToolbarService {
               name: 'Objet aléatoire',
               type: GameItemTypes.RANDOM,
               description: 'Objet aléatoire magique.',
-              modifyGame: () => console.log('Objet aléatoire'),
               imagePath: 'assets/images/random.png',
           },
           {
@@ -145,10 +143,12 @@ export class ObjectToolbarService {
               return 2;
           } else if (size === 15) {
               return 4;
-          } else {
+          } else if (size === 20) {
               return 6;
           }
+            return 0;
       }
+    
       showDescription(item:GameItem) {
           this.currentDescription=item.description;
       }
