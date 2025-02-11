@@ -29,8 +29,8 @@ export class GameComponent implements OnInit {
             next: (game) => {
                 this.game.map = game.map;
             },
-            error: () => {
-                throw new Error('Error getting game map');
+            error: (error) => {
+                this.error = error;
             },
         });
     }
@@ -44,8 +44,8 @@ export class GameComponent implements OnInit {
             next: () => {
                 this.game.isVisible = !this.game.isVisible;
             },
-            error: () => {
-                throw new Error('Error updating game visibility');
+            error: (error) => {
+                this.error = error;
             },
         });
     }

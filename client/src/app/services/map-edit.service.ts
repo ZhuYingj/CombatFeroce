@@ -29,7 +29,7 @@ export class MapEditService {
     placedStartPoints$ = new BehaviorSubject<number>(0);
 
     setMaxStartPoints(numberOfStartPoints: number) {
-        this.maxStartPoints=this.calculateNumberOfRandomItems(this.mapSize);
+        this.maxStartPoints=numberOfStartPoints;
         this.placedStartPoints$.next(this.placedStartPoints);
     }
 
@@ -38,7 +38,7 @@ export class MapEditService {
     }
 
     setMaxRandomObjects(numberOfRandomObjects: number) {
-        this.maxRandomObjects=this.calculateNumberOfRandomItems(this.mapSize);
+        this.maxRandomObjects=numberOfRandomObjects;
         this.placedRandomObjects$.next(this.placedRandomObjects); 
     }
 

@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { Game, MapSize } from '@app/interfaces/game';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { GameComponent } from './game.component';
 import SpyObj = jasmine.SpyObj;
 
@@ -56,17 +56,17 @@ describe('GameComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    // it('should updateMapPreview when game is loaded', () => {
-    //     spyOn(component, 'updateMapPreview');
-    //     fixture.detectChanges();
-    //     expect(component.updateMapPreview).toHaveBeenCalled();
-    // });
+    it('should updateMapPreview when game is loaded', () => {
+        spyOn(component, 'updateMapPreview');
+        component.ngOnInit();
+        expect(component.updateMapPreview).toHaveBeenCalled();
+    });
 
-    // it('should throw an error when updateMapPreview fails', () => {
-    //     const errorResponse = new Error('Error getting game map');
-    //     gameServiceSpy.getGameById.and.returnValue(throwError(() => errorResponse));
-    //     expect(() => component.updateMapPreview()).toThrowError('Error getting game map');
-    // });
+    it('should throw an error when updateMapPreview fails', () => {
+        gameServiceSpy.getGameById.and.returnValue(throwError(() => new Error('Error getting game map')));
+        component.updateMapPreview();
+        expect(component.error.toString()).toBe('Error: Error getting game map');
+    });
 
     it('should update GameDataForm.selectedGame when game-content is clicked', () => {
         gameButton.triggerEventHandler('click', null); 
@@ -82,11 +82,11 @@ describe('GameComponent', () => {
         expect(gameServiceSpy.updateGameVisibilityById).toHaveBeenCalledWith(component.game.id, { isVisible: updatedIsVisible});
     });
 
-    // it('should throw an error when toggleVisibility fails', () => {
-    //     const errorResponse = new Error('Error updating game visibility');
-    //     gameServiceSpy.updateGameVisibilityById.and.returnValue(throwError(() => errorResponse));
-    //     expect(() => component.toggleVisibility()).toThrowError('Error updating game visibility');
-    // });
+    it('should throw an error when toggleVisibility fails', () => {
+        gameServiceSpy.updateGameVisibilityById.and.returnValue(throwError(() => new Error('Error updating game visibility')));
+        component.toggleVisibility();
+        expect(component.error.toString()).toBe('Error: Error updating game visibility');
+    });
 
     it('should display mat-icon as visibility_off when game.isVisible is false', () => {
         component.game.isVisible = false;
