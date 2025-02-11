@@ -95,7 +95,7 @@ export class CharacterFormComponent {
             name: this.name,
             dice6Value: this.dice6Value,
             dice4Value: this.dice4Value,
-            imageAvatarUrl: this.selectedAvatar !== null ? this.avatars[this.selectedAvatar] : 'assets/avatar1.jpg',
+            imageAvatarUrl: this.avatars[this.selectedAvatar ?? 0],
             stats: {
                 vie: this.vie,
                 rapidite: this.rapidite,
