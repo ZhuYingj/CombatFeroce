@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import { describe } from 'mocha';
 import { DatabaseServiceMock } from './database.service.mock';
-import { Game } from '@app/interfaces/game';
+import { Game, MapSize } from '@app/interfaces/game';
 import { Tile, TileTypes } from '@app/interfaces/tile';
 import { GamesService } from '@app/services/games.service';
 import { GameItemTypes } from '@app/interfaces/GameObject';
@@ -24,7 +24,7 @@ describe('GamesService', () => {
                 isVisible: true,
                 mode: 'classique',
                 map: [],
-                size: 0,
+                size: MapSize.SMALL,
                 description: 'Test Description',
                 imageUrl: 'http://example.com/image.png',
                 lastModified: new Date(),
@@ -36,7 +36,7 @@ describe('GamesService', () => {
                 isVisible: false,
                 mode: 'classique',
                 map: [],
-                size: 0,
+                size: MapSize.SMALL,
                 description: 'New Description',
                 imageUrl: 'http://example.com/image.png',
                 lastModified: new Date(),
@@ -67,7 +67,7 @@ describe('GamesService', () => {
             isVisible: true,
             mode: 'classique',
             map: [] as Tile[],
-            size: 0,
+            size: MapSize.SMALL,
             description: 'Added Description',
             imageUrl: 'http://example.com/image.png',
             lastModified: new Date(),
@@ -86,7 +86,7 @@ describe('GamesService', () => {
             isVisible: true,
             mode: 'classique',
             map: [],
-            size: 0,
+            size: MapSize.SMALL,
             description: 'Duplicate Description',
             imageUrl: 'http://example.com/image.png',
             lastModified: new Date(),
@@ -146,7 +146,7 @@ describe('GamesService', () => {
             isVisible: true,
             mode: 'classique',
             map: [] as Tile[],
-            size: 0,
+            size: MapSize.SMALL,
             description: 'Updated Description',
             imageUrl: 'http://example.com/image.png',
             lastModified: new Date(),
@@ -166,7 +166,7 @@ describe('GamesService', () => {
             isVisible: true,
             mode: 'classique',
             map: [] as Tile[],
-            size: 0,
+            size: MapSize.SMALL,
             description: 'Updated Description',
             imageUrl: 'http://example.com/image.png',
             lastModified: new Date(),
