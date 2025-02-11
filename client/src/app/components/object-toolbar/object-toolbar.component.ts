@@ -27,7 +27,7 @@ export class ObjectToolbarComponent implements OnInit {
             this.objectToolbarService.mapSize = Number(params.get('gamesize')) || 0;
             this.objectToolbarService.gameMode = params.get('gameMode') || '';
 
-            this.objectToolbarService.numberOfObjects = this.objectToolbarService.calculateNumberOfItems(this.objectToolbarService.mapSize);
+            this.objectToolbarService.numberOfObjects = this.mapEditService.calculateNumberOfRandomItems(this.objectToolbarService.mapSize);
         
 
             if (this.objectToolbarService.isCaptureTheFlagMode()) {

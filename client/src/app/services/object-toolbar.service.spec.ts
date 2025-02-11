@@ -58,36 +58,15 @@ describe('ObjectToolbarService', () => {
       imagePath: 'assets/images/speedboost.png',
     };
 
-    service.draggedItem = item;
-    service.placedObjects.add(item.id);
-    service.onDragStart(dragEvent, item);
+    spyOn(service.placedObjects, 'has').and.returnValue(true);
+    spyOn(dragEvent, 'preventDefault'); 
+
+    service.onDragStart(dragEvent, item); 
+
     expect(dragEvent.preventDefault).toHaveBeenCalled();
   }); 
 
  
-  it ('should calculate the number of items', () => {
-    service.mapSize = 10;
-    service.calculateNumberOfItems(service.mapSize);
-    expect(service.numberOfObjects).toBe(2);
-  });
-
-  it ('should calculate the number of items', () => {
-    service.mapSize = 15;
-    service.calculateNumberOfItems(service.mapSize);
-    expect(service.numberOfObjects).toBe(4);
-  });
-
-  it ('should calculate the number of items', () => {
-    service.mapSize = 20;
-    service.calculateNumberOfItems(service.mapSize);
-    expect(service.numberOfObjects).toBe(6);
-  });
-
-  it ('should calculate the number of items', () => {
-    service.mapSize = -15;
-    service.calculateNumberOfItems(service.mapSize);
-    expect(service.numberOfObjects).toBe(0);
-  });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
