@@ -18,7 +18,6 @@ export class GamesService {
     private gameListName = 'GAMES';
 
     constructor(private dbService: DatabaseService) {
-        this.dbService = dbService;
         this.dbService.start();
     }
 

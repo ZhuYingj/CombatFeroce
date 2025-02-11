@@ -3,6 +3,7 @@ import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
 import { MapEditService } from './map-edit.service';
 import { Point } from '@app/interfaces/Point';
 import { DragDropService } from './drag-drop.service';
+import { Tile } from '@app/interfaces/tile';
 
 @Injectable({
   providedIn: 'root'
@@ -63,7 +64,7 @@ export class ObjectToolbarService {
               name: 'Épée',
               type: GameItemTypes.CONDITION,
               description: 'Une épee permettant de combattre tes ennemis !',
-              imagePath: 'assets/images/epee.jpg',
+              imagePath: 'assets/images/epee.png',
           },
           {
               id: 5,
@@ -96,19 +97,13 @@ export class ObjectToolbarService {
               imagePath: 'assets/images/startpoint.png',
           },
       ];
-    
+
   
-      
-  
-      
-  
-      onDragStart(event: DragEvent, item: GameItem) {
+      onDragStart(event: DragEvent, item: GameItem, originTile: Tile | undefined = undefined) {
           if (this.placedObjects.has(item.id)) {
             event.preventDefault();
-            console.log("Cannot drag! Item is placed:", item.name);
           } else {
-            this.dragDropService.onDragStart(event, item);
-            console.log(" Dragging item:", item.name);
+            this.dragDropService.onDragStart(event, item, originTile);
           }
       }
   

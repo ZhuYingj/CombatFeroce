@@ -119,10 +119,23 @@ describe('GameService', () => {
         req.flush(null);
     });
 
-    it('should check game validity', () => {
+    it('should check game validity if admin', () => {
         const gameId = '1';
         service.getGameValidity(gameId, true).subscribe((isValid) => {
             expect(isValid).toBe(true);
+            expect(req.request.headers.has('X-Is-Admin')).toBe(true);
+        });
+
+        const req = httpMock.expectOne(`${service['apiUrl']}validity/${gameId}`);
+        expect(req.request.method).toBe('GET');
+        req.flush(true);
+    });
+
+    it('should check game validity if not admin', () => {
+        const gameId = '1';
+        service.getGameValidity(gameId).subscribe((isValid) => {
+            expect(isValid).toBe(true);
+            expect(req.request.headers.has('X-Is-Admin')).toBe(false);
         });
 
         const req = httpMock.expectOne(`${service['apiUrl']}validity/${gameId}`);

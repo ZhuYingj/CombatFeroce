@@ -60,26 +60,18 @@ export class MapEditService {
     markAsPlaced(object: GameItem) {
         object.isPlaced = true;
         this.placedObjects.add(object.id);
-        console.log("Object placed:", object.name);
-        console.log(this.maxRandomObjects);
-        console.log(this.maxStartPoints);
+
 
         if (object.type === GameItemTypes.RANDOM) {
             if (this.placedRandomObjects < this.maxRandomObjects) {
                 this.placedRandomObjects++;
                 this.placedRandomObjects$.next(this.placedRandomObjects);
-                console.log("Remaining random objects:", this.getRemainingRandomObjects());
-            } else {
-                console.log("Can't place more random objects");
             }
         }
         if (object.type === GameItemTypes.STARTPOINT) {
             if (this.placedStartPoints < this.maxStartPoints) {
                 this.placedStartPoints++;
                 this.placedStartPoints$.next(this.placedStartPoints);
-                console.log("Remaining start points:", this.getRemainingStartPoints());
-            } else {
-                console.log("Can't place more start points");
             }
         }
     }
@@ -87,7 +79,6 @@ export class MapEditService {
     unmarkAsPlaced(object: GameItem) {
         object.isPlaced = false;
         this.placedObjects.delete(object.id);
-        console.log("Object removed:", object.name);
 
         if (object.type === GameItemTypes.RANDOM) {
             this.placedRandomObjects--;
@@ -169,7 +160,6 @@ export class MapEditService {
         this.originalMap = JSON.parse(JSON.stringify(map));
         this.mapSize= Math.sqrt(map.length);
         this.objectVerification();
-        console.log(map);
     }
 
     onMouseDown($event: number) {
@@ -211,7 +201,7 @@ export class MapEditService {
         const needsDoorOpen: boolean = this.currentSelectedType === TileTypes.DOORCLOSED && tileToChange.type === TileTypes.DOORCLOSED;
         if (needsDoorClosed) tileToChange.type = TileTypes.DOORCLOSED;
         else if (needsDoorOpen) tileToChange.type = TileTypes.DOOROPEN;
-        else tileToChange.type = this.currentSelectedType;
+        else if (this.currentSelectedType) tileToChange.type = this.currentSelectedType;
         switch (tileToChange.type) {
             case TileTypes.GENERIC:
                 tileToChange.image = 'assets/tuile-base.png';

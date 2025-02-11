@@ -9,7 +9,11 @@
     <img src="{{ tile.image }}" draggable="false" />
     @if(tile.hasObject && tile.object) {
         <div class="item-container">
-            <img src="{{ tile.object.imagePath }}" draggable="true"/>
+            <img 
+            draggable="true"
+            (dragstart)="objectToolbarService.onDragStart($event, this.tile.object, this.tile);"
+            (drop)="dragDropService.onDrop($event, this.tile);"
+            src="{{ tile.object.imagePath }}"/>
         </div>
     }
     
