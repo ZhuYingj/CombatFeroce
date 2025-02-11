@@ -46,11 +46,8 @@ export class GamesService {
     }
 
     async deleteGame(gameId: string) {
-        try {
-            return await this.gamesCollection.deleteOne({ id: gameId });
-        } catch (error) {
-            return null;
-        }
+        return await this.gamesCollection.deleteOne({ id: gameId });
+
     }
 
     async getAllPublicGames() {
@@ -112,7 +109,8 @@ export class GamesService {
             const tile = map[i];
 
             if (tile.type === TileTypes.GENERIC) terrainCount++;
-            if (tile.object && tile.object.type !== GameItemTypes.FLAG && tile.object.type !== GameItemTypes.STARTPOINT) itemCount++;
+            if (tile.object && tile.object.type !== GameItemTypes.FLAG && tile.object.type !== GameItemTypes.STARTPOINT)
+                itemCount++;
             if (game.mode === 'ctf' && tile.object?.type === GameItemTypes.FLAG) hasFlag = true;
             if (tile.object?.type === GameItemTypes.STARTPOINT) startpoints++;
 
