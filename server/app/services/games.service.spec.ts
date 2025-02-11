@@ -1,12 +1,8 @@
 /* eslint-disable no-unused-expressions */
-// import * as chai from "chai";
 import { expect } from 'chai';
-// import chaiAsPromised from "chai-as-promised";
 import { describe } from 'mocha';
-// import { MongoClient } from "mongodb";
 import { DatabaseServiceMock } from './database.service.mock';
-// chai.use(chaiAsPromised); // this allows us to test for rejection
-import { Game } from '@app/interfaces/game';
+import { Game, MapSize } from '@app/interfaces/game';
 import { Tile } from '@app/interfaces/tile';
 import { GamesService } from '@app/services/games.service';
 
@@ -27,7 +23,7 @@ describe('GamesService', () => {
                 isVisible: true,
                 mode: 'classique',
                 map: [],
-                size: 0,
+                size: MapSize.SMALL,
                 description: 'Test Description',
                 imageUrl: 'http://example.com/image.png',
                 lastModified: new Date(),
@@ -39,7 +35,7 @@ describe('GamesService', () => {
                 isVisible: false,
                 mode: 'classique',
                 map: [],
-                size: 0,
+                size: MapSize.SMALL,
                 description: 'New Description',
                 imageUrl: 'http://example.com/image.png',
                 lastModified: new Date(),
@@ -70,7 +66,7 @@ describe('GamesService', () => {
             isVisible: true,
             mode: 'classique',
             map: [] as Tile[],
-            size: 0,
+            size: MapSize.SMALL,
             description: 'Added Description',
             imageUrl: 'http://example.com/image.png',
             lastModified: new Date(),
@@ -89,7 +85,7 @@ describe('GamesService', () => {
             isVisible: true,
             mode: 'classique',
             map: [],
-            size: 0,
+            size: MapSize.SMALL,
             description: 'Duplicate Description',
             imageUrl: 'http://example.com/image.png',
             lastModified: new Date(),
@@ -132,7 +128,7 @@ describe('GamesService', () => {
             isVisible: true,
             mode: 'classique',
             map: [] as Tile[],
-            size: 0,
+            size: MapSize.SMALL,
             description: 'Updated Description',
             imageUrl: 'http://example.com/image.png',
             lastModified: new Date(),
@@ -152,7 +148,7 @@ describe('GamesService', () => {
             isVisible: true,
             mode: 'classique',
             map: [] as Tile[],
-            size: 0,
+            size: MapSize.SMALL,
             description: 'Updated Description',
             imageUrl: 'http://example.com/image.png',
             lastModified: new Date(),
@@ -164,5 +160,4 @@ describe('GamesService', () => {
         // eslint-disable-next-line @typescript-eslint/no-unused-expressions
         expect(game).to.be.null;
     });
-
 });

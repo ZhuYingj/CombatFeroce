@@ -3,7 +3,7 @@ import { Tile } from './tile';
 export interface Game {
     id: string; // MongoDB ID
     name: string;
-    size: number;
+    size: MapSize;
     mode: string;
     description: string;
     imageUrl: string;
@@ -13,7 +13,7 @@ export interface Game {
     map?: Tile[];
 }
 
-export enum Size {
+export enum MapSize {
     SMALL = 10,
     MEDIUM = 15,
     LARGE = 20,
