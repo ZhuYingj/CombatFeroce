@@ -123,7 +123,7 @@ describe('GameService', () => {
         const gameId = '1';
         service.getGameValidity(gameId, true).subscribe((isValid) => {
             expect(isValid).toBe(true);
-            expect(req.request.headers.has('X-Is-Admin')).toBe(true);
+            expect(req.request.headers.has('xIsAdmin')).toBe(true);
         });
 
         const req = httpMock.expectOne(`${service['apiUrl']}validity/${gameId}`);
@@ -135,7 +135,7 @@ describe('GameService', () => {
         const gameId = '1';
         service.getGameValidity(gameId).subscribe((isValid) => {
             expect(isValid).toBe(true);
-            expect(req.request.headers.has('X-Is-Admin')).toBe(false);
+            expect(req.request.headers.has('xIsAdmin')).toBe(false);
         });
 
         const req = httpMock.expectOne(`${service['apiUrl']}validity/${gameId}`);
