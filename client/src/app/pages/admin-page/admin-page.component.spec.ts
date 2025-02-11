@@ -10,6 +10,8 @@ import { GameDataFormService } from '@app/services/game-data-form.service';
 import { AdminPageComponent } from './admin-page.component';
 
 import SpyObj = jasmine.SpyObj;
+import { of } from 'rxjs';
+import { GameCreateFormComponent } from '@app/components/game-create-form/game-create-form.component';
 
 @Component({
     selector: 'app-home-button',
@@ -100,6 +102,22 @@ describe('AdminPageComponent', () => {
                 gameSize: selectedGame.size,
             },
         });
+    });
+
+    it('should not navigate if no game is selected on navigateToEditGame', () => {
+        gameDataFormSpy.selectedGame = null;
+
+        component.navigateToEditGame();
+        expect(routerSpy.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should open dialog on openDialog', () => {
+        const dialogRefSpy = jasmine.createSpyObj({ afterClosed: of(null) });
+        dialogSpy.open.and.returnValue(dialogRefSpy);
+
+        component.openDialog();
+        expect(dialogSpy.open).toHaveBeenCalledWith(GameCreateFormComponent);
+        expect(dialogRefSpy.afterClosed).toHaveBeenCalled();
     });
 
     it('should not navigate if no game is selected on navigateToEditGame', () => {
