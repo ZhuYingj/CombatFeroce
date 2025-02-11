@@ -62,5 +62,9 @@ describe('GameListComponent', () => {
         component.loadGameList();
         expect(component.error?.toString()).toBe('Error: error');
     });
-    
+    it('should load gameList when reloadEvent is emitted',()=>{
+        spyOn(component, 'loadGameList');
+        gameDataFormServiceSpy.reloadEvent.emit();
+        expect(component.loadGameList).toHaveBeenCalled();
+    });
 })
