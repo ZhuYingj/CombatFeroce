@@ -1,7 +1,7 @@
 import { GameItem } from './game-item';
 import { Point } from './Point';
 
-export enum TileTypes{
+export enum TileTypes {
     GENERIC = 'generic',
     WATER = 'water',
     DOOROPEN = 'dooropen',
@@ -11,12 +11,11 @@ export enum TileTypes{
     NONE = '',
 }
 
-export interface Tile{
-    id:string;
+export interface Tile {
+    id: string;
     type: TileTypes;
-    position:Point;
-    hasObject:boolean;
-    object?:GameItem;
-    image: string; 
-} 
-
+    position: Point;
+    hasObject: boolean;
+    object?: GameItem;
+    image: string;
+}

@@ -25,6 +25,8 @@ export class GameCreateFormComponent {
     constructor(private router: Router) {}
 
     submitMap() {
+        if (!this.gameModeSelected || !this.gameSizeSelected)
+            return;
         this.router.navigate(['/edit'], { queryParams: { gamemode: `${this.gameModeSelected}`, gamesize: `${this.gameSizeSelected}` } });
     }
 }

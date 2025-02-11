@@ -168,9 +168,11 @@ export class MapEditService {
             this.isMouseDown = true;
         }
     }
+    
     onSelectedComponentChange(selectedComponent: TileTypes) {
         this.currentSelectedType = selectedComponent;
     }
+
     changeTile($event: string) {
         if (this.isMouseDown) {
             const tileToChange = this.map.find((tile) => tile.id === $event);
@@ -183,6 +185,7 @@ export class MapEditService {
             }
         }
     }
+    
     private deleteTile(tileToDelete: Tile) {
         tileToDelete.type = TileTypes.GENERIC;
         tileToDelete.image = 'assets/tuile-base.png';

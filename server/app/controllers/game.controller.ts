@@ -1,8 +1,8 @@
 import { Game } from '@app/interfaces/game';
 import { GamesService } from '@app/services/games.service';
 import { Request, Response, Router } from 'express';
-import { Service } from 'typedi';
 import { StatusCodes } from 'http-status-codes';
+import { Service } from 'typedi';
 
 const MAX_GAME_NAME_LENGTH = 20;
 const MAX_GAME_DESCRIPTION_LENGTH = 150;
@@ -49,7 +49,7 @@ export class GameController {
         this.router.get('/validity/:id', async (req: Request, res: Response) => {
             try {
                 const gameId = req.params.id;
-                const isAdmin = req.headers['x-is-admin'] === 'true';
+                const isAdmin = req.headers['xIsAdmin'] === 'true';
                 const isGameValid = await this.gamesService?.getGameValidity(gameId, isAdmin);
                 res.json(isGameValid);
             } catch (error) {
