@@ -110,6 +110,9 @@ export class ObjectToolbarService {
       
   
       generateFlag() {
+        if (this.flag){
+            return;
+        }
           this.flag = {
               id: 9,
               name: 'Drapeau',
