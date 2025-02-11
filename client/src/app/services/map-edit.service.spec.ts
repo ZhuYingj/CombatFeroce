@@ -11,7 +11,7 @@ describe('MapEditService', () => {
 
 
   beforeEach(() => {
-    const spy = jasmine.createSpyObj('GameService');
+    const spy = jasmine.createSpyObj('GameService', ['someMethod']);
     TestBed.configureTestingModule({
       providers: [
         MapEditService,
