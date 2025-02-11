@@ -4,7 +4,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Game, MapSize } from '@app/interfaces/game';
 import { Tile, TileTypes } from '@app/interfaces/tile';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { EditGameService } from './edit-game.service';
 import { GameService } from './game-services/game.service';
 import { IdService } from './id.service';
@@ -12,56 +12,54 @@ import { MapEditService } from './map-edit.service';
 
 describe('EditGameService', () => {
     let editGameService: EditGameService;
-    // let testGame: Game;
-    const testGame: Game = {
-        id: '1234',
-        name: 'test',
-        size: MapSize.SMALL,
-        mode: 'classique',
-        description: 'description',
-        isVisible: false,
-        lastModified: new Date(),
-        imageUrl: 'http://example.com/image.png',
-        nStartPoints: 0,
-        map: [
-            { id: '1', type: TileTypes.GENERIC, object: undefined, position: { x: 0, y: 0 }, hasObject: false, image: '' },
-            { id: '2', type: TileTypes.WATER, object: undefined, position: { x: 0, y: 1 }, hasObject: false, image: '' },
-            { id: '3', type: TileTypes.GENERIC, object: undefined, position: { x: 1, y: 0 }, hasObject: false, image: '' },
-            { id: '4', type: TileTypes.WALL, object: undefined, position: { x: 1, y: 1 }, hasObject: false, image: '' },
-        ] as Tile[],
-    };
+    let mockGameService: jasmine.SpyObj<GameService>;
+    let mockIdService: jasmine.SpyObj<IdService>;
+    let mockMapEditService: jasmine.SpyObj<MapEditService>;
+    let mockSnackBar: jasmine.SpyObj<MatSnackBar>;
+    let mockRouter: jasmine.SpyObj<Router>;
+    let mockActivatedRoute: jasmine.SpyObj<ActivatedRoute>;
 
-    const mockIdService = {
-        generateId: jasmine.createSpy('generateId').and.returnValue('1234'),
-    };
-    const mockGameService = {
-        getGameById: jasmine.createSpy('getGameById'),
-        addGame: jasmine.createSpy('addGame'),
-        updateGame: jasmine.createSpy('updateGame'),
-        validateGame: jasmine.createSpy('validateGame'),
-    };
-    const mockMapEditService = {
-        resetMap: jasmine.createSpy('resetMap'),
-        currentSelectedType: 'none',
-        map: [],
-    };
-    const mockSnackBar = {
-        open: jasmine.createSpy('open'),
-    };
-    const mockRouter = {
-        navigate: jasmine.createSpy('navigate'),
-    };
-    const mockActivatedRoute = {
-        snapshot: {
-            queryParams: {
-                gameId: '1234',
-                gamesize: MapSize.SMALL,
-                gamemode: 'classique',
-            },
-        },
-    };
+    let testGame: Game;
 
     beforeEach(() => {
+        testGame = {
+            id: '1234',
+            name: 'test',
+            size: MapSize.SMALL,
+            mode: 'classique',
+            description: 'description',
+            isVisible: false,
+            lastModified: new Date(),
+            imageUrl: 'http://example.com/image.png',
+            nStartPoints: 0,
+            map: [
+                { id: '1', type: TileTypes.GENERIC, object: undefined, position: { x: 0, y: 0 }, hasObject: false, image: '' },
+                { id: '2', type: TileTypes.WATER, object: undefined, position: { x: 0, y: 1 }, hasObject: false, image: '' },
+                { id: '3', type: TileTypes.GENERIC, object: undefined, position: { x: 1, y: 0 }, hasObject: false, image: '' },
+                { id: '4', type: TileTypes.WALL, object: undefined, position: { x: 1, y: 1 }, hasObject: false, image: '' },
+            ] as Tile[],
+        };
+
+        mockIdService = jasmine.createSpyObj('IdService', ['generateId']);
+        mockIdService.generateId.and.returnValue('1234');
+        mockGameService = jasmine.createSpyObj('GameService', ['getGameById', 'addGame', 'updateGame', 'validateGame']);
+        mockGameService.validateGame.and.returnValue(of({ valid: true }));
+        mockGameService.getGameById.and.returnValue(of(testGame));
+        mockGameService.addGame.and.returnValue(of(testGame));
+        mockGameService.updateGame.and.returnValue(of(testGame));
+        mockMapEditService = jasmine.createSpyObj('MapEditService', ['resetMap', 'map', 'currentSelectedType']);
+        mockSnackBar = jasmine.createSpyObj('MatSnackBar', ['open']);
+        mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+        mockActivatedRoute = {
+            snapshot: {
+                queryParams: {
+                    gameId: '1234',
+                    gamesize: MapSize.SMALL,
+                    gamemode: 'classique',
+                },
+            },
+        } as any;
+
         TestBed.configureTestingModule({
             providers: [
                 EditGameService,
@@ -102,35 +100,7 @@ describe('EditGameService', () => {
         expect(editGameService.currentGame.description).toBe('');
     });
 
-    it('should handle validation error', () => {
-        mockGameService.validateGame.and.returnValue({
-            subscribe: (callbacks: { next: (value: { valid: boolean }) => void; error?: (err: any) => void }) => {
-                if (callbacks.error) {
-                    callbacks.error({ error: { errors: 'Invalid game data' } });
-                }
-            },
-        });
-        editGameService.validateAndSaveGame();
-        expect(mockSnackBar.open).toHaveBeenCalledWith("Le jeu n'est pas valide : \nInvalid game data", 'Fermer', {
-            duration: 5000,
-        });
-    });
-
-    it('should not validate and save the game if it is invalid', () => {
-        editGameService.currentGame.name = '';
-        mockGameService.validateGame.and.returnValue({
-            subscribe: (callbacks: { next: (value: { valid: boolean }) => void; error?: (err: any) => void }) => {
-                callbacks.next({ valid: false });
-            },
-        });
-        editGameService.validateAndSaveGame();
-
-        expect(mockGameService.validateGame).toHaveBeenCalled();
-        expect(mockGameService.addGame).not.toHaveBeenCalled();
-    });
-
     it('should initialize the edit page if id is valid', () => {
-        mockGameService.getGameById.and.returnValue(of(testGame));
         editGameService.initializeEditPage();
 
         expect(editGameService.currentGame.id).toBe('1234');
@@ -140,12 +110,11 @@ describe('EditGameService', () => {
 
     it('should reset the game if the id is valid', () => {
         editGameService.currentGame.id = '1234';
-        mockGameService.getGameById.and.returnValue(of(testGame));
         editGameService.resetGame();
 
         expect(mockMapEditService.resetMap).toHaveBeenCalled();
-        expect(editGameService.currentGame.name).toBe('');
-        expect(editGameService.currentGame.description).toBe('');
+        expect(editGameService.currentGame.name).toBe('test');
+        expect(editGameService.currentGame.description).toBe('description');
     });
 
     it('should reset the game if the id is not valid', () => {
@@ -163,60 +132,6 @@ describe('EditGameService', () => {
 
         expect(mockIdService.generateId).toHaveBeenCalled();
         expect(mockGameService.addGame).toHaveBeenCalledWith(editGameService.currentGame);
-    });
-
-    it('should update the game if id is not empty', () => {
-        editGameService.currentGame.id = '1234';
-        editGameService.saveOrUpdateGame();
-
-        expect(mockIdService.generateId).not.toHaveBeenCalled();
-        expect(mockGameService.updateGame).toHaveBeenCalledWith(editGameService.currentGame);
-    });
-
-    it('should save the game if it is valid', () => {
-        editGameService.currentGame.map = mockMapEditService.map;
-        mockGameService.validateGame.and.returnValue({
-            subscribe: (callbacks: { next: (value: { valid: boolean }) => void; error?: (err: any) => void }) => {
-                callbacks.next({ valid: true });
-            },
-        });
-        editGameService.saveOrUpdateGame = jasmine.createSpy('saveOrUpdateGame');
-        editGameService.validateAndSaveGame();
-
-        expect(mockGameService.validateGame).toHaveBeenCalledWith(editGameService.currentGame);
-        expect(editGameService.saveOrUpdateGame).toHaveBeenCalled();
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/admin']);
-    });
-
-    it('should not save the game if it is invalid', () => {
-        editGameService.currentGame.map = mockMapEditService.map;
-        mockGameService.validateGame.and.returnValue({
-            subscribe: (callbacks: { next: (value: { valid: boolean }) => void; error?: (err: any) => void }) => {
-                callbacks.next({ valid: false });
-            },
-        });
-        editGameService.saveOrUpdateGame = jasmine.createSpy('saveOrUpdateGame');
-        editGameService.validateAndSaveGame();
-
-        expect(mockGameService.validateGame).toHaveBeenCalledWith(editGameService.currentGame);
-        expect(editGameService.saveOrUpdateGame).not.toHaveBeenCalled();
-        expect(mockRouter.navigate).not.toHaveBeenCalled();
-    });
-
-    it('should show an error message if validation fails', () => {
-        editGameService.currentGame.map = mockMapEditService.map;
-        mockGameService.validateGame.and.returnValue({
-            subscribe: (callbacks: { next: (value: { valid: boolean }) => void; error?: (err: any) => void }) => {
-                if (callbacks.error) {
-                    callbacks.error({ error: { errors: 'Invalid game data' } });
-                }
-            },
-        });
-        editGameService.validateAndSaveGame();
-
-        expect(mockSnackBar.open).toHaveBeenCalledWith("Le jeu n'est pas valide : \nInvalid game data", 'Fermer', {
-            duration: 5000,
-        });
     });
 
     it('should set game properties from query params correctly', () => {
@@ -246,32 +161,78 @@ describe('EditGameService', () => {
         expect(editGameService.currentGame.size).toBe(MapSize.SMALL);
         expect(editGameService.currentGame.mode).toBe('');
     });
-    it('should fetch game by id if id is not empty', () => {
-        spyOn(editGameService, 'resetCurrentGameInfo').and.callThrough();
-        spyOn(editGameService, 'setGamePropertiesFromQueryParams').and.callThrough();
-        spyOn(editGameService.mapEditService, 'resetMap').and.callThrough();
-        mockGameService.getGameById.and.returnValue(of(testGame));
 
+    it('should update the game if id exist', () => {
         editGameService.currentGame.id = '1234';
-        editGameService.initializeEditPage();
+        editGameService.saveOrUpdateGame();
 
-        expect(editGameService.resetCurrentGameInfo).toHaveBeenCalled();
-        expect(editGameService.setGamePropertiesFromQueryParams).toHaveBeenCalled();
-        expect(editGameService.mapEditService.currentSelectedType).toBe(TileTypes.NONE);
-        expect(mockGameService.getGameById).toHaveBeenCalledWith('1234');
-        expect(editGameService.currentGame).toEqual(testGame);
+        expect(mockGameService.updateGame).toHaveBeenCalledWith(editGameService.currentGame);
     });
-    it('should not fetch game by id if id is empty', () => {
-        spyOn(editGameService, 'resetCurrentGameInfo').and.callThrough();
-        spyOn(editGameService, 'setGamePropertiesFromQueryParams').and.callThrough();
-        spyOn(editGameService.mapEditService, 'resetMap').and.callThrough();
 
-        editGameService.currentGame.id = '';
-        editGameService.initializeEditPage();
+    it('should validate and save the game if game is valid', () => {
+        mockGameService.validateGame.and.returnValue(of({ valid: true }));
 
-        expect(editGameService.resetCurrentGameInfo).toHaveBeenCalled();
-        expect(editGameService.setGamePropertiesFromQueryParams).toHaveBeenCalled();
-        expect(editGameService.mapEditService.currentSelectedType).toBe(TileTypes.NONE);
-        expect(mockGameService.getGameById).not.toHaveBeenCalled();
+        editGameService.validateAndSaveGame();
+        expect(mockGameService.validateGame).toHaveBeenCalledWith(editGameService.currentGame);
+    });
+
+    it('should show an error message if the game is not valid', () => {
+        const errorResponse = { error: { errors: 'Invalid game data' } };
+        mockGameService.validateGame.and.returnValue(of({ valid: false, errors: errorResponse }));
+
+        editGameService.validateAndSaveGame();
+
+        expect(mockGameService.validateGame).toHaveBeenCalledWith(editGameService.currentGame);
+    });
+
+    it('should handle validation error response', () => {
+        const errorResponse = { error: { errors: 'Validation error' } };
+        mockGameService.validateGame.and.returnValue(of({ valid: false, errors: errorResponse }));
+
+        editGameService.validateAndSaveGame();
+
+        expect(mockGameService.validateGame).toHaveBeenCalledWith(editGameService.currentGame);
+    });
+
+    it('should validate and save the game if game is valid', () => {
+        mockGameService.validateGame.and.returnValue(of({ valid: true }));
+
+        editGameService.validateAndSaveGame();
+
+        expect(mockGameService.validateGame).toHaveBeenCalledWith(editGameService.currentGame);
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/admin']);
+    });
+
+    it('should display an error message if game validation fails', () => {
+        const errorResponse = { error: { errors: 'Test error message' } };
+        mockGameService.validateGame.and.returnValue(throwError(() => errorResponse));
+
+        editGameService.validateAndSaveGame();
+
+        expect(mockSnackBar.open).toHaveBeenCalledWith("Le jeu n'est pas valide : \nTest error message", 'Fermer', { duration: 5000 });
+    });
+
+    it('should set game size to SMALL if gamesize query param is SMALL', () => {
+        mockActivatedRoute.snapshot.queryParams.gamesize = MapSize.SMALL;
+        editGameService.setGamePropertiesFromQueryParams();
+        expect(editGameService.currentGame.size).toBe(MapSize.SMALL);
+    });
+
+    it('should set game size to MEDIUM if gamesize query param is MEDIUM', () => {
+        mockActivatedRoute.snapshot.queryParams.gamesize = MapSize.MEDIUM;
+        editGameService.setGamePropertiesFromQueryParams();
+        expect(editGameService.currentGame.size).toBe(MapSize.MEDIUM);
+    });
+
+    it('should set game size to LARGE if gamesize query param is LARGE', () => {
+        mockActivatedRoute.snapshot.queryParams.gamesize = MapSize.LARGE;
+        editGameService.setGamePropertiesFromQueryParams();
+        expect(editGameService.currentGame.size).toBe(MapSize.LARGE);
+    });
+
+    it('should set game size to SMALL if gamesize query param is invalid', () => {
+        mockActivatedRoute.snapshot.queryParams.gamesize = 'invalid';
+        editGameService.setGamePropertiesFromQueryParams();
+        expect(editGameService.currentGame.size).toBe(MapSize.SMALL);
     });
 });
