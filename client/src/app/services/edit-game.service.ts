@@ -82,6 +82,7 @@ export class EditGameService {
             next: (response) => {
                 if (response.valid) {
                     this.saveOrUpdateGame();
+                    this.router.navigate(['/admin']);
                 }
             },
             error: (error) => {
@@ -99,6 +100,5 @@ export class EditGameService {
         } else {
             this.gameService.updateGame(this.currentGame).subscribe();
         }
-        this.router.navigate(['/admin']);
     }
 }
