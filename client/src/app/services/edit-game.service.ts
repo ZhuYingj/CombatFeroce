@@ -51,7 +51,15 @@ export class EditGameService {
 
     setGamePropertiesFromQueryParams() {
         this.currentGame.id = this.getQueryParam('gameId') ? this.getQueryParam('gameId') : '';
-        this.currentGame.size = parseInt(this.getQueryParam('gamesize'), 10) ? parseInt(this.getQueryParam('gamesize'), 10) : 0;
+        const gameSizeParam = parseInt(this.getQueryParam('gamesize'), 10);
+        this.currentGame.size =
+            gameSizeParam === MapSize.SMALL
+                ? MapSize.SMALL
+                : gameSizeParam === MapSize.MEDIUM
+                ? MapSize.MEDIUM
+                : gameSizeParam === MapSize.LARGE
+                ? MapSize.LARGE
+                : MapSize.SMALL;
         this.currentGame.mode = this.getQueryParam('gamemode') ? this.getQueryParam('gamemode') : '';
     }
 
