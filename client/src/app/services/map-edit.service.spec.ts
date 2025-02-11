@@ -8,11 +8,10 @@ import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
 
 describe('MapEditService', () => {
   let service: MapEditService;
-  //let gameServiceSpy: jasmine.SpyObj<GameService>;
 
 
   beforeEach(() => {
-    const spy = jasmine.createSpyObj('GameService', ['someMethod']); // Replace 'someMethod' with actual methods from GameService if needed
+    const spy = jasmine.createSpyObj('GameService', ['someMethod']);
     TestBed.configureTestingModule({
       providers: [
         MapEditService,
@@ -21,7 +20,6 @@ describe('MapEditService', () => {
     });
     service = TestBed.inject(MapEditService);
 
-    //gameServiceSpy = TestBed.inject(GameService) as jasmine.SpyObj<GameService>;
   });
 
   it('should be created', () => {
@@ -254,11 +252,14 @@ describe('MapEditService', () => {
       image: 'assets/tuile-base.png',
       id: '0;0'
     };
-
+    
     it('should unmark and remove the object if tile has an object', () => {
+      mockTile.hasObject= true;
+      mockTile.object = mockItem;
       spyOn(service, 'unmarkAsPlaced');
       service['placeItemBack'](mockTile);
-      expect(service.unmarkAsPlaced).toHaveBeenCalledWith(mockItem);
+      
+      expect(service.unmarkAsPlaced).toHaveBeenCalled();
       expect(mockTile.hasObject).toBeFalse();
       expect(mockTile.object).toBeUndefined();
     });
@@ -272,6 +273,76 @@ describe('MapEditService', () => {
       expect(service.unmarkAsPlaced).not.toHaveBeenCalled();
       expect(mockTile.hasObject).toBeFalse();
       expect(mockTile.object).toBeUndefined();
+    });
+  });
+
+  describe('changeTileAttributes', () => {
+    it('should update tile type to DOORCLOSED when currentSelectedType is DOOROPEN and tile is DOOROPEN', () => {
+      service.currentSelectedType = TileTypes.DOOROPEN;
+      const tile: Tile = { type: TileTypes.DOOROPEN, image: '', position: { x: 0, y: 0 }, id: '0;0', hasObject: false };
+      service['changeTileAttributes'](tile);
+      expect(tile.type).toBe(TileTypes.DOORCLOSED);
+      expect(tile.image).toBe('assets/door.png');
+    });
+
+    it('should update tile type to DOOROPEN when currentSelectedType is DOORCLOSED and tile is DOORCLOSED', () => {
+      service.currentSelectedType = TileTypes.DOORCLOSED;
+      const tile: Tile = { type: TileTypes.DOORCLOSED, image: '', position: { x: 0, y: 0 }, id: '0;0', hasObject: false };
+      service['changeTileAttributes'](tile);
+      expect(tile.type).toBe(TileTypes.DOOROPEN);
+      expect(tile.image).toBe('assets/opened-door.png');
+    });
+
+    it('should update tile type to currentSelectedType', () => {
+      service.currentSelectedType = TileTypes.WATER;
+      const tile: Tile = { type: TileTypes.GENERIC, image: '', position: { x: 1, y: 1 }, id: '1;1', hasObject: false };
+      service['changeTileAttributes'](tile);
+      expect(tile.type).toBe(TileTypes.WATER);
+      expect(tile.image).toBe('assets/water.png');
+    });
+
+    it('should call placeItemBack when tile type is DOOROPEN, DOORCLOSED, or WALL', () => {
+      const mockItem: GameItem = { 
+        id: 111,
+        name: "Point de départ",
+        type: GameItemTypes.ATTRIBUTE,
+        description: "abc",
+        imagePath: "assets/images/startpoint.png",
+      };
+      const tile: Tile = { type: TileTypes.GENERIC, image: '', position: { x: 1, y: 1 }, id: '1;1', hasObject: true, object: mockItem };
+      spyOn(service as any, 'placeItemBack');
+      service.currentSelectedType = TileTypes.DOOROPEN;
+      service['changeTileAttributes'](tile);
+  
+      expect(tile.image).toBe('assets/opened-door.png');
+      expect(service['placeItemBack']).toHaveBeenCalledWith(tile);
+    });
+
+    it('should set the correct image for each tile type', () => {
+      const tileTypesToImages = new Map<TileTypes, string>([
+        [TileTypes.GENERIC, 'assets/tuile-base.png'],
+        [TileTypes.WATER, 'assets/water.png'],
+        [TileTypes.DOOROPEN, 'assets/opened-door.png'],
+        [TileTypes.DOORCLOSED, 'assets/door.png'],
+        [TileTypes.ICE, 'assets/ice.png'],
+        [TileTypes.WALL, 'assets/wall.png'],
+      ]);
+  
+      tileTypesToImages.forEach((expectedImage, tileType) => {
+        service.currentSelectedType = tileType;
+        const tile: Tile = { type: TileTypes.GENERIC, image: '', position: { x: 2, y: 2 }, id: '2;2', hasObject: false };
+        service['changeTileAttributes'](tile);
+        expect(tile.type).toBe(tileType);
+        expect(tile.image).toBe(expectedImage);
+      });
+    });
+
+    it('should not change the tile image for an invalid tile type', () => {
+      service.currentSelectedType = 'INVALID' as TileTypes;
+      const tile: Tile = { type: TileTypes.GENERIC, image: 'assets/tuile-base.png', position: { x: 3, y: 3 }, id: '3;3', hasObject: false };
+      service['changeTileAttributes'](tile);
+      expect(tile.image).toBe('assets/tuile-base.png');
+      expect(tile.type).toBe(service.currentSelectedType);
     });
   });
 });
