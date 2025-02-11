@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
 import { Tile, TileTypes } from '@app/interfaces/tile';
 import { BehaviorSubject } from 'rxjs';
-import { LARGE_MAP_SIZE, MEDIUM_MAP_SIZE, SMALL_MAP_SIZE } from './constants';
+import { MapSize } from '@app/interfaces/game';
 import { GameService } from './game-services/game.service';
 
 @Injectable({
@@ -113,7 +113,7 @@ export class MapEditService {
     }
 
     generateDefaultMap(size: number) {
-        if (![SMALL_MAP_SIZE, MEDIUM_MAP_SIZE, LARGE_MAP_SIZE].includes(size)) {
+        if (![MapSize.SMALL, MapSize.MEDIUM, MapSize.LARGE].includes(size)) {
             return;
         }
         this.mapSize = size;

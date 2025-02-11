@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 
+import { FormPlayer } from '@app/interfaces/form-player';
+import { Game, MapSize } from '@app/interfaces/game';
+import { of } from 'rxjs';
 import { GameDataFormService } from './game-data-form.service';
 import { GameService } from './game-services/game.service';
-import { FormPlayer } from '@app/interfaces/form-player';
-import { Game, Size } from '@app/interfaces/game';
-import { of } from 'rxjs';
 
 describe('GameDataFormService', () => {
     let service: GameDataFormService;
@@ -36,7 +36,7 @@ describe('GameDataFormService', () => {
         game = {
             id : "123",
             name : "test",
-            size: Size.SMALL,
+            size: MapSize.SMALL,
             mode : "CTF",
             description : "",
             imageUrl : "",

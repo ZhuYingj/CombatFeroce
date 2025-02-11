@@ -1,11 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Game, Size } from '@app/interfaces/game';
+import { Game, MapSize } from '@app/interfaces/game';
+import { TileTypes } from '@app/interfaces/tile';
 import { GameService } from '@app/services/game-services/game.service';
 import { IdService } from '@app/services/id.service';
 import { MapEditService } from './map-edit.service';
-import { TileTypes } from '@app/interfaces/tile';
 
 @Injectable({
     providedIn: 'root',
@@ -15,7 +15,7 @@ export class EditGameService {
 
     currentGame: Game = {
         name: '',
-        size: Size.SMALL,
+        size: MapSize.SMALL,
         mode: '',
         description: '',
         isVisible: false,

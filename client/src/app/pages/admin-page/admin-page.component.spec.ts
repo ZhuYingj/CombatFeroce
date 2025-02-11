@@ -5,7 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { Size } from '@app/interfaces/game';
+import { MapSize } from '@app/interfaces/game';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 import { AdminPageComponent } from './admin-page.component';
 
@@ -81,7 +81,7 @@ describe('AdminPageComponent', () => {
         const selectedGame = {
             id: '1',
             mode: 'easy',
-            size: Size.SMALL, // assuming 'SMALL' is a valid value of the 'Size' enum
+            size: MapSize.SMALL, // assuming 'SMALL' is a valid value of the 'Size' enum
             name: 'Test Game',
             description: 'Test Description',
             imageUrl: 'test-url',
