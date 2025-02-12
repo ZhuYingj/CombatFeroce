@@ -45,10 +45,6 @@ export class GamesService {
         }
     }
 
-    // async deleteGame(gameId: string) {
-    //     return await this.gamesCollection.deleteOne({ id: gameId });
-    // }
-
     async deleteGame(gameId: string) {
         return (await this.gamesCollection.deleteOne({ id: gameId })) ? true: false;
     }

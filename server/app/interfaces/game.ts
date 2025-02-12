@@ -1,3 +1,4 @@
+import { ObjectId } from 'mongodb';
 import { Tile } from './tile';
 
 export interface Game {
