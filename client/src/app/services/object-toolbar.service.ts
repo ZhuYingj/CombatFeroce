@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
-import { MapEditService } from './map-edit.service';
-import { Point } from '@app/interfaces/Point';
-import { DragDropService } from './drag-drop.service';
+import { Point } from '@app/interfaces/point';
 import { Tile } from '@app/interfaces/tile';
+import { DragDropService } from './drag-drop.service';
+import { MapEditService } from './map-edit.service';
 
 @Injectable({
   providedIn: 'root'
