@@ -1,4 +1,5 @@
 import { Application } from '@app/app';
+import { TileTypes } from '@app/interfaces/tile';
 import { GamesService } from '@app/services/games.service';
 import { expect } from 'chai';
 import { StatusCodes } from 'http-status-codes';
@@ -202,10 +203,33 @@ describe('GameController', () => {
         .expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
 
+    it('should throw error if game doesnt have name', async () => {
+        baseGames[0].name = null;
+        gamesService.isValidMap.resolves({ valid: false, message: "false"});
+        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0])
+            .expect(StatusCodes.BAD_REQUEST);
+    });
+
+    it('should throw error if game doesnt have description', async () => {
+        baseGames[0].description = null;
+        gamesService.isValidMap.resolves({ valid: false, message: "false"});
+        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0])
+            .expect(StatusCodes.BAD_REQUEST);
+    });
+
+    
+    it('should throw error if map is undefined', async () => {
+        baseGames[0].map = undefined;
+        gamesService.isValidMap.resolves({ valid: false, message: "false"});
+        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0])
+            .expect(StatusCodes.BAD_REQUEST);
+    });
+
     it('should validate a game correctly', async () => {
+        gamesService.isValidMap.resolves({ valid: true, message: "true"});
+        baseGames[0].map = [{ type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' }] 
         return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0])
             .expect(StatusCodes.OK);
     });
-
 
 });
