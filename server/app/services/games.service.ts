@@ -46,7 +46,7 @@ export class GamesService {
     }
 
     async deleteGame(gameId: string) {
-        return (await this.gamesCollection.deleteOne({ id: gameId })) ? true: false;
+        return (await this.gamesCollection.deleteOne({ id: gameId })) ? true : false;
     }
 
     async getAllPublicGames() {
@@ -108,8 +108,7 @@ export class GamesService {
             const tile = map[i];
 
             if (tile.type === TileTypes.GENERIC) terrainCount++;
-            if (tile.object && tile.object.type !== GameItemTypes.FLAG && tile.object.type !== GameItemTypes.STARTPOINT)
-                itemCount++;
+            if (tile.object && tile.object.type !== GameItemTypes.FLAG && tile.object.type !== GameItemTypes.STARTPOINT) itemCount++;
             if (game.mode === 'ctf' && tile.object?.type === GameItemTypes.FLAG) hasFlag = true;
             if (tile.object?.type === GameItemTypes.STARTPOINT) startpoints++;
 
@@ -141,12 +140,12 @@ export class GamesService {
     }
 
     private isValidHorizontalDoor(map: Tile[], index: number, width: number, height: number): boolean {
-        const x = index % width; 
-        const y = Math.floor(index / width); 
+        const x = index % width;
+        const y = Math.floor(index / width);
 
         return (
             x > 0 &&
-            x < width - 1 && 
+            x < width - 1 &&
             map[index - 1].type === TileTypes.WALL &&
             map[index + 1].type === TileTypes.WALL &&
             y > 0 &&
