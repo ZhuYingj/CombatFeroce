@@ -109,19 +109,6 @@ export class GameController {
             }
         });
 
-        this.router.delete('/:id', async (req: Request, res: Response) => {
-            try {
-                const deleted = await this.gamesService.deleteGame(req.params.id);
-                if (deleted) {
-                    return res.status(StatusCodes.OK).json(deleted);
-                } else {
-                    return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Game not found' });
-                }
-            } catch (error) {
-                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
-            }
-        });
-
         this.router.post('/validateGame', async (req: Request, res: Response) => {
             let errors = '';
             const game = req.body;
