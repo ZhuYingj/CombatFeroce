@@ -18,5 +18,4 @@ export interface GameItem {
     modifyGame?: () => void;
     imagePath: string;
     position?: Point;
-    // count: number;
 }
