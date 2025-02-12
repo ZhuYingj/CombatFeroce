@@ -29,7 +29,7 @@ export class DragDropService {
       if (tileToChange && tileToChange.object) {
         if (tile.type === TileTypes.WALL || tile.type === TileTypes.DOORCLOSED ||
           tile.type === TileTypes.DOOROPEN || tile.object) {
-          this.mapEditService.unmarkAsPlaced(tileToChange.object);
+          this.mapEditService.unMarkAsPlaced(tileToChange.object);
           tileToChange.hasObject = false;
           tileToChange.object = undefined;
         } else {
