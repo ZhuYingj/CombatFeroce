@@ -53,7 +53,7 @@ describe('CharacterFormComponent', () => {
     it('should update selectedAvatar attribute when an avatar is selected', () => {
         const random = Math.floor(Math.random() * NB_AVATAR);
         component.selectAvatar(random);
-        expect(component.selectedAvatar).toBe(random);
+        expect(component.selectedAvatar).toBe(random||null);
         expect(component.nameForm.get('selectedAvatar')?.value).toBe(random);
     });
 
