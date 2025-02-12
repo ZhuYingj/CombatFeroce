@@ -42,7 +42,6 @@ export class MapEditService {
         this.placedRandomObjects$.next(this.placedRandomObjects); 
     }
 
-
     getRemainingRandomObjects(): number {
         return this.maxRandomObjects - this.placedRandomObjects;
     }
@@ -94,7 +93,7 @@ export class MapEditService {
         }
     }
 
-    isObjectPlaced(object: GameItem): boolean {
+    isMaxObjectPlaced(object: GameItem): boolean {
         if (object.type === GameItemTypes.RANDOM) {
             return this.placedRandomObjects >= this.maxRandomObjects; 
         }

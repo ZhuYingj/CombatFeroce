@@ -1,8 +1,8 @@
 <div class="object-list">
   @for (item of objectToolbarService.items; track item.id; let idx = $index; let odd = $odd;) {
     <div class="item"
-        [class.grayed]="mapEditService.isObjectPlaced(item)"  
-        [draggable]="!mapEditService.isObjectPlaced(item)"  
+        [class.grayed]="mapEditService.isMaxObjectPlaced(item)"  
+        [draggable]="!mapEditService.isMaxObjectPlaced(item)"  
         (dragstart)="objectToolbarService.onDragStart($event, item)"
         (mouseover)="objectToolbarService.showDescription(item)" 
         (mouseout)="objectToolbarService.hideDescription()">
@@ -11,7 +11,7 @@
            class="item-image" 
            draggable="false" 
            
-           [class.grayed]="mapEditService.isObjectPlaced(item)"/>
+           [class.grayed]="mapEditService.isMaxObjectPlaced(item)"/>
       
       @if (objectToolbarService.currentDescription === item.description) {
         <div class="popup-box"

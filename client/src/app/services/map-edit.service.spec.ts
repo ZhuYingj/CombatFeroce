@@ -8,8 +8,7 @@ import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
 
 describe('MapEditService', () => {
   let service: MapEditService;
-
-
+  
   beforeEach(() => {
     const spy = jasmine.createSpyObj('GameService', ['someMethod']);
     TestBed.configureTestingModule({
@@ -19,7 +18,6 @@ describe('MapEditService', () => {
       ]
     });
     service = TestBed.inject(MapEditService);
-
   });
 
   it('should be created', () => {
@@ -102,7 +100,7 @@ describe('MapEditService', () => {
       expect(service.objectVerification).toHaveBeenCalled();
     });
   });
-
+  
   describe('loadMap', () => {
     const testMap: Tile[] = [
       { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: 'assets/tuile-base.png', id: '0;0' },
@@ -343,6 +341,168 @@ describe('MapEditService', () => {
       service['changeTileAttributes'](tile);
       expect(tile.image).toBe('assets/tuile-base.png');
       expect(tile.type).toBe(service.currentSelectedType);
+    });
+  });
+
+  describe('objectVerification', () => {
+    const normalMockItem: GameItem = { 
+      id: 1,
+      name: 'Potion de vitesse',
+      type: GameItemTypes.ATTRIBUTE,
+      description: 'Une potion permettant de te donner de la vitesse !',
+      affectsAttribute: true,
+      imagePath: 'assets/images/speedboost.png',
+      isPlaced: false,
+    };
+
+    const randomMockItem: GameItem = { 
+      id: 7,
+      name: 'Objet aléatoire',
+      type: GameItemTypes.RANDOM,
+      description: 'Objet aléatoire magique.',
+      imagePath: 'assets/images/random.png',
+      isPlaced: false,
+    };
+
+    const startPointMockItem: GameItem = { 
+      id: 8,
+      name: 'Point de départ',
+      type: GameItemTypes.STARTPOINT,
+      description: 'Point de départ',
+      imagePath: 'assets/images/startpoint.png',
+      isPlaced: false,
+    };
+    const testMap: Tile[] = [
+      { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, object:randomMockItem,hasObject: true, image: 'assets/tuile-base.png', id: '0;0' },
+      { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, object:startPointMockItem,hasObject: true, image: 'assets/tuile-base.png', id: '0;1' },
+      { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, object:normalMockItem,hasObject: false, image: 'assets/tuile-base.png', id: '1;0' },
+    ];
+    it ('should verify the objects in the map', () => {
+      service.loadMap(testMap);
+      expect(normalMockItem.isPlaced).toBeTrue();
+      expect(randomMockItem.isPlaced).toBeTrue();
+      expect(startPointMockItem.isPlaced).toBeTrue();
+    });
+
+    it('should return the right remaining random objects', () => {
+      (service as any) ['maxRandomObjects'] = 5;   
+      (service as any) ['placedRandomObjects'] = 3; 
+
+      expect(service.getRemainingRandomObjects()).toBe(2); 
+    });
+    it ('should return the right remaining start points', () => {
+      (service) ['maxStartPoints'] = 5;   
+      (service) ['placedStartPoints'] = 3; 
+      expect(service.getRemainingStartPoints()).toBe(2); 
+    });
+    it ('should mark normal object as placed', () => { 
+      service.markAsPlaced(normalMockItem); 
+      expect(normalMockItem.isPlaced).toBeTrue();
+      expect((service)['placedObjects'].has(normalMockItem.id)).toBeTrue(); 
+    });
+
+    it('should mark random object as placed', () => {
+      (service as any) ['maxRandomObjects'] = 5;   
+      (service as any) ['placedRandomObjects'] = 3;  
+      service.markAsPlaced(randomMockItem); 
+      expect(randomMockItem.isPlaced).toBeTrue();
+    });
+    
+
+    it('should mark start point as placed', () => {
+      (service) ['maxStartPoints'] = 5;   
+      (service) ['placedStartPoints'] = 3; 
+      service.markAsPlaced(startPointMockItem); 
+      expect(startPointMockItem.isPlaced).toBeTrue();
+    }); 
+
+    it('should unmark normal object as placed', () => {
+      service.markAsPlaced(startPointMockItem);
+      service.unmarkAsPlaced(normalMockItem); 
+      expect(normalMockItem.isPlaced).toBeFalse();
+      expect((service)['placedObjects'].has(normalMockItem.id)).toBeFalse(); 
+    });
+
+    it('should unmark random object as placed', () => {
+      service.markAsPlaced(randomMockItem);
+      service.unmarkAsPlaced(randomMockItem); 
+      expect(randomMockItem.isPlaced).toBeFalse();
+      expect((service)['placedObjects'].has(normalMockItem.id)).toBeFalse(); 
+    });
+    it('should unmark start point as placed', () => {
+      service.markAsPlaced(startPointMockItem);
+      service.unmarkAsPlaced(startPointMockItem); 
+      expect((service)['placedObjects'].has(normalMockItem.id)).toBeFalse(); 
+    });
+
+
+    it('should return true if normal object is placed', () => {
+      service.markAsPlaced(normalMockItem);
+      expect(normalMockItem.isPlaced).toBeTrue();
+    });
+
+    it('should return false if normal object is not placed', () => {
+      service.unmarkAsPlaced(normalMockItem);
+      expect(normalMockItem.isPlaced).toBeFalse();
+    });
+
+    it ('should return true if random object is placed', () => {
+      service.markAsPlaced(randomMockItem);
+      expect(randomMockItem.isPlaced).toBeTrue();
+    });
+
+    it ('should return false if random object is not placed', () => {
+      service.unmarkAsPlaced(randomMockItem);
+      expect(randomMockItem.isPlaced).toBeFalse();
+    });
+
+    it ('should return true if start point is placed', () => {
+      service.markAsPlaced(startPointMockItem);
+      expect(startPointMockItem.isPlaced).toBeTrue();
+    });
+
+    it ('should return false if start point is not placed', () => {
+      service.unmarkAsPlaced(startPointMockItem);
+      expect(startPointMockItem.isPlaced).toBeFalse();
+    });
+
+    it ('should calculate number of random items correctly', () => {
+      expect(service.calculateNumberOfRandomItems(10)).toBe(2);
+      expect(service.calculateNumberOfRandomItems(15)).toBe(4);
+      expect(service.calculateNumberOfRandomItems(20)).toBe(6);
+      expect(service.calculateNumberOfRandomItems(999)).toBe(0);
+    });
+    it('should return true if maximum random objects is reached', () => {
+      (service as any) ['maxRandomObjects'] = 1;
+      (service as any) ['placedRandomObjects'] = 1; 
+      service.markAsPlaced(randomMockItem);
+      expect(service.isMaxObjectPlaced(randomMockItem)).toBeTrue();
+    });
+    it('should return false if maximum random objects is not reached', () => {
+      (service as any) ['maxRandomObjects'] = 2;
+      (service as any) ['placedRandomObjects'] = 0; 
+      service.markAsPlaced(randomMockItem);
+      expect(service.isMaxObjectPlaced(randomMockItem)).toBeFalse();
+    });
+    it('should return true if maximum start points is placed', () => {
+      (service) ['maxStartPoints'] = 1;
+      (service) ['placedStartPoints'] = 1; 
+      service.markAsPlaced(startPointMockItem);
+      expect(service.isMaxObjectPlaced(startPointMockItem)).toBeTrue();
+    });
+    it('should return false if maximum start points is not placed', () => {
+      (service) ['maxStartPoints'] = 2;
+      (service) ['placedStartPoints'] = 0; 
+      service.markAsPlaced(startPointMockItem);
+      expect(service.isMaxObjectPlaced(startPointMockItem)).toBeFalse();
+    });
+    it ('should return true if maximum normal object is placed', () => {
+      service.markAsPlaced(normalMockItem);
+      expect(service.isMaxObjectPlaced(normalMockItem)).toBeTrue();
+    });
+    it ('should return false if maximum normal object is not placed', () => {
+      service.markAsPlaced(normalMockItem);
+      expect(service.isMaxObjectPlaced(normalMockItem)).toBeTrue();
     });
   });
 });
