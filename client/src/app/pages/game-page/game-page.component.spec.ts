@@ -40,7 +40,6 @@ export class MockHomeButtonComponent {}
 })
 export class MockCharacterFormComponent {}
 
-
 describe('GamePageComponent', () => {
     let component: GamePageComponent;
     let fixture: ComponentFixture<GamePageComponent>;
@@ -64,7 +63,6 @@ describe('GamePageComponent', () => {
 
     beforeEach(async () => {
         gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAvailable', 'isGameAndFormValid'], {
-            selectedGame: mockGame,
             formInfo: mockCharacterForm,
         });
 
@@ -102,6 +100,7 @@ describe('GamePageComponent', () => {
     });
 
     it('should increment tab index by one when goToNextTab is called', fakeAsync(() => {
+        gameDataFormSpy.selectedGame = mockGame;
         gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
         component.goToNextTab();
         tick();
@@ -109,6 +108,7 @@ describe('GamePageComponent', () => {
     }));
 
     it('should decrease tab index when goToPreviousTab is called', fakeAsync(() => {
+        gameDataFormSpy.selectedGame = mockGame;
         gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
         component.currentTabIndex = 1;
         component.goToPreviousTab();
@@ -144,19 +144,18 @@ describe('GamePageComponent', () => {
         expect(routerSpy.navigate).not.toHaveBeenCalled();
     }));
 
-    // it('should disable "Suivant" button if no game is selected', () => {
-    //     component.gameDataForm.selectedGame = null;
-    //     fixture.detectChanges();
-    //     const nextButton = fixture.debugElement.query(By.css('.next')).nativeElement;
-    //     expect(component.gameDataForm.selectedGame).toBeNull();
-    //     expect(nextButton.disabled).toBeTrue();
-    // });
+    it('should disable "Suivant" button if no game is selected', () => {
+        gameDataFormSpy.selectedGame = null;
+        fixture.detectChanges();
+        const nextButton = fixture.debugElement.query(By.css('.next')).nativeElement;
+        expect(gameDataFormSpy.selectedGame).toBeNull();
+        expect(nextButton.disabled).toBeTrue();
+    });
 
-    // it('should call checkGameAvailability() when a tab is clicked', () => {
-    //     spyOn(component, 'checkGameAvailability');
-    //     const tab = fixture.debugElement.query(By.css('mat-tab'));
-    //     tab.triggerEventHandler('click', null);
-    //     expect(component.checkGameAvailability).toHaveBeenCalled();
-    // });
-
+    it('should call checkGameAvailability() when a tab is changed', () => {
+        spyOn(component, 'checkGameAvailability');
+        const nextButton = fixture.debugElement.query(By.css('.next'));
+        nextButton.triggerEventHandler('click', null);
+        expect(component.checkGameAvailability).toHaveBeenCalled();
+    });
 });
