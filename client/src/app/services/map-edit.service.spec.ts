@@ -254,21 +254,21 @@ describe('MapEditService', () => {
     it('should unmark and remove the object if tile has an object', () => {
       mockTile.hasObject= true;
       mockTile.object = mockItem;
-      spyOn(service, 'unmarkAsPlaced');
+      spyOn(service, 'unMarkAsPlaced');
       service['placeItemBack'](mockTile);
       
-      expect(service.unmarkAsPlaced).toHaveBeenCalled();
+      expect(service.unMarkAsPlaced).toHaveBeenCalled();
       expect(mockTile.hasObject).toBeFalse();
       expect(mockTile.object).toBeUndefined();
     });
 
     it('should do nothing if tile has no object', () => {
-      spyOn(service, 'unmarkAsPlaced');
+      spyOn(service, 'unMarkAsPlaced');
       mockTile.hasObject = false;
       mockTile.object = undefined;
       service['placeItemBack'](mockTile);
   
-      expect(service.unmarkAsPlaced).not.toHaveBeenCalled();
+      expect(service.unMarkAsPlaced).not.toHaveBeenCalled();
       expect(mockTile.hasObject).toBeFalse();
       expect(mockTile.object).toBeUndefined();
     });
@@ -419,20 +419,20 @@ describe('MapEditService', () => {
 
     it('should unmark normal object as placed', () => {
       service.markAsPlaced(startPointMockItem);
-      service.unmarkAsPlaced(normalMockItem); 
+      service.unMarkAsPlaced(normalMockItem); 
       expect(normalMockItem.isPlaced).toBeFalse();
       expect((service)['placedObjects'].has(normalMockItem.id)).toBeFalse(); 
     });
 
     it('should unmark random object as placed', () => {
       service.markAsPlaced(randomMockItem);
-      service.unmarkAsPlaced(randomMockItem); 
+      service.unMarkAsPlaced(randomMockItem); 
       expect(randomMockItem.isPlaced).toBeFalse();
       expect((service)['placedObjects'].has(normalMockItem.id)).toBeFalse(); 
     });
     it('should unmark start point as placed', () => {
       service.markAsPlaced(startPointMockItem);
-      service.unmarkAsPlaced(startPointMockItem); 
+      service.unMarkAsPlaced(startPointMockItem); 
       expect((service)['placedObjects'].has(normalMockItem.id)).toBeFalse(); 
     });
 
@@ -443,7 +443,7 @@ describe('MapEditService', () => {
     });
 
     it('should return false if normal object is not placed', () => {
-      service.unmarkAsPlaced(normalMockItem);
+      service.unMarkAsPlaced(normalMockItem);
       expect(normalMockItem.isPlaced).toBeFalse();
     });
 
@@ -453,7 +453,7 @@ describe('MapEditService', () => {
     });
 
     it ('should return false if random object is not placed', () => {
-      service.unmarkAsPlaced(randomMockItem);
+      service.unMarkAsPlaced(randomMockItem);
       expect(randomMockItem.isPlaced).toBeFalse();
     });
 
@@ -463,7 +463,7 @@ describe('MapEditService', () => {
     });
 
     it ('should return false if start point is not placed', () => {
-      service.unmarkAsPlaced(startPointMockItem);
+      service.unMarkAsPlaced(startPointMockItem);
       expect(startPointMockItem.isPlaced).toBeFalse();
     });
 

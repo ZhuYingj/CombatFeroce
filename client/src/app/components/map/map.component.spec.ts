@@ -88,6 +88,6 @@ describe('MapComponent', () => {
 
     it('should send delete object to mapEditService', ()=>{
         component.handleTileDelete({} as GameItem);
-        expect(mapEditServiceSpy.unmarkAsPlaced).toHaveBeenCalledWith({} as GameItem);
+        expect(mapEditServiceSpy.unMarkAsPlaced).toHaveBeenCalledWith({} as GameItem);
     });
 });
