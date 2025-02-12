@@ -47,7 +47,7 @@ export class MapComponent implements OnInit {
     }
 
     handleTileDelete(object: GameItem) {
-        this.mapEditService.unmarkAsPlaced(object);
+        this.mapEditService.unMarkAsPlaced(object);
     }
 
 }

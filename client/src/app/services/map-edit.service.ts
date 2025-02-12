@@ -76,7 +76,7 @@ export class MapEditService {
         }
     }
 
-    unmarkAsPlaced(object: GameItem) {
+    unMarkAsPlaced(object: GameItem) {
         object.isPlaced = false;
         this.placedObjects.delete(object.id);
 
@@ -193,7 +193,7 @@ export class MapEditService {
 
     private placeItemBack(tileToPlaceBack : Tile){
         if (tileToPlaceBack.hasObject && tileToPlaceBack.object) {
-            this.unmarkAsPlaced(tileToPlaceBack.object);
+            this.unMarkAsPlaced(tileToPlaceBack.object);
             tileToPlaceBack.hasObject = false;
             tileToPlaceBack.object = undefined;
         }

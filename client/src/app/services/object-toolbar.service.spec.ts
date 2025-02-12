@@ -3,15 +3,26 @@ import { TestBed } from '@angular/core/testing';
 import { ObjectToolbarService } from './object-toolbar.service';
 import { DragDropService } from './drag-drop.service';
 import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
-
-import SpyObj = jasmine.SpyObj;
 import { MapEditService } from './map-edit.service';
+import SpyObj = jasmine.SpyObj;
+
+
 describe('ObjectToolbarService', () => {
   let service: ObjectToolbarService;
   let dragDropServiceSpy: SpyObj<DragDropService>;
   let mapEditServiceSpy: SpyObj<MapEditService>;
+  const item: GameItem = {
+    id: 1,
+    name: 'Potion de vitesse',
+    type: GameItemTypes.ATTRIBUTE,
+    description: 'Une potion permettant de te donner de la vitesse !',
+    affectsAttribute: true,
+    imagePath: 'assets/images/speedboost.png',
+  };
+
 
   beforeEach(() => {
+    
     dragDropServiceSpy = jasmine.createSpyObj('DragDropService', ['onDragStart']);
     mapEditServiceSpy = jasmine.createSpyObj('MapEditService', ['setMaxStartPoints', 'getRemainingStartPoints']);
 
@@ -49,15 +60,7 @@ describe('ObjectToolbarService', () => {
 
   it ('should call preventDefault() when item is placed on the map', () => {    
     const dragEvent = new DragEvent('dragstart');
-    const item: GameItem = {
-      id: 1,
-      name: 'Potion de vitesse',
-      type: GameItemTypes.ATTRIBUTE,
-      description: 'Une potion permettant de te donner de la vitesse !',
-      affectsAttribute: true,
-      imagePath: 'assets/images/speedboost.png',
-    };
-
+    
     spyOn(service.placedObjects, 'has').and.returnValue(true);
     spyOn(dragEvent, 'preventDefault'); 
 
@@ -96,14 +99,6 @@ describe('ObjectToolbarService', () => {
   });
 
   it('should set current description when showDescription is called', () => {
-    const item: GameItem = {
-      id: 1,
-      name: 'Potion de vitesse',
-      type: GameItemTypes.ATTRIBUTE,
-      description: 'Une potion permettant de te donner de la vitesse !',
-      affectsAttribute: true,
-      imagePath: 'assets/images/speedboost.png',
-    };
     service.showDescription(item);
     expect(service.currentDescription).toBe(item.description);
   });
