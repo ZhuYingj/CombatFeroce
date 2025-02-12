@@ -29,17 +29,19 @@ export class MapComponent implements OnInit {
     dragDropService: DragDropService = inject(DragDropService);
 
     ngOnInit() {
+        this.loadOrDefaultMap();
+    }
+    loadOrDefaultMap(){
         if (this.mapId) {
-            this.mapEditService.gameService.getGameById(this.mapId).subscribe((game) => {
+            this.gameService.getGameById(this.mapId).subscribe((game) => {
                 this.mapEditService.loadMap(game.map);
-                this.map = this.mapEditService.map;
+                this.syncMap()
             });
         } else if (this.mapSize) {
             this.mapEditService.generateDefaultMap(this.mapSize);
-            this.map = this.mapEditService.map;
+            this.syncMap()
         }
     }
-
     syncMap() {
         this.map = this.mapEditService.map;
     }

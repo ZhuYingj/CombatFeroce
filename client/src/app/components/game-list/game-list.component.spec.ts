@@ -40,8 +40,10 @@ describe('GameListComponent', () => {
         gameDataFormServiceSpy = jasmine.createSpyObj('GameDataFormService', ['']);
         gameServiceSpy.getGames.and.returnValue(of(games));
         gameDataFormServiceSpy.reloadEvent = new EventEmitter<void>;
+
         TestBed.overrideProvider(GameService, {useValue: gameServiceSpy});
         TestBed.overrideProvider(GameDataFormService, {useValue: gameDataFormServiceSpy});
+        
         fixture = TestBed.createComponent(GameListComponent);
         component = fixture.debugElement.componentInstance;
         
