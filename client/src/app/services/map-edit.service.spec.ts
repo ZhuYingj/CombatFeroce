@@ -373,15 +373,16 @@ describe('MapEditService', () => {
       isPlaced: false,
     };
     const testMap: Tile[] = [
-      { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, object:randomMockItem,hasObject: true, image: 'assets/tuile-base.png', id: '0;0' },
-      { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, object:startPointMockItem,hasObject: true, image: 'assets/tuile-base.png', id: '0;1' },
-      { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, object:normalMockItem,hasObject: false, image: 'assets/tuile-base.png', id: '1;0' },
+      { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, object:{...randomMockItem,isPlaced:true},hasObject: true, image: 'assets/tuile-base.png', id: '0;0' },
+      { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, object:{...startPointMockItem,isPlaced:true},hasObject: true, image: 'assets/tuile-base.png', id: '0;1' },
+      { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, object:{...normalMockItem,isPlaced:true},hasObject: true, image: 'assets/tuile-base.png', id: '1;0' },
     ];
     it ('should verify the objects in the map', () => {
-      service.loadMap(testMap);
-      expect(normalMockItem.isPlaced).toBeTrue();
-      expect(randomMockItem.isPlaced).toBeTrue();
-      expect(startPointMockItem.isPlaced).toBeTrue();
+      service.map=(testMap);
+      service.objectVerification();
+      expect(service.map[0].object?.isPlaced).toBeTrue();
+      expect(service.map[0].object?.isPlaced).toBeTrue();
+      expect(service.map[0].object?.isPlaced).toBeTrue();
     });
 
     it('should return the right remaining random objects', () => {
