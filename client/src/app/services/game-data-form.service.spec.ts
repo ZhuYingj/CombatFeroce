@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 
-import { FormPlayer, DEFAULT_VALUE, DiceValue, ADDED_STAT_VALUE} from '@app/interfaces/form-player';
+import { NavigationStart } from '@angular/router';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE, DiceValue, FormPlayer } from '@app/interfaces/form-player';
 import { Game, MapSize } from '@app/interfaces/game';
 import { of, Subject, throwError } from 'rxjs';
 import { GameDataFormService } from './game-data-form.service';
 import { GameService } from './game-services/game.service';
-import { NavigationStart } from '@angular/router';
 
 describe('GameDataFormService', () => {
     let service: GameDataFormService;

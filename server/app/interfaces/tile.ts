@@ -1,5 +1,5 @@
-import { GameItem } from './GameObject';
-import { Point } from './Point';
+import { GameItem } from './game-object';
+import { Point } from './point';
 
 export enum TileTypes {
     GENERIC = 'generic',

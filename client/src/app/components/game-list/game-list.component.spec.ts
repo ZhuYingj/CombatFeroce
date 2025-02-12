@@ -1,12 +1,14 @@
 import { Component, EventEmitter } from '@angular/core';
 import { ComponentFixture, MetadataOverride, TestBed } from '@angular/core/testing';
+import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { of, throwError } from 'rxjs';
-import { GameComponent } from '../game/game.component';
 import { GameListComponent } from './game-list.component';
 import SpyObj = jasmine.SpyObj;
+
+const COMPONENT_GAME_LENGTH = 3;
 
 @Component({
     selector: 'app-game',
@@ -57,7 +59,7 @@ describe('GameListComponent', () => {
         spyOn(component, 'loadGameList');
         component.ngOnChanges();
         expect(component.loadGameList).toHaveBeenCalled();
-        expect(component.games.length).toBe(3);
+        expect(component.games.length).toBe(COMPONENT_GAME_LENGTH);
     });
     it('should get error message within self when error occurs',()=>{
         gameServiceSpy.getGames.and.returnValue(throwError(()=>new Error('error')));

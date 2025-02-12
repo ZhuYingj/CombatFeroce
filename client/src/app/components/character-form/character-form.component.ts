@@ -5,7 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { FormPlayer, BonusValue, DiceValue, ADDED_STAT_VALUE, DEFAULT_VALUE} from '@app/interfaces/form-player';
+import { ADDED_STAT_VALUE, BonusValue, DEFAULT_VALUE, DiceValue, FormPlayer } from '@app/interfaces/form-player';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 
 @Component({
@@ -49,7 +49,7 @@ export class CharacterFormComponent {
     });
 
     constructor(private gameDataFormService: GameDataFormService) {
-        this.nameForm.statusChanges.subscribe((status) => {
+        this.nameForm.statusChanges.subscribe(() => {
             this.name = this.nameForm.get('name')?.value || '';
             this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
             this.dice6Value = this.nameForm.get('dice6Value')?.value || '';

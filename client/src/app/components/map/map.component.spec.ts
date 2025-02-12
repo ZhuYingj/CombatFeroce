@@ -1,17 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { Game, MapSize } from '@app/interfaces/game';
+import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
+import { TileTypes } from '@app/interfaces/tile';
+import { DragDropService } from '@app/services/drag-drop.service';
+import { EditGameService } from '@app/services/edit-game.service';
+import { GameService } from '@app/services/game-services/game.service';
+import { MapEditService } from '@app/services/map-edit.service';
+import { of } from 'rxjs';
 import { MapComponent } from './map.component';
 import SpyObj = jasmine.SpyObj;
 
-import { EditGameService } from '@app/services/edit-game.service';
-
-import { MapEditService } from '@app/services/map-edit.service';
-import { DragDropService } from '@app/services/drag-drop.service';
-import { GameService } from '@app/services/game-services/game.service';
-import { Game, MapSize } from '@app/interfaces/game';
-import { TileTypes } from '@app/interfaces/tile';
-import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
-import { of } from 'rxjs';
+const DEFAULT_MAP_SIZE = 10;
 
 describe('MapComponent', () => {
     let component: MapComponent;
@@ -75,13 +74,13 @@ describe('MapComponent', () => {
 
     it('should load map if mapId is provided', ()=>{
         component.mapId = "aaa";
-        component.mapSize = 10;
+        component.mapSize = DEFAULT_MAP_SIZE;
         component.loadOrDefaultMap();
         expect(mapEditServiceSpy.loadMap).toHaveBeenCalledWith(mockGame.map);
     });
 
     it('should generate default map if no mapId is provided', ()=>{
-        component.mapSize = 10;
+        component.mapSize = DEFAULT_MAP_SIZE;
         component.loadOrDefaultMap();
         expect(mapEditServiceSpy.loadMap).not.toHaveBeenCalled();
         expect(mapEditServiceSpy.generateDefaultMap).toHaveBeenCalledWith(10);

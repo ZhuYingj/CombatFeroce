@@ -1,10 +1,13 @@
-import { ComponentFixture, TestBed} from '@angular/core/testing';
-import { ObjectToolbarComponent } from './object-toolbar.component';
-import { ObjectToolbarService } from '@app/services/object-toolbar.service';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
 import { MapEditService } from '@app/services/map-edit.service';
-import SpyObj = jasmine.SpyObj;
-import { ActivatedRoute} from '@angular/router';
+import { ObjectToolbarService } from '@app/services/object-toolbar.service';
 import { of } from 'rxjs';
+import { ObjectToolbarComponent } from './object-toolbar.component';
+import SpyObj = jasmine.SpyObj;
+
+const MAP_SIZE_LARGE = 15;
+const NB_STARTING_POINT = 3;
 
 describe('ObjectToolbarComponent', () => {
   let component: ObjectToolbarComponent;
@@ -54,7 +57,7 @@ describe('ObjectToolbarComponent', () => {
     
     it ('should set mapSize, gameMode', () => {
         component.ngOnInit();
-        expect(objectToolbarServiceSpy.mapSize).toEqual(15);
+        expect(objectToolbarServiceSpy.mapSize).toEqual(MAP_SIZE_LARGE);
         expect(objectToolbarServiceSpy.gameMode).toEqual('ctf');
     });          
     it ('should set the mapSize to 0 and gameMode to empty string if not provided', () => {
@@ -79,14 +82,14 @@ describe('ObjectToolbarComponent', () => {
         expect(objectToolbarServiceSpy.generateFlag).toHaveBeenCalled();
     } );
     it ('should call getRemainingRandomObjects', () => {
-        mapEditServiceSpy.getRemainingRandomObjects.and.returnValue(3);
+        mapEditServiceSpy.getRemainingRandomObjects.and.returnValue(NB_STARTING_POINT);
         component.ngOnInit();
-        expect(objectToolbarServiceSpy.remainingRandomObjects).toBe(3);
+        expect(objectToolbarServiceSpy.remainingRandomObjects).toBe(NB_STARTING_POINT);
     } );
     it ('should call getRemainingStartPoints', () => {
-        mapEditServiceSpy.getRemainingStartPoints.and.returnValue(3);
+        mapEditServiceSpy.getRemainingStartPoints.and.returnValue(NB_STARTING_POINT);
         component.ngOnInit();
-        expect(objectToolbarServiceSpy.remainingStartPoints).toBe(3);
+        expect(objectToolbarServiceSpy.remainingStartPoints).toBe(NB_STARTING_POINT);
     } );
 
 });

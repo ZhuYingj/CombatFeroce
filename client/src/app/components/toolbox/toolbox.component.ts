@@ -1,9 +1,9 @@
-import { Component, Output, EventEmitter } from '@angular/core';
-import { WallComponent } from './wall/wall.component';
-import { IceComponent } from './ice/ice.component';
-import { WaterComponent } from './water/water.component';
-import { DoorComponent } from './door/door.component';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { TileTypes } from '@app/interfaces/tile';
+import { DoorComponent } from './door/door.component';
+import { IceComponent } from './ice/ice.component';
+import { WallComponent } from './wall/wall.component';
+import { WaterComponent } from './water/water.component';
 
 @Component({
     selector: 'app-toolbox',
@@ -12,10 +12,9 @@ import { TileTypes } from '@app/interfaces/tile';
     styleUrl: './toolbox.component.scss',
 })
 export class ToolboxComponent {
-    selectedComponent: string = 'generic';
+    @Output() selectedComponentEvent = new EventEmitter<TileTypes>();
 
-    @Output()
-    selectedComponentEvent = new EventEmitter<TileTypes>();
+    selectedComponent: string = 'generic';
 
     selectComponent(componentName: string): void {
         this.selectedComponent = this.selectedComponent === componentName ? '' : componentName;

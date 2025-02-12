@@ -14,29 +14,16 @@ import { ObjectToolbarService } from '@app/services/object-toolbar.service';
     styleUrl: './tuile.component.scss',
 })
 export class TuileComponent {
+    @Input()  tile: Tile;
+    @Output() tileChange = new EventEmitter<string>();
+    @Output() ObjectDelete = new EventEmitter<GameItem>();
+    @Output() mouseDown = new EventEmitter<number>();
+    @Output() mouseUp = new EventEmitter<void>();
+    @Output() mouseLeave = new EventEmitter<void>();
 
     objectToolbarService: ObjectToolbarService = inject(ObjectToolbarService);
     dragDropService: DragDropService = inject(DragDropService);
     
-    @Input()
-    tile: Tile;
-
-    @Output()
-    tileChange = new EventEmitter<string>();
-
-    @Output()
-    ObjectDelete = new EventEmitter<GameItem>();
-
-
-    @Output()
-    mouseDown = new EventEmitter<number>();
-
-    @Output()
-    mouseUp = new EventEmitter<void>();
-
-    @Output()
-    mouseLeave = new EventEmitter<void>();
-
     onMouseDown($event:MouseEvent){
         this.mouseDown.emit($event.button); 
         this.tileChange.emit(this.tile.id);

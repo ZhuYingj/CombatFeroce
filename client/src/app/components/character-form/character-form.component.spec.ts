@@ -1,10 +1,10 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 
-import { CharacterFormComponent } from './character-form.component';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { ADDED_STAT_VALUE, BonusValue, DEFAULT_VALUE, DiceValue, NB_AVATAR } from '@app/interfaces/form-player';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { DiceValue, DEFAULT_VALUE, ADDED_STAT_VALUE, BonusValue} from '@app/interfaces/form-player';
+import { CharacterFormComponent } from './character-form.component';
 
 describe('CharacterFormComponent', () => {
 
@@ -51,7 +51,7 @@ describe('CharacterFormComponent', () => {
     });
 
     it('should update selectedAvatar attribute when an avatar is selected', () => {
-        const random = Math.floor(Math.random() * 12);
+        const random = Math.floor(Math.random() * NB_AVATAR);
         component.selectAvatar(random);
         expect(component.selectedAvatar).toBe(random);
         expect(component.nameForm.get('selectedAvatar')?.value).toBe(random);

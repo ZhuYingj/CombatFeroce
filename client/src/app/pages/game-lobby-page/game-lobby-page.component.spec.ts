@@ -1,8 +1,10 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
-import { GameLobbyPageComponent } from './game-lobby-page.component';
-import { InGameService } from '@app/services/in-game.service';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { InGameService } from '@app/services/in-game.service';
+import { GameLobbyPageComponent } from './game-lobby-page.component';
+
+const LOBBY_CODE_LENGTH = 4;
 
 @Component({
     selector: 'app-home-button',
@@ -62,7 +64,7 @@ describe('GameLobbyPageComponent', () => {
 
     it('generateLobbyCode should generate a code that has a length of 4', () => {
         component.ngOnInit();
-        expect(component.lobbyCode.length).toBe(4);
+        expect(component.lobbyCode.length).toBe(LOBBY_CODE_LENGTH);
     });
 
     it('if no lobby code exists, lobby code should be assign correctly to service', () => {

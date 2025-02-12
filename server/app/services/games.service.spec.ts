@@ -1,10 +1,10 @@
+import { Game, MapSize } from '@app/interfaces/game';
+import { GameItemTypes } from '@app/interfaces/game-object';
+import { Tile, TileTypes } from '@app/interfaces/tile';
+import { GamesService } from '@app/services/games.service';
 import { expect } from 'chai';
 import { describe } from 'mocha';
 import { DatabaseServiceMock } from './database.service.mock';
-import { Game, MapSize } from '@app/interfaces/game';
-import { Tile, TileTypes } from '@app/interfaces/tile';
-import { GamesService } from '@app/services/games.service';
-import { GameItemTypes } from '@app/interfaces/GameObject';
 
 
 describe('GamesService', () => {

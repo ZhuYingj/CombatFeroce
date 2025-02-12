@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
+import { MapSize } from '@app/interfaces/game';
 import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
 import { Tile, TileTypes } from '@app/interfaces/tile';
 import { BehaviorSubject } from 'rxjs';
-import { MapSize } from '@app/interfaces/game';
 import { GameService } from './game-services/game.service';
 
 @Injectable({
@@ -12,10 +12,12 @@ export class MapEditService {
     isMouseDown: boolean = false;
     gameService: GameService = inject(GameService);
     map: Tile[] = [];
+    currentSelectedType: TileTypes;
+    placedRandomObjects$ = new BehaviorSubject<number>(0);
+    placedStartPoints$ = new BehaviorSubject<number>(0);
     private originalMap: Tile[] = [];
     private mapSize: number;
     private currentMouseButtonDown: number;
-    currentSelectedType: TileTypes;
 
     private placedObjects = new Set<number>();
 
@@ -25,8 +27,6 @@ export class MapEditService {
     private maxStartPoints = 0; 
     private placedStartPoints = 0;
 
-    placedRandomObjects$ = new BehaviorSubject<number>(0);
-    placedStartPoints$ = new BehaviorSubject<number>(0);
 
     setMaxStartPoints(numberOfStartPoints: number) {
         this.maxStartPoints=numberOfStartPoints;
