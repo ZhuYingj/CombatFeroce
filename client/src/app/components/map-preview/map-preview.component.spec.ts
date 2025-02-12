@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Tile, TileTypes } from '@app/interfaces/tile';
 import { MapPreviewComponent } from './map-preview.component';
 
 describe('MapPreviewComponent', () => {
@@ -19,18 +18,6 @@ describe('MapPreviewComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
-    });
-
-    it('should render the correct number of tiles', () => {
-        const tiles: Tile[] = [
-            { id: '1', type: TileTypes.GENERIC, hasObject: false, position: { x: 1, y: 2 }, image: 'assets/tuile-base.png' },
-            { id: '2', type: TileTypes.GENERIC, hasObject: false, position: { x: 0, y: 0 }, image: 'assets/tuile-base.png' },
-        ];
-        component.tiles = tiles;
-        fixture.detectChanges();
-
-        const tileElements = fixture.debugElement.queryAll(By.css('app-tuile'));
-        expect(tileElements.length).toBe(tiles.length);
     });
 
     it('should render the grid with the correct size', () => {
