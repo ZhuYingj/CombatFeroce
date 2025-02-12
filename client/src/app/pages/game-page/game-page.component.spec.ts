@@ -4,7 +4,7 @@ import { InGameService } from '@app/services/in-game.service';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { Game, MapSize } from '@app/interfaces/game';
-import { FormPlayer } from '@app/interfaces/form-player';
+import { FormPlayer, DEFAULT_VALUE, ADDED_STAT_VALUE, DiceValue} from '@app/interfaces/form-player';
 import SpyObj = jasmine.SpyObj;
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
@@ -16,8 +16,6 @@ import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.
 import { By } from '@angular/platform-browser';
 
 const routes: Routes = [];
-const DEFAULT_STAT_VALUE = 4;
-const ADDED_STAT_VALUE = 2;
 
 @Component({
     selector: 'app-game-list',
@@ -52,13 +50,13 @@ describe('GamePageComponent', () => {
         name: 'testForm', 
         imageAvatarUrl: 'test',
         stats: {
-            vie: DEFAULT_STAT_VALUE,
-            rapidite: DEFAULT_STAT_VALUE + ADDED_STAT_VALUE,
-            attaque: DEFAULT_STAT_VALUE,
-            defense: DEFAULT_STAT_VALUE,
+            vie: DEFAULT_VALUE,
+            rapidite: DEFAULT_VALUE + ADDED_STAT_VALUE,
+            attaque: DEFAULT_VALUE,
+            defense: DEFAULT_VALUE,
         },
-        dice4Value: 'attaque',
-        dice6Value: 'defense',
+        dice4Value: DiceValue.ATTACK,
+        dice6Value: DiceValue.DEFENSE,
     };
 
     beforeEach(async () => {

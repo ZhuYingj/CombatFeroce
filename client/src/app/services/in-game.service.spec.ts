@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 
 import { InGameService } from './in-game.service';
-import { FormPlayer } from '@app/interfaces/form-player';
+import { FormPlayer, DEFAULT_VALUE, ADDED_STAT_VALUE, DiceValue} from '@app/interfaces/form-player';
 
 describe('InGameService', () => {
     let service: InGameService;
     let formPlayer : FormPlayer;
-    const DEFAULT_VALUE = 4;
 
     beforeEach(() => {
         TestBed.configureTestingModule({});
@@ -16,13 +15,13 @@ describe('InGameService', () => {
             name: "test",
             imageAvatarUrl: "./assets/avatar1.jpg",
             stats: {
-                vie: DEFAULT_VALUE,
+                vie: DEFAULT_VALUE + ADDED_STAT_VALUE,
                 rapidite: DEFAULT_VALUE,
                 attaque: DEFAULT_VALUE,
                 defense: DEFAULT_VALUE,
             },
-            dice4Value: "attaque",
-            dice6Value: "defense",
+            dice4Value: DiceValue.ATTACK,
+            dice6Value: DiceValue.DEFENSE,
 
         };
 

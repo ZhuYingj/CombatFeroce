@@ -5,11 +5,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { FormPlayer } from '@app/interfaces/form-player';
+import { FormPlayer, BonusValue, DiceValue, ADDED_STAT_VALUE, DEFAULT_VALUE} from '@app/interfaces/form-player';
 import { GameDataFormService } from '@app/services/game-data-form.service';
-
-const DEFAULT_VALUE = 4;
-const ADDED_STAT_VALUE = 2;
 
 @Component({
     selector: 'app-character-form',
@@ -68,14 +65,15 @@ export class CharacterFormComponent {
 
     selectAvatar(index: number) {
         this.selectedAvatar = index;
-        this.nameForm.get('selectedAvatar')?.setValue(index);
+        this.nameForm.controls['selectedAvatar'].setValue(index);
     }
 
     attributeChange() {
-        if (this.nameForm.get('bonusValue')?.value === 'vie') {
+        const bonusValue = this.nameForm.get('bonusValue')?.value;
+        if ( bonusValue === BonusValue.HP) {
             this.vie += ADDED_STAT_VALUE;
             this.rapidite = DEFAULT_VALUE;
-        } else if (this.nameForm.get('bonusValue')?.value === 'rapidite') {
+        } else if (bonusValue === BonusValue.SPEED) {
             this.rapidite += ADDED_STAT_VALUE;
             this.vie = DEFAULT_VALUE;
         }
@@ -90,10 +88,10 @@ export class CharacterFormComponent {
     }
 
     private syncDiceValues(source: 'dice6Value' | 'dice4Value', target: 'dice6Value' | 'dice4Value') {
-        if (this.nameForm.get(source)?.value === 'attaque') {
-            this.nameForm.controls[target].setValue('defense');
-        } else if (this.nameForm.get(source)?.value === 'defense') {
-            this.nameForm.controls[target].setValue('attaque');
+        if (this.nameForm.get(source)?.value === DiceValue.ATTACK) {
+            this.nameForm.controls[target].setValue(DiceValue.DEFENSE);
+        } else if (this.nameForm.get(source)?.value === DiceValue.DEFENSE) {
+            this.nameForm.controls[target].setValue(DiceValue.ATTACK);
         }
     }
 
