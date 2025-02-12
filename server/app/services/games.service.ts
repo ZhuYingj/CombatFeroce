@@ -141,18 +141,18 @@ export class GamesService {
     }
 
     private isValidHorizontalDoor(map: Tile[], index: number, width: number, height: number): boolean {
-        const x = index % width;
-        const y = Math.floor(index / width);
+        const x = index % width; 
+        const y = Math.floor(index / width); 
 
         return (
             x > 0 &&
-            x < width - 1 &&
-            map[index - 1]?.type === TileTypes.WALL &&
-            map[index + 1]?.type === TileTypes.WALL &&
+            x < width - 1 && 
+            map[index - 1].type === TileTypes.WALL &&
+            map[index + 1].type === TileTypes.WALL &&
             y > 0 &&
             y < height - 1 &&
-            map[index - width]?.type === TileTypes.GENERIC &&
-            map[index + width]?.type === TileTypes.GENERIC
+            map[index - width].type === TileTypes.GENERIC &&
+            map[index + width].type === TileTypes.GENERIC
         );
     }
 
@@ -163,12 +163,12 @@ export class GamesService {
         return (
             y > 0 &&
             y < height - 1 &&
-            map[index - width]?.type === TileTypes.WALL &&
-            map[index + width]?.type === TileTypes.WALL &&
+            map[index - width].type === TileTypes.WALL &&
+            map[index + width].type === TileTypes.WALL &&
             x > 0 &&
             x < width - 1 &&
-            map[index - 1]?.type === TileTypes.GENERIC &&
-            map[index + 1]?.type === TileTypes.GENERIC
+            map[index - 1].type === TileTypes.GENERIC &&
+            map[index + 1].type === TileTypes.GENERIC
         );
     }
 
