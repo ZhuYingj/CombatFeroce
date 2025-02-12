@@ -2,10 +2,12 @@ import { HttpResponse } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Routes, provideRouter } from '@angular/router';
+import { Game } from '@app/interfaces/game';
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { CommunicationService } from '@app/services/communication.service';
 import { of, throwError } from 'rxjs';
 import SpyObj = jasmine.SpyObj;
+import { FormPlayer } from '@app/interfaces/form-player';
 
 const routes: Routes = [];
 
@@ -13,12 +15,12 @@ describe('MainPageComponent', () => {
     let component: MainPageComponent;
     let fixture: ComponentFixture<MainPageComponent>;
     let communicationServiceSpy: SpyObj<CommunicationService>;
-
     beforeEach(async () => {
         communicationServiceSpy = jasmine.createSpyObj('ExampleService', ['basicGet', 'basicPost']);
         communicationServiceSpy.basicGet.and.returnValue(of({ title: '', body: '' }));
         communicationServiceSpy.basicPost.and.returnValue(of(new HttpResponse<string>({ status: 201, statusText: 'Created' })));
 
+        
         await TestBed.configureTestingModule({
             imports: [MainPageComponent],
             providers: [
@@ -34,8 +36,8 @@ describe('MainPageComponent', () => {
 
     beforeEach(() => {
         fixture = TestBed.createComponent(MainPageComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+        component = fixture.debugElement.componentInstance;
+        fixture.autoDetectChanges();
     });
 
     it('should create', () => {
@@ -71,5 +73,20 @@ describe('MainPageComponent', () => {
                 expect(res).toContain('Le serveur ne répond pas');
             },
         });
+    });
+
+    it('should navigate to /game by default',()=>{
+        spyOn(component['router'], 'navigate');
+        component.navigateToGameOrLobby();
+        expect(component['router'].navigate).toHaveBeenCalledWith(['/game']);
+    });
+
+    it('should navigate to /lobby if a game has already been selected',()=>{
+        spyOn(component['router'], 'navigate');
+        component['inGameService'].selectedGame = {} as Game;
+        component['inGameService'].players = [{} as FormPlayer];
+
+        component.navigateToGameOrLobby();
+        expect(component['router'].navigate).toHaveBeenCalledWith(['/lobby']);
     });
 });

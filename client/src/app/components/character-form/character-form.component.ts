@@ -5,10 +5,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { FormPlayer } from '@app/interfaces/form-player';
+import { FormPlayer, BonusValue, DiceValue, ADDED_STAT_VALUE, DEFAULT_VALUE} from '@app/interfaces/form-player';
 import { GameDataFormService } from '@app/services/game-data-form.service';
-
-const DEFAULT_VALUE = 4;
 
 @Component({
     selector: 'app-character-form',
@@ -31,15 +29,16 @@ export class CharacterFormComponent {
         'assets/avatar11.png',
         'assets/avatar12.png',
     ];
-    selectedAvatar: number | null = null;
+
     vie = DEFAULT_VALUE;
     rapidite = DEFAULT_VALUE;
     attaque = DEFAULT_VALUE;
     defense = DEFAULT_VALUE;
-    bonusValue: string = '';
-    dice6Value: string = '';
-    dice4Value: string = '';
     name : string = '';
+    bonusValue = '';
+    dice6Value = '';
+    dice4Value = '';
+    selectedAvatar: number | null = null;
 
     nameForm = new FormGroup({
         name: new FormControl('', Validators.required),
@@ -50,12 +49,12 @@ export class CharacterFormComponent {
     });
 
     constructor(private gameDataFormService: GameDataFormService) {
-
-        this.nameForm.get('name')?.valueChanges.subscribe(value => {
-            this.name = value || ''; 
-        });
-    
         this.nameForm.statusChanges.subscribe((status) => {
+            this.name = this.nameForm.get('name')?.value || '';
+            this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
+            this.dice6Value = this.nameForm.get('dice6Value')?.value || '';
+            this.dice4Value = this.nameForm.get('dice4Value')?.value || '';
+            this.selectedAvatar = this.nameForm.get('selectedAvatar')?.value || null;
             setTimeout(() => {
                 if (this.nameForm.valid) {
                     this.updateGameDataForm();
@@ -66,15 +65,16 @@ export class CharacterFormComponent {
 
     selectAvatar(index: number) {
         this.selectedAvatar = index;
-        this.nameForm.get('selectedAvatar')?.setValue(index);
+        this.nameForm.controls['selectedAvatar'].setValue(index);
     }
 
     attributeChange() {
-        if (this.bonusValue === 'vie') {
-            this.vie += 2;
+        const bonusValue = this.nameForm.get('bonusValue')?.value;
+        if ( bonusValue === BonusValue.HP) {
+            this.vie += ADDED_STAT_VALUE;
             this.rapidite = DEFAULT_VALUE;
-        } else if (this.bonusValue === 'rapidite') {
-            this.rapidite += 2;
+        } else if (bonusValue === BonusValue.SPEED) {
+            this.rapidite += ADDED_STAT_VALUE;
             this.vie = DEFAULT_VALUE;
         }
     }
@@ -88,25 +88,25 @@ export class CharacterFormComponent {
     }
 
     private syncDiceValues(source: 'dice6Value' | 'dice4Value', target: 'dice6Value' | 'dice4Value') {
-        if (this[source] === 'attaque') {
-            this[target] = 'defense';
-        } else if (this[source] === 'defense') {
-            this[target] = 'attaque';
+        if (this.nameForm.get(source)?.value === DiceValue.ATTACK) {
+            this.nameForm.controls[target].setValue(DiceValue.DEFENSE);
+        } else if (this.nameForm.get(source)?.value === DiceValue.DEFENSE) {
+            this.nameForm.controls[target].setValue(DiceValue.ATTACK);
         }
     }
 
     private updateGameDataForm() {
         const formInfo: FormPlayer = {
-            name: this.name,
-            dice6Value: this.dice6Value,
-            dice4Value: this.dice4Value,
-            imageAvatarUrl: this.avatars[this.selectedAvatar ?? 0],
             stats: {
                 vie: this.vie,
                 rapidite: this.rapidite,
                 attaque: this.attaque,
                 defense: this.defense,
             },
+            name: this.name,
+            dice6Value: this.dice6Value,
+            dice4Value: this.dice4Value,
+            imageAvatarUrl: this.avatars[this.selectedAvatar ?? 0],
         };
         this.gameDataFormService.formInfo = formInfo;
     }

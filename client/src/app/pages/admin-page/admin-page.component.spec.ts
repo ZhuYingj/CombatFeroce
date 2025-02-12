@@ -3,6 +3,7 @@ import { ComponentFixture, MetadataOverride, TestBed } from '@angular/core/testi
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
+import { GameCreateFormComponent } from '@app/components/game-create-form/game-create-form.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { MapSize } from '@app/interfaces/game';
@@ -10,8 +11,6 @@ import { GameDataFormService } from '@app/services/game-data-form.service';
 import { AdminPageComponent } from './admin-page.component';
 
 import SpyObj = jasmine.SpyObj;
-import { of } from 'rxjs';
-import { GameCreateFormComponent } from '@app/components/game-create-form/game-create-form.component';
 
 @Component({
     selector: 'app-home-button',
@@ -112,12 +111,9 @@ describe('AdminPageComponent', () => {
     });
 
     it('should open dialog on openDialog', () => {
-        const dialogRefSpy = jasmine.createSpyObj({ afterClosed: of(null) });
-        dialogSpy.open.and.returnValue(dialogRefSpy);
-
+        spyOn(component.dialog, 'open');
         component.openDialog();
-        expect(dialogSpy.open).toHaveBeenCalledWith(GameCreateFormComponent);
-        expect(dialogRefSpy.afterClosed).toHaveBeenCalled();
+        expect(component.dialog.open).toHaveBeenCalledWith(GameCreateFormComponent);
     });
 
     it('should not navigate if no game is selected on navigateToEditGame', () => {

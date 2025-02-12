@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { GameService } from './game-services/game.service';
 import { MapSize } from '@app/interfaces/game';
 import { Tile, TileTypes } from '@app/interfaces/tile';
 import { MapEditService } from './map-edit.service';
 import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
+import { GameService } from './game-services/game.service';
 
 
 describe('MapEditService', () => {

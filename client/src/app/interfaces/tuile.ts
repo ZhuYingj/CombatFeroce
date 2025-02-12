@@ -1,5 +1,5 @@
 import { GameItem } from './game-item';
-import { Point } from './Point';
+import { Point } from './point';
 
 
 export interface Tuile{
