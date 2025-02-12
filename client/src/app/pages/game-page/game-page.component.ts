@@ -6,7 +6,6 @@ import { CharacterFormComponent } from '@app/components/character-form/character
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
-import { FormPlayer } from '@app/interfaces/form-player';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form.service';
 import { InGameService } from '@app/services/in-game.service';
@@ -29,10 +28,6 @@ export class GamePageComponent {
     readonly inGameService = inject(InGameService);
 
     constructor(private router: Router) {}
-
-    onFormCompleted(form: FormPlayer) {
-        this.gameDataForm.formInfo = form;
-    }
 
     async goToNextTab() {
         await this.checkGameAvailability();

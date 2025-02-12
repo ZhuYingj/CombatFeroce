@@ -25,10 +25,6 @@ export class GameDataFormService {
         });
     }
 
-    clearSelectedGame(): void {
-        this.selectedGame = null;
-    }
-
     isGameAndFormValid(): boolean {
         return this.selectedGame !== null && this.formInfo !== null;
     }
@@ -44,7 +40,7 @@ export class GameDataFormService {
             try {
                 const isValid = await firstValueFrom(this.gameService.getGameValidity(this.selectedGame.id, this.isAdmin));
                 if (!isValid) {
-                    this.clearSelectedGame();
+                    this.selectedGame = null;
                 }
                 this.reloadEvent.emit();
                 return isValid;
@@ -59,7 +55,7 @@ export class GameDataFormService {
         if (this.selectedGame) {
             this.gameService.deleteGame(this.selectedGame.id).subscribe({
                 next: () => {
-                    this.clearSelectedGame();
+                    this.selectedGame = null;
                     this.reloadEvent.emit();
                 },
                 error: (error) => {

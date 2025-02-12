@@ -1,8 +1,8 @@
 import { Game } from '@app/interfaces/game';
-import { GameItemTypes } from '@app/interfaces/GameObject';
+import { GameItemTypes } from '@app/interfaces/game-object';
 import { Tile, TileTypes } from '@app/interfaces/tile';
 import { Service } from 'typedi';
-import { DatabaseService } from './database';
+import { DatabaseService } from './database.service';
 
 const SMALL_MAP_SIZE = 10;
 const MEDIUM_MAP_SIZE = 15;

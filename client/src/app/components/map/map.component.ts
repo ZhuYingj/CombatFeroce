@@ -2,14 +2,13 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatGridListModule } from '@angular/material/grid-list';
+import { TuileComponent } from '@app/components/tuile/tuile.component';
+import { GameItem } from '@app/interfaces/game-item';
 import { Tile } from '@app/interfaces/tile';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { MapEditService } from '@app/services/map-edit.service';
-import { TuileComponent } from '../tuile/tuile.component';
-
 import { EditGameService } from '@app/services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
-import { GameItem } from '@app/interfaces/game-item';
+import { MapEditService } from '@app/services/map-edit.service';
 
 
 @Component({
@@ -29,23 +28,25 @@ export class MapComponent implements OnInit {
     dragDropService: DragDropService = inject(DragDropService);
 
     ngOnInit() {
+        this.loadOrDefaultMap();
+    }
+    loadOrDefaultMap(){
         if (this.mapId) {
-            this.mapEditService.gameService.getGameById(this.mapId).subscribe((game) => {
+            this.gameService.getGameById(this.mapId).subscribe((game) => {
                 this.mapEditService.loadMap(game.map);
-                this.map = this.mapEditService.map;
+                this.syncMap()
             });
         } else if (this.mapSize) {
             this.mapEditService.generateDefaultMap(this.mapSize);
-            this.map = this.mapEditService.map;
+            this.syncMap()
         }
     }
-
     syncMap() {
         this.map = this.mapEditService.map;
     }
 
     handleTileDelete(object: GameItem) {
-        this.mapEditService.unmarkAsPlaced(object);
+        this.mapEditService.unMarkAsPlaced(object);
     }
 
 }

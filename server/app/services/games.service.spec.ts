@@ -1,3 +1,7 @@
+import { Game, MapSize } from '@app/interfaces/game';
+import { GameItemTypes } from '@app/interfaces/game-object';
+import { Tile, TileTypes } from '@app/interfaces/tile';
+import { GamesService } from '@app/services/games.service';
 import { expect } from 'chai';
 import { describe } from 'mocha';
 import { Game, MapSize } from '@app/interfaces/game';

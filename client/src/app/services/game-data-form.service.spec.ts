@@ -1,18 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 
-import { FormPlayer } from '@app/interfaces/form-player';
+import { NavigationStart } from '@angular/router';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE, DiceValue, FormPlayer } from '@app/interfaces/form-player';
 import { Game, MapSize } from '@app/interfaces/game';
 import { of, Subject, throwError } from 'rxjs';
 import { GameDataFormService } from './game-data-form.service';
 import { GameService } from './game-services/game.service';
-import { NavigationStart } from '@angular/router';
 
 describe('GameDataFormService', () => {
     let service: GameDataFormService;
     let gameServiceSpy : jasmine.SpyObj<GameService>;
     let formPlayer : FormPlayer;
     let game : Game;
-    const DEFAULT_VALUE = 4;
 
     beforeEach(() => {
         gameServiceSpy = jasmine.createSpyObj('GameService', ['validateMap', 
@@ -25,13 +24,13 @@ describe('GameDataFormService', () => {
             name: "test",
             imageAvatarUrl: "",
             stats: {
-                vie: DEFAULT_VALUE,
+                vie: DEFAULT_VALUE + ADDED_STAT_VALUE,
                 rapidite: DEFAULT_VALUE,
                 attaque: DEFAULT_VALUE,
                 defense: DEFAULT_VALUE,
             },
-            dice4Value: "attaque",
-            dice6Value: "defense",
+            dice4Value: DiceValue.ATTACK,
+            dice6Value: DiceValue.ATTACK,
         }
 
         game = {
@@ -52,11 +51,6 @@ describe('GameDataFormService', () => {
 
     it('should be created', () => {
         expect(service).toBeTruthy();
-    });
-
-    it('selectedGame attribute should be null on clearSelectedGame method call', () => {
-        service.clearSelectedGame();
-        expect(service.selectedGame).toBeNull();
     });
 
     it('selectedGame and formInfo should be null and isAdmin should be false on clearStoredData method call', () => {
@@ -107,20 +101,18 @@ describe('GameDataFormService', () => {
     it('should return true if getGameValidity is valid', async () => {
         service.selectedGame = game;
         gameServiceSpy.getGameValidity.and.returnValue(of(true));
-        spyOn(service, 'clearSelectedGame');
         const isAvailable = await service.isGameAvailable();
         expect(isAvailable).toBeTrue();
-        expect(service.clearSelectedGame).not.toHaveBeenCalled();
+        expect(service.selectedGame).not.toBeNull();
     });
 
-    it('should call clearSelectedGame and return false if getGameValidity returns false', async () => {
+    it('should return false if getGameValidity returns false', async () => {
         service.selectedGame = game;
         service.isAdmin = true;
         gameServiceSpy.getGameValidity.and.returnValue(of(false));
-        spyOn(service, 'clearSelectedGame');
         const isAvailable = await service.isGameAvailable();
         expect(isAvailable).toBeFalse();
-        expect(service.clearSelectedGame).toHaveBeenCalled();
+        expect(service.selectedGame).toBeNull();
     });
 
     it('should handle error when deleteGame request was not succesful', () => {
@@ -136,10 +128,9 @@ describe('GameDataFormService', () => {
         service.selectedGame = game;
         gameServiceSpy.deleteGame.and.returnValue(of(undefined));
         spyOn(service.reloadEvent, 'emit');
-        spyOn(service, 'clearSelectedGame');
         service.deleteSelectedGame();
         expect(service.reloadEvent.emit).toHaveBeenCalled();
-        expect(service.clearSelectedGame).toHaveBeenCalled();
+        expect(service.selectedGame).toBeNull();
     });    
 
     it('should call clearStoredData on NavigationStart event', () => {

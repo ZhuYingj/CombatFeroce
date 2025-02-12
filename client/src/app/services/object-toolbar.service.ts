@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
-import { MapEditService } from './map-edit.service';
-import { Point } from '@app/interfaces/Point';
-import { DragDropService } from './drag-drop.service';
+import { Point } from '@app/interfaces/point';
 import { Tile } from '@app/interfaces/tile';
+import { DragDropService } from './drag-drop.service';
+import { MapEditService } from './map-edit.service';
 
 @Injectable({
   providedIn: 'root'
@@ -137,17 +137,6 @@ export class ObjectToolbarService {
           this.numberOfStartPoints++;
           this.items = [...this.items, startPoint];
       }
-  
-    //   calculateNumberOfItems(size: number): number {
-    //       if (size === 10) {
-    //           return 2;
-    //       } else if (size === 15) {
-    //           return 4;
-    //       } else if (size === 20) {
-    //           return 6;
-    //       }
-    //         return 0;
-    //   }
     
       showDescription(item:GameItem) {
           this.currentDescription=item.description;
