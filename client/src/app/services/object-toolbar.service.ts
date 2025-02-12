@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
 import { MapEditService } from './map-edit.service';
-import { Point } from '@app/interfaces/Point';
+import { Point } from '@app/interfaces/point';
 import { DragDropService } from './drag-drop.service';
 import { Tile } from '@app/interfaces/tile';
 
