@@ -20,7 +20,9 @@ export class DatabaseService {
     }
 
     async closeConnection(): Promise<void> {
-        this.client.close();
-        return this.client = undefined;
+        if (this.client) {
+            await this.client.close();
+            this.client = undefined;
+        }
     }
 }

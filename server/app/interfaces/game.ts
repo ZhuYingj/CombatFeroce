@@ -2,7 +2,7 @@ import { ObjectId } from 'mongodb';
 import { Tile } from './tile';
 
 export interface Game {
-    id: string; // MongoDB ID
+    id: string;
     name: string;
     size: MapSize;
     mode: string;

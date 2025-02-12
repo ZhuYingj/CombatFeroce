@@ -51,7 +51,7 @@ describe('MapComponent', () => {
     });
 
     beforeEach(()=>{
-        mapEditServiceSpy = jasmine.createSpyObj('MapEditService', ['generateDefaultMap','loadMap', 'unmarkAsPlaced']);
+        mapEditServiceSpy = jasmine.createSpyObj('MapEditService', ['generateDefaultMap','loadMap', 'unMarkAsPlaced']);
         editGameServiceSpy = jasmine.createSpyObj('EditGameService', ['']);
         dragDropServiceSpy = jasmine.createSpyObj('DragDropService', ['']);
         gameServiceSpy = jasmine.createSpyObj('GameService', ['getGameById']);
