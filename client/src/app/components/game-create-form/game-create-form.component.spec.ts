@@ -13,12 +13,11 @@ describe('GameCreateFormComponent', () => {
         await TestBed.configureTestingModule({
             imports: [GameCreateFormComponent, BrowserAnimationsModule],
         }).compileComponents();
-
     });
 
-    beforeEach(()=>{
+    beforeEach(() => {
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-        TestBed.overrideProvider(Router, {useValue: routerSpy});
+        TestBed.overrideProvider(Router, { useValue: routerSpy });
         fixture = TestBed.createComponent(GameCreateFormComponent);
         component = fixture.debugElement.componentInstance;
         fixture.autoDetectChanges();
@@ -27,7 +26,7 @@ describe('GameCreateFormComponent', () => {
     it('should create without dependencies', () => {
         expect(component).toBeTruthy();
     });
-    it('should only redirect to /edit with queries after submit', ()=>{
+    it('should only redirect to /edit with queries after submit', () => {
         expect(component.gameModeSelected).toBeFalsy();
         expect(component.gameSizeSelected).toBeFalsy();
         component.submitMap();
@@ -38,8 +37,8 @@ describe('GameCreateFormComponent', () => {
         component.createForm.controls['mapsize'].setValue('10');
 
         component.submitMap();
-        expect(routerSpy.navigate).toHaveBeenCalledWith(['/edit'], { queryParams: { gamemode: component.gameModeSelected, gamesize: component.gameSizeSelected } });
-
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/edit'], {
+            queryParams: { gamemode: component.gameModeSelected, gamesize: component.gameSizeSelected },
+        });
     });
-
 });

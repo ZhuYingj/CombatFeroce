@@ -22,7 +22,7 @@ describe('GameComponent', () => {
         size: MapSize.SMALL,
         mode: 'classique',
         description: 'test',
-        imageUrl: "",
+        imageUrl: '',
         lastModified: new Date(),
         isVisible: true,
         nStartPoints: 0,
@@ -39,14 +39,14 @@ describe('GameComponent', () => {
             providers: [
                 { provide: GameService, useValue: gameServiceSpy },
                 { provide: GameDataFormService, useValue: gameDataFormSpy },
-            ]
+            ],
         }).compileComponents();
     });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(GameComponent);
         component = fixture.componentInstance;
-        component.game = {...testGame};
+        component.game = { ...testGame };
         gameButton = fixture.debugElement.query(By.css('.game-content'));
         visibilityButton = fixture.debugElement.query(By.css('.visibility-button'));
         fixture.autoDetectChanges();
@@ -69,7 +69,7 @@ describe('GameComponent', () => {
     });
 
     it('should update GameDataForm.selectedGame when game-content is clicked', () => {
-        gameButton.triggerEventHandler('click', null); 
+        gameButton.triggerEventHandler('click', null);
         fixture.detectChanges();
         expect(gameDataFormSpy.selectedGame).toEqual(testGame);
     });
@@ -79,7 +79,7 @@ describe('GameComponent', () => {
         const updatedIsVisible = !component.game.isVisible;
         visibilityButton.triggerEventHandler('click', null);
         expect(component.toggleVisibility).toHaveBeenCalled();
-        expect(gameServiceSpy.updateGameVisibilityById).toHaveBeenCalledWith(component.game.id, { isVisible: updatedIsVisible});
+        expect(gameServiceSpy.updateGameVisibilityById).toHaveBeenCalledWith(component.game.id, { isVisible: updatedIsVisible });
     });
 
     it('should throw an error when toggleVisibility fails', () => {
@@ -101,5 +101,4 @@ describe('GameComponent', () => {
         const iconElement = visibilityButton.nativeElement;
         expect(iconElement.textContent.trim()).toBe('visibility');
     });
-
 });

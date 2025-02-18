@@ -5,14 +5,13 @@ import { ADDED_STAT_VALUE, BonusValue, DEFAULT_VALUE, DiceValue, NB_AVATAR } fro
 import { GameDataFormService } from '@app/services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { CharacterFormComponent } from './character-form.component';
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
 describe('CharacterFormComponent', () => {
-
     let component: CharacterFormComponent;
     let fixture: ComponentFixture<CharacterFormComponent>;
-    let gameDataFormServiceSpy : jasmine.SpyObj<GameDataFormService>;
+    let gameDataFormServiceSpy: jasmine.SpyObj<GameDataFormService>;
     let gameServiceSpy: jasmine.SpyObj<GameService>;
-    let spySyncValues : jasmine.Spy;
+    let spySyncValues: jasmine.Spy;
 
     const setValidFormValues = () => {
         component.nameForm.controls['name'].setValue('test');
@@ -25,18 +24,21 @@ describe('CharacterFormComponent', () => {
     };
 
     beforeEach(async () => {
-        
-        gameDataFormServiceSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAndFormValid','clearStoredData','isGameAvailable', 'deleteSelectedGame']);
+        gameDataFormServiceSpy = jasmine.createSpyObj('GameDataFormService', [
+            'isGameAndFormValid',
+            'clearStoredData',
+            'isGameAvailable',
+            'deleteSelectedGame',
+        ]);
         gameServiceSpy = jasmine.createSpyObj('GameService', ['getGameValidity', 'deleteGame']);
 
         await TestBed.configureTestingModule({
             imports: [CharacterFormComponent, BrowserAnimationsModule],
             providers: [
                 { provide: GameDataFormService, useValue: gameDataFormServiceSpy },
-                { provide: GameService, useValue: gameServiceSpy }, 
-            ]
+                { provide: GameService, useValue: gameServiceSpy },
+            ],
         }).compileComponents();
-        
     });
 
     beforeEach(() => {
@@ -53,7 +55,7 @@ describe('CharacterFormComponent', () => {
     it('should update selectedAvatar attribute when an avatar is selected', () => {
         const random = Math.floor(Math.random() * NB_AVATAR);
         component.selectAvatar(random);
-        expect(component.selectedAvatar).toBe(random||null);
+        expect(component.selectedAvatar).toBe(random || null);
         expect(component.nameForm.get('selectedAvatar')?.value).toBe(random);
     });
 
@@ -87,25 +89,25 @@ describe('CharacterFormComponent', () => {
 
     it('when bonusValue is vie, rapidite should be 4 and vie 6', () => {
         component.nameForm.controls['bonusValue'].setValue(BonusValue.HP);
-        component.attributeChange(); 
-        expect(component.vie).toBe(DEFAULT_VALUE + ADDED_STAT_VALUE); 
-        expect(component.rapidite).toBe(DEFAULT_VALUE); 
-    });
-    
-    it('when bonusValue is rapidite, rapidite should be 6 and vie 4', () => { 
-        component.nameForm.controls['bonusValue'].setValue(BonusValue.SPEED);
-        component.attributeChange(); 
-        expect(component.rapidite).toBe(DEFAULT_VALUE + ADDED_STAT_VALUE);
-        expect(component.vie).toBe(DEFAULT_VALUE); 
+        component.attributeChange();
+        expect(component.vie).toBe(DEFAULT_VALUE + ADDED_STAT_VALUE);
+        expect(component.rapidite).toBe(DEFAULT_VALUE);
     });
 
-    it('should not call updateGameDataForm if form is invalid',  fakeAsync(() => {
+    it('when bonusValue is rapidite, rapidite should be 6 and vie 4', () => {
+        component.nameForm.controls['bonusValue'].setValue(BonusValue.SPEED);
+        component.attributeChange();
+        expect(component.rapidite).toBe(DEFAULT_VALUE + ADDED_STAT_VALUE);
+        expect(component.vie).toBe(DEFAULT_VALUE);
+    });
+
+    it('should not call updateGameDataForm if form is invalid', fakeAsync(() => {
         const spy = spyOn<any>(component, 'updateGameDataForm').and.callThrough();
         component.nameForm.controls['name'].setValue('');
         component.nameForm.controls['bonusValue'].setValue(BonusValue.HP);
         component.nameForm.controls['dice6Value'].setValue(DiceValue.ATTACK);
         component.nameForm.controls['dice4Value'].setValue(DiceValue.DEFENSE);
-        component.nameForm.controls['selectedAvatar'].setValue(null); 
+        component.nameForm.controls['selectedAvatar'].setValue(null);
         tick();
         expect(spy).not.toHaveBeenCalled();
         expect(component.nameForm.valid).toBe(false);
@@ -118,7 +120,7 @@ describe('CharacterFormComponent', () => {
         expect(spy).toHaveBeenCalled();
     }));
 
-    it('should synchronize gameDataFormService with form data when form is valid', fakeAsync (() => {
+    it('should synchronize gameDataFormService with form data when form is valid', fakeAsync(() => {
         setValidFormValues();
         tick();
 

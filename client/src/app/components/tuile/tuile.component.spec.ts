@@ -5,19 +5,16 @@ import { MapEditService } from '@app/services/map-edit.service';
 import { ObjectToolbarService } from '@app/services/object-toolbar.service';
 import { TuileComponent } from './tuile.component';
 
-
 import SpyObj = jasmine.SpyObj;
 
-
-
 describe('TuileComponent', () => {
-    const mockTile : Tile = {
+    const mockTile: Tile = {
         id: '0;0',
         type: TileTypes.GENERIC,
-        position: {x:0, y:0},
+        position: { x: 0, y: 0 },
         image: '',
         hasObject: false,
-    }
+    };
     let component: TuileComponent;
     let fixture: ComponentFixture<TuileComponent>;
     let mapEditServiceSpy: SpyObj<MapEditService>;
@@ -30,13 +27,10 @@ describe('TuileComponent', () => {
     });
     beforeEach(() => {
         mapEditServiceSpy = jasmine.createSpyObj('MapEditService', ['onMouseDown']);
-        objectToolbarServiceSpy = jasmine.createSpyObj('ObjectToolbarService',['onDragStart']);
+        objectToolbarServiceSpy = jasmine.createSpyObj('ObjectToolbarService', ['onDragStart']);
+        TestBed.overrideProvider(MapEditService, { useValue: mapEditServiceSpy });
+        TestBed.overrideProvider(ObjectToolbarService, { useValue: objectToolbarServiceSpy });
 
-        
-
-        TestBed.overrideProvider(MapEditService, {useValue : mapEditServiceSpy});
-        TestBed.overrideProvider(ObjectToolbarService, {useValue : objectToolbarServiceSpy});
-        
         fixture = TestBed.createComponent(TuileComponent);
 
         component = fixture.debugElement.componentInstance;
@@ -58,15 +52,11 @@ describe('TuileComponent', () => {
 
         expect(component.tileChange.emit).toHaveBeenCalled();
         expect(component.tileChange.emit).toHaveBeenCalledWith('0;0');
-
-    
-
-
     });
     it('should emit mouseButton and tile.id on right mouse down', () => {
         spyOn(component.mouseDown, 'emit');
         spyOn(component.tileChange, 'emit');
-        const mockMouseDownRight = new MouseEvent('mousedown', {button: 2});
+        const mockMouseDownRight = new MouseEvent('mousedown', { button: 2 });
         component.onMouseDown(mockMouseDownRight);
 
         expect(component.tileChange.emit).toHaveBeenCalled();
@@ -74,26 +64,24 @@ describe('TuileComponent', () => {
 
         expect(component.mouseDown.emit).toHaveBeenCalled();
         expect(component.mouseDown.emit).toHaveBeenCalledWith(2);
-        
-
     });
     it('should not remove GameItem from its tile when removeObject is called and tile has no object', () => {
-        spyOn(component.ObjectDelete, 'emit');
-        const mockMouseEvent = new MouseEvent('contextmenu', {button: 2});
+        spyOn(component.objectDelete, 'emit');
+        const mockMouseEvent = new MouseEvent('contextmenu', { button: 2 });
         component.removeObject(mockMouseEvent);
-        expect(component.ObjectDelete.emit).not.toHaveBeenCalled();
+        expect(component.objectDelete.emit).not.toHaveBeenCalled();
     });
 
     it('should not remove GameItem from its tile when removeObject is called and tile has object', () => {
         component.tile.hasObject = true;
         component.tile.object = {} as GameItem;
-        spyOn(component.ObjectDelete, 'emit');
+        spyOn(component.objectDelete, 'emit');
         expect(component.tile.object).toBeTruthy();
         expect(component.tile.hasObject).toBeTrue();
 
-        const mockMouseEvent = new MouseEvent('contextmenu', {button: 2});
+        const mockMouseEvent = new MouseEvent('contextmenu', { button: 2 });
         component.removeObject(mockMouseEvent);
-        expect(component.ObjectDelete.emit).toHaveBeenCalled();
+        expect(component.objectDelete.emit).toHaveBeenCalled();
         expect(component.tile.object).toBeFalsy();
         expect(component.tile.hasObject).toBeFalse();
     });

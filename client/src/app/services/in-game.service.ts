@@ -6,14 +6,13 @@ import { Game } from '@app/interfaces/game';
     providedIn: 'root',
 })
 export class InGameService {
-    public selectedGame: Game | null = null;
-    public players: FormPlayer[] = [];
-    public codeAcess: string | null = null;
+    selectedGame: Game | null = null;
+    players: FormPlayer[] = [];
+    codeAcess: string | null = null;
 
     addPlayerToGame(player: FormPlayer | null) {
         if (player) {
             this.players.push(player);
         }
     }
-
 }

@@ -34,7 +34,7 @@ export class CharacterFormComponent {
     rapidite = DEFAULT_VALUE;
     attaque = DEFAULT_VALUE;
     defense = DEFAULT_VALUE;
-    name : string = '';
+    name: string = '';
     bonusValue = '';
     dice6Value = '';
     dice4Value = '';
@@ -59,19 +59,23 @@ export class CharacterFormComponent {
             this.dice4Value = this.nameForm.get('dice4Value')?.value || '';
             this.selectedAvatar = this.nameForm.get('selectedAvatar')?.value ?? null;
             setTimeout(() => {
-                this.nameForm.valid ? this.updateGameDataForm() : gameDataFormService.formInfo = null;
+                if (this.nameForm.valid) {
+                    this.updateGameDataForm();
+                } else {
+                    gameDataFormService.formInfo = null;
+                }
             });
         });
     }
 
     selectAvatar(index: number) {
         this.selectedAvatar = index;
-        this.nameForm.controls['selectedAvatar'].setValue(index);       
+        this.nameForm.controls['selectedAvatar'].setValue(index);
     }
 
     attributeChange() {
         const bonusValue = this.nameForm.get('bonusValue')?.value;
-        if ( bonusValue === BonusValue.HP) {
+        if (bonusValue === BonusValue.HP) {
             this.vie += ADDED_STAT_VALUE;
             this.rapidite = DEFAULT_VALUE;
         } else if (bonusValue === BonusValue.SPEED) {
@@ -83,7 +87,7 @@ export class CharacterFormComponent {
     syncDeValuesdice6() {
         this.syncDiceValues('dice6Value', 'dice4Value');
     }
-    
+
     syncDeValuesdice4() {
         this.syncDiceValues('dice4Value', 'dice6Value');
     }
@@ -107,7 +111,7 @@ export class CharacterFormComponent {
             name: this.name,
             dice6Value: this.dice6Value,
             dice4Value: this.dice4Value,
-            imageAvatarUrl: this.avatars[this.selectedAvatar!],
+            imageAvatarUrl: this.avatars[this.selectedAvatar || 0],
         };
         this.gameDataFormService.formInfo = formInfo;
     }

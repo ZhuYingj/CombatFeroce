@@ -9,5 +9,5 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
     styleUrl: './popup-dialog.component.scss',
 })
 export class PopupDialogComponent {
-    constructor(@Inject(MAT_DIALOG_DATA) public message : String) {}
+    constructor(@Inject(MAT_DIALOG_DATA) public message: string) {}
 }

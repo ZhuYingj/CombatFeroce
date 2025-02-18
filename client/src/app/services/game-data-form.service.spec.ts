@@ -1,29 +1,35 @@
 import { TestBed } from '@angular/core/testing';
 
 import { NavigationStart } from '@angular/router';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { ADDED_STAT_VALUE, DEFAULT_VALUE, DiceValue, FormPlayer } from '@app/interfaces/form-player';
 import { Game, MapSize } from '@app/interfaces/game';
 import { of, Subject, throwError } from 'rxjs';
 import { GameDataFormService } from './game-data-form.service';
 import { GameService } from './game-services/game.service';
-import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 
 describe('GameDataFormService', () => {
     let service: GameDataFormService;
-    let gameServiceSpy : jasmine.SpyObj<GameService>;
-    let formPlayer : FormPlayer;
-    let game : Game;
+    let gameServiceSpy: jasmine.SpyObj<GameService>;
+    let formPlayer: FormPlayer;
+    let game: Game;
 
     beforeEach(() => {
-        gameServiceSpy = jasmine.createSpyObj('GameService', ['validateMap', 
-            'deleteGame', 'addGame', 'updateGameVisibilityById',
-            'getGameById', 'getGameValidity', 'getGames']);
-            
+        gameServiceSpy = jasmine.createSpyObj('GameService', [
+            'validateMap',
+            'deleteGame',
+            'addGame',
+            'updateGameVisibilityById',
+            'getGameById',
+            'getGameValidity',
+            'getGames',
+        ]);
+
         TestBed.overrideProvider(GameService, { useValue: gameServiceSpy });
 
         formPlayer = {
-            name: "test",
-            imageAvatarUrl: "",
+            name: 'test',
+            imageAvatarUrl: '',
             stats: {
                 vie: DEFAULT_VALUE + ADDED_STAT_VALUE,
                 rapidite: DEFAULT_VALUE,
@@ -32,19 +38,19 @@ describe('GameDataFormService', () => {
             },
             dice4Value: DiceValue.ATTACK,
             dice6Value: DiceValue.ATTACK,
-        }
+        };
 
         game = {
-            id : "123",
-            name : "test",
+            id: '123',
+            name: 'test',
             size: MapSize.SMALL,
-            mode : "CTF",
-            description : "",
-            imageUrl : "",
-            lastModified : new Date(),
-            isVisible : true,
-            nStartPoints : 0,
-            map : []
+            mode: 'CTF',
+            description: '',
+            imageUrl: '',
+            lastModified: new Date(),
+            isVisible: true,
+            nStartPoints: 0,
+            map: [],
         };
 
         service = TestBed.inject(GameDataFormService);
@@ -121,10 +127,8 @@ describe('GameDataFormService', () => {
         spyOn(service.dialog, 'open');
         service.selectedGame = game;
         gameServiceSpy.deleteGame.and.returnValue(throwError(() => new Error(errorMessage)));
-        spyOn(console, 'error');
         service.deleteSelectedGame();
         expect(service.dialog.open).toHaveBeenCalledWith(PopupDialogComponent, { data: 'Le jeu a déjà été supprimé' });
-        expect(console.error).toHaveBeenCalledWith(`Error deleting game: ${errorMessage}`);
     });
 
     it('should clear selected game and emit reload event if game is successfully deleted', () => {
@@ -134,11 +138,11 @@ describe('GameDataFormService', () => {
         service.deleteSelectedGame();
         expect(service.reloadEvent.emit).toHaveBeenCalled();
         expect(service.selectedGame).toBeNull();
-    });    
-
+    });
+    /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour test event
     it('should call clearStoredData on NavigationStart event', () => {
         spyOn(service, 'clearStoredData');
-        const eventsSubject = (service['router'].events as Subject<any>);
+        const eventsSubject = service['router'].events as Subject<any>;
         eventsSubject.next(new NavigationStart(0, '/game'));
         expect(service.clearStoredData).toHaveBeenCalled();
     });

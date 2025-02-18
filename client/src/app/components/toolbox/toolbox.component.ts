@@ -19,7 +19,7 @@ export class ToolboxComponent {
     selectComponent(componentName: string): void {
         this.selectedComponent = this.selectedComponent === componentName ? '' : componentName;
         let tileType: TileTypes;
-        switch(this.selectedComponent){
+        switch (this.selectedComponent) {
             case 'generic':
                 tileType = TileTypes.GENERIC;
                 break;

@@ -15,7 +15,7 @@ export enum BonusValue {
     HP = 'vie',
     SPEED = 'rapidite',
 }
-  
+
 export enum DiceValue {
     ATTACK = 'attaque',
     DEFENSE = 'defense',

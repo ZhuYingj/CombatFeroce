@@ -1,14 +1,12 @@
-import { Point } from "./point";
+import { Point } from './../../../../common/point';
 
-
-export enum GameItemTypes{
+export enum GameItemTypes {
     ATTRIBUTE = 'attribute',
     CONDITION = 'condition',
     FUNCTIONALITY = 'functionality',
     FLAG = 'flag',
     RANDOM = 'random',
     STARTPOINT = 'startpoint',
-
 }
 export interface GameItem {
     id: number;
@@ -22,4 +20,3 @@ export interface GameItem {
     position?: Point;
     isPlaced?: boolean;
 }
-

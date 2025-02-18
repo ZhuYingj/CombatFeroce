@@ -24,12 +24,12 @@ describe('GameListComponent', () => {
     let gameDataFormServiceSpy: SpyObj<GameDataFormService>;
 
     const game = {} as Game;
-    
+
     const games = [game, game, game];
     beforeEach(async () => {
         const overrideInfo: MetadataOverride<Component> = {
-            add: { imports: [MockGameComponent],  },
-            remove: { imports: [GameComponent], }
+            add: { imports: [MockGameComponent] },
+            remove: { imports: [GameComponent] },
         };
         TestBed.overrideComponent(GameListComponent, overrideInfo);
         await TestBed.configureTestingModule({
@@ -41,34 +41,34 @@ describe('GameListComponent', () => {
         gameServiceSpy = jasmine.createSpyObj('GameService', ['getGames']);
         gameDataFormServiceSpy = jasmine.createSpyObj('GameDataFormService', ['']);
         gameServiceSpy.getGames.and.returnValue(of(games));
-        gameDataFormServiceSpy.reloadEvent = new EventEmitter<void>;
+        gameDataFormServiceSpy.reloadEvent = new EventEmitter<void>();
 
-        TestBed.overrideProvider(GameService, {useValue: gameServiceSpy});
-        TestBed.overrideProvider(GameDataFormService, {useValue: gameDataFormServiceSpy});
-        
+        TestBed.overrideProvider(GameService, { useValue: gameServiceSpy });
+        TestBed.overrideProvider(GameDataFormService, { useValue: gameDataFormServiceSpy });
+
         fixture = TestBed.createComponent(GameListComponent);
         component = fixture.debugElement.componentInstance;
-        
+
         fixture.detectChanges();
     });
 
     it('should create without dependencies', () => {
         expect(component).toBeTruthy();
     });
-    it('should reload gamelist when ngOnChanges hook is called', ()=>{
+    it('should reload gamelist when ngOnChanges hook is called', () => {
         spyOn(component, 'loadGameList');
         component.ngOnChanges();
         expect(component.loadGameList).toHaveBeenCalled();
         expect(component.games.length).toBe(COMPONENT_GAME_LENGTH);
     });
-    it('should get error message within self when error occurs',()=>{
-        gameServiceSpy.getGames.and.returnValue(throwError(()=>new Error('error')));
+    it('should get error message within self when error occurs', () => {
+        gameServiceSpy.getGames.and.returnValue(throwError(() => new Error('error')));
         component.loadGameList();
         expect(component.error?.toString()).toBe('Error: error');
     });
-    it('should load gameList when reloadEvent is emitted',()=>{
+    it('should load gameList when reloadEvent is emitted', () => {
         spyOn(component, 'loadGameList');
         gameDataFormServiceSpy.reloadEvent.emit();
         expect(component.loadGameList).toHaveBeenCalled();
     });
-})
+});

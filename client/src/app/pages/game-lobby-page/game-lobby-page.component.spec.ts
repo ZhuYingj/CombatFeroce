@@ -9,38 +9,35 @@ const LOBBY_CODE_LENGTH = 4;
 @Component({
     selector: 'app-home-button',
     standalone: true,
-    template: ''
-  })
-  class MockHomeButtonComponent {}
-  
+    template: '',
+})
+class MockHomeButtonComponent {}
+
 describe('GameLobbyPageComponent', () => {
     let component: GameLobbyPageComponent;
     let fixture: ComponentFixture<GameLobbyPageComponent>;
-    let inGameServiceSpy : jasmine.SpyObj<InGameService>;
+    let inGameServiceSpy: jasmine.SpyObj<InGameService>;
     let spyGenerateLobbyCode: jasmine.Spy;
 
     beforeEach(async () => {
         inGameServiceSpy = jasmine.createSpyObj('InGameService', ['addPlayerToGame']);
         await TestBed.configureTestingModule({
             imports: [GameLobbyPageComponent],
-            providers: [{provide: InGameService,
-                        useValue: inGameServiceSpy,},],
+            providers: [{ provide: InGameService, useValue: inGameServiceSpy }],
         }).compileComponents();
-
     });
 
     beforeEach(() => {
         TestBed.overrideComponent(GameLobbyPageComponent, {
             add: { imports: [MockHomeButtonComponent] },
-            remove: { imports: [HomeButtonComponent] }
-          });
+            remove: { imports: [HomeButtonComponent] },
+        });
         fixture = TestBed.createComponent(GameLobbyPageComponent);
         component = fixture.debugElement.componentInstance;
         fixture.detectChanges();
         spyGenerateLobbyCode = spyOn(component, 'generateLobbyCode').and.callThrough();
         component.lobbyCode = '';
         component.inGameService.codeAcess = null;
-
     });
 
     it('should create', () => {
@@ -49,13 +46,13 @@ describe('GameLobbyPageComponent', () => {
 
     it('should generate a lobby code on ngOnInit if no code exists', () => {
         component.ngOnInit();
-        expect(component.lobbyCode).toEqual(inGameServiceSpy.codeAcess ?? ''); 
+        expect(component.lobbyCode).toEqual(inGameServiceSpy.codeAcess ?? '');
         expect(spyGenerateLobbyCode).toHaveBeenCalled();
     });
 
     it('should not call generateLobbyCode if lobby code already exists', () => {
         const mockCode = '1234';
-        inGameServiceSpy.codeAcess = mockCode; 
+        inGameServiceSpy.codeAcess = mockCode;
         component.ngOnInit();
 
         expect(component.lobbyCode).toBe(mockCode);
@@ -71,5 +68,4 @@ describe('GameLobbyPageComponent', () => {
         component.ngOnInit();
         expect(component.lobbyCode).toBe(inGameServiceSpy.codeAcess ?? '');
     });
-
 });

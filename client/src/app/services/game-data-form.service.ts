@@ -1,11 +1,11 @@
 import { EventEmitter, inject, Injectable } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { NavigationStart, Router } from '@angular/router';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { FormPlayer } from '@app/interfaces/form-player';
 import { Game } from '@app/interfaces/game';
 import { firstValueFrom } from 'rxjs';
 import { GameService } from './game-services/game.service';
-import { MatDialog } from '@angular/material/dialog';
-import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 
 const POPUP_DELETED_ERROR_MESSAGE = 'Le jeu a déjà été supprimé';
 
@@ -15,9 +15,9 @@ const POPUP_DELETED_ERROR_MESSAGE = 'Le jeu a déjà été supprimé';
 export class GameDataFormService {
     readonly dialog = inject(MatDialog);
     reloadEvent = new EventEmitter<void>();
-    public selectedGame: Game | null = null;
-    public formInfo: FormPlayer | null = null;
-    public isAdmin: boolean = false;
+    selectedGame: Game | null = null;
+    formInfo: FormPlayer | null = null;
+    isAdmin: boolean = false;
 
     constructor(
         private router: Router,
@@ -63,9 +63,8 @@ export class GameDataFormService {
                     this.selectedGame = null;
                     this.reloadEvent.emit();
                 },
-                error: (error) => {
-                    this.dialog.open(PopupDialogComponent, {data : POPUP_DELETED_ERROR_MESSAGE});
-                    console.error(`Error deleting game: ${error.message}`);
+                error: () => {
+                    this.dialog.open(PopupDialogComponent, { data: POPUP_DELETED_ERROR_MESSAGE });
                     this.reloadEvent.emit();
                 },
             });

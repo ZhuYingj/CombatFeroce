@@ -9,8 +9,7 @@ describe('PopupDialogComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [PopupDialogComponent],
-            providers: [{ provide: MAT_DIALOG_DATA, useValue: { message: 'Test'}},
-            ]
+            providers: [{ provide: MAT_DIALOG_DATA, useValue: { message: 'Test' } }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(PopupDialogComponent);

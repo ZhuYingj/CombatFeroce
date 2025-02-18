@@ -10,7 +10,6 @@ import { EditGameService } from '@app/services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from '@app/services/map-edit.service';
 
-
 @Component({
     selector: 'app-map',
     imports: [MatGridListModule, TuileComponent, DragDropModule, FormsModule],
@@ -30,15 +29,15 @@ export class MapComponent implements OnInit {
     ngOnInit() {
         this.loadOrDefaultMap();
     }
-    loadOrDefaultMap(){
+    loadOrDefaultMap() {
         if (this.mapId) {
             this.gameService.getGameById(this.mapId).subscribe((game) => {
                 this.mapEditService.loadMap(game.map);
-                this.syncMap()
+                this.syncMap();
             });
         } else if (this.mapSize) {
             this.mapEditService.generateDefaultMap(this.mapSize);
-            this.syncMap()
+            this.syncMap();
         }
     }
     syncMap() {
@@ -48,6 +47,4 @@ export class MapComponent implements OnInit {
     handleTileDelete(object: GameItem) {
         this.mapEditService.unMarkAsPlaced(object);
     }
-
 }
-

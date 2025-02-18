@@ -1,19 +1,18 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { GamePageComponent } from './game-page.component';
-import { InGameService } from '@app/services/in-game.service';
-import { GameDataFormService } from '@app/services/game-data-form.service';
-import { provideRouter, Router, Routes } from '@angular/router';
-import { Game, MapSize } from '@app/interfaces/game';
-import { FormPlayer, DEFAULT_VALUE, ADDED_STAT_VALUE, DiceValue} from '@app/interfaces/form-player';
-import SpyObj = jasmine.SpyObj;
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { GameListComponent } from '@app/components/game-list/game-list.component';
-import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { provideRouter, Router, Routes } from '@angular/router';
+import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
+import { GameListComponent } from '@app/components/game-list/game-list.component';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE, DiceValue, FormPlayer } from '@app/interfaces/form-player';
+import { Game, MapSize } from '@app/interfaces/game';
+import { GameDataFormService } from '@app/services/game-data-form.service';
+import { InGameService } from '@app/services/in-game.service';
+import { GamePageComponent } from './game-page.component';
+import SpyObj = jasmine.SpyObj;
 
 const routes: Routes = [];
 
@@ -23,13 +22,6 @@ const routes: Routes = [];
     standalone: true,
 })
 export class MockGameListComponent {}
-
-@Component({
-    selector: 'app-home-button',
-    template: '',
-    standalone: true,
-})
-export class MockHomeButtonComponent {}
 
 @Component({
     selector: 'app-character-form',
@@ -45,9 +37,20 @@ describe('GamePageComponent', () => {
     let gameDataFormSpy: SpyObj<GameDataFormService>;
     let routerSpy: SpyObj<Router>;
 
-    const mockGame: Game = { id: '1', name: 'testGame', size: MapSize.SMALL, mode: 'classique', description: 'test', imageUrl: '', lastModified: new Date(), isVisible: true, nStartPoints: 0, map: [] };
-    const mockCharacterForm: FormPlayer= {
-        name: 'testForm', 
+    const mockGame: Game = {
+        id: '1',
+        name: 'testGame',
+        size: MapSize.SMALL,
+        mode: 'classique',
+        description: 'test',
+        imageUrl: '',
+        lastModified: new Date(),
+        isVisible: true,
+        nStartPoints: 0,
+        map: [],
+    };
+    const mockCharacterForm: FormPlayer = {
+        name: 'testForm',
         imageAvatarUrl: 'test',
         stats: {
             vie: DEFAULT_VALUE,
@@ -85,9 +88,9 @@ describe('GamePageComponent', () => {
 
     beforeEach(() => {
         TestBed.overrideComponent(GamePageComponent, {
-                    add: { imports: [MockHomeButtonComponent, MockGameListComponent, MockCharacterFormComponent] },
-                    remove: { imports: [HomeButtonComponent, GameListComponent, CharacterFormComponent] }
-                  });
+            add: { imports: [MockGameListComponent, MockCharacterFormComponent] },
+            remove: { imports: [GameListComponent, CharacterFormComponent] },
+        });
         fixture = TestBed.createComponent(GamePageComponent);
         component = fixture.debugElement.componentInstance;
         fixture.autoDetectChanges();
@@ -114,7 +117,7 @@ describe('GamePageComponent', () => {
         expect(component.currentTabIndex).toBe(0);
     }));
 
-    it('should open the dialog and reset tab index if game is unavailable', fakeAsync( () => {
+    it('should open the dialog and reset tab index if game is unavailable', fakeAsync(() => {
         spyOn(component.dialog, 'open');
         gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(false));
         component.currentTabIndex = 2;

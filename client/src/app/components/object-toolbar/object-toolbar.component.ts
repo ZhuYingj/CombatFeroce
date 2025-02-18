@@ -6,8 +6,8 @@ import { MapEditService } from '@app/services/map-edit.service';
 
 import { ObjectToolbarService } from '@app/services/object-toolbar.service';
 
-const GAME_SIZE='gamesize';
-const GAME_MODE='gameMode';
+const GAME_SIZE = 'gamesize';
+const GAME_MODE = 'gameMode';
 
 @Component({
     selector: 'app-object-toolbar',
@@ -20,32 +20,24 @@ export class ObjectToolbarComponent implements OnInit {
     objectToolbarService: ObjectToolbarService = inject(ObjectToolbarService);
     mapEditService: MapEditService = inject(MapEditService);
     constructor(private route: ActivatedRoute) {}
-    
-    ngOnInit() {
 
-    
+    ngOnInit() {
         this.route.queryParamMap.subscribe((params) => {
-           
-            this.objectToolbarService.mapSize = Number(params.get(GAME_SIZE)) || 0; 
+            this.objectToolbarService.mapSize = Number(params.get(GAME_SIZE)) || 0;
             this.objectToolbarService.gameMode = params.get(GAME_MODE) || '';
 
             this.objectToolbarService.numberOfObjects = this.mapEditService.calculateNumberOfRandomItems(this.objectToolbarService.mapSize);
-        
 
             if (this.objectToolbarService.isCaptureTheFlagMode()) {
                 this.objectToolbarService.generateFlag();
             }
         });
 
-        
         this.mapEditService.placedRandomObjects$.subscribe(() => {
             this.objectToolbarService.remainingRandomObjects = this.mapEditService.getRemainingRandomObjects();
         });
         this.mapEditService.placedStartPoints$.subscribe(() => {
-            this.objectToolbarService.remainingStartPoints= this.mapEditService.getRemainingStartPoints();
+            this.objectToolbarService.remainingStartPoints = this.mapEditService.getRemainingStartPoints();
         });
-
     }
-    
 }
-

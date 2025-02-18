@@ -10,5 +10,5 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class MainPageComponent {
     readonly title: string = 'LOG2990';
-    message: BehaviorSubject<string> = new BehaviorSubject<string>('');    
+    message: BehaviorSubject<string> = new BehaviorSubject<string>('');
 }

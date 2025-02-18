@@ -15,11 +15,10 @@ import { MapEditService } from '@app/services/map-edit.service';
 })
 export class EditPageComponent implements OnInit {
     editGameService = inject(EditGameService);
-    mapEditService= inject(MapEditService);
+    mapEditService = inject(MapEditService);
 
     ngOnInit() {
         this.editGameService.initializeEditPage();
         this.mapEditService.resetMap();
     }
-
 }

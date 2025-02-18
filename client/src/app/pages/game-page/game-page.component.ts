@@ -48,7 +48,7 @@ export class GamePageComponent {
         const isGameValid = await this.gameDataForm.isGameAvailable();
         if (!isGameValid) {
             this.currentTabIndex = DEFAULT_TAB_INDEX;
-            this.dialog.open(PopupDialogComponent, { data : GAME_DELETED_MESSAGE});
+            this.dialog.open(PopupDialogComponent, { data: GAME_DELETED_MESSAGE });
         }
     }
 

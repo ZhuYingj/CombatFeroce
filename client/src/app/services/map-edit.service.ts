@@ -5,6 +5,13 @@ import { Tile, TileTypes } from '@app/interfaces/tile';
 import { BehaviorSubject } from 'rxjs';
 import { GameService } from './game-services/game.service';
 
+const SMALL_MAP_SIZE = 10;
+const MEDIUM_MAP_SIZE = 15;
+const LARGE_MAP_SIZE = 20;
+const NB_ITEMS_SMALL_MAP = 2;
+const NB_ITEMS_MEDIUM_MAP = 4;
+const NB_ITEMS_LARGE_MAP = 6;
+
 @Injectable({
     providedIn: 'root',
 })
@@ -24,12 +31,11 @@ export class MapEditService {
     private maxRandomObjects = 0;
     private placedRandomObjects = 0;
 
-    private maxStartPoints = 0; 
+    private maxStartPoints = 0;
     private placedStartPoints = 0;
 
-
     setMaxStartPoints(numberOfStartPoints: number) {
-        this.maxStartPoints=numberOfStartPoints;
+        this.maxStartPoints = numberOfStartPoints;
         this.placedStartPoints$.next(this.placedStartPoints);
     }
 
@@ -38,8 +44,8 @@ export class MapEditService {
     }
 
     setMaxRandomObjects(numberOfRandomObjects: number) {
-        this.maxRandomObjects=numberOfRandomObjects;
-        this.placedRandomObjects$.next(this.placedRandomObjects); 
+        this.maxRandomObjects = numberOfRandomObjects;
+        this.placedRandomObjects$.next(this.placedRandomObjects);
     }
 
     getRemainingRandomObjects(): number {
@@ -47,12 +53,12 @@ export class MapEditService {
     }
 
     calculateNumberOfRandomItems(size: number): number {
-        if (size === 10) {
-            return 2;
-        } else if (size === 15) {
-            return 4;
-        } else if (size === 20) {
-            return 6;
+        if (size === SMALL_MAP_SIZE) {
+            return NB_ITEMS_SMALL_MAP;
+        } else if (size === MEDIUM_MAP_SIZE) {
+            return NB_ITEMS_MEDIUM_MAP;
+        } else if (size === LARGE_MAP_SIZE) {
+            return NB_ITEMS_LARGE_MAP;
         }
         return 0;
     }
@@ -60,7 +66,6 @@ export class MapEditService {
     markAsPlaced(object: GameItem) {
         object.isPlaced = true;
         this.placedObjects.add(object.id);
-
 
         if (object.type === GameItemTypes.RANDOM) {
             if (this.placedRandomObjects < this.maxRandomObjects) {
@@ -86,7 +91,7 @@ export class MapEditService {
             this.placedRandomObjects$.next(this.placedRandomObjects);
         }
 
-        if (object.type === GameItemTypes.STARTPOINT) {  
+        if (object.type === GameItemTypes.STARTPOINT) {
             this.placedStartPoints--;
             this.placedRandomObjects$.next(this.getRemainingStartPoints());
             this.placedStartPoints$.next(this.placedStartPoints);
@@ -95,10 +100,10 @@ export class MapEditService {
 
     isMaxObjectPlaced(object: GameItem): boolean {
         if (object.type === GameItemTypes.RANDOM) {
-            return this.placedRandomObjects >= this.maxRandomObjects; 
+            return this.placedRandomObjects >= this.maxRandomObjects;
         }
         if (object.type === GameItemTypes.STARTPOINT) {
-            return this.placedStartPoints >= this.maxStartPoints; 
+            return this.placedStartPoints >= this.maxStartPoints;
         }
         return this.placedObjects.has(object.id);
     }
@@ -128,11 +133,11 @@ export class MapEditService {
     }
 
     resetMap() {
-      this.map = JSON.parse(JSON.stringify(this.originalMap));
-      this.objectVerification();
+        this.map = JSON.parse(JSON.stringify(this.originalMap));
+        this.objectVerification();
     }
 
-    objectVerification (){
+    objectVerification() {
         this.placedObjects.clear();
 
         this.placedRandomObjects = 0;
@@ -142,15 +147,15 @@ export class MapEditService {
         this.setMaxRandomObjects(this.calculateNumberOfRandomItems(this.mapSize));
 
         for (const tile of this.map) {
-          if (tile.hasObject && tile.object) {
-              this.placedObjects.add(tile.object.id);
+            if (tile.hasObject && tile.object) {
+                this.placedObjects.add(tile.object.id);
 
-              if (tile.object.type === GameItemTypes.RANDOM) {
-                  this.placedRandomObjects++;
-              }
-              if (tile.object.type === GameItemTypes.STARTPOINT) {
-                  this.placedStartPoints++;
-              }
+                if (tile.object.type === GameItemTypes.RANDOM) {
+                    this.placedRandomObjects++;
+                }
+                if (tile.object.type === GameItemTypes.STARTPOINT) {
+                    this.placedStartPoints++;
+                }
             }
         }
     }
@@ -158,7 +163,7 @@ export class MapEditService {
     loadMap(map: Tile[]) {
         this.map = map;
         this.originalMap = JSON.parse(JSON.stringify(map));
-        this.mapSize= Math.sqrt(map.length);
+        this.mapSize = Math.sqrt(map.length);
         this.objectVerification();
     }
 
@@ -168,7 +173,7 @@ export class MapEditService {
             this.isMouseDown = true;
         }
     }
-    
+
     onSelectedComponentChange(selectedComponent: TileTypes) {
         this.currentSelectedType = selectedComponent;
     }
@@ -185,13 +190,13 @@ export class MapEditService {
             }
         }
     }
-    
+
     private deleteTile(tileToDelete: Tile) {
         tileToDelete.type = TileTypes.GENERIC;
         tileToDelete.image = 'assets/tuile-base.png';
     }
 
-    private placeItemBack(tileToPlaceBack : Tile){
+    private placeItemBack(tileToPlaceBack: Tile) {
         if (tileToPlaceBack.hasObject && tileToPlaceBack.object) {
             this.unMarkAsPlaced(tileToPlaceBack.object);
             tileToPlaceBack.hasObject = false;
@@ -232,4 +237,3 @@ export class MapEditService {
         }
     }
 }
-
