@@ -1,4 +1,4 @@
-import { Point } from './Point';
+import { Point } from './../../../common/point';
 
 export enum GameItemTypes {
     ATTRIBUTE = 'attribute',
