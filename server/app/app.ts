@@ -13,15 +13,15 @@ import { GamesService } from './services/games.service';
 @Service()
 export class Application {
     app: express.Application;
-    Db: DatabaseService;
-    GamesDb: GamesService;
+    db: DatabaseService;
+    gamesDb: GamesService;
     private readonly internalError: number = StatusCodes.INTERNAL_SERVER_ERROR;
     private readonly swaggerOptions: swaggerJSDoc.Options;
 
     constructor(private readonly gamesController: GameController) {
         this.app = express();
-        this.Db = new DatabaseService();
-        this.GamesDb = new GamesService(this.Db);
+        this.db = new DatabaseService();
+        this.gamesDb = new GamesService(this.db);
         this.swaggerOptions = {
             swaggerDefinition: {
                 openapi: '3.0.0',

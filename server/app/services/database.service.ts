@@ -9,7 +9,7 @@ export class DatabaseService {
     db: Db;
     private client: MongoClient;
 
-    async start(url: string = DATABASE_URL!): Promise<void> {
+    async start(url: string = DATABASE_URL): Promise<void> {
         try {
             this.client = new MongoClient(url);
             await this.client.connect();

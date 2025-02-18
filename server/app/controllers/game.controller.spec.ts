@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Application } from '@app/app';
 import { TileTypes } from '@app/interfaces/tile';
 import { GamesService } from '@app/services/games.service';
@@ -56,7 +57,7 @@ describe('GameController', () => {
     beforeEach(async () => {
         gamesService = createStubInstance(GamesService);
         gamesService.getAllGames.resolves(baseGames);
-        gamesService.getAllPublicGames.resolves(baseGames.filter(g => g.isVisible));
+        gamesService.getAllPublicGames.resolves(baseGames.filter((g) => g.isVisible));
         gamesService.getGamebyId.resolves(baseGames[1]);
         gamesService.getGameValidity.resolves(true);
         gamesService.updateGameVisibilityById.resolves(true);
@@ -69,7 +70,9 @@ describe('GameController', () => {
     });
 
     it('should get all games as admin', async () => {
-        return supertest(expressApp).get('/api/games/?role=admin').expect(StatusCodes.OK)
+        return supertest(expressApp)
+            .get('/api/games/?role=admin')
+            .expect(StatusCodes.OK)
             .then((response) => {
                 response.body.forEach((game: any, index: number) => {
                     expect({ ...game, _id: undefined }).to.deep.equal({ ...baseGames[index], _id: undefined });
@@ -78,7 +81,9 @@ describe('GameController', () => {
     });
 
     it('should get all public games', async () => {
-        return supertest(expressApp).get('/api/games/?role=user').expect(StatusCodes.OK)
+        return supertest(expressApp)
+            .get('/api/games/?role=user')
+            .expect(StatusCodes.OK)
             .then((response) => {
                 response.body.forEach((game: any, index: number) => {
                     expect({ ...game, _id: undefined }).to.deep.equal({ ...baseGames[index], _id: undefined });
@@ -97,10 +102,12 @@ describe('GameController', () => {
     });
 
     it('should get a game by id', async () => {
-        return supertest(expressApp).get(`/api/games/${baseGames[1].id}`).expect(StatusCodes.OK)
+        return supertest(expressApp)
+            .get(`/api/games/${baseGames[1].id}`)
+            .expect(StatusCodes.OK)
             .then((response) => {
                 expect(response.body.id).to.deep.equal(baseGames[1].id);
-        });
+            });
     });
 
     it('should return 404 if game is not found', async () => {
@@ -117,10 +124,13 @@ describe('GameController', () => {
     });
 
     it('should check game validity', async () => {
-        return supertest(expressApp).get(`/api/games/validity/${baseGames[0].id}`).set('xIsAdmin', 'true').expect(StatusCodes.OK)
+        return supertest(expressApp)
+            .get(`/api/games/validity/${baseGames[0].id}`)
+            .set('xIsAdmin', 'true')
+            .expect(StatusCodes.OK)
             .then((response) => {
-                expect(response.body).to.be.true;
-        });
+                expect(response.body).to.be.equal(true);
+            });
     });
 
     it('should return server error if getGameValidity throws an error', async () => {
@@ -133,18 +143,14 @@ describe('GameController', () => {
 
     it('should add a new game if cant find game', async () => {
         gamesService.getGamebyId.resolves(undefined);
-        return supertest(expressApp).post('/api/games').send(baseGames[0]).set('Accept', 'application/json')
-            .expect(StatusCodes.CREATED);
+        return supertest(expressApp).post('/api/games').send(baseGames[0]).set('Accept', 'application/json').expect(StatusCodes.CREATED);
     });
 
     it('should update an existing game', async () => {
         gamesService.getGamebyId.resolves(baseGames[1]);
         gamesService.updateGame.resolves();
 
-        const response = await supertest(expressApp)
-            .post(`/api/games`)
-            .send(baseGames[0])
-            .set('Accept', 'application/json');
+        const response = await supertest(expressApp).post('/api/games').send(baseGames[0]).set('Accept', 'application/json');
 
         expect(response.status).to.equal(StatusCodes.OK);
     });
@@ -152,84 +158,70 @@ describe('GameController', () => {
     it('should return server error if getGamebyId throws an error', async () => {
         gamesService.getGamebyId.rejects(new Error('Database error'));
 
-        const response = await supertest(expressApp).post(`/api/games`).send(baseGames[0]).set('Accept', 'application/json');
+        const response = await supertest(expressApp).post('/api/games').send(baseGames[0]).set('Accept', 'application/json');
         expect(response.status).to.equal(StatusCodes.INTERNAL_SERVER_ERROR);
         expect(response.body).to.have.property('error');
     });
 
     it('should update game visibility', async () => {
-        return supertest(expressApp).patch(`/api/games/${baseGames[0].id}`).send({ isVisible: false })
-            .expect(StatusCodes.OK);
+        return supertest(expressApp).patch(`/api/games/${baseGames[0].id}`).send({ isVisible: false }).expect(StatusCodes.OK);
     });
 
     it('should throw error if no game found', async () => {
         gamesService.updateGameVisibilityById.resolves(false);
-        return supertest(expressApp).patch(`/api/games/${baseGames[0].id}`).send({isVisible: true})
-        .expect(StatusCodes.NOT_FOUND);
+        return supertest(expressApp).patch(`/api/games/${baseGames[0].id}`).send({ isVisible: true }).expect(StatusCodes.NOT_FOUND);
     });
 
     it('should throw error if error in updateGameVisibilityById', async () => {
         gamesService.updateGameVisibilityById.rejects(new Error('Database error'));
-        return supertest(expressApp).patch(`/api/games/${baseGames[0].id}`).send({isVisible: true})
-        .expect(StatusCodes.INTERNAL_SERVER_ERROR);
+        return supertest(expressApp).patch(`/api/games/${baseGames[0].id}`).send({ isVisible: true }).expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
 
     it('should update an existing game', async () => {
-        return supertest(expressApp).put(`/api/games/${baseGames[0].id}`).send(baseGames[0])
-            .expect(StatusCodes.OK);
+        return supertest(expressApp).put(`/api/games/${baseGames[0].id}`).send(baseGames[0]).expect(StatusCodes.OK);
     });
 
     it('should throw an error if updateGame throws an error', async () => {
         gamesService.updateGame.rejects(new Error('Database error'));
-        return supertest(expressApp).put(`/api/games/${baseGames[0].id}`).send(baseGames[0])
-        .expect(StatusCodes.INTERNAL_SERVER_ERROR);
+        return supertest(expressApp).put(`/api/games/${baseGames[0].id}`).send(baseGames[0]).expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
 
     it('should delete a game', async () => {
         gamesService.deleteGame.resolves(true);
-        return supertest(expressApp).delete(`/api/games/${baseGames[0].id}`)
-        .expect(StatusCodes.OK);
+        return supertest(expressApp).delete(`/api/games/${baseGames[0].id}`).expect(StatusCodes.OK);
     });
-    
+
     it('should not delete a game if deleteGame cant find the game', async () => {
         gamesService.deleteGame.resolves(false);
-        return supertest(expressApp).delete(`/api/games/${baseGames[0].id}`)
-        .expect(StatusCodes.NOT_FOUND);
+        return supertest(expressApp).delete(`/api/games/${baseGames[0].id}`).expect(StatusCodes.NOT_FOUND);
     });
 
     it('should throw an error game if deleteGame throws an error', async () => {
         gamesService.deleteGame.rejects(new Error('Database error'));
-        return supertest(expressApp).delete(`/api/games/${baseGames[0].id}`)
-        .expect(StatusCodes.INTERNAL_SERVER_ERROR);
+        return supertest(expressApp).delete(`/api/games/${baseGames[0].id}`).expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
 
     it('should throw error if game doesnt have name', async () => {
         baseGames[0].name = null;
-        gamesService.isValidMap.resolves({ valid: false, message: "false"});
-        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0])
-            .expect(StatusCodes.BAD_REQUEST);
+        gamesService.isValidMap.resolves({ valid: false, message: 'false' });
+        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0]).expect(StatusCodes.BAD_REQUEST);
     });
 
     it('should throw error if game doesnt have description', async () => {
         baseGames[0].description = null;
-        gamesService.isValidMap.resolves({ valid: false, message: "false"});
-        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0])
-            .expect(StatusCodes.BAD_REQUEST);
+        gamesService.isValidMap.resolves({ valid: false, message: 'false' });
+        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0]).expect(StatusCodes.BAD_REQUEST);
     });
 
-    
     it('should throw error if map is undefined', async () => {
         baseGames[0].map = undefined;
-        gamesService.isValidMap.resolves({ valid: false, message: "false"});
-        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0])
-            .expect(StatusCodes.BAD_REQUEST);
+        gamesService.isValidMap.resolves({ valid: false, message: 'false' });
+        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0]).expect(StatusCodes.BAD_REQUEST);
     });
 
     it('should validate a game correctly', async () => {
-        gamesService.isValidMap.resolves({ valid: true, message: "true"});
-        baseGames[0].map = [{ type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' }] 
-        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0])
-            .expect(StatusCodes.OK);
+        gamesService.isValidMap.resolves({ valid: true, message: 'true' });
+        baseGames[0].map = [{ type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' }];
+        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0]).expect(StatusCodes.OK);
     });
-
 });
