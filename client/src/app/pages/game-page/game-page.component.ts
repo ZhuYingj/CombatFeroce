@@ -11,6 +11,7 @@ import { GameDataFormService } from '@app/services/game-data-form.service';
 import { InGameService } from '@app/services/in-game.service';
 
 const DEFAULT_TAB_INDEX = 0;
+const GAME_DELETED_MESSAGE = 'Le jeu sélectionné a été supprimé ou caché';
 
 @Component({
     selector: 'app-game-page',
@@ -47,7 +48,7 @@ export class GamePageComponent {
         const isGameValid = await this.gameDataForm.isGameAvailable();
         if (!isGameValid) {
             this.currentTabIndex = DEFAULT_TAB_INDEX;
-            this.dialog.open(PopupDialogComponent);
+            this.dialog.open(PopupDialogComponent, { data : GAME_DELETED_MESSAGE});
         }
     }
 

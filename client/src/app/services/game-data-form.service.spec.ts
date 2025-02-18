@@ -6,6 +6,7 @@ import { Game, MapSize } from '@app/interfaces/game';
 import { of, Subject, throwError } from 'rxjs';
 import { GameDataFormService } from './game-data-form.service';
 import { GameService } from './game-services/game.service';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 
 describe('GameDataFormService', () => {
     let service: GameDataFormService;
@@ -117,10 +118,12 @@ describe('GameDataFormService', () => {
 
     it('should handle error when deleteGame request was not succesful', () => {
         const errorMessage = 'Game not deleted';
+        spyOn(service.dialog, 'open');
         service.selectedGame = game;
         gameServiceSpy.deleteGame.and.returnValue(throwError(() => new Error(errorMessage)));
         spyOn(console, 'error');
         service.deleteSelectedGame();
+        expect(service.dialog.open).toHaveBeenCalledWith(PopupDialogComponent, { data: 'Le jeu a déjà été supprimé' });
         expect(console.error).toHaveBeenCalledWith(`Error deleting game: ${errorMessage}`);
     });
 

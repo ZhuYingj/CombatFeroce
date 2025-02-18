@@ -121,7 +121,7 @@ describe('GamePageComponent', () => {
         component.checkGameAvailability();
         tick();
         expect(component.currentTabIndex).toBe(0);
-        expect(component.dialog.open).toHaveBeenCalledWith(PopupDialogComponent);
+        expect(component.dialog.open).toHaveBeenCalledWith(PopupDialogComponent, { data: 'Le jeu sélectionné a été supprimé ou caché' });
     }));
 
     it('should navigate to lobby and save game and form if they are valid', fakeAsync(() => {

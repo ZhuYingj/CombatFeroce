@@ -46,7 +46,8 @@ export class GamesService {
     }
 
     async deleteGame(gameId: string) {
-        return (await this.gamesCollection.deleteOne({ id: gameId })) ? true : false;
+        const result = await this.gamesCollection.deleteOne({ id: gameId });
+        return (result.deletedCount === 0) ? false : true;
     }
 
     async getAllPublicGames() {
