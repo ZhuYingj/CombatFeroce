@@ -32,6 +32,7 @@ export class DatabaseServiceMock {
     }
 
     async closeConnection(): Promise<void> {
+        this.mongoServer.stop({doCleanup : true})
         if (this.client) {
             return this.client.close();
         } else {

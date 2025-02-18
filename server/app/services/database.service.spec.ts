@@ -20,6 +20,8 @@ describe('DatabaseService', () => {
     });
 
     afterEach(async () => {
+        mongoServer.stop({doCleanup : true})
+
         if (databaseService['client']) {
             await databaseService['client'].close();
         }
