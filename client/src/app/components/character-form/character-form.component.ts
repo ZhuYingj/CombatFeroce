@@ -38,10 +38,10 @@ export class CharacterFormComponent {
     bonusValue = '';
     dice6Value = '';
     dice4Value = '';
-    selectedAvatar: number | null = null;
+    selectedAvatar: number | null;
 
     nameForm = new FormGroup({
-        name: new FormControl('', Validators.required),
+        name: new FormControl('', [Validators.required, Validators.pattern(/^[^\s]+$/)]),
         bonusValue: new FormControl('', Validators.required),
         dice6Value: new FormControl('', Validators.required),
         dice4Value: new FormControl('', Validators.required),
@@ -49,23 +49,24 @@ export class CharacterFormComponent {
     });
 
     constructor(private gameDataFormService: GameDataFormService) {
-        this.nameForm.statusChanges.subscribe(() => {
+        this.nameForm.controls['name'].statusChanges.subscribe(() => {
             this.name = this.nameForm.get('name')?.value || '';
+        });
+
+        this.nameForm.statusChanges.subscribe(() => {
             this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
             this.dice6Value = this.nameForm.get('dice6Value')?.value || '';
             this.dice4Value = this.nameForm.get('dice4Value')?.value || '';
-            this.selectedAvatar = this.nameForm.get('selectedAvatar')?.value || null;
+            this.selectedAvatar = this.nameForm.get('selectedAvatar')?.value ?? null;
             setTimeout(() => {
-                if (this.nameForm.valid) {
-                    this.updateGameDataForm();
-                }
+                this.nameForm.valid ? this.updateGameDataForm() : gameDataFormService.formInfo = null;
             });
         });
     }
 
     selectAvatar(index: number) {
         this.selectedAvatar = index;
-        this.nameForm.controls['selectedAvatar'].setValue(index);
+        this.nameForm.controls['selectedAvatar'].setValue(index);       
     }
 
     attributeChange() {
@@ -106,9 +107,8 @@ export class CharacterFormComponent {
             name: this.name,
             dice6Value: this.dice6Value,
             dice4Value: this.dice4Value,
-            imageAvatarUrl: this.avatars[this.selectedAvatar ?? 0],
+            imageAvatarUrl: this.avatars[this.selectedAvatar!],
         };
         this.gameDataFormService.formInfo = formInfo;
     }
-
 }
