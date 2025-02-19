@@ -97,6 +97,11 @@ describe('GamesService', () => {
         expect(game).to.deep.equal(testGames[0]);
     });
 
+    it('should get a game by name', async () => {
+        const game = await gamesService.getGameByName(testGames[0].name);
+        expect(game).to.deep.equal(testGames[0]);
+    });
+
     it('should add a new game', async () => {
         const newGame: Game = {
             id: '91011',

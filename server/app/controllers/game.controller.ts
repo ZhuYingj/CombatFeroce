@@ -23,10 +23,10 @@ export class GameController {
             try {
                 const role = req.query.role;
                 if (role === 'admin') {
-                    const gameList = await this.gamesService?.getAllGames();
+                    const gameList = await this.gamesService.getAllGames();
                     res.status(StatusCodes.OK).json(gameList);
                 } else {
-                    const publicGames = await this.gamesService?.getAllPublicGames();
+                    const publicGames = await this.gamesService.getAllPublicGames();
                     res.status(StatusCodes.OK).json(publicGames);
                 }
             } catch (error) {
@@ -51,7 +51,7 @@ export class GameController {
             try {
                 const gameId = req.params.id;
                 const isAdmin = req.headers['xIsAdmin'] === 'true';
-                const isGameValid = await this.gamesService?.getGameValidity(gameId, isAdmin);
+                const isGameValid = await this.gamesService.getGameValidity(gameId, isAdmin);
                 res.json(isGameValid);
             } catch (error) {
                 res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: 'Error checking game validity', error });
