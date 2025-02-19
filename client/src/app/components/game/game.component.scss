@@ -24,13 +24,16 @@
     border-style: solid;
     padding : 10px;
     border-radius: 8px;
-  
+    width: 250px;
+    height: fit-content;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
   }
 
   &:hover .description {
     opacity: 1;
     visibility: visible;
-    background-color: #f4f4f4;
+    background-color: white;    
   }
 
   .game-content {

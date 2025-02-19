@@ -29,6 +29,10 @@ export class GamesService {
         return await this.gamesCollection.find().toArray();
     }
 
+    async getGameByName(gameName: string) {
+        return await this.gamesCollection.findOne({ name: gameName });
+    }
+
     async getGamebyId(gameId: string) {
         return await this.gamesCollection.findOne({ id: gameId });
     }
