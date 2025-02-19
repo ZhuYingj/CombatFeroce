@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnChanges, OnInit } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit } from '@angular/core';
 import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
 import { EditGameService } from '@app/services/edit-game.service';
@@ -11,7 +11,7 @@ import { GameService } from '@app/services/game-services/game.service';
     templateUrl: './game-list.component.html',
     styleUrl: './game-list.component.scss',
 })
-export class GameListComponent implements OnInit, OnChanges {
+export class GameListComponent implements OnInit {
     @Input() reloadEvent: EventEmitter<void>;
 
     @Input() games: Game[] = [];
@@ -25,11 +25,6 @@ export class GameListComponent implements OnInit, OnChanges {
     ngOnInit() {
         this.gameDataForm.reloadEvent.subscribe(() => this.loadGameList());
         this.editGameService.gameSaved.subscribe(() => this.loadGameList());
-
-        this.loadGameList();
-    }
-
-    ngOnChanges() {
         this.loadGameList();
     }
 
