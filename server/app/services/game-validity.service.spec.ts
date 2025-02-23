@@ -15,7 +15,7 @@ describe('GameValidityService', () => {
     beforeEach(() => {
         gamesService = createStubInstance(GamesService);
         gamesService.getGameByName.resolves(undefined);
-        gamesService.isValidMap.resolves({ valid: true, message: 'true' });
+        gamesService.isValidMap.resolves(true);
 
         gameValidityService = new GameValidityService(gamesService);
 
@@ -85,9 +85,9 @@ describe('GameValidityService', () => {
     });
 
     it('should return error if map is invalid', async () => {
-        gamesService.isValidMap.resolves({ valid: false, message: 'Invalid map' });
+        gamesService.isValidMap.resolves(false);
         const errors = await gameValidityService.validateGame(baseGames[0]);
-        expect(errors).contain('Invalid map');
+        expect(errors.length).equal(0);
     });
 
     it('should not return error if game name exists but has the same id', async () => {

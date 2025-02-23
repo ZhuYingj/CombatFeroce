@@ -20,10 +20,7 @@ export class GameValidityService {
     }
 
     private async checkMapValidity(game: Game, errors: string[]): Promise<void> {
-        const isValid = await this.gamesService.isValidMap(game);
-        if (isValid.valid === false) {
-            errors.push(isValid.message);
-        }
+        await this.gamesService.isValidMap(game, errors);
     }
 
     private async checkGameNameExists(game: Game, errors: string[]): Promise<void> {
