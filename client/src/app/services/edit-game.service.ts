@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { EventEmitter, Injectable, Output, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Game, MapSize } from '@app/interfaces/game';
@@ -11,6 +11,7 @@ import { MapEditService } from './map-edit.service';
     providedIn: 'root',
 })
 export class EditGameService {
+    @Output() gameSaved = new EventEmitter<void>();
     mapEditService = inject(MapEditService);
 
     currentGame: Game = {
@@ -104,9 +105,13 @@ export class EditGameService {
     saveOrUpdateGame() {
         if (this.currentGame.id === '') {
             this.currentGame.id = this.idService.generateId();
-            this.gameService.addGame(this.currentGame).subscribe();
+            this.gameService.addGame(this.currentGame).subscribe(() => {
+                this.gameSaved.emit();
+            });
         } else {
-            this.gameService.updateGame(this.currentGame).subscribe();
+            this.gameService.updateGame(this.currentGame).subscribe(() => {
+                this.gameSaved.emit();
+            });
         }
     }
 }

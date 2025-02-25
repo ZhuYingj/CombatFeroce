@@ -8,7 +8,6 @@ import { Observable } from 'rxjs';
 })
 export class GameService {
     private readonly apiUrl = 'http://localhost:3000/api/games/';
-
     constructor(private http: HttpClient) {}
 
     getGames(isAdmin: boolean): Observable<Game[]> {
