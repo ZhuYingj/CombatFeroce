@@ -5,7 +5,7 @@ import { ADDED_STAT_VALUE, BonusValue, DEFAULT_VALUE, DiceValue, NB_AVATAR } fro
 import { GameDataFormService } from '@app/services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { CharacterFormComponent } from './character-form.component';
-/* eslint-disable @typescript-eslint/no-explicit-any */ 
+/* eslint-disable @typescript-eslint/no-explicit-any */
 describe('CharacterFormComponent', () => {
     let component: CharacterFormComponent;
     let fixture: ComponentFixture<CharacterFormComponent>;

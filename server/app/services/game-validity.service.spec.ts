@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-magic-numbers */
 import { Game } from '@app/interfaces/game';
 import { Tile } from '@app/interfaces/tile';
 import { expect } from 'chai';
