@@ -6,7 +6,7 @@ import { expect } from 'chai';
 import { StatusCodes } from 'http-status-codes';
 import { ObjectId, WithId } from 'mongodb';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
-import * as supertest from 'supertest';
+import supertest from 'supertest';
 import { Container } from 'typedi';
 
 describe('GameController', () => {
