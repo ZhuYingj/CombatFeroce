@@ -13,7 +13,7 @@ export class SocketClientService {
     }
 
     connect(): void {
-        this.socket = io(environment.serverUrl, { transports: ['websocket'], upgrade: false }); // serverUrl: 'http://localhost:3000/api',
+        this.socket = io(environment.serverUrl, { transports: ['websocket'], upgrade: false });
     }
 
     disconnect(): void {

@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import * as http from 'http';
 import * as io from 'socket.io';
 
@@ -15,8 +16,8 @@ export class SocketManager {
             console.log('Socket connected: ' + socket.id);
 
             socket.on('disconnect', (reason) => {
-                console.log(`Deconnexion par l'utilisateur avec id : ${socket.id}`);
-                console.log(`Raison de deconnexion : ${reason}`);
+                console.log(`Disconnected with socket : ${socket.id}`);
+                console.log(`Disconnect reason : ${reason}`);
             });
         });
     }

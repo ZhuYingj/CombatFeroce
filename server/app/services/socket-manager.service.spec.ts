@@ -1,10 +1,10 @@
-import { Application } from '@app/app';
-import { SocketManager } from '@app/services/socket-manager.service';
 import { Server } from 'app/server';
+import { SocketManager } from './socket-manager.service';
 import { expect } from 'chai';
-import { assert, restore, stub } from 'sinon';
+import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
+import { Application } from '@app/app';
 
 // const RESPONSE_DELAY = 200;
 describe('SocketManager service tests', () => {
@@ -12,7 +12,7 @@ describe('SocketManager service tests', () => {
     let server: Server;
     let clientSocket: Socket;
 
-    const urlString = 'http://localhost:5020'; // 'http://localhost:3000/'
+    const urlString = 'http://localhost:3000';
 
     beforeEach(async () => {
         const app = Container.get(Application);
@@ -20,30 +20,32 @@ describe('SocketManager service tests', () => {
         server.init();
         service = server['socketManager'];
         clientSocket = ioClient(urlString);
-        stub(console, 'log'); // stop console.log
+        // eslint-disable-next-line import/no-named-as-default-member
+        sinon.stub(console, 'log'); // stop console.log
     });
 
     afterEach(() => {
         clientSocket.close();
         service['sio'].close();
-        restore();
+        // eslint-disable-next-line import/no-named-as-default-member
+        sinon.restore();
     });
 
-    it('should be created', () => {
-        expect(service).to.be.an.instanceOf(SocketManager);
+    it('should create a socket manager', () => {
+        expect(service).to.be.instanceOf(SocketManager);
     });
 
-    it('should connect a socket', (done) => {
-        clientSocket.on('connect', () => {
-            expect(clientSocket.connected).to.be.true;
-            done();
-        });
+    it('should handle sockets', () => {
+        service.handleSockets();
+        expect(service['sio'].listeners('connection')).to.have.lengthOf(1);
     });
 
-    it('should disconnect a socket', (done) => {
+    it('should handle disconnections', (done) => {
+        service.handleSockets();
         clientSocket.on('connect', () => {
             clientSocket.disconnect();
-            expect(clientSocket.connected).to.be.false;
+        });
+        clientSocket.on('disconnect', () => {
             done();
         });
     });
