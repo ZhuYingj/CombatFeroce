@@ -5,6 +5,7 @@ import { SocketClientService } from '@app/services/socket-client.service';
 import { Socket } from 'socket.io-client';
 
 class SocketClientServiceMock extends SocketClientService {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
     override connect() {}
 }
 

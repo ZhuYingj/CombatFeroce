@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
+// eslint-disable-next-line @typescript-eslint/ban-types
 type CallbackSignature = (params: unknown) => {};
 
 export class SocketTestHelper {
@@ -13,6 +14,7 @@ export class SocketTestHelper {
     }
 
     emit(event: string, ...params: unknown[]): void {
+        // eslint-disable-next-line no-console
         console.log(`Event: ${event}, Params:`, params);
         return;
     }

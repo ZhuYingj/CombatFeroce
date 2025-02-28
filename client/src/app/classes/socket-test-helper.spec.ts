@@ -7,6 +7,7 @@ describe('SocketTestHelper', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({ providers: [SocketTestHelper] });
         socketTestHelper = TestBed.inject(SocketTestHelper);
+        // eslint-disable-next-line @typescript-eslint/no-empty-function
         spyOn(console, 'log').and.callFake(() => {});
     });
 
