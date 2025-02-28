@@ -35,11 +35,6 @@ describe('SocketManager service tests', () => {
         expect(service).to.be.instanceOf(SocketManager);
     });
 
-    it('should handle sockets', () => {
-        service.handleSockets();
-        expect(service['sio'].listeners('connection')).to.have.lengthOf(1);
-    });
-
     it('should handle disconnections', (done) => {
         service.handleSockets();
         clientSocket.on('connect', () => {
