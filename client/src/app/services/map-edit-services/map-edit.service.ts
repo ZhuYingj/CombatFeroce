@@ -205,10 +205,10 @@ export class MapEditService {
     }
 
     private changeTileAttributes(tileToChange: Tile) {
-        const needsDOOR_CLOSED: boolean = this.currentSelectedType === TileTypes.DOOR_OPEN && tileToChange.type === TileTypes.DOOR_OPEN;
-        const needsDOOR_OPEN: boolean = this.currentSelectedType === TileTypes.DOOR_CLOSED && tileToChange.type === TileTypes.DOOR_CLOSED;
-        if (needsDOOR_CLOSED) tileToChange.type = TileTypes.DOOR_CLOSED;
-        else if (needsDOOR_OPEN) tileToChange.type = TileTypes.DOOR_OPEN;
+        const NEEDS_DOOR_CLOSED: boolean = this.currentSelectedType === TileTypes.DOOR_OPEN && tileToChange.type === TileTypes.DOOR_OPEN;
+        const NEEDS_DOOR_OPEN: boolean = this.currentSelectedType === TileTypes.DOOR_CLOSED && tileToChange.type === TileTypes.DOOR_CLOSED;
+        if (NEEDS_DOOR_CLOSED) tileToChange.type = TileTypes.DOOR_CLOSED;
+        else if (NEEDS_DOOR_OPEN) tileToChange.type = TileTypes.DOOR_OPEN;
         else if (this.currentSelectedType) tileToChange.type = this.currentSelectedType;
         switch (tileToChange.type) {
             case TileTypes.GENERIC:
