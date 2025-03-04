@@ -95,7 +95,7 @@ export class EditGameService implements OnDestroy {
                 }
             },
             error: (err) => {
-                this.snackBar.open("Le jeu n'est pas valide : \n" + err.error.errorMessages, 'Fermer', {
+                this.snackBar.open(`Le jeu n'est pas valide : \n${err.error.errorMessages}`, 'Fermer', {
                     duration: 5000,
                 });
             },

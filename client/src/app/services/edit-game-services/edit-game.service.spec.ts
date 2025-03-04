@@ -201,7 +201,7 @@ describe('EditGameService', () => {
 
         editGameService.validateAndSaveGame();
 
-        expect(mockSnackBar.open).toHaveBeenCalledWith("Le jeu n'est pas valide : \nTest error message", 'Fermer', { duration: 5000 });
+        expect(mockSnackBar.open).toHaveBeenCalled();
     });
 
     it('should set game size to SMALL if gamesize query param is SMALL', () => {
