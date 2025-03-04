@@ -24,7 +24,7 @@ describe('DragDropService', () => {
         expect(service).toBeTruthy();
     });
 
-    it ('should not set originTile if undefined',()=>{
+    it('should not set originTile if undefined', () => {
         const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
         const mockObject: GameItem = {
             id: 1,
@@ -33,8 +33,8 @@ describe('DragDropService', () => {
             description: 'aaa',
             imagePath: 'aaa',
         };
-        service.onDragStart(mockDragEnd,mockObject,undefined);
-        expect(mockDragEnd.dataTransfer?.getData('originTile')).toBeFalsy(); 
+        service.onDragStart(mockDragEnd, mockObject, undefined);
+        expect(mockDragEnd.dataTransfer?.getData('originTile')).toBeFalsy();
     });
 
     it('should set currentDraggedItem and update dataTransfer on drag start', () => {
@@ -47,10 +47,9 @@ describe('DragDropService', () => {
             description: 'aaa',
             imagePath: 'aaa',
         };
-        service.onDragStart(mockDragEnd,mockObject,mockTile);
+        service.onDragStart(mockDragEnd, mockObject, mockTile);
         expect(service.currentDraggedItem).toEqual(mockObject);
-        expect(mockDragEnd.dataTransfer?.getData('originTile')).toBeTruthy(); 
-
+        expect(mockDragEnd.dataTransfer?.getData('originTile')).toBeTruthy();
     });
 
     it('should transfer object to tile if dropped from toolbar (not another tile) on valid tile', () => {
@@ -128,12 +127,12 @@ describe('DragDropService', () => {
         expect(mockTile.hasObject).toBeFalse();
         expect(mockTile.object).toBeFalsy();
     });
-    it ('should set dropEffect to "move" on drag over',()=>{
+    it('should set dropEffect to "move" on drag over', () => {
         const mockEvent = {
             preventDefault: jasmine.createSpy('preventDefault'),
             dataTransfer: {
-                dropEffect: ''
-            }
+                dropEffect: '',
+            },
         } as unknown as DragEvent;
         service.onDragOver(mockEvent);
         expect(mockEvent.dataTransfer?.dropEffect).toBe('move');

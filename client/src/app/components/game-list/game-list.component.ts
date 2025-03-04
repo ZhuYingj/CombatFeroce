@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, inject, Input, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, inject, Input, OnInit, OnDestroy } from '@angular/core';
 import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
@@ -11,9 +11,9 @@ import { Subscription } from 'rxjs';
     imports: [GameComponent],
     templateUrl: './game-list.component.html',
     styleUrl: './game-list.component.scss',
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class GameListComponent implements OnInit {
+export class GameListComponent implements OnInit, OnDestroy {
     @Input() reloadEvent: EventEmitter<void>;
 
     @Input() games: Game[] = [];
@@ -23,18 +23,18 @@ export class GameListComponent implements OnInit {
     readonly editGameService = inject(EditGameService);
     private gameService = inject(GameService);
 
-    private reloadEventSubscription?:Subscription;
-    private gameSavedSubscription?:Subscription;
-    private loadGameSubscription?:Subscription;
+    private reloadEventSubscription?: Subscription;
+    private gameSavedSubscription?: Subscription;
+    private loadGameSubscription?: Subscription;
 
     ngOnInit() {
-       this.reloadEventSubscription= this.gameDataForm.reloadEvent.subscribe(() => this.loadGameList());
-       this.gameSavedSubscription= this.editGameService.gameSaved.subscribe(() => this.loadGameList());
+        this.reloadEventSubscription = this.gameDataForm.reloadEvent.subscribe(() => this.loadGameList());
+        this.gameSavedSubscription = this.editGameService.gameSaved.subscribe(() => this.loadGameList());
         this.loadGameList();
     }
 
     loadGameList() {
-       this. loadGameSubscription= this.gameService.getGames(this.gameDataForm.isAdmin).subscribe({
+        this.loadGameSubscription = this.gameService.getGames(this.gameDataForm.isAdmin).subscribe({
             next: (game) => {
                 this.games = game;
             },
@@ -43,9 +43,9 @@ export class GameListComponent implements OnInit {
             },
         });
     }
-    ngOnDestroy(){
+    ngOnDestroy() {
         this.reloadEventSubscription?.unsubscribe();
         this.gameSavedSubscription?.unsubscribe();
-        this. loadGameSubscription?.unsubscribe();
+        this.loadGameSubscription?.unsubscribe();
     }
 }
