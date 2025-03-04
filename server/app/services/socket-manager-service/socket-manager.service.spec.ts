@@ -1,10 +1,10 @@
+import { Application } from '@app/app';
+import { SocketManager } from '@app/services/socket-manager-service/socket-manager.service';
 import { Server } from 'app/server';
-import { SocketManager } from './socket-manager.service';
 import { expect } from 'chai';
 import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
-import { Application } from '@app/app';
 
 describe('SocketManager service tests', () => {
     let service: SocketManager;

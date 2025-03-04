@@ -1,8 +1,8 @@
 import { Application } from '@app/app';
+import { SocketManager } from '@app/services/socket-manager-service/socket-manager.service';
 import * as http from 'http';
 import { AddressInfo } from 'net';
 import { Service } from 'typedi';
-import { SocketManager } from '@app/services/socket-manager.service';
 
 @Service()
 export class Server {

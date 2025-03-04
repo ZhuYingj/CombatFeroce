@@ -1,4 +1,4 @@
-import { EventEmitter, Injectable, Output, inject } from '@angular/core';
+import { EventEmitter, Injectable, Output, inject, OnDestroy } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Game, MapSize } from '@app/interfaces/game';
@@ -6,11 +6,12 @@ import { TileTypes } from '@app/interfaces/tile';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { v4 as uuidv4 } from 'uuid';
+import { Subscription } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
-export class EditGameService {
+export class EditGameService implements OnDestroy {
     @Output() gameSaved = new EventEmitter<void>();
     mapEditService = inject(MapEditService);
 
@@ -34,15 +35,17 @@ export class EditGameService {
     private gameService = inject(GameService);
     private router = inject(Router);
     private snackBar = inject(MatSnackBar);
+    private subscriptions: Subscription[] = [];
 
     initializeEditPage() {
         this.resetCurrentGameInfo();
         this.setGamePropertiesFromQueryParams();
         this.mapEditService.currentSelectedType = TileTypes.NONE;
         if (!(this.currentGame.id === '')) {
-            this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
+            const sub = this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame = game;
             });
+            this.subscriptions.push(sub);
         }
     }
 
@@ -68,10 +71,11 @@ export class EditGameService {
     resetGame() {
         this.mapEditService.resetMap();
         if (!(this.currentGame.id === '')) {
-            this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
+            const sub = this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame.name = game.name;
                 this.currentGame.description = game.description;
             });
+            this.subscriptions.push(sub);
         } else {
             this.resetCurrentGameInfo();
         }
@@ -83,7 +87,7 @@ export class EditGameService {
 
     validateAndSaveGame() {
         this.currentGame.map = this.mapEditService.map;
-        this.gameService.validateGame(this.currentGame).subscribe({
+        const sub = this.gameService.validateGame(this.currentGame).subscribe({
             next: (res) => {
                 if (res.valid) {
                     this.saveOrUpdateGame();
@@ -96,18 +100,25 @@ export class EditGameService {
                 });
             },
         });
+        this.subscriptions.push(sub);
     }
 
     saveOrUpdateGame() {
         if (this.currentGame.id === '') {
             this.currentGame.id = uuidv4();
-            this.gameService.addGame(this.currentGame).subscribe(() => {
+            const sub = this.gameService.addGame(this.currentGame).subscribe(() => {
                 this.gameSaved.emit();
             });
+            this.subscriptions.push(sub);
         } else {
-            this.gameService.updateGame(this.currentGame).subscribe(() => {
+            const sub = this.gameService.updateGame(this.currentGame).subscribe(() => {
                 this.gameSaved.emit();
             });
+            this.subscriptions.push(sub);
         }
+    }
+
+    ngOnDestroy() {
+        this.subscriptions.forEach((sub) => sub.unsubscribe());
     }
 }
