@@ -24,7 +24,11 @@ describe('GameListComponent', () => {
     let editGameServiceSpy: SpyObj<EditGameService>;
 
     const game = {} as Game;
-    const games = [game, game, game];
+    const games = [game, game, game].map((game,index) => {
+        const newGame = {...game };
+        newGame.id = index.toString();
+        return newGame;
+    })
 
     beforeEach(async () => {
         const overrideInfo: MetadataOverride<Component> = {
@@ -82,9 +86,8 @@ describe('GameListComponent', () => {
     });
 
     it('should update games input', () => {
-        const newGames = [{}, {}, {}] as Game[];
-        component.games = newGames;
+        component.games = games;
         fixture.detectChanges();
-        expect(component.games).toBe(newGames);
+        expect(component.games).toBe(games);
     });
 });
