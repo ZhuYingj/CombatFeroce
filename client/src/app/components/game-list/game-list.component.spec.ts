@@ -6,6 +6,7 @@ import { GameDataFormService } from '@app/services/game-data-form-services/game-
 import { GameService } from '@app/services/game-services/game.service';
 import { of, throwError } from 'rxjs';
 import { GameListComponent } from './game-list.component';
+import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import SpyObj = jasmine.SpyObj;
 
 @Component({

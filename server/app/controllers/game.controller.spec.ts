@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Application } from '@app/app';
-import { TileTypes } from '@app/interfaces/tile';
+import { GameValidityService } from '@app/services/game-validity.service';
 import { GamesService } from '@app/services/games-services/games.service';
 import { expect } from 'chai';
 import { StatusCodes } from 'http-status-codes';
