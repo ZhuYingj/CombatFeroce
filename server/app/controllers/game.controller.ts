@@ -1,4 +1,4 @@
-import { Game } from '@app/interfaces/game';
+import { Game } from '@common/game';
 import { GameValidityService } from '@app/services/game-validity-services/game-validity.service';
 import { GamesService } from '@app/services/games-services/games.service';
 import { Request, Response, Router } from 'express';

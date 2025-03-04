@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { TileTypes } from '@app/interfaces/tile';
 import { ToolboxComponent } from './toolbox.component';
+import { TileTypes } from '@common/tile-type';
 
 describe('ToolboxComponent', () => {
     let component: ToolboxComponent;

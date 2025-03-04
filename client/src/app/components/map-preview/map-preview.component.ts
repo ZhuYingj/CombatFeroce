@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { MatGridListModule, MatGridTile } from '@angular/material/grid-list';
 import { TileComponent } from '@app/components/tile/tile.component';
-import { Tile } from '@app/interfaces/tile';
+import { Tile } from '@common/tile';
 
 @Component({
     selector: 'app-map-preview',

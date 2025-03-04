@@ -1,14 +1,15 @@
 /* eslint-disable max-lines */
 /* eslint-disable @typescript-eslint/no-magic-numbers */
-import { Game, MapSize } from '@app/interfaces/game';
-import { GameItemTypes } from '@app/interfaces/game-object';
-import { Tile, TileTypes } from '@app/interfaces/tile';
-
+import { Game } from '@common/game';
+import { GameItemTypes } from '@common/game-item-types';
+import { Tile } from '@common/tile';
 import { expect } from 'chai';
 import { describe } from 'mocha';
 import { Db, MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server';
+import { MapSize } from '@common/map-size';
 import { GamesService } from './games.service';
+import { TileTypes } from '@common/tile-type';
 
 const DATABASE_NAME = 'database';
 const SMALL_SIZE = 3;
@@ -265,7 +266,6 @@ describe('GamesService', () => {
                 },
             ];
             gamesService['validateDoorPlacement'] = () => true;
-            gamesService['validateItemPlacement'] = () => true;
         });
 
         it('should return true for a correct map size and coverage', async () => {
@@ -344,7 +344,7 @@ describe('GamesService', () => {
             width = SMALL_SIZE;
             map = [
                 { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.DOOROPEN, position: { x: 1, y: 0 }, hasObject: true, image: '', id: '1;0' },
+                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 0 }, hasObject: true, image: '', id: '1;0' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
                 { type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
@@ -388,7 +388,7 @@ describe('GamesService', () => {
             { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
             { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
             { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-            { type: TileTypes.DOOROPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
+            { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
             { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
             { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
             { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
@@ -399,7 +399,7 @@ describe('GamesService', () => {
             { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
             { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
             { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-            { type: TileTypes.DOOROPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
+            { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
             { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
             { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
             { type: TileTypes.WALL, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
@@ -410,7 +410,7 @@ describe('GamesService', () => {
             { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
             { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
             { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-            { type: TileTypes.DOOROPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
+            { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
             { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
             { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
             { type: TileTypes.WALL, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
@@ -421,7 +421,7 @@ describe('GamesService', () => {
             { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
             { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
             { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-            { type: TileTypes.DOOROPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
+            { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
             { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
             { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
             { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
@@ -429,7 +429,7 @@ describe('GamesService', () => {
         ];
         const invalidCase3 = [
             { type: TileTypes.WALL, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-            { type: TileTypes.DOOROPEN, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
+            { type: TileTypes.DOOR_OPEN, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
             { type: TileTypes.WALL, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
             { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
             { type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
@@ -442,7 +442,7 @@ describe('GamesService', () => {
             { type: TileTypes.WALL, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
             { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
             { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-            { type: TileTypes.DOOROPEN, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+            { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
             { type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
             { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
             { type: TileTypes.WALL, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
@@ -647,7 +647,7 @@ describe('GamesService', () => {
                 { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '2' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '3' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '4' },
-                { type: TileTypes.DOOROPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '5' },
+                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '5' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '6' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '7' },
                 { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '8' },
@@ -661,7 +661,7 @@ describe('GamesService', () => {
         it('should return false if door is on the edge', () => {
             const map = [
                 { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.DOOROPEN, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
                 { type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
@@ -681,7 +681,7 @@ describe('GamesService', () => {
                 { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.DOOROPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
+                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
                 { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
@@ -698,7 +698,7 @@ describe('GamesService', () => {
                 { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.DOOROPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
+                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
                 { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
@@ -723,7 +723,7 @@ describe('GamesService', () => {
                 { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
                 { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.DOOROPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
+                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
                 { type: TileTypes.WALL, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
                 { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
@@ -740,7 +740,7 @@ describe('GamesService', () => {
                 { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
                 { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.DOOROPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
+                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
                 { type: TileTypes.WALL, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
                 { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
@@ -757,7 +757,7 @@ describe('GamesService', () => {
                 { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.DOOROPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
+                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
                 { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
@@ -774,7 +774,7 @@ describe('GamesService', () => {
                 { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
                 { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
                 { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.DOOROPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
+                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
                 { type: TileTypes.WALL, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
                 { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
                 { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },

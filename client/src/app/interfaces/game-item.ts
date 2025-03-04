@@ -1,13 +1,6 @@
-import { Point } from './../../../../common/point';
+import { Point } from '@common/point';
+import { GameItemTypes } from '@common/game-item-types';
 
-export enum GameItemTypes {
-    ATTRIBUTE = 'attribute',
-    CONDITION = 'condition',
-    FUNCTIONALITY = 'functionality',
-    FLAG = 'flag',
-    RANDOM = 'random',
-    STARTPOINT = 'startpoint',
-}
 export interface GameItem {
     id: number;
     name: string;

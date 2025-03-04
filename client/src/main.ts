@@ -16,7 +16,6 @@ if (environment.production) {
     enableProdMode();
 }
 
-
 const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
@@ -24,7 +23,6 @@ const routes: Routes = [
     { path: 'admin', component : AdminPageComponent},
     { path: 'edit', component : EditPageComponent},
     { path: 'edit/:parameter', component:EditPageComponent },
-    //{ path: '**', redirectTo: '/home' },
     { path: 'lobby', component : GameLobbyPageComponent},
     { path: '**', redirectTo: '/home' },
 ];

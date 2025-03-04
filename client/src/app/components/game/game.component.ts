@@ -1,7 +1,7 @@
 import { DatePipe, NgClass } from '@angular/common';
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { MapPreviewComponent } from '@app/components/map-preview/map-preview.component';
-import { Game } from '@app/interfaces/game';
+import { Game } from '@common/game';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';

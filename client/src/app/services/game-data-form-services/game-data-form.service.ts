@@ -3,7 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { NavigationStart, Router } from '@angular/router';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { FormPlayer } from '@app/interfaces/form-player';
-import { Game } from '@app/interfaces/game';
+import { Game } from '@common/game';
 import { firstValueFrom } from 'rxjs';
 import { GameService } from '@app/services/game-services/game.service';
 

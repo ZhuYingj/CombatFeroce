@@ -1,7 +1,7 @@
 import { Component, EventEmitter } from '@angular/core';
 import { ComponentFixture, MetadataOverride, TestBed } from '@angular/core/testing';
 import { GameComponent } from '@app/components/game/game.component';
-import { Game } from '@app/interfaces/game';
+import { Game } from '@common/game';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { of, throwError } from 'rxjs';

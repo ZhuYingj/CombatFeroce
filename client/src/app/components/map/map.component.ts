@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { TileComponent } from '@app/components/tile/tile.component';
 import { GameItem } from '@app/interfaces/game-item';
-import { Tile } from '@app/interfaces/tile';
+import { Tile } from '@common/tile';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';

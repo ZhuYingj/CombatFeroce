@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
-import { Game } from '@app/interfaces/game';
-import { Tile } from '@app/interfaces/tile';
+import { Game } from '@common/game';
+import { Tile } from '@common/tile';
 import { expect } from 'chai';
 import { ObjectId, WithId } from 'mongodb';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';

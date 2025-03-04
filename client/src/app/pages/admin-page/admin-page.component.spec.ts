@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { GameCreateFormComponent } from '@app/components/game-create-form/game-create-form.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { MapSize } from '@app/interfaces/game';
+import { MapSize } from '@common/map-size';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { AdminPageComponent } from './admin-page.component';
 

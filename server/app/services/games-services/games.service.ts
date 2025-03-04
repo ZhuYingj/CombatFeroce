@@ -1,8 +1,9 @@
-import { Game } from '@app/interfaces/game';
-import { GameItemTypes } from '@app/interfaces/game-object';
-import { Tile, TileTypes } from '@app/interfaces/tile';
+import { Game } from '@common/game';
+import { GameItemTypes } from '@common/game-item-types';
+import { Tile } from '@common/tile';
 import { Service } from 'typedi';
 import { DatabaseService } from '../database-services/database.service';
+import { TileTypes } from '@common/tile-type';
 
 const SMALL_MAP_SIZE = 10;
 const MEDIUM_MAP_SIZE = 15;
@@ -137,7 +138,7 @@ export class GamesService {
 
     private validateDoorPlacement(map: Tile[], index: number, mapSize: number, errors: string[]) {
         const tile = map[index];
-        if (tile.type !== TileTypes.DOORCLOSED && tile.type !== TileTypes.DOOROPEN) return true;
+        if (tile.type !== TileTypes.DOOR_CLOSED && tile.type !== TileTypes.DOOR_OPEN) return true;
 
         const x = index % mapSize;
         const y = Math.floor(index / mapSize);

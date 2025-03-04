@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-
 import { NavigationStart } from '@angular/router';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
-import { ADDED_STAT_VALUE, DEFAULT_VALUE, DiceValue, FormPlayer } from '@app/interfaces/form-player';
-import { Game, MapSize } from '@app/interfaces/game';
+import { FormPlayer } from '@app/interfaces/form-player';
+import { Game } from '@common/game';
 import { of, Subject, throwError } from 'rxjs';
 import { GameDataFormService } from './game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
+import { MapSize } from '@common/map-size';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE } from '@app/constants/form-player-constants';
+import { DiceValue } from '@app/enums/form-player-enum';
 
 describe('GameDataFormService', () => {
     let service: GameDataFormService;
