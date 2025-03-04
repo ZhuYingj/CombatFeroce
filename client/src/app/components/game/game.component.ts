@@ -16,7 +16,7 @@ export class GameComponent implements OnInit {
     @Input() game!: Game;
 
     error: string;
-    readonly gameDataForm = inject(GameDataFormService); 
+    readonly gameDataForm = inject(GameDataFormService);
     private gameService = inject(GameService);
 
     ngOnInit() {
