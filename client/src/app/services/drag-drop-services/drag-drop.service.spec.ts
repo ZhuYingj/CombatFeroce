@@ -24,6 +24,35 @@ describe('DragDropService', () => {
         expect(service).toBeTruthy();
     });
 
+    it ('should not set originTile if undefined',()=>{
+        const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
+        const mockObject: GameItem = {
+            id: 1,
+            name: 'aa',
+            type: GameItemTypes.ATTRIBUTE,
+            description: 'aaa',
+            imagePath: 'aaa',
+        };
+        service.onDragStart(mockDragEnd,mockObject,undefined);
+        expect(mockDragEnd.dataTransfer?.getData('originTile')).toBeFalsy(); 
+    });
+
+    it('should set currentDraggedItem and update dataTransfer on drag start', () => {
+        const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
+        const mockTile: Tile = { id: 's', type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
+        const mockObject: GameItem = {
+            id: 1,
+            name: 'aa',
+            type: GameItemTypes.ATTRIBUTE,
+            description: 'aaa',
+            imagePath: 'aaa',
+        };
+        service.onDragStart(mockDragEnd,mockObject,mockTile);
+        expect(service.currentDraggedItem).toEqual(mockObject);
+        expect(mockDragEnd.dataTransfer?.getData('originTile')).toBeTruthy(); 
+
+    });
+
     it('should transfer object to tile if dropped from toolbar (not another tile) on valid tile', () => {
         const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
         const mockObject: GameItem = {
@@ -98,5 +127,15 @@ describe('DragDropService', () => {
         expect(mockOrigin.object).toBeFalsy();
         expect(mockTile.hasObject).toBeFalse();
         expect(mockTile.object).toBeFalsy();
+    });
+    it ('should set dropEffect to "move" on drag over',()=>{
+        const mockEvent = {
+            preventDefault: jasmine.createSpy('preventDefault'),
+            dataTransfer: {
+                dropEffect: ''
+            }
+        } as unknown as DragEvent;
+        service.onDragOver(mockEvent);
+        expect(mockEvent.dataTransfer?.dropEffect).toBe('move');
     });
 });
