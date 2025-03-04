@@ -1,8 +1,8 @@
 import { Game } from '@app/interfaces/game';
 import { GameItemTypes } from '@app/interfaces/game-object';
 import { Tile, TileTypes } from '@app/interfaces/tile';
+import { DatabaseService } from '@app/services/database-services/database.service';
 import { Service } from 'typedi';
-import { DatabaseService } from '../database-services/database.service';
 
 const SMALL_MAP_SIZE = 10;
 const MEDIUM_MAP_SIZE = 15;
@@ -184,40 +184,26 @@ export class GamesService {
 
     private validateItemPlacement(height: number, startpoints: number, itemCount: number, errors: string[]) {
         if (height === SMALL_MAP_SIZE) {
-<<<<<<< HEAD:server/app/services/games.service.ts
-            if (startpoints !== SMALL_MAP_STARTPOINTS) {
+            if (startpoints !== SMALL_MAP_START_POINTS) {
                 errors.push('Vous devez placer deux points de départ dans une carte 10x10');
             }
             if (itemCount !== SMALL_MAP_ITEMS) {
                 errors.push('Vous devez placer deux objets dans une carte 10x10');
             }
         } else if (height === MEDIUM_MAP_SIZE) {
-            if (startpoints !== MEDIUM_MAP_STARTPOINTS) {
+            if (startpoints !== MEDIUM_MAP_START_POINTS) {
                 errors.push('Vous devez placer quatre points de départ dans une carte 15x15');
             }
             if (itemCount !== MEDIUM_MAP_ITEMS) {
                 errors.push('Vous devez placer quatre objets dans une carte 15x15');
             }
         } else {
-            if (startpoints !== LARGE_MAP_STARTPOINTS) {
+            if (startpoints !== LARGE_MAP_START_POINTS) {
                 errors.push('Vous devez placer six points de départ dans une carte 20x20');
             }
             if (itemCount !== LARGE_MAP_ITEMS) {
                 errors.push('Vous devez placer six objets dans une carte 20x20');
             }
-=======
-            if (startpoints !== SMALL_MAP_START_POINTS)
-                return { valid: false, message: 'Vous devez placer deux points de départ dans une carte 10x10' };
-            if (itemCount !== SMALL_MAP_ITEMS) return { valid: false, message: 'Vous devez placer deux objets dans une carte 10x10' };
-        } else if (height === MEDIUM_MAP_SIZE) {
-            if (startpoints !== MEDIUM_MAP_START_POINTS)
-                return { valid: false, message: 'Vous devez placer quatre points de départ dans une carte 15x15' };
-            if (itemCount !== MEDIUM_MAP_ITEMS) return { valid: false, message: 'Vous devez placer quatre objets dans une carte 15x15' };
-        } else {
-            if (startpoints !== LARGE_MAP_START_POINTS)
-                return { valid: false, message: 'Vous devez placer six points de départ dans une carte 20x20' };
-            if (itemCount !== LARGE_MAP_ITEMS) return { valid: false, message: 'Vous devez placer six objets dans une carte 20x20' };
->>>>>>> 6813247 (refactor: All services and components now have their own folder. Character form is now all in english and gamedb.json has been removed.):server/app/services/games-services/games.service.ts
         }
     }
 
