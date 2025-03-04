@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, inject, Input, OnInit } from '@angular/core';
 import { GameComponent } from '@app/components/game/game.component';
 import { Game } from '@app/interfaces/game';
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
@@ -11,6 +11,7 @@ import { Subscription } from 'rxjs';
     imports: [GameComponent],
     templateUrl: './game-list.component.html',
     styleUrl: './game-list.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class GameListComponent implements OnInit {
     @Input() reloadEvent: EventEmitter<void>;

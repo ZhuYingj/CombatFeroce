@@ -7,7 +7,7 @@ import { TileComponent } from './tile.component';
 
 import SpyObj = jasmine.SpyObj;
 
-describe('TuileComponent', () => {
+describe('TileComponent', () => {
     const mockTile: Tile = {
         id: '0;0',
         type: TileTypes.GENERIC,

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Router } from '@angular/router';
@@ -15,6 +15,7 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
     imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class GamePageComponent {
     reloadEvent = new EventEmitter<void>();
