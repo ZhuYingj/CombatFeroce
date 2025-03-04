@@ -30,14 +30,11 @@ export class EditGameService {
     gameMode: string;
     gameSize: number;
     gameId: string;
-
-    constructor(
-        private route: ActivatedRoute,
-        private gameService: GameService,
-        private idService: IdService,
-        private router: Router,
-        private snackBar: MatSnackBar,
-    ) {}
+    private route = inject(ActivatedRoute);
+    private gameService = inject(GameService);
+    private idService = inject(IdService);
+    private router = inject(Router);
+    private snackBar = inject(MatSnackBar);
 
     initializeEditPage() {
         this.resetCurrentGameInfo();

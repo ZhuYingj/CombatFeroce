@@ -32,8 +32,7 @@ export class AdminPageComponent implements OnInit {
     readonly snackBar = inject(MatSnackBar);
     readonly dialog = inject(MatDialog);
     readonly gameDataForm = inject(GameDataFormService);
-
-    constructor(private router: Router) {}
+    private router = inject(Router);
 
     ngOnInit(): void {
         this.gameDataForm.isAdmin = true;

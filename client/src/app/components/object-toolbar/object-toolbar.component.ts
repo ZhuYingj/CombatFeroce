@@ -19,7 +19,7 @@ const GAME_MODE = 'gameMode';
 export class ObjectToolbarComponent implements OnInit {
     objectToolbarService: ObjectToolbarService = inject(ObjectToolbarService);
     mapEditService: MapEditService = inject(MapEditService);
-    constructor(private route: ActivatedRoute) {}
+    private route = inject(ActivatedRoute);
 
     ngOnInit() {
         this.route.queryParamMap.subscribe((params) => {

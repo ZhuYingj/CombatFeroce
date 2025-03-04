@@ -4,8 +4,8 @@ import { Tile } from '@app/interfaces/tile';
 import { expect } from 'chai';
 import { ObjectId, WithId } from 'mongodb';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
-import { GameValidityService } from './game-validity.service';
-import { GamesService } from './games.service';
+import { GameValidityService } from '@app/services/game-validity-services/game-validity.service';
+import { GamesService } from '@app/services/games-services/games.service';
 
 describe('GameValidityService', () => {
     let gameValidityService: GameValidityService;

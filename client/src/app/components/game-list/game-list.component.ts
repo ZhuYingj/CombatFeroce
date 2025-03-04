@@ -19,8 +19,7 @@ export class GameListComponent implements OnInit {
 
     readonly gameDataForm = inject(GameDataFormService);
     readonly editGameService = inject(EditGameService);
-
-    constructor(private gameService: GameService) {}
+    private gameService = inject(GameService);
 
     ngOnInit() {
         this.gameDataForm.reloadEvent.subscribe(() => this.loadGameList());

@@ -18,11 +18,10 @@ export class GameDataFormService {
     selectedGame: Game | null = null;
     formInfo: FormPlayer | null = null;
     isAdmin: boolean = false;
+    private router = inject(Router);
+    private gameService = inject(GameService);
 
-    constructor(
-        private router: Router,
-        private gameService: GameService,
-    ) {
+    constructor() {
         this.router.events.subscribe((event) => {
             if (event instanceof NavigationStart) {
                 this.clearStoredData();
