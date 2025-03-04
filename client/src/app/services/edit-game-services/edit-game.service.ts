@@ -4,8 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Game, MapSize } from '@app/interfaces/game';
 import { TileTypes } from '@app/interfaces/tile';
 import { GameService } from '@app/services/game-services/game.service';
-import { IdService } from '@app/services/id-services/id.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable({
     providedIn: 'root',
@@ -32,7 +32,6 @@ export class EditGameService {
     gameId: string;
     private route = inject(ActivatedRoute);
     private gameService = inject(GameService);
-    private idService = inject(IdService);
     private router = inject(Router);
     private snackBar = inject(MatSnackBar);
 
@@ -101,7 +100,7 @@ export class EditGameService {
 
     saveOrUpdateGame() {
         if (this.currentGame.id === '') {
-            this.currentGame.id = this.idService.generateId();
+            this.currentGame.id = uuidv4();
             this.gameService.addGame(this.currentGame).subscribe(() => {
                 this.gameSaved.emit();
             });

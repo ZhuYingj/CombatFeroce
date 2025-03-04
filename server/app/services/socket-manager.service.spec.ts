@@ -6,7 +6,6 @@ import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
 import { Application } from '@app/app';
 
-// const RESPONSE_DELAY = 200;
 describe('SocketManager service tests', () => {
     let service: SocketManager;
     let server: Server;

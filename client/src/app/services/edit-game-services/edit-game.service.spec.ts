@@ -7,13 +7,11 @@ import { Tile, TileTypes } from '@app/interfaces/tile';
 import { of, throwError } from 'rxjs';
 import { EditGameService } from './edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
-import { IdService } from '@app/services/id-services/id.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 
 describe('EditGameService', () => {
     let editGameService: EditGameService;
     let mockGameService: jasmine.SpyObj<GameService>;
-    let mockIdService: jasmine.SpyObj<IdService>;
     let mockMapEditService: jasmine.SpyObj<MapEditService>;
     let mockSnackBar: jasmine.SpyObj<MatSnackBar>;
     let mockRouter: jasmine.SpyObj<Router>;
@@ -38,9 +36,6 @@ describe('EditGameService', () => {
                 { id: '4', type: TileTypes.WALL, object: undefined, position: { x: 1, y: 1 }, hasObject: false, image: '' },
             ] as Tile[],
         };
-
-        mockIdService = jasmine.createSpyObj('IdService', ['generateId']);
-        mockIdService.generateId.and.returnValue('1234');
         mockGameService = jasmine.createSpyObj('GameService', ['getGameById', 'addGame', 'updateGame', 'validateGame']);
         mockGameService.validateGame.and.returnValue(of({ valid: true }));
         mockGameService.getGameById.and.returnValue(of(testGame));
@@ -62,7 +57,6 @@ describe('EditGameService', () => {
         TestBed.configureTestingModule({
             providers: [
                 EditGameService,
-                { provide: IdService, useValue: mockIdService },
                 { provide: GameService, useValue: mockGameService },
                 { provide: MapEditService, useValue: mockMapEditService },
                 { provide: MatSnackBar, useValue: mockSnackBar },
@@ -129,7 +123,6 @@ describe('EditGameService', () => {
         editGameService.currentGame.id = '';
         editGameService.saveOrUpdateGame();
 
-        expect(mockIdService.generateId).toHaveBeenCalled();
         expect(mockGameService.addGame).toHaveBeenCalledWith(editGameService.currentGame);
     });
 
