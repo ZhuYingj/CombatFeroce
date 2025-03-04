@@ -1,8 +1,8 @@
 import { Game } from '@common/game';
-import { GameItemTypes } from '@common/game-item-types';
 import { Tile } from '@common/tile';
 import { Service } from 'typedi';
 import { DatabaseService } from '../database-services/database.service';
+import { GameItemTypes } from '@common/game-item-types';
 import { TileTypes } from '@common/tile-type';
 
 const SMALL_MAP_SIZE = 10;
@@ -185,19 +185,27 @@ export class GamesService {
 
     private validateItemPlacement(height: number, startpoints: number, itemCount: number, errors: string[]) {
         if (height === SMALL_MAP_SIZE) {
-            if (startpoints !== SMALL_MAP_START_POINTS)
-                return { valid: false, message: 'Vous devez placer deux points de départ dans une carte 10x10' };
-            if (itemCount !== SMALL_MAP_ITEMS) return { valid: false, message: 'Vous devez placer deux objets dans une carte 10x10' };
+            if (startpoints !== SMALL_MAP_START_POINTS) {
+                errors.push('Vous devez placer deux points de départ dans une carte 10x10');
+            }
+            if (itemCount !== SMALL_MAP_ITEMS) {
+                errors.push('Vous devez placer deux objets dans une carte 10x10');
+            }
         } else if (height === MEDIUM_MAP_SIZE) {
-            if (startpoints !== MEDIUM_MAP_START_POINTS)
-                return { valid: false, message: 'Vous devez placer quatre points de départ dans une carte 15x15' };
-            if (itemCount !== MEDIUM_MAP_ITEMS) return { valid: false, message: 'Vous devez placer quatre objets dans une carte 15x15' };
+            if (startpoints !== MEDIUM_MAP_START_POINTS) {
+                errors.push('Vous devez placer quatre points de départ dans une carte 15x15');
+            }
+            if (itemCount !== MEDIUM_MAP_ITEMS) {
+                errors.push('Vous devez placer quatre objets dans une carte 15x15');
+            }
         } else {
-            if (startpoints !== LARGE_MAP_START_POINTS)
-                return { valid: false, message: 'Vous devez placer six points de départ dans une carte 20x20' };
-            if (itemCount !== LARGE_MAP_ITEMS) return { valid: false, message: 'Vous devez placer six objets dans une carte 20x20' };
+            if (startpoints !== LARGE_MAP_START_POINTS) {
+                errors.push('Vous devez placer six points de départ dans une carte 20x20');
+            }
+            if (itemCount !== LARGE_MAP_ITEMS) {
+                errors.push('Vous devez placer six objets dans une carte 20x20');
+            }
         }
-        return { valid: true };
     }
 
     private findInaccessibleTiles(map: Tile[], mapSize: number): number[][] {
