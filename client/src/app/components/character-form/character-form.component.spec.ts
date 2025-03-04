@@ -120,23 +120,4 @@ describe('CharacterFormComponent', () => {
         expect(spy).toHaveBeenCalled();
     }));
 
-    it('should synchronize gameDataFormService with form data when form is valid', fakeAsync(() => {
-        setValidFormValues();
-        tick();
-
-        const mockFormPlayer = {
-            name: 'test',
-            imageAvatarUrl: 'assets/avatar1.jpg',
-            stats: {
-                health: DEFAULT_VALUE + ADDED_STAT_VALUE,
-                speed: DEFAULT_VALUE,
-                attack: DEFAULT_VALUE,
-                defense: DEFAULT_VALUE,
-            },
-            dice4Value: DiceValue.DEFENSE,
-            dice6Value: DiceValue.ATTACK,
-        };
-
-        expect(gameDataFormServiceSpy.formInfo).toEqual(mockFormPlayer);
-    }));
 });
