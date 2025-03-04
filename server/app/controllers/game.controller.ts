@@ -4,14 +4,14 @@ import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { Service } from 'typedi';
 
-const MAX_GAME_NAME_LENGTH = 20;
-const MAX_GAME_DESCRIPTION_LENGTH = 150;
-
 @Service()
 export class GameController {
     router: Router;
 
-    constructor(private readonly gamesService: GamesService) {
+    constructor(
+        private readonly gamesService: GamesService,
+        private readonly gameValidityService: GameValidityService,
+    ) {
         this.configureRouter();
     }
 
@@ -22,10 +22,10 @@ export class GameController {
             try {
                 const role = req.query.role;
                 if (role === 'admin') {
-                    const gameList = await this.gamesService?.getAllGames();
+                    const gameList = await this.gamesService.getAllGames();
                     res.status(StatusCodes.OK).json(gameList);
                 } else {
-                    const publicGames = await this.gamesService?.getAllPublicGames();
+                    const publicGames = await this.gamesService.getAllPublicGames();
                     res.status(StatusCodes.OK).json(publicGames);
                 }
             } catch (error) {
@@ -50,7 +50,7 @@ export class GameController {
             try {
                 const gameId = req.params.id;
                 const isAdmin = req.headers['xIsAdmin'] === 'true';
-                const isGameValid = await this.gamesService?.getGameValidity(gameId, isAdmin);
+                const isGameValid = await this.gamesService.getGameValidity(gameId, isAdmin);
                 res.json(isGameValid);
             } catch (error) {
                 res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: 'Error checking game validity', error });
@@ -110,23 +110,12 @@ export class GameController {
         });
 
         this.router.post('/validateGame', async (req: Request, res: Response) => {
-            let errors = '';
             const game = req.body;
-            if (!game.name || game.name.length > MAX_GAME_NAME_LENGTH) {
-                errors += '- Le nom du jeu doit être entre 1 et 20 caractères. \n';
-            }
-            if (!game.description || game.description.length > MAX_GAME_DESCRIPTION_LENGTH) {
-                errors += '- La description du jeu doit être entre 0 et 150 caractères. \n';
-            }
-            if (!game || !game.map) {
-                return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, message: 'Invalid game data: Missing map or tiles' });
-            }
-            const isValid = await this.gamesService.isValidMap(game);
-            if (isValid.valid === false) {
-                errors += isValid.message;
-                return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, errors: errors.trim() });
+            const errors = await this.gameValidityService.validateGame(game);
+            if (errors.length > 0) {
+                return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, errors });
             } else {
-                return res.json({ valid: isValid.valid, message: isValid.message });
+                return res.status(StatusCodes.OK).json({ valid: true });
             }
         });
     }

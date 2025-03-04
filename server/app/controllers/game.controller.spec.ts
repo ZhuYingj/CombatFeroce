@@ -53,6 +53,7 @@ describe('GameController', () => {
     ];
     let gamesService: SinonStubbedInstance<GamesService>;
     let expressApp: Express.Application;
+    let gameValidityService: SinonStubbedInstance<GameValidityService>;
 
     beforeEach(async () => {
         gamesService = createStubInstance(GamesService);
@@ -63,9 +64,13 @@ describe('GameController', () => {
         gamesService.updateGameVisibilityById.resolves(true);
         gamesService.deleteGame.resolves();
 
+        gameValidityService = createStubInstance(GameValidityService);
+        gameValidityService.validateGame.resolves([]); // No errors
+
         const app = Container.get(Application);
         // eslint-disable-next-line dot-notation
         Object.defineProperty(app['gamesController'], 'gamesService', { value: gamesService });
+        Object.defineProperty(app['gamesController'], 'gameValidityService', { value: gameValidityService });
         expressApp = app.app;
     });
 
@@ -201,27 +206,12 @@ describe('GameController', () => {
         return supertest(expressApp).delete(`/api/games/${baseGames[0].id}`).expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
 
-    it('should throw error if game doesnt have name', async () => {
-        baseGames[0].name = null;
-        gamesService.isValidMap.resolves({ valid: false, message: 'false' });
-        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0]).expect(StatusCodes.BAD_REQUEST);
-    });
-
-    it('should throw error if game doesnt have description', async () => {
-        baseGames[0].description = null;
-        gamesService.isValidMap.resolves({ valid: false, message: 'false' });
-        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0]).expect(StatusCodes.BAD_REQUEST);
-    });
-
-    it('should throw error if map is undefined', async () => {
-        baseGames[0].map = undefined;
-        gamesService.isValidMap.resolves({ valid: false, message: 'false' });
+    it('should return bad request if game is invalid', async () => {
+        gameValidityService.validateGame.resolves(['error']);
         return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0]).expect(StatusCodes.BAD_REQUEST);
     });
 
     it('should validate a game correctly', async () => {
-        gamesService.isValidMap.resolves({ valid: true, message: 'true' });
-        baseGames[0].map = [{ type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' }];
         return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0]).expect(StatusCodes.OK);
     });
 });
