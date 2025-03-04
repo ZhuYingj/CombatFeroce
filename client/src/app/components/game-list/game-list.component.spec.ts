@@ -24,11 +24,11 @@ describe('GameListComponent', () => {
     let editGameServiceSpy: SpyObj<EditGameService>;
 
     const game = {} as Game;
-    const games = [game, game, game].map((game,index) => {
-        const newGame = {...game };
+    const games = [game, game, game].map((game, index) => {
+        const newGame = { ...game };
         newGame.id = index.toString();
         return newGame;
-    })
+    });
 
     beforeEach(async () => {
         const overrideInfo: MetadataOverride<Component> = {

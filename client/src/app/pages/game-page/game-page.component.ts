@@ -15,7 +15,7 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
     imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class GamePageComponent {
     reloadEvent = new EventEmitter<void>();

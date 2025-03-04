@@ -21,7 +21,6 @@ export class GameDataFormService {
     private router = inject(Router);
     private gameService = inject(GameService);
 
-    
     constructor() {
         this.router.events.subscribe((event) => {
             if (event instanceof NavigationStart) {
