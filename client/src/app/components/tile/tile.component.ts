@@ -6,13 +6,13 @@ import { DragDropService } from '@app/services/drag-drop-services/drag-drop.serv
 import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
 
 @Component({
-    selector: 'app-tuile',
+    selector: 'app-tile',
     standalone: true,
     imports: [MatGridListModule],
-    templateUrl: './tuile.component.html',
-    styleUrl: './tuile.component.scss',
+    templateUrl: './tile.component.html',
+    styleUrl: './tile.component.scss',
 })
-export class TuileComponent {
+export class TileComponent {
     @Input() tile: Tile;
     @Output() tileChange = new EventEmitter<string>();
     @Output() objectDelete = new EventEmitter<GameItem>();

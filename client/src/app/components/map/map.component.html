@@ -6,14 +6,14 @@
         <mat-grid-tile 
         (dragover)="this.dragDropService.onDragOver($event)" 
         (drop)="this.dragDropService.onDrop($event, case)">
-            <app-tuile
+            <app-tile
                 id="{{ case.id }}"
                 [tile]="case"
                 (tileChange)="this.mapEditService.changeTile($event);"
                 (mouseDown)="this.mapEditService.onMouseDown($event);"
                 (mouseUp)="this.mapEditService.isMouseDown = false;"
                 (objectDelete)="handleTileDelete($event)"
-            ></app-tuile>
+            ></app-tile>
         </mat-grid-tile>
         }
     </mat-grid-list>

@@ -2,7 +2,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatGridListModule } from '@angular/material/grid-list';
-import { TuileComponent } from '@app/components/tuile/tuile.component';
+import { TileComponent } from '@app/components/tile/tile.component';
 import { GameItem } from '@app/interfaces/game-item';
 import { Tile } from '@app/interfaces/tile';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
@@ -12,7 +12,7 @@ import { MapEditService } from '@app/services/map-edit-services/map-edit.service
 
 @Component({
     selector: 'app-map',
-    imports: [MatGridListModule, TuileComponent, DragDropModule, FormsModule],
+    imports: [MatGridListModule, TileComponent, DragDropModule, FormsModule],
     templateUrl: './map.component.html',
     styleUrl: './map.component.scss',
 })
