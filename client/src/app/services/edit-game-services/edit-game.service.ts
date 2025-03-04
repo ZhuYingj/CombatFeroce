@@ -85,14 +85,14 @@ export class EditGameService {
     validateAndSaveGame() {
         this.currentGame.map = this.mapEditService.map;
         this.gameService.validateGame(this.currentGame).subscribe({
-            next: (response) => {
-                if (response.valid) {
+            next: (res) => {
+                if (res.valid) {
                     this.saveOrUpdateGame();
                     this.router.navigate(['/admin']);
                 }
             },
-            error: (error) => {
-                this.snackBar.open("Le jeu n'est pas valide : \n" + error.error.errors, 'Fermer', {
+            error: (err) => {
+                this.snackBar.open("Le jeu n'est pas valide : \n" + err.error.errorMessages, 'Fermer', {
                     duration: 5000,
                 });
             },
