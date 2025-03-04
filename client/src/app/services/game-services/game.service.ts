@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Game } from '@app/interfaces/game';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -9,8 +9,8 @@ import { environment } from 'src/environments/environment';
 })
 export class GameService {
     private readonly API_URL = environment.serverUrl;
-    constructor(private http: HttpClient) {}
-
+    private http = inject(HttpClient);
+    
     getGames(isAdmin: boolean): Observable<Game[]> {
         const query = isAdmin ? '?role=admin' : '?role=user';
         return this.http.get<Game[]>(this.API_URL + query);

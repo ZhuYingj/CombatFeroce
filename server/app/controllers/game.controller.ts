@@ -1,5 +1,5 @@
 import { Game } from '@app/interfaces/game';
-import { GameValidityService } from '@app/services/game-validity.service';
+import { GameValidityService } from '@app/services/game-validity-services/game-validity.service';
 import { GamesService } from '@app/services/games-services/games.service';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
@@ -8,7 +8,7 @@ import { Service } from 'typedi';
 @Service()
 export class GameController {
     router: Router;
-
+    
     constructor(
         private readonly gamesService: GamesService,
         private readonly gameValidityService: GameValidityService,

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule } from '@angular/material/dialog';
@@ -22,7 +22,7 @@ export class GameCreateFormComponent {
         mapsize: new FormControl('', [Validators.required]),
     });
 
-    constructor(private router: Router) {}
+    private router = inject(Router);
 
     submitMap() {
         this.gameModeSelected = this.createForm.get('gamemode')?.value || '';
