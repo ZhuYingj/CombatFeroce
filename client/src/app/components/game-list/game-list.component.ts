@@ -4,6 +4,7 @@ import { Game } from '@app/interfaces/game';
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-game-list',
@@ -21,14 +22,18 @@ export class GameListComponent implements OnInit {
     readonly editGameService = inject(EditGameService);
     private gameService = inject(GameService);
 
+    private reloadEventSubscription?:Subscription;
+    private gameSavedSubscription?:Subscription;
+    private loadGameSubscription?:Subscription;
+
     ngOnInit() {
-        this.gameDataForm.reloadEvent.subscribe(() => this.loadGameList());
-        this.editGameService.gameSaved.subscribe(() => this.loadGameList());
+       this.reloadEventSubscription= this.gameDataForm.reloadEvent.subscribe(() => this.loadGameList());
+       this.gameSavedSubscription= this.editGameService.gameSaved.subscribe(() => this.loadGameList());
         this.loadGameList();
     }
 
     loadGameList() {
-        this.gameService.getGames(this.gameDataForm.isAdmin).subscribe({
+       this. loadGameSubscription= this.gameService.getGames(this.gameDataForm.isAdmin).subscribe({
             next: (game) => {
                 this.games = game;
             },
@@ -36,5 +41,10 @@ export class GameListComponent implements OnInit {
                 this.error = error;
             },
         });
+    }
+    ngOnDestroy(){
+        this.reloadEventSubscription?.unsubscribe();
+        this.gameSavedSubscription?.unsubscribe();
+        this. loadGameSubscription?.unsubscribe();
     }
 }

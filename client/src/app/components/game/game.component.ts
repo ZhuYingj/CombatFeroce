@@ -5,6 +5,7 @@ import { Game } from '@app/interfaces/game';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
+import {  Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-game',
@@ -19,12 +20,14 @@ export class GameComponent implements OnInit {
     readonly gameDataForm = inject(GameDataFormService);
     private gameService = inject(GameService);
 
+    private updateGameSubscription?: Subscription;
+    private toggleVisibilitySubscription?:Subscription;
     ngOnInit() {
         this.updateMapPreview();
     }
 
     updateMapPreview() {
-        this.gameService.getGameById(this.game.id).subscribe({
+        this.updateGameSubscription=this.gameService.getGameById(this.game.id).subscribe({
             next: (game) => {
                 this.game.map = game.map;
             },
@@ -39,7 +42,7 @@ export class GameComponent implements OnInit {
     }
 
     toggleVisibility() {
-        this.gameService.updateGameVisibilityById(this.game.id, { isVisible: !this.game.isVisible }).subscribe({
+        this.toggleVisibilitySubscription=this.gameService.updateGameVisibilityById(this.game.id, { isVisible: !this.game.isVisible }).subscribe({
             next: () => {
                 this.game.isVisible = !this.game.isVisible;
             },
@@ -47,5 +50,9 @@ export class GameComponent implements OnInit {
                 this.error = error;
             },
         });
+    }
+    ngOnDestroy(){
+        this.updateGameSubscription?.unsubscribe();
+        this.toggleVisibilitySubscription?.unsubscribe();
     }
 }

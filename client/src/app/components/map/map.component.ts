@@ -9,6 +9,7 @@ import { DragDropService } from '@app/services/drag-drop-services/drag-drop.serv
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-map',
@@ -26,12 +27,14 @@ export class MapComponent implements OnInit {
     editGameService: EditGameService = inject(EditGameService);
     dragDropService: DragDropService = inject(DragDropService);
 
+    private loadOrDefaultMapSubscription?:Subscription;
+
     ngOnInit() {
         this.loadOrDefaultMap();
     }
     loadOrDefaultMap() {
         if (this.mapId) {
-            this.gameService.getGameById(this.mapId).subscribe((game) => {
+            this.loadOrDefaultMapSubscription=this.gameService.getGameById(this.mapId).subscribe((game) => {
                 this.mapEditService.loadMap(game.map);
                 this.syncMap();
             });
@@ -46,5 +49,8 @@ export class MapComponent implements OnInit {
 
     handleTileDelete(object: GameItem) {
         this.mapEditService.unMarkAsPlaced(object);
+    }
+    ngOnDestroy(){
+        this.loadOrDefaultMapSubscription?.unsubscribe();
     }
 }
