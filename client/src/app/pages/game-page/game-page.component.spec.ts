@@ -2,19 +2,22 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { GamePageComponent } from './game-page.component';
 import { provideRouter, Router, Routes } from '@angular/router';
-import { Game, MapSize } from '@app/interfaces/game';
-import { FormPlayer, DEFAULT_VALUE, ADDED_STAT_VALUE, DiceValue } from '@app/interfaces/form-player';
+import { Game } from '@common/game';
+import { FormPlayer } from '@app/interfaces/form-player';
 import SpyObj = jasmine.SpyObj;
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
+import { MapSize } from '@common/map-size';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { By } from '@angular/platform-browser';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE } from '@app/constants/form-player-constants';
+import { DiceValue } from '@app/enums/form-player-enum';
 
 const routes: Routes = [];
 

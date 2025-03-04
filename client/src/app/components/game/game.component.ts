@@ -1,11 +1,11 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { Component, inject, Input, OnInit, OnDestroy } from '@angular/core';
 import { MapPreviewComponent } from '@app/components/map-preview/map-preview.component';
-import { Game } from '@app/interfaces/game';
+import { Game } from '@common/game';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
-import {  Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-game',
@@ -13,7 +13,7 @@ import {  Subscription } from 'rxjs';
     templateUrl: './game.component.html',
     styleUrl: './game.component.scss',
 })
-export class GameComponent implements OnInit {
+export class GameComponent implements OnInit, OnDestroy {
     @Input() game!: Game;
 
     error: string;
@@ -21,13 +21,13 @@ export class GameComponent implements OnInit {
     private gameService = inject(GameService);
 
     private updateGameSubscription?: Subscription;
-    private toggleVisibilitySubscription?:Subscription;
+    private toggleVisibilitySubscription?: Subscription;
     ngOnInit() {
         this.updateMapPreview();
     }
 
     updateMapPreview() {
-        this.updateGameSubscription=this.gameService.getGameById(this.game.id).subscribe({
+        this.updateGameSubscription = this.gameService.getGameById(this.game.id).subscribe({
             next: (game) => {
                 this.game.map = game.map;
             },
@@ -42,7 +42,7 @@ export class GameComponent implements OnInit {
     }
 
     toggleVisibility() {
-        this.toggleVisibilitySubscription=this.gameService.updateGameVisibilityById(this.game.id, { isVisible: !this.game.isVisible }).subscribe({
+        this.toggleVisibilitySubscription = this.gameService.updateGameVisibilityById(this.game.id, { isVisible: !this.game.isVisible }).subscribe({
             next: () => {
                 this.game.isVisible = !this.game.isVisible;
             },
@@ -51,7 +51,7 @@ export class GameComponent implements OnInit {
             },
         });
     }
-    ngOnDestroy(){
+    ngOnDestroy() {
         this.updateGameSubscription?.unsubscribe();
         this.toggleVisibilitySubscription?.unsubscribe();
     }

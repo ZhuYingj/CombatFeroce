@@ -5,7 +5,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ADDED_STAT_VALUE, BonusValue, DEFAULT_VALUE, DiceValue, FormPlayer, Stats } from '@app/interfaces/form-player';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE } from '@app/constants/form-player-constants';
+import { BonusValue, DiceValue } from '@app/enums/form-player-enum';
+import { FormPlayer, Stats } from '@app/interfaces/form-player';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 
 @Component({

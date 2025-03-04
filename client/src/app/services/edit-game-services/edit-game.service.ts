@@ -1,11 +1,12 @@
 import { EventEmitter, Injectable, Output, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Game, MapSize } from '@app/interfaces/game';
-import { TileTypes } from '@app/interfaces/tile';
+import { Game } from '@common/game';
 import { GameService } from '@app/services/game-services/game.service';
 import { IdService } from '@app/services/id-services/id.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { MapSize } from '@common/map-size';
+import { TileTypes } from '@common/tile-type';
 
 @Injectable({
     providedIn: 'root',

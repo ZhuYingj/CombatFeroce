@@ -1,9 +1,11 @@
 import { Injectable, inject } from '@angular/core';
-import { MapSize } from '@app/interfaces/game';
-import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
-import { Tile, TileTypes } from '@app/interfaces/tile';
+import { MapSize } from '@common/map-size';
+import { GameItem } from '@app/interfaces/game-item';
+import { GameItemTypes } from '@common/game-item-types';
+import { Tile } from '@common/tile';
 import { BehaviorSubject } from 'rxjs';
 import { GameService } from '@app/services/game-services/game.service';
+import { TileTypes } from '@common/tile-type';
 
 const SMALL_MAP_SIZE = 10;
 const MEDIUM_MAP_SIZE = 15;

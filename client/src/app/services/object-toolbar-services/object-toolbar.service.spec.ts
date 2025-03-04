@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { TestBed } from '@angular/core/testing';
-
-import { GameItem, GameItemTypes } from '@app/interfaces/game-item';
+import { GameItem } from '@app/interfaces/game-item';
+import { GameItemTypes } from '@common/game-item-types';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { ObjectToolbarService } from './object-toolbar.service';

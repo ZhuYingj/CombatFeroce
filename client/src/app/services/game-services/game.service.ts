@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Game } from '@app/interfaces/game';
+import { Game } from '@common/game';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
@@ -8,7 +8,7 @@ import { environment } from 'src/environments/environment';
     providedIn: 'root',
 })
 export class GameService {
-    private readonly API_URL= environment.serverUrl;
+    private readonly API_URL = environment.serverUrl;
     private http = inject(HttpClient);
 
     getGames(isAdmin: boolean): Observable<Game[]> {

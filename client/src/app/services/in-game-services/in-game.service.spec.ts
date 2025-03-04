@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-
 import { InGameService } from './in-game.service';
-import { FormPlayer, DEFAULT_VALUE, ADDED_STAT_VALUE, DiceValue } from '@app/interfaces/form-player';
+import { FormPlayer } from '@app/interfaces/form-player';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE } from '@app/constants/form-player-constants';
+import { DiceValue } from '@app/enums/form-player-enum';
 
 describe('InGameService', () => {
     let service: InGameService;

@@ -12,17 +12,3 @@ export interface Stats {
     attack: number;
     defense: number;
 }
-
-export enum BonusValue {
-    HP = 'health',
-    SPEED = 'speed',
-}
-
-export enum DiceValue {
-    ATTACK = 'attack',
-    DEFENSE = 'defense',
-}
-
-export const DEFAULT_VALUE = 4;
-export const ADDED_STAT_VALUE = 2;
-export const NB_AVATAR = 12;

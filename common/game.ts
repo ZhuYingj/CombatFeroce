@@ -1,4 +1,5 @@
 import { Tile } from './tile';
+import { MapSize } from './map-size';
 
 export interface Game {
     id: string;
@@ -10,11 +11,5 @@ export interface Game {
     lastModified: Date;
     isVisible: boolean;
     nStartPoints: number;
-    map?: Tile[];
-}
-
-export enum MapSize {
-    SMALL = 10,
-    MEDIUM = 15,
-    LARGE = 20,
+    map: Tile[];
 }

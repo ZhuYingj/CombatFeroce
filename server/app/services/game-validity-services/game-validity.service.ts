@@ -1,4 +1,4 @@
-import { Game } from '@app/interfaces/game';
+import { Game } from '@common/game';
 import { Service } from 'typedi';
 import { GamesService } from '../games-services/games.service';
 

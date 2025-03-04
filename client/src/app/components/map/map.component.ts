@@ -1,10 +1,10 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { Component, inject, Input, OnInit, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { TileComponent } from '@app/components/tile/tile.component';
 import { GameItem } from '@app/interfaces/game-item';
-import { Tile } from '@app/interfaces/tile';
+import { Tile } from '@common/tile';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
@@ -17,7 +17,7 @@ import { Subscription } from 'rxjs';
     templateUrl: './map.component.html',
     styleUrl: './map.component.scss',
 })
-export class MapComponent implements OnInit {
+export class MapComponent implements OnInit, OnDestroy {
     @Input() mapSize: number;
     @Input() mapId: string;
 
@@ -27,14 +27,14 @@ export class MapComponent implements OnInit {
     editGameService: EditGameService = inject(EditGameService);
     dragDropService: DragDropService = inject(DragDropService);
 
-    private loadOrDefaultMapSubscription?:Subscription;
+    private loadOrDefaultMapSubscription?: Subscription;
 
     ngOnInit() {
         this.loadOrDefaultMap();
     }
     loadOrDefaultMap() {
         if (this.mapId) {
-            this.loadOrDefaultMapSubscription=this.gameService.getGameById(this.mapId).subscribe((game) => {
+            this.loadOrDefaultMapSubscription = this.gameService.getGameById(this.mapId).subscribe((game) => {
                 this.mapEditService.loadMap(game.map);
                 this.syncMap();
             });
@@ -50,7 +50,7 @@ export class MapComponent implements OnInit {
     handleTileDelete(object: GameItem) {
         this.mapEditService.unMarkAsPlaced(object);
     }
-    ngOnDestroy(){
+    ngOnDestroy() {
         this.loadOrDefaultMapSubscription?.unsubscribe();
     }
 }

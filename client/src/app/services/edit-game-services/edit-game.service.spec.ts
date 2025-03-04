@@ -2,13 +2,15 @@
 import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Game, MapSize } from '@app/interfaces/game';
-import { Tile, TileTypes } from '@app/interfaces/tile';
+import { Game } from '@common/game';
+import { Tile } from '@common/tile';
 import { of, throwError } from 'rxjs';
 import { EditGameService } from './edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { IdService } from '@app/services/id-services/id.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { MapSize } from '@common/map-size';
+import { TileTypes } from '@common/tile-type';
 
 describe('EditGameService', () => {
     let editGameService: EditGameService;

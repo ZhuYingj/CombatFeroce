@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { FormPlayer } from '@app/interfaces/form-player';
-import { Game } from '@app/interfaces/game';
+import { Game } from '@common/game';
 
 @Injectable({
     providedIn: 'root',
