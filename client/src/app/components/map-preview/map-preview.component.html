@@ -2,7 +2,7 @@
     <mat-grid-list [cols]="mapSize" rowHeight="1:1">
         @for (case of tiles; track $index){
         <mat-grid-tile>
-            <app-tuile [tile]="case"></app-tuile>
+            <app-tile [tile]="case"></app-tile>
         </mat-grid-tile>
         }
     </mat-grid-list>

@@ -3,7 +3,7 @@ import { GameItem } from '@app/interfaces/game-item';
 import { Tile, TileTypes } from '@app/interfaces/tile';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
-import { TuileComponent } from './tuile.component';
+import { TileComponent } from './tile.component';
 
 import SpyObj = jasmine.SpyObj;
 
@@ -15,14 +15,14 @@ describe('TuileComponent', () => {
         image: '',
         hasObject: false,
     };
-    let component: TuileComponent;
-    let fixture: ComponentFixture<TuileComponent>;
+    let component: TileComponent;
+    let fixture: ComponentFixture<TileComponent>;
     let mapEditServiceSpy: SpyObj<MapEditService>;
     let objectToolbarServiceSpy: SpyObj<ObjectToolbarService>;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [TuileComponent],
+            imports: [TileComponent],
         }).compileComponents();
     });
     beforeEach(() => {
@@ -31,7 +31,7 @@ describe('TuileComponent', () => {
         TestBed.overrideProvider(MapEditService, { useValue: mapEditServiceSpy });
         TestBed.overrideProvider(ObjectToolbarService, { useValue: objectToolbarServiceSpy });
 
-        fixture = TestBed.createComponent(TuileComponent);
+        fixture = TestBed.createComponent(TileComponent);
 
         component = fixture.debugElement.componentInstance;
         component.tile = mockTile;
