@@ -2,7 +2,7 @@ import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Game, MapSize } from '@app/interfaces/game';
-import { GameDataFormService } from '@app/services/game-data-form.service';
+import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { of, throwError } from 'rxjs';
 import { GameComponent } from './game.component';

@@ -41,30 +41,30 @@
                 ?
             </span></label> 
             <div class="display-stats">
-                <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'vie' }">Vie : {{vie}}</label>
-                <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'rapidite' }">Rapidité : {{rapidite}}</label>
-                <label>Attaque : {{attaque}}</label>
+                <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'health' }">Vie : {{health}}</label>
+                <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'speed' }">Rapidité : {{speed}}</label>
+                <label>Attaque : {{attack}}</label>
                 <label>Défense : {{defense}}</label>
             </div>
         </div>
         <div class = "radio-group"> 
             <label>Quel attribut ajouter un bonus de 2 :</label>
             <mat-radio-group class="radio-group" name = "bonus" (change) = "attributeChange()" formControlName="bonusValue">
-                <mat-radio-button value = "vie">Vie</mat-radio-button>
-                <mat-radio-button value = "rapidite">Rapidité</mat-radio-button>
+                <mat-radio-button value = "health">Vie</mat-radio-button>
+                <mat-radio-button value = "speed">Rapidité</mat-radio-button>
             </mat-radio-group>
         </div>
             <div class = "radio-group">
                 <label>Dé à 6 faces (D6) assigné à :</label>
-                <mat-radio-group class="radio-group" (change)="syncDeValuesdice6()" name = "dice6" formControlName="dice6Value">
-                    <mat-radio-button value = "attaque">Attaque</mat-radio-button>
+                <mat-radio-group class="radio-group" (change)="syncValuesDice6()" name = "dice6" formControlName="dice6Value">
+                    <mat-radio-button value = "attack">Attaque</mat-radio-button>
                     <mat-radio-button value = "defense">Defense</mat-radio-button>
                 </mat-radio-group>
         </div>
         <div class = "radio-group">
             <label>Dé à 4 faces (D4) assigné à :</label>
-            <mat-radio-group class="radio-group" (change)="syncDeValuesdice4()" name = "dice4" formControlName="dice4Value">
-                <mat-radio-button value = "attaque">Attaque</mat-radio-button>
+            <mat-radio-group class="radio-group" (change)="syncValuesDice4()" name = "dice4" formControlName="dice4Value">
+                <mat-radio-button value = "attack">Attaque</mat-radio-button>
                 <mat-radio-button value = "defense">Defense</mat-radio-button>
             </mat-radio-group>
         </div>

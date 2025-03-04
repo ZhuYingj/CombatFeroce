@@ -27,7 +27,7 @@ export class ToolboxComponent {
                 tileType = TileTypes.WATER;
                 break;
             case 'door':
-                tileType = TileTypes.DOORCLOSED;
+                tileType = TileTypes.DOOR_CLOSED;
                 break;
             case 'ice':
                 tileType = TileTypes.ICE;

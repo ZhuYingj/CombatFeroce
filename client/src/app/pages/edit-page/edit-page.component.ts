@@ -4,8 +4,8 @@ import { HomeButtonComponent } from '@app/components/home-button/home-button.com
 import { MapComponent } from '@app/components/map/map.component';
 import { ObjectToolbarComponent } from '@app/components/object-toolbar/object-toolbar.component';
 import { ToolboxComponent } from '@app/components/toolbox/toolbox.component';
-import { EditGameService } from '@app/services/edit-game.service';
-import { MapEditService } from '@app/services/map-edit.service';
+import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
+import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 
 @Component({
     selector: 'app-edit-page',

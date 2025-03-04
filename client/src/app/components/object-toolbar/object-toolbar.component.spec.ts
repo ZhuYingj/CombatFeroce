@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { MapEditService } from '@app/services/map-edit.service';
-import { ObjectToolbarService } from '@app/services/object-toolbar.service';
+import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
 import { of } from 'rxjs';
 import { ObjectToolbarComponent } from './object-toolbar.component';
 import SpyObj = jasmine.SpyObj;

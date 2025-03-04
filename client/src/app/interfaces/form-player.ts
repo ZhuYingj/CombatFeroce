@@ -1,23 +1,25 @@
 export interface FormPlayer {
     name: string;
     imageAvatarUrl: string;
-    stats: {
-        vie: number;
-        rapidite: number;
-        attaque: number;
-        defense: number;
-    };
+    stats: Stats;
     dice4Value: string;
     dice6Value: string;
 }
 
+export interface Stats {
+    health: number;
+    speed: number;
+    attack: number;
+    defense: number;
+}
+
 export enum BonusValue {
-    HP = 'vie',
-    SPEED = 'rapidite',
+    HP = 'health',
+    SPEED = 'speed',
 }
 
 export enum DiceValue {
-    ATTACK = 'attaque',
+    ATTACK = 'attack',
     DEFENSE = 'defense',
 }
 

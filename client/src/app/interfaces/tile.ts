@@ -4,8 +4,8 @@ import { GameItem } from './game-item';
 export enum TileTypes {
     GENERIC = 'generic',
     WATER = 'water',
-    DOOROPEN = 'dooropen',
-    DOORCLOSED = 'doorclosed',
+    DOOR_OPEN = 'door_open',
+    DOOR_CLOSED = 'door_closed',
     ICE = 'ice',
     WALL = 'wall',
     NONE = '',

@@ -1,18 +1,20 @@
+/* eslint-disable max-classes-per-file */ // À cause des mocks, on enleve cette contrainte
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { GamePageComponent } from './game-page.component';
+import { provideRouter, Router, Routes } from '@angular/router';
+import { Game, MapSize } from '@app/interfaces/game';
+import { FormPlayer, DEFAULT_VALUE, ADDED_STAT_VALUE, DiceValue } from '@app/interfaces/form-player';
+import SpyObj = jasmine.SpyObj;
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { provideRouter, Router, Routes } from '@angular/router';
-import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
-import { ADDED_STAT_VALUE, DEFAULT_VALUE, DiceValue, FormPlayer } from '@app/interfaces/form-player';
-import { Game, MapSize } from '@app/interfaces/game';
-import { GameDataFormService } from '@app/services/game-data-form.service';
-import { InGameService } from '@app/services/in-game.service';
-import { GamePageComponent } from './game-page.component';
-import SpyObj = jasmine.SpyObj;
+import { By } from '@angular/platform-browser';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 
 const routes: Routes = [];
 
@@ -22,6 +24,13 @@ const routes: Routes = [];
     standalone: true,
 })
 export class MockGameListComponent {}
+
+@Component({
+    selector: 'app-home-button',
+    template: '',
+    standalone: true,
+})
+export class MockHomeButtonComponent {}
 
 @Component({
     selector: 'app-character-form',
@@ -53,9 +62,9 @@ describe('GamePageComponent', () => {
         name: 'testForm',
         imageAvatarUrl: 'test',
         stats: {
-            vie: DEFAULT_VALUE,
-            rapidite: DEFAULT_VALUE + ADDED_STAT_VALUE,
-            attaque: DEFAULT_VALUE,
+            health: DEFAULT_VALUE,
+            speed: DEFAULT_VALUE + ADDED_STAT_VALUE,
+            attack: DEFAULT_VALUE,
             defense: DEFAULT_VALUE,
         },
         dice4Value: DiceValue.ATTACK,
@@ -88,8 +97,8 @@ describe('GamePageComponent', () => {
 
     beforeEach(() => {
         TestBed.overrideComponent(GamePageComponent, {
-            add: { imports: [MockGameListComponent, MockCharacterFormComponent] },
-            remove: { imports: [GameListComponent, CharacterFormComponent] },
+            add: { imports: [MockHomeButtonComponent, MockGameListComponent, MockCharacterFormComponent] },
+            remove: { imports: [HomeButtonComponent, GameListComponent, CharacterFormComponent] },
         });
         fixture = TestBed.createComponent(GamePageComponent);
         component = fixture.debugElement.componentInstance;

@@ -2,8 +2,8 @@ import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { GameItem } from '@app/interfaces/game-item';
 import { Tile } from '@app/interfaces/tile';
-import { DragDropService } from '@app/services/drag-drop.service';
-import { ObjectToolbarService } from '@app/services/object-toolbar.service';
+import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
+import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
 
 @Component({
     selector: 'app-tuile',

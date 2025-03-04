@@ -5,10 +5,10 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { TuileComponent } from '@app/components/tuile/tuile.component';
 import { GameItem } from '@app/interfaces/game-item';
 import { Tile } from '@app/interfaces/tile';
-import { DragDropService } from '@app/services/drag-drop.service';
-import { EditGameService } from '@app/services/edit-game.service';
+import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
+import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
-import { MapEditService } from '@app/services/map-edit.service';
+import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 
 @Component({
     selector: 'app-map',
