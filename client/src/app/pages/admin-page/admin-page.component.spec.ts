@@ -7,7 +7,7 @@ import { GameCreateFormComponent } from '@app/components/game-create-form/game-c
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { MapSize } from '@app/interfaces/game';
-import { GameDataFormService } from '@app/services/game-data-form.service';
+import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { AdminPageComponent } from './admin-page.component';
 
 import SpyObj = jasmine.SpyObj;

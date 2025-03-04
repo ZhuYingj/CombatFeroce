@@ -2,9 +2,9 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { Component, inject, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
-import { MapEditService } from '@app/services/map-edit.service';
+import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 
-import { ObjectToolbarService } from '@app/services/object-toolbar.service';
+import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
 
 const GAME_SIZE = 'gamesize';
 const GAME_MODE = 'gameMode';

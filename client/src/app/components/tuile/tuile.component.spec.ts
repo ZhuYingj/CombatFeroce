@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameItem } from '@app/interfaces/game-item';
 import { Tile, TileTypes } from '@app/interfaces/tile';
-import { MapEditService } from '@app/services/map-edit.service';
-import { ObjectToolbarService } from '@app/services/object-toolbar.service';
+import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
 import { TuileComponent } from './tuile.component';
 
 import SpyObj = jasmine.SpyObj;

@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ADDED_STAT_VALUE, BonusValue, DEFAULT_VALUE, DiceValue, FormPlayer } from '@app/interfaces/form-player';
-import { GameDataFormService } from '@app/services/game-data-form.service';
+import { ADDED_STAT_VALUE, BonusValue, DEFAULT_VALUE, DiceValue, FormPlayer, Stats } from '@app/interfaces/form-player';
+import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 
 @Component({
     selector: 'app-character-form',
@@ -30,9 +30,9 @@ export class CharacterFormComponent {
         'assets/avatar12.png',
     ];
 
-    vie = DEFAULT_VALUE;
-    rapidite = DEFAULT_VALUE;
-    attaque = DEFAULT_VALUE;
+    health = DEFAULT_VALUE;
+    speed = DEFAULT_VALUE;
+    attack = DEFAULT_VALUE;
     defense = DEFAULT_VALUE;
     name: string = '';
     bonusValue = '';
@@ -47,8 +47,8 @@ export class CharacterFormComponent {
         dice4Value: new FormControl('', Validators.required),
         selectedAvatar: new FormControl<null | number>(null, Validators.required),
     });
-
-    constructor(private gameDataFormService: GameDataFormService) {
+    private gameDataFormService = inject(GameDataFormService);
+    constructor() {
         this.nameForm.controls['name'].statusChanges.subscribe(() => {
             this.name = this.nameForm.get('name')?.value || '';
         });
@@ -62,7 +62,7 @@ export class CharacterFormComponent {
                 if (this.nameForm.valid) {
                     this.updateGameDataForm();
                 } else {
-                    gameDataFormService.formInfo = null;
+                    this.gameDataFormService.formInfo = null;
                 }
             });
         });
@@ -76,19 +76,19 @@ export class CharacterFormComponent {
     attributeChange() {
         const bonusValue = this.nameForm.get('bonusValue')?.value;
         if (bonusValue === BonusValue.HP) {
-            this.vie += ADDED_STAT_VALUE;
-            this.rapidite = DEFAULT_VALUE;
+            this.health += ADDED_STAT_VALUE;
+            this.speed = DEFAULT_VALUE;
         } else if (bonusValue === BonusValue.SPEED) {
-            this.rapidite += ADDED_STAT_VALUE;
-            this.vie = DEFAULT_VALUE;
+            this.speed += ADDED_STAT_VALUE;
+            this.health = DEFAULT_VALUE;
         }
     }
 
-    syncDeValuesdice6() {
+    syncValuesDice6() {
         this.syncDiceValues('dice6Value', 'dice4Value');
     }
 
-    syncDeValuesdice4() {
+    syncValuesDice4() {
         this.syncDiceValues('dice4Value', 'dice6Value');
     }
 
@@ -101,13 +101,14 @@ export class CharacterFormComponent {
     }
 
     private updateGameDataForm() {
+        const statsInfo: Stats = {
+            health: this.health,
+            speed: this.speed,
+            attack: this.attack,
+            defense: this.defense,
+        };
         const formInfo: FormPlayer = {
-            stats: {
-                vie: this.vie,
-                rapidite: this.rapidite,
-                attaque: this.attaque,
-                defense: this.defense,
-            },
+            stats: statsInfo,
             name: this.name,
             dice6Value: this.dice6Value,
             dice4Value: this.dice4Value,

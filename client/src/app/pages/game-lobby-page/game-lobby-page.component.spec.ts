@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { InGameService } from '@app/services/in-game.service';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { GameLobbyPageComponent } from './game-lobby-page.component';
 
 const LOBBY_CODE_LENGTH = 4;

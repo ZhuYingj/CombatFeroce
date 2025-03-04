@@ -7,8 +7,8 @@ import * as swaggerJSDoc from 'swagger-jsdoc';
 import * as swaggerUi from 'swagger-ui-express';
 import { Service } from 'typedi';
 import { GameController } from './controllers/game.controller';
-import { DatabaseService } from './services/database.service';
-import { GamesService } from './services/games.service';
+import { DatabaseService } from './services/database-services/database.service';
+import { GamesService } from './services/games-services/games.service';
 
 @Service()
 export class Application {

@@ -45,7 +45,7 @@ describe('ToolboxComponent', () => {
         expect(component.selectedComponentEvent.emit).toHaveBeenCalledWith(TileTypes.NONE);
     });
     it('door should select door, and unselect it if re-selected', () => {
-        testTiles('door', TileTypes.DOORCLOSED);
+        testTiles('door', TileTypes.DOOR_CLOSED);
     });
     it('wall should select wall, and unselect it if re-selected', () => {
         testTiles('wall', TileTypes.WALL);

@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { InGameService } from '@app/services/in-game.service';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
 
 const CODE_LENGTH = 4;
 const BASE_DECIMAL = 10;

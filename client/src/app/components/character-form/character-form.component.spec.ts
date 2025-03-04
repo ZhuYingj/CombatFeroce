@@ -2,10 +2,10 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ADDED_STAT_VALUE, BonusValue, DEFAULT_VALUE, DiceValue, NB_AVATAR } from '@app/interfaces/form-player';
-import { GameDataFormService } from '@app/services/game-data-form.service';
+import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { CharacterFormComponent } from './character-form.component';
-/* eslint-disable @typescript-eslint/no-explicit-any */ 
+/* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les methodes privées
 describe('CharacterFormComponent', () => {
     let component: CharacterFormComponent;
     let fixture: ComponentFixture<CharacterFormComponent>;
@@ -15,10 +15,10 @@ describe('CharacterFormComponent', () => {
 
     const setValidFormValues = () => {
         component.nameForm.controls['name'].setValue('test');
-        component.nameForm.controls['bonusValue'].setValue('vie');
+        component.nameForm.controls['bonusValue'].setValue('health');
         component.attributeChange();
         component.nameForm.controls['dice6Value'].setValue(DiceValue.ATTACK);
-        component.syncDeValuesdice6();
+        component.syncValuesDice6();
         component.nameForm.controls['selectedAvatar'].setValue(0);
         component.selectAvatar(0);
     };
@@ -55,34 +55,34 @@ describe('CharacterFormComponent', () => {
     it('should update selectedAvatar attribute when an avatar is selected', () => {
         const random = Math.floor(Math.random() * NB_AVATAR);
         component.selectAvatar(random);
-        expect(component.selectedAvatar).toBe(random || null);
+        expect(component.selectedAvatar).toBe(random);
         expect(component.nameForm.get('selectedAvatar')?.value).toBe(random);
     });
 
     it('should set dice6Value to attaque when dice4Value is defense', () => {
         component.nameForm.controls['dice4Value'].setValue(DiceValue.DEFENSE);
-        component.syncDeValuesdice4();
+        component.syncValuesDice4();
         expect(spySyncValues).toHaveBeenCalledWith('dice4Value', 'dice6Value');
         expect(component.nameForm.controls['dice6Value'].value).toBe(DiceValue.ATTACK);
     });
 
     it('should set dice6Value to defense to attaque when dice4Value is attaque', () => {
         component.nameForm.controls['dice4Value'].setValue(DiceValue.ATTACK);
-        component.syncDeValuesdice4();
+        component.syncValuesDice4();
         expect(spySyncValues).toHaveBeenCalledWith('dice4Value', 'dice6Value');
         expect(component.nameForm.controls['dice6Value'].value).toBe(DiceValue.DEFENSE);
     });
 
     it('should set dice4Value to attaque when dice6Value is defense', () => {
         component.nameForm.controls['dice6Value'].setValue(DiceValue.DEFENSE);
-        component.syncDeValuesdice6();
+        component.syncValuesDice6();
         expect(spySyncValues).toHaveBeenCalledWith('dice6Value', 'dice4Value');
         expect(component.nameForm.controls['dice4Value'].value).toBe(DiceValue.ATTACK);
     });
 
     it('should set dice4Value to defense when dice6Value is attaque', () => {
         component.nameForm.controls['dice6Value'].setValue(DiceValue.ATTACK);
-        component.syncDeValuesdice6();
+        component.syncValuesDice6();
         expect(spySyncValues).toHaveBeenCalledWith('dice6Value', 'dice4Value');
         expect(component.nameForm.controls['dice4Value'].value).toBe(DiceValue.DEFENSE);
     });
@@ -90,15 +90,15 @@ describe('CharacterFormComponent', () => {
     it('when bonusValue is vie, rapidite should be 4 and vie 6', () => {
         component.nameForm.controls['bonusValue'].setValue(BonusValue.HP);
         component.attributeChange();
-        expect(component.vie).toBe(DEFAULT_VALUE + ADDED_STAT_VALUE);
-        expect(component.rapidite).toBe(DEFAULT_VALUE);
+        expect(component.health).toBe(DEFAULT_VALUE + ADDED_STAT_VALUE);
+        expect(component.speed).toBe(DEFAULT_VALUE);
     });
 
     it('when bonusValue is rapidite, rapidite should be 6 and vie 4', () => {
         component.nameForm.controls['bonusValue'].setValue(BonusValue.SPEED);
         component.attributeChange();
-        expect(component.rapidite).toBe(DEFAULT_VALUE + ADDED_STAT_VALUE);
-        expect(component.vie).toBe(DEFAULT_VALUE);
+        expect(component.speed).toBe(DEFAULT_VALUE + ADDED_STAT_VALUE);
+        expect(component.health).toBe(DEFAULT_VALUE);
     });
 
     it('should not call updateGameDataForm if form is invalid', fakeAsync(() => {
@@ -128,9 +128,9 @@ describe('CharacterFormComponent', () => {
             name: 'test',
             imageAvatarUrl: 'assets/avatar1.jpg',
             stats: {
-                vie: DEFAULT_VALUE + ADDED_STAT_VALUE,
-                rapidite: DEFAULT_VALUE,
-                attaque: DEFAULT_VALUE,
+                health: DEFAULT_VALUE + ADDED_STAT_VALUE,
+                speed: DEFAULT_VALUE,
+                attack: DEFAULT_VALUE,
                 defense: DEFAULT_VALUE,
             },
             dice4Value: DiceValue.DEFENSE,

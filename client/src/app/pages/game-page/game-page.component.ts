@@ -7,11 +7,8 @@ import { GameListComponent } from '@app/components/game-list/game-list.component
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { AppMaterialModule } from '@app/modules/material.module';
-import { GameDataFormService } from '@app/services/game-data-form.service';
-import { InGameService } from '@app/services/in-game.service';
-
-const DEFAULT_TAB_INDEX = 0;
-const GAME_DELETED_MESSAGE = 'Le jeu sélectionné a été supprimé ou caché';
+import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
 
 @Component({
     selector: 'app-game-page',
@@ -21,14 +18,13 @@ const GAME_DELETED_MESSAGE = 'Le jeu sélectionné a été supprimé ou caché';
 })
 export class GamePageComponent {
     reloadEvent = new EventEmitter<void>();
-
-    currentTabIndex = DEFAULT_TAB_INDEX;
-
+    readonly defaultTabIndex: number = 0;
     readonly dialog = inject(MatDialog);
     readonly gameDataForm = inject(GameDataFormService);
     readonly inGameService = inject(InGameService);
-
-    constructor(private router: Router) {}
+    currentTabIndex = this.defaultTabIndex;
+    private readonly router = inject(Router);
+    private readonly gameDeletedMessage: string = 'Le jeu sélectionné a été supprimé ou caché';
 
     async goToNextTab() {
         await this.checkGameAvailability();
@@ -47,8 +43,8 @@ export class GamePageComponent {
     async checkGameAvailability() {
         const isGameValid = await this.gameDataForm.isGameAvailable();
         if (!isGameValid) {
-            this.currentTabIndex = DEFAULT_TAB_INDEX;
-            this.dialog.open(PopupDialogComponent, { data: GAME_DELETED_MESSAGE });
+            this.currentTabIndex = this.defaultTabIndex;
+            this.dialog.open(PopupDialogComponent, { data: this.gameDeletedMessage });
         }
     }
 

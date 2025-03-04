@@ -1,5 +1,5 @@
 import { Game } from '@app/interfaces/game';
-import { GamesService } from '@app/services/games.service';
+import { GamesService } from '@app/services/games-services/games.service';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { Service } from 'typedi';
