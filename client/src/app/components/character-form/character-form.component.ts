@@ -6,7 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ADDED_STAT_VALUE, DEFAULT_VALUE } from '@app/constants/form-player-constants';
-import { BonusValue, DiceValue } from '@app/enums/form-player-enum';
+import { BonusValue, DiceValue, TypeDiceValue } from '@app/enums/form-player-enum';
 import { FormPlayer, Stats } from '@app/interfaces/form-player';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 
@@ -57,8 +57,8 @@ export class CharacterFormComponent {
 
         this.nameForm.statusChanges.subscribe(() => {
             this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
-            this.dice6Value = this.nameForm.get('dice6Value')?.value || '';
-            this.dice4Value = this.nameForm.get('dice4Value')?.value || '';
+            this.dice6Value = this.nameForm.get(TypeDiceValue.DICE_SIX_VALUE)?.value || '';
+            this.dice4Value = this.nameForm.get(TypeDiceValue.DICE_FOUR_VALUE)?.value || '';
             this.selectedAvatar = this.nameForm.get('selectedAvatar')?.value ?? null;
             setTimeout(() => {
                 if (this.nameForm.valid) {
@@ -87,14 +87,14 @@ export class CharacterFormComponent {
     }
 
     syncValuesDice6() {
-        this.syncDiceValues('dice6Value', 'dice4Value');
+        this.syncDiceValues(TypeDiceValue.DICE_SIX_VALUE, TypeDiceValue.DICE_FOUR_VALUE);
     }
 
     syncValuesDice4() {
-        this.syncDiceValues('dice4Value', 'dice6Value');
+        this.syncDiceValues(TypeDiceValue.DICE_FOUR_VALUE, TypeDiceValue.DICE_SIX_VALUE);
     }
 
-    private syncDiceValues(source: 'dice6Value' | 'dice4Value', target: 'dice6Value' | 'dice4Value') {
+    private syncDiceValues(source: TypeDiceValue.DICE_FOUR_VALUE | TypeDiceValue.DICE_SIX_VALUE, target: TypeDiceValue.DICE_SIX_VALUE | TypeDiceValue.DICE_FOUR_VALUE) {
         if (this.nameForm.get(source)?.value === DiceValue.ATTACK) {
             this.nameForm.controls[target].setValue(DiceValue.DEFENSE);
         } else if (this.nameForm.get(source)?.value === DiceValue.DEFENSE) {
