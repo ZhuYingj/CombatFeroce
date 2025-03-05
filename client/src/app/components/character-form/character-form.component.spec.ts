@@ -1,8 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
-import { ADDED_STAT_VALUE, BonusValue, DEFAULT_VALUE, DiceValue, NB_AVATAR } from '@app/interfaces/form-player';
-import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { CharacterFormComponent } from './character-form.component';
 import { BonusValue, DiceValue } from '@app/enums/form-player-enum';

@@ -1,4 +1,4 @@
-import { Game } from '@app/interfaces/game';
+import { Game } from '@common/game';
 import { GamesService } from '@app/services/games-services/games.service';
 import { Service } from 'typedi';
 import { MAX_GAME_DESCRIPTION_LENGTH, MAX_GAME_NAME_LENGTH } from '@common/constants';

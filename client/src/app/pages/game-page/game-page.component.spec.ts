@@ -1,9 +1,9 @@
 /* eslint-disable max-classes-per-file */ // À cause des mocks, on enleve cette contrainte
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { GamePageComponent } from './game-page.component';
+import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { provideRouter, Router, Routes } from '@angular/router';
-import { Game, MapSize } from '@app/interfaces/game';
-import { FormPlayer, DEFAULT_VALUE, ADDED_STAT_VALUE, DiceValue } from '@app/interfaces/form-player';
+import { Game } from '@common/game';
+import { FormPlayer } from '@app/interfaces/form-player';
 import SpyObj = jasmine.SpyObj;
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
@@ -15,6 +15,12 @@ import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.
 import { By } from '@angular/platform-browser';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
+import { FORM_PLAYER } from '@app/constants/form-player-test';
+import { GameMode } from '@common/game-mode';
+import { SECOND_TAB_INDEX } from '@app/constants/game-page-constants';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE } from '@app/constants/form-player-constants';
+import { DiceValue } from '@app/enums/form-player-enum';
+import { MapSize } from '@common/map-size';
 
 const routes: Routes = [];
 
