@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 
 import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
+import { Subscription } from 'rxjs';
 
 const GAME_SIZE = 'gamesize';
 const GAME_MODE = 'gameMode';
@@ -20,9 +21,12 @@ export class ObjectToolbarComponent implements OnInit {
     objectToolbarService: ObjectToolbarService = inject(ObjectToolbarService);
     mapEditService: MapEditService = inject(MapEditService);
     private route = inject(ActivatedRoute);
+    private queryParamMapSubscription: Subscription;
+    private placedRandomObjectSubscription: Subscription;
+    private placedStartPointSubscription: Subscription;
 
     ngOnInit() {
-        this.route.queryParamMap.subscribe((params) => {
+        this.queryParamMapSubscription = this.route.queryParamMap.subscribe((params) => {
             this.objectToolbarService.mapSize = Number(params.get(GAME_SIZE)) || 0;
             this.objectToolbarService.gameMode = params.get(GAME_MODE) || '';
 
@@ -33,11 +37,17 @@ export class ObjectToolbarComponent implements OnInit {
             }
         });
 
-        this.mapEditService.placedRandomObjects$.subscribe(() => {
+        this.placedRandomObjectSubscription = this.mapEditService.placedRandomObjects$.subscribe(() => {
             this.objectToolbarService.remainingRandomObjects = this.mapEditService.getRemainingRandomObjects();
         });
-        this.mapEditService.placedStartPoints$.subscribe(() => {
+        this.placedStartPointSubscription = this.mapEditService.placedStartPoints$.subscribe(() => {
             this.objectToolbarService.remainingStartPoints = this.mapEditService.getRemainingStartPoints();
         });
+    }
+
+    ngOnDestroy() {
+        this.queryParamMapSubscription.unsubscribe();
+        this.placedRandomObjectSubscription.unsubscribe();
+        this.placedStartPointSubscription.unsubscribe();
     }
 }

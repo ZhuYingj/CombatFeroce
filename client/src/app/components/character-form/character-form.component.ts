@@ -9,6 +9,7 @@ import { ADDED_STAT_VALUE, DEFAULT_VALUE, AVATARS } from '@app/constants/form-pl
 import { BonusValue, DiceValue, TypeDiceValue } from '@app/enums/form-player-enum';
 import { FormPlayer, Stats } from '@app/interfaces/form-player';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-character-form',
@@ -36,12 +37,14 @@ export class CharacterFormComponent {
         selectedAvatar: new FormControl<null | number>(null, Validators.required),
     });
     private gameDataFormService = inject(GameDataFormService);
+    private nameStatusSubscription: Subscription;
+    private formStatusSubscription: Subscription;
     constructor() {
-        this.nameForm.controls['name'].statusChanges.subscribe(() => {
+        this.nameStatusSubscription = this.nameForm.controls['name'].statusChanges.subscribe(() => {
             this.name = this.nameForm.get('name')?.value || '';
         });
 
-        this.nameForm.statusChanges.subscribe(() => {
+        this.formStatusSubscription = this.nameForm.statusChanges.subscribe(() => {
             this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
             this.dice6Value = this.nameForm.get(TypeDiceValue.DICE_SIX_VALUE)?.value || '';
             this.dice4Value = this.nameForm.get(TypeDiceValue.DICE_FOUR_VALUE)?.value || '';
@@ -106,5 +109,9 @@ export class CharacterFormComponent {
             imageAvatarUrl: AVATARS[this.selectedAvatar || 0],
         };
         this.gameDataFormService.formInfo = formInfo;
+    }
+    ngOnDestroy() {
+        this.nameStatusSubscription.unsubscribe();
+        this.formStatusSubscription.unsubscribe();
     }
 }

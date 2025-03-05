@@ -7,6 +7,7 @@ import { IdService } from '@app/services/id-services/id.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { MapSize } from '@common/map-size';
 import { TileTypes } from '@common/tile-type';
+import { Subscription } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -36,13 +37,18 @@ export class EditGameService {
     private idService = inject(IdService);
     private router = inject(Router);
     private snackBar = inject(MatSnackBar);
+    private getGameByIdSubscription: Subscription;
+    private addGameSubscription: Subscription;
+    private updateGameSubscription: Subscription;
+    private validateGameSubscription: Subscription;
+    private resetGameSubscription: Subscription;
 
     initializeEditPage() {
         this.resetCurrentGameInfo();
         this.setGamePropertiesFromQueryParams();
         this.mapEditService.currentSelectedType = TileTypes.NONE;
         if (!(this.currentGame.id === '')) {
-            this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
+            this.getGameByIdSubscription = this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame = game;
             });
         }
@@ -70,7 +76,7 @@ export class EditGameService {
     resetGame() {
         this.mapEditService.resetMap();
         if (!(this.currentGame.id === '')) {
-            this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
+            this.resetGameSubscription = this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame.name = game.name;
                 this.currentGame.description = game.description;
             });
@@ -85,7 +91,7 @@ export class EditGameService {
 
     validateAndSaveGame() {
         this.currentGame.map = this.mapEditService.map;
-        this.gameService.validateGame(this.currentGame).subscribe({
+        this.validateGameSubscription = this.gameService.validateGame(this.currentGame).subscribe({
             next: (response) => {
                 if (response.valid) {
                     this.saveOrUpdateGame();
@@ -103,13 +109,21 @@ export class EditGameService {
     saveOrUpdateGame() {
         if (this.currentGame.id === '') {
             this.currentGame.id = this.idService.generateId();
-            this.gameService.addGame(this.currentGame).subscribe(() => {
+            this.addGameSubscription = this.gameService.addGame(this.currentGame).subscribe(() => {
                 this.gameSaved.emit();
             });
         } else {
-            this.gameService.updateGame(this.currentGame).subscribe(() => {
+            this.updateGameSubscription = this.gameService.updateGame(this.currentGame).subscribe(() => {
                 this.gameSaved.emit();
             });
         }
+    }
+
+    ngOnDestroy() {
+        this.addGameSubscription.unsubscribe();
+        this.resetGameSubscription.unsubscribe();
+        this.getGameByIdSubscription.unsubscribe();
+        this.updateGameSubscription.unsubscribe();
+        this.validateGameSubscription.unsubscribe();
     }
 }
