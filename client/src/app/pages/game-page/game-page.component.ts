@@ -36,10 +36,9 @@ export class GamePageComponent {
     }
 
     canProceedToNextTab() {
-        const isGameSelected = this.gameDataForm.selectedGame !== null;
         const firstTabCondition = this.currentTabIndex === FIRST_TAB_INDEX;
         const secondTabCondition = this.currentTabIndex > FIRST_TAB_INDEX && this.gameDataForm.formInfo;
-        return isGameSelected && (secondTabCondition || firstTabCondition);
+        return Boolean(this.gameDataForm.selectedGame) && (secondTabCondition || firstTabCondition);
     }
 
     async goToNextTab() {
