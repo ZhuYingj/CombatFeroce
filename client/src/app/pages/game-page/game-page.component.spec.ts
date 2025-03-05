@@ -3,7 +3,6 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { GamePageComponent } from './game-page.component';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { Game } from '@common/game';
-import { FormPlayer } from '@app/interfaces/form-player';
 import SpyObj = jasmine.SpyObj;
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
@@ -16,8 +15,7 @@ import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.
 import { By } from '@angular/platform-browser';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
-import { ADDED_STAT_VALUE, DEFAULT_VALUE } from '@app/constants/form-player-constants';
-import { DiceValue } from '@app/enums/form-player-enum';
+import { FORM_PLAYER } from '@app/constants/form-player-test';
 
 const routes: Routes = [];
 
@@ -61,22 +59,10 @@ describe('GamePageComponent', () => {
         nStartPoints: 0,
         map: [],
     };
-    const mockCharacterForm: FormPlayer = {
-        name: 'testForm',
-        imageAvatarUrl: 'test',
-        stats: {
-            health: DEFAULT_VALUE,
-            speed: DEFAULT_VALUE + ADDED_STAT_VALUE,
-            attack: DEFAULT_VALUE,
-            defense: DEFAULT_VALUE,
-        },
-        dice4Value: DiceValue.ATTACK,
-        dice6Value: DiceValue.DEFENSE,
-    };
 
     beforeEach(async () => {
         gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAvailable', 'isGameAndFormValid'], {
-            formInfo: mockCharacterForm,
+            formInfo: FORM_PLAYER,
         });
 
         gameDataFormSpy.isGameAndFormValid.and.returnValue(true);
@@ -144,7 +130,7 @@ describe('GamePageComponent', () => {
         gameDataFormSpy.isGameAndFormValid.and.returnValue(true);
         component.navigateToLobby();
         tick();
-        expect(inGameServiceSpy.addPlayerToGame).toHaveBeenCalledWith(mockCharacterForm);
+        expect(inGameServiceSpy.addPlayerToGame).toHaveBeenCalledWith(FORM_PLAYER);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/lobby']);
     }));
 
