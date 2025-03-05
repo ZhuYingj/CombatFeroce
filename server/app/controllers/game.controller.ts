@@ -8,7 +8,7 @@ import { Service } from 'typedi';
 @Service()
 export class GameController {
     router: Router;
-    
+
     constructor(
         private readonly gamesService: GamesService,
         private readonly gameValidityService: GameValidityService,
@@ -112,9 +112,9 @@ export class GameController {
 
         this.router.post('/validateGame', async (req: Request, res: Response) => {
             const game = req.body;
-            const errors = await this.gameValidityService.validateGame(game);
-            if (errors.length > 0) {
-                return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, errors });
+            const errorMessages = await this.gameValidityService.validateGame(game);
+            if (errorMessages.length > 0) {
+                return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, errorMessages });
             } else {
                 return res.status(StatusCodes.OK).json({ valid: true });
             }

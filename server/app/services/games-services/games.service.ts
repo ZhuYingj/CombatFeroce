@@ -1,7 +1,7 @@
 import { Game } from '@common/game';
 import { Tile } from '@common/tile';
 import { Service } from 'typedi';
-import { DatabaseService } from '../database-services/database.service';
+import { DatabaseService } from '@app/services/database-services/database.service';
 import { GameItemTypes } from '@common/game-item-types';
 import { TileTypes } from '@common/tile-type';
 

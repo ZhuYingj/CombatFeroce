@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MapPreviewComponent } from './map-preview.component';
 import { MapSize } from '@common/map-size';
+import { MapSize } from '@app/interfaces/game';
 
 describe('MapPreviewComponent', () => {
     let component: MapPreviewComponent;

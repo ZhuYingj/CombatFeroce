@@ -1,11 +1,8 @@
 import { fail } from 'assert';
-// import * as chai from 'chai';
 import { expect, assert } from 'chai';
-// import chaiAsPromised from 'chai-as-promised';
 import { describe } from 'mocha';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { DatabaseService } from './database.service';
-// chai.use(chaiAsPromised); // this allows us to test for rejection
 
 describe('DatabaseService', () => {
     let databaseService: DatabaseService;
