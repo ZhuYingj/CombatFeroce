@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { MatGridListModule, MatGridTile } from '@angular/material/grid-list';
 import { TileComponent } from '@app/components/tile/tile.component';
+import { MapSize } from '@common/map-size';
 import { Tile } from '@common/tile';
 
 @Component({
@@ -10,6 +11,6 @@ import { Tile } from '@common/tile';
     styleUrl: './map-preview.component.scss',
 })
 export class MapPreviewComponent {
-    @Input() mapSize: number;
+    @Input() mapSize: MapSize;
     @Input() tiles: Tile[];
 }

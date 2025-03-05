@@ -1,11 +1,12 @@
 import { Tile } from './tile';
 import { MapSize } from './map-size';
+import { GameMode } from './game-mode';
 
 export interface Game {
     id: string;
     name: string;
     size: MapSize;
-    mode: string;
+    mode: GameMode | '';
     description: string;
     imageUrl: string;
     lastModified: Date;

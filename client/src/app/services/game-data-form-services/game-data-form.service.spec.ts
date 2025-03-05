@@ -7,6 +7,7 @@ import { GameDataFormService } from './game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapSize } from '@common/map-size';
 import { FORM_PLAYER } from '@app/constants/form-player-test';
+import { GameMode } from '@common/game-mode';
 
 describe('GameDataFormService', () => {
     let service: GameDataFormService;
@@ -30,7 +31,7 @@ describe('GameDataFormService', () => {
             id: '123',
             name: 'test',
             size: MapSize.SMALL,
-            mode: 'CTF',
+            mode: GameMode.CTF,
             description: '',
             imageUrl: '',
             lastModified: new Date(),

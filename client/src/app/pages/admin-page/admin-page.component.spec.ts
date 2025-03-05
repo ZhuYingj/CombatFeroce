@@ -11,6 +11,7 @@ import { GameDataFormService } from '@app/services/game-data-form-services/game-
 import { AdminPageComponent } from './admin-page.component';
 
 import SpyObj = jasmine.SpyObj;
+import { GameMode } from '@common/game-mode';
 
 @Component({
     selector: 'app-home-button',
@@ -81,8 +82,8 @@ describe('AdminPageComponent', () => {
     it('should navigate to edit game on navigateToEditGame', () => {
         const selectedGame = {
             id: '1',
-            mode: 'easy',
-            size: MapSize.SMALL, // assuming 'SMALL' is a valid value of the 'Size' enum
+            mode: GameMode.CLASSIC,
+            size: MapSize.SMALL,
             name: 'Test Game',
             description: 'Test Description',
             imageUrl: 'test-url',

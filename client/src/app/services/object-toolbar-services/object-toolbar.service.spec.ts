@@ -98,4 +98,3 @@ describe('ObjectToolbarService', () => {
         expect(service.currentDescription).toBeNull();
     });
 });
-

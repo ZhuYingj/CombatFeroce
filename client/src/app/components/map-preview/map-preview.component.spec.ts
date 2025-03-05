@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MapPreviewComponent } from './map-preview.component';
+import { MapSize } from '@common/map-size';
 
 describe('MapPreviewComponent', () => {
     let component: MapPreviewComponent;
@@ -21,10 +22,9 @@ describe('MapPreviewComponent', () => {
     });
 
     it('should render the grid with the correct size', () => {
-        component.mapSize = 4;
+        component.mapSize = MapSize.SMALL;
         fixture.detectChanges();
-
         const gridElement = fixture.debugElement.query(By.css('mat-grid-list'));
-        expect(gridElement.attributes['cols']).toBe('4');
+        expect(gridElement.attributes['cols']).toBe('10');
     });
 });

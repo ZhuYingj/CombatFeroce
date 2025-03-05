@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -17,7 +17,7 @@ import { Subscription } from 'rxjs';
     templateUrl: './character-form.component.html',
     styleUrl: './character-form.component.scss',
 })
-export class CharacterFormComponent {
+export class CharacterFormComponent implements OnDestroy {
     avatars = AVATARS;
     bonusValue = '';
     health = DEFAULT_VALUE;
@@ -83,6 +83,11 @@ export class CharacterFormComponent {
         this.syncDiceValues(TypeDiceValue.DICE_FOUR_VALUE, TypeDiceValue.DICE_SIX_VALUE);
     }
 
+    ngOnDestroy() {
+        this.nameStatusSubscription.unsubscribe();
+        this.formStatusSubscription.unsubscribe();
+    }
+
     private syncDiceValues(
         source: TypeDiceValue.DICE_FOUR_VALUE | TypeDiceValue.DICE_SIX_VALUE,
         target: TypeDiceValue.DICE_SIX_VALUE | TypeDiceValue.DICE_FOUR_VALUE,
@@ -109,9 +114,5 @@ export class CharacterFormComponent {
             imageAvatarUrl: AVATARS[this.selectedAvatar || 0],
         };
         this.gameDataFormService.formInfo = formInfo;
-    }
-    ngOnDestroy() {
-        this.nameStatusSubscription.unsubscribe();
-        this.formStatusSubscription.unsubscribe();
     }
 }

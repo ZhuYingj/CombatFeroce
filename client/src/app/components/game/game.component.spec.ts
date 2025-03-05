@@ -7,6 +7,7 @@ import { GameService } from '@app/services/game-services/game.service';
 import { of, throwError } from 'rxjs';
 import { GameComponent } from './game.component';
 import { MapSize } from '@common/map-size';
+import { GameMode } from '@common/game-mode';
 import SpyObj = jasmine.SpyObj;
 
 describe('GameComponent', () => {
@@ -21,7 +22,7 @@ describe('GameComponent', () => {
         id: '1',
         name: 'testGame',
         size: MapSize.SMALL,
-        mode: 'classique',
+        mode: GameMode.CLASSIC,
         description: 'test',
         imageUrl: '',
         lastModified: new Date(),

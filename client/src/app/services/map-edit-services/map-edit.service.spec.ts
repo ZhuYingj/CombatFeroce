@@ -3,21 +3,17 @@
 /* eslint max-lines: off */
 
 import { TestBed } from '@angular/core/testing';
-import { MapSize } from '@common/map-size';
 import { GameItem } from '@app/interfaces/game-item';
 import { GameItemTypes } from '@common/game-item-types';
 import { Tile } from '@common/tile';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from './map-edit.service';
 import { TileTypes } from '@common/tile-type';
+import { NB_ITEMS_LARGE_MAP, NB_ITEMS_MEDIUM_MAP, NB_ITEMS_SMALL_MAP } from '@app/constants/map-edit-constants';
+import { MapSize } from '@common/map-size';
+import { PathTileImage } from '@app/enums/tile-type-path-enum';
 
-const SMALL_MAP_SIZE = 10;
-const MEDIUM_MAP_SIZE = 15;
-const LARGE_MAP_SIZE = 20;
 const RANDOM_MAP_SIZE = 999;
-const NB_ITEMS_SMALL_MAP = 2;
-const NB_ITEMS_MEDIUM_MAP = 4;
-const NB_ITEMS_LARGE_MAP = 6;
 const NB_ITEMS_RANDOM_MAP = 0;
 
 describe('MapEditService', () => {
@@ -39,7 +35,7 @@ describe('MapEditService', () => {
         it('should generate new map of SMALL size', () => {
             service.generateDefaultMap(MapSize.SMALL);
 
-            expect(service.map.length).toBe(SMALL_MAP_SIZE * SMALL_MAP_SIZE);
+            expect(service.map.length).toBe(MapSize.SMALL * MapSize.SMALL);
             expect(service.map[0].type).toBe(TileTypes.GENERIC);
             expect(service.map[0].position).toEqual({ x: 0, y: 0 });
             expect(service.map[0].hasObject).toBeFalse();
@@ -49,7 +45,7 @@ describe('MapEditService', () => {
         it('should generate new map of MEDIUM size', () => {
             service.generateDefaultMap(MapSize.MEDIUM);
 
-            expect(service.map.length).toBe(MEDIUM_MAP_SIZE * MEDIUM_MAP_SIZE);
+            expect(service.map.length).toBe(MapSize.MEDIUM * MapSize.MEDIUM);
             expect(service.map[0].type).toBe(TileTypes.GENERIC);
             expect(service.map[0].position).toEqual({ x: 0, y: 0 });
             expect(service.map[0].hasObject).toBeFalse();
@@ -59,7 +55,7 @@ describe('MapEditService', () => {
         it('should generate new map of LARGE size', () => {
             service.generateDefaultMap(MapSize.LARGE);
 
-            expect(service.map.length).toBe(LARGE_MAP_SIZE * LARGE_MAP_SIZE);
+            expect(service.map.length).toBe(MapSize.LARGE * MapSize.LARGE);
             expect(service.map[0].type).toBe(TileTypes.GENERIC);
             expect(service.map[0].position).toEqual({ x: 0, y: 0 });
             expect(service.map[0].hasObject).toBeFalse();
@@ -328,12 +324,12 @@ describe('MapEditService', () => {
 
         it('should set the correct image for each tile type', () => {
             const tileTypesToImages = new Map<TileTypes, string>([
-                [TileTypes.GENERIC, 'assets/tuile-base.png'],
-                [TileTypes.WATER, 'assets/water.png'],
-                [TileTypes.DOOR_OPEN, 'assets/opened-door.png'],
-                [TileTypes.DOOR_CLOSED, 'assets/door.png'],
-                [TileTypes.ICE, 'assets/ice.png'],
-                [TileTypes.WALL, 'assets/wall.png'],
+                [TileTypes.GENERIC, PathTileImage.BASE],
+                [TileTypes.WATER, PathTileImage.WATER],
+                [TileTypes.DOOR_OPEN, PathTileImage.OPENED_DOOR],
+                [TileTypes.DOOR_CLOSED, PathTileImage.CLOSED_DOOR],
+                [TileTypes.ICE, PathTileImage.ICE],
+                [TileTypes.WALL, PathTileImage.WALL],
             ]);
 
             tileTypesToImages.forEach((expectedImage, tileType) => {
@@ -497,9 +493,9 @@ describe('MapEditService', () => {
         });
 
         it('should calculate number of random items correctly', () => {
-            expect(service.calculateNumberOfRandomItems(SMALL_MAP_SIZE)).toBe(NB_ITEMS_SMALL_MAP);
-            expect(service.calculateNumberOfRandomItems(MEDIUM_MAP_SIZE)).toBe(NB_ITEMS_MEDIUM_MAP);
-            expect(service.calculateNumberOfRandomItems(LARGE_MAP_SIZE)).toBe(NB_ITEMS_LARGE_MAP);
+            expect(service.calculateNumberOfRandomItems(MapSize.SMALL)).toBe(NB_ITEMS_SMALL_MAP);
+            expect(service.calculateNumberOfRandomItems(MapSize.MEDIUM)).toBe(NB_ITEMS_MEDIUM_MAP);
+            expect(service.calculateNumberOfRandomItems(MapSize.LARGE)).toBe(NB_ITEMS_LARGE_MAP);
             expect(service.calculateNumberOfRandomItems(RANDOM_MAP_SIZE)).toBe(NB_ITEMS_RANDOM_MAP);
         });
         it('should return true if maximum random objects is reached', () => {

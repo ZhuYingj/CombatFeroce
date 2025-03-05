@@ -39,5 +39,4 @@ export class ObjectToolbarComponent implements OnInit {
             this.objectToolbarService.remainingStartPoints = this.mapEditService.getRemainingStartPoints();
         });
     }
-
 }

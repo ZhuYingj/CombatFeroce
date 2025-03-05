@@ -9,8 +9,9 @@ import { MapEditService } from '@app/services/map-edit-services/map-edit.service
 import { MapSize } from '@common/map-size';
 import { of } from 'rxjs';
 import { MapComponent } from './map.component';
-import SpyObj = jasmine.SpyObj;
 import { TileTypes } from '@common/tile-type';
+import { GameMode } from '@common/game-mode';
+import SpyObj = jasmine.SpyObj;
 
 const DEFAULT_MAP_SIZE = 10;
 
@@ -40,7 +41,7 @@ describe('MapComponent', () => {
         id: 'a',
         name: 'aaa',
         size: MapSize.SMALL,
-        mode: 'classic',
+        mode: GameMode.CLASSIC,
         description: 'aaa',
         imageUrl: 'ddd',
         lastModified: new Date(),

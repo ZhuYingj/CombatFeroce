@@ -28,11 +28,11 @@ export class GamePageComponent {
     private readonly router = inject(Router);
 
     isCurrentTabInit() {
-        return this.currentTabIndex === FIRST_TAB_INDEX; 
+        return this.currentTabIndex === FIRST_TAB_INDEX;
     }
 
     isCurrentTabLast() {
-        return this.currentTabIndex === LAST_TAB_INDEX; 
+        return this.currentTabIndex === LAST_TAB_INDEX;
     }
 
     canProceedToNextTab() {
@@ -43,16 +43,13 @@ export class GamePageComponent {
 
     async goToNextTab() {
         await this.checkGameAvailability();
-        if (this.gameDataForm.selectedGame && this.currentTabIndex < LAST_TAB_INDEX)
-            this.currentTabIndex += 1;
-        else
-            this.navigateToLobby();
+        if (this.gameDataForm.selectedGame && this.currentTabIndex < LAST_TAB_INDEX) this.currentTabIndex += 1;
+        else this.navigateToLobby();
     }
 
     async goToPreviousTab() {
         await this.checkGameAvailability();
-        if (this.gameDataForm.selectedGame)
-            this.currentTabIndex -= 1;
+        if (this.gameDataForm.selectedGame) this.currentTabIndex -= 1;
     }
 
     async checkGameAvailability() {

@@ -10,6 +10,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import { MapSize } from '@common/map-size';
 import { GamesService } from './games.service';
 import { TileTypes } from '@common/tile-type';
+import { GameMode } from '@common/game-mode';
 
 const DATABASE_NAME = 'database';
 const SMALL_SIZE = 3;
@@ -61,7 +62,7 @@ describe('GamesService', () => {
                 id: '1234',
                 name: 'Test Game',
                 isVisible: true,
-                mode: 'classique',
+                mode: GameMode.CLASSIC,
                 map: [],
                 size: MapSize.SMALL,
                 description: 'Test Description',
@@ -73,7 +74,7 @@ describe('GamesService', () => {
                 id: '5678',
                 name: 'New Game',
                 isVisible: false,
-                mode: 'classique',
+                mode: GameMode.CLASSIC,
                 map: [],
                 size: MapSize.SMALL,
                 description: 'New Description',
@@ -111,7 +112,7 @@ describe('GamesService', () => {
             id: '91011',
             name: 'Added Game',
             isVisible: true,
-            mode: 'classique',
+            mode: GameMode.CLASSIC,
             map: [] as Tile[],
             size: MapSize.SMALL,
             description: 'Added Description',
@@ -130,7 +131,7 @@ describe('GamesService', () => {
             id: '1234',
             name: 'Duplicate Game',
             isVisible: true,
-            mode: 'classique',
+            mode: GameMode.CLASSIC,
             map: [],
             size: MapSize.SMALL,
             description: 'Duplicate Description',
@@ -187,7 +188,7 @@ describe('GamesService', () => {
             id: testGames[0].id,
             name: 'Updated Game',
             isVisible: true,
-            mode: 'classique',
+            mode: GameMode.CLASSIC,
             map: [] as Tile[],
             size: MapSize.SMALL,
             description: 'Updated Description',
@@ -207,7 +208,7 @@ describe('GamesService', () => {
             id: '9999',
             name: 'Updated Game',
             isVisible: true,
-            mode: 'classique',
+            mode: GameMode.CLASSIC,
             map: [] as Tile[],
             size: MapSize.SMALL,
             description: 'Updated Description',
@@ -274,14 +275,14 @@ describe('GamesService', () => {
         });
 
         it('should return true for a correct ctf map mode', async () => {
-            testGames[0].mode = 'ctf';
+            testGames[0].mode = GameMode.CTF;
             validMap[3].object.type = GameItemTypes.FLAG;
             const result = gamesService['validateMapStructure'](testGames[0], validMap, 2, errors);
             expect(result).to.be.equal(true);
         });
 
         it('should return false if missing flag with a validmap', async () => {
-            testGames[0].mode = 'ctf';
+            testGames[0].mode = GameMode.CTF;
             gamesService['validateMapStructure'](testGames[0], validMap, 2, errors);
             expect(errors).to.include('Vous devez placer un drapeau dans un mode CTF');
         });

@@ -17,6 +17,7 @@ import { Game } from '@common/game';
 import { MapSize } from '@common/map-size';
 import { GamePageComponent } from './game-page.component';
 import SpyObj = jasmine.SpyObj;
+import { GameMode } from '@common/game-mode';
 
 const routes: Routes = [];
 
@@ -52,7 +53,7 @@ describe('GamePageComponent', () => {
         id: '1',
         name: 'testGame',
         size: MapSize.SMALL,
-        mode: 'classique',
+        mode: GameMode.CLASSIC,
         description: 'test',
         imageUrl: '',
         lastModified: new Date(),
