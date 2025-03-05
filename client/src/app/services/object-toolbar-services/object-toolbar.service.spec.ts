@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { TestBed } from '@angular/core/testing';
 import { GameItem } from '@app/interfaces/game-item';
 import { GameItemTypes } from '@common/game-item-types';

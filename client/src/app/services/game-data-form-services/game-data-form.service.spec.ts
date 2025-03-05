@@ -1,19 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { NavigationStart } from '@angular/router';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
-import { FormPlayer } from '@app/interfaces/form-player';
 import { Game } from '@common/game';
 import { of, Subject, throwError } from 'rxjs';
 import { GameDataFormService } from './game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapSize } from '@common/map-size';
-import { ADDED_STAT_VALUE, DEFAULT_VALUE } from '@app/constants/form-player-constants';
-import { DiceValue } from '@app/enums/form-player-enum';
+import { FORM_PLAYER } from '@app/constants/form-player-test';
 
 describe('GameDataFormService', () => {
     let service: GameDataFormService;
     let gameServiceSpy: jasmine.SpyObj<GameService>;
-    let formPlayer: FormPlayer;
     let game: Game;
 
     beforeEach(() => {
@@ -28,19 +25,6 @@ describe('GameDataFormService', () => {
         ]);
 
         TestBed.overrideProvider(GameService, { useValue: gameServiceSpy });
-
-        formPlayer = {
-            name: 'test',
-            imageAvatarUrl: '',
-            stats: {
-                health: DEFAULT_VALUE + ADDED_STAT_VALUE,
-                speed: DEFAULT_VALUE,
-                attack: DEFAULT_VALUE,
-                defense: DEFAULT_VALUE,
-            },
-            dice4Value: DiceValue.ATTACK,
-            dice6Value: DiceValue.ATTACK,
-        };
 
         game = {
             id: '123',
@@ -74,7 +58,7 @@ describe('GameDataFormService', () => {
     });
 
     it('method isGameAndFormValid should return false if selectedGame attribute is null', () => {
-        service.formInfo = formPlayer;
+        service.formInfo = FORM_PLAYER;
         expect(service.isGameAndFormValid()).toBeFalse();
     });
 
@@ -84,7 +68,7 @@ describe('GameDataFormService', () => {
     });
 
     it('method isGameAndFormValid should return true if selectedGame and formInfo attributes are valid', () => {
-        service.formInfo = formPlayer;
+        service.formInfo = FORM_PLAYER;
         service.selectedGame = game;
         expect(service.isGameAndFormValid()).toBeTrue();
     });

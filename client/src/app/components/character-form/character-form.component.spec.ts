@@ -5,6 +5,7 @@ import { GameService } from '@app/services/game-services/game.service';
 import { CharacterFormComponent } from './character-form.component';
 import { BonusValue, DiceValue } from '@app/enums/form-player-enum';
 import { ADDED_STAT_VALUE, DEFAULT_VALUE, NB_AVATAR } from '@app/constants/form-player-constants';
+import { FORM_PLAYER } from '@app/constants/form-player-test';
 /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les methodes privées
 describe('CharacterFormComponent', () => {
     let component: CharacterFormComponent;
@@ -120,4 +121,9 @@ describe('CharacterFormComponent', () => {
         expect(spy).toHaveBeenCalled();
     }));
 
+    it('should synchronize gameDataFormService with form data when form is valid', fakeAsync(() => {
+        setValidFormValues();
+        tick();
+        expect(gameDataFormServiceSpy.formInfo).toEqual(FORM_PLAYER);
+    }));
 });

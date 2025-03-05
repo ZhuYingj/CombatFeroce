@@ -16,7 +16,7 @@ export class GameLobbyPageComponent implements OnInit {
 
     ngOnInit(): void {
         const existingCode = this.inGameService.codeAcess;
-        existingCode ? this.lobbyCode = existingCode : this.generateLobbyCode();
+        existingCode ? (this.lobbyCode = existingCode) : this.generateLobbyCode();
     }
 
     generateLobbyCode(): void {
