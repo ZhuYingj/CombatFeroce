@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { GameItem } from '@app/interfaces/game-item';
-import { GameItemTypes } from '@common/game-item-types';
-import { Tile } from '@common/tile';
 import { Point } from '@common/point';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { GameItemTypes } from '@common/game-item-types';
+import { Tile } from '@common/tile';
 
 const MAX_ITEM_COUNT = 8;
 

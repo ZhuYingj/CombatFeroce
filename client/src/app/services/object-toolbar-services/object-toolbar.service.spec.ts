@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { TestBed } from '@angular/core/testing';
 import { GameItem } from '@app/interfaces/game-item';
-import { GameItemTypes } from '@common/game-item-types';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { ObjectToolbarService } from './object-toolbar.service';
+import { GameItemTypes } from '@common/game-item-types';
 import SpyObj = jasmine.SpyObj;
 
 const NB_ITEMS_AFTER_FLAG = 9;
@@ -43,15 +44,6 @@ describe('ObjectToolbarService', () => {
 
     it('should call dragDropService.onDragStart() when item is not placed on the map', () => {
         const dragEvent = new DragEvent('dragstart');
-        // const item: GameItem = {
-        //     id: 1,
-        //     name: 'Potion de vitesse',
-        //     type: GameItemTypes.ATTRIBUTE,
-        //     description: 'Une potion permettant de te donner de la vitesse !',
-        //     affectsAttribute: true,
-        //     imagePath: 'assets/images/speedboost.png',
-        // };
-
         service.draggedItem = item;
         service.onDragStart(dragEvent, item);
         expect(dragDropServiceSpy.onDragStart).toHaveBeenCalled();
@@ -106,3 +98,4 @@ describe('ObjectToolbarService', () => {
         expect(service.currentDescription).toBeNull();
     });
 });
+

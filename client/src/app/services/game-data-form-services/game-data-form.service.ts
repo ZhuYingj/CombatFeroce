@@ -4,7 +4,7 @@ import { NavigationStart, Router } from '@angular/router';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { FormPlayer } from '@app/interfaces/form-player';
 import { Game } from '@common/game';
-import { firstValueFrom, Subscription } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { GameService } from '@app/services/game-services/game.service';
 
 const POPUP_DELETED_ERROR_MESSAGE = 'Le jeu a déjà été supprimé';
@@ -20,11 +20,9 @@ export class GameDataFormService {
     isAdmin: boolean = false;
     private router = inject(Router);
     private gameService = inject(GameService);
-    private routerSubscription: Subscription;
-    private deleteGameSubscription: Subscription;
 
     constructor() {
-        this.routerSubscription = this.router.events.subscribe((event) => {
+        this.router.events.subscribe((event) => {
             if (event instanceof NavigationStart) {
                 this.clearStoredData();
             }
@@ -32,7 +30,7 @@ export class GameDataFormService {
     }
 
     isGameAndFormValid(): boolean {
-        return this.selectedGame !== null && this.formInfo !== null;
+        return Boolean(this.selectedGame) && Boolean(this.formInfo);
     }
 
     clearStoredData() {
@@ -59,7 +57,7 @@ export class GameDataFormService {
 
     deleteSelectedGame() {
         if (this.selectedGame) {
-            this.deleteGameSubscription = this.gameService.deleteGame(this.selectedGame.id).subscribe({
+            this.gameService.deleteGame(this.selectedGame.id).subscribe({
                 next: () => {
                     this.selectedGame = null;
                     this.reloadEvent.emit();
@@ -72,8 +70,4 @@ export class GameDataFormService {
         }
     }
 
-    ngOnDestroy() {
-        this.routerSubscription.unsubscribe();
-        this.deleteGameSubscription.unsubscribe
-    }
 }
