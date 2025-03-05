@@ -22,6 +22,7 @@ describe('MapPreviewComponent', () => {
     });
 
     it('should render the grid with the correct size', () => {
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         component.mapSize = 4 as MapSize;
         fixture.detectChanges();
 
