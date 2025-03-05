@@ -29,9 +29,6 @@ export class EditGameService {
         map: [],
     };
 
-    gameMode: string;
-    gameSize: number;
-    gameId: string;
     private route = inject(ActivatedRoute);
     private gameService = inject(GameService);
     private idService = inject(IdService);
