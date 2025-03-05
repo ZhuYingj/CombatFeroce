@@ -1,28 +1,23 @@
 <div class="button">
     <app-home-button></app-home-button> 
 </div>
+<div class="button-container">
+    <button mat-fab extended class="previous" (click)="goToPreviousTab()" [hidden]="isCurrentTabInit()">
+        Retour
+    </button>
+    <button mat-fab extended class="next" [ngClass]="{'confirmation-button': isCurrentTabLast()}" (click)="goToNextTab()" [disabled]="!canProceedToNextTab()">
+        {{ isCurrentTabLast() ? "Confirmer" : "Suivant" }}
+    </button>
+</div>
 <mat-tab-group [(selectedIndex)]="currentTabIndex">
     <mat-tab label="{{ gameDataForm.selectedGame ? 'Jeu sélectionné: ' + gameDataForm.selectedGame.name : 'Sélection du jeu' }}" (click)="checkGameAvailability()">
         <app-game-list [reloadEvent]="reloadEvent"></app-game-list>
-        <div class="button-container">
-            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!gameDataForm.selectedGame">
-                Suivant
-            </button>
-        </div>
     </mat-tab>
     <mat-tab label="Création du personnage" [disabled]="!gameDataForm.selectedGame" (click)="checkGameAvailability()">
         <app-character-form></app-character-form>
-        <div class="button-container">
-            <button mat-fab extended class="previous" (click)="goToPreviousTab()">
-                Retour
-            </button>
-            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!gameDataForm.formInfo || !gameDataForm.selectedGame">
-                Suivant
-            </button>
-        </div>
     </mat-tab>
     <mat-tab label="Confirmation" [disabled]="!gameDataForm.formInfo || !gameDataForm.selectedGame" (click)="checkGameAvailability()">
-        <div class="confirmation">
+        <div class="confirmation-display">
             <ul> 
                 <li>Jeu sélectionné: {{ gameDataForm.selectedGame?.name }}</li>
                 <li><img src = {{this.gameDataForm.formInfo?.imageAvatarUrl}}></li>
@@ -35,12 +30,6 @@
                 <li>De4 associé à l'attribut : {{this.gameDataForm.formInfo?.dice4Value}}</li>
             </ul>
             <p>Message de confirmation</p>
-            <button mat-fab extended class="previous" (click)="goToPreviousTab()">
-                Retour
-            </button>
-            <button (click)="navigateToLobby()" mat-fab extended id="lobby">
-                Confirmer
-            </button>
         </div>
     </mat-tab>
 </mat-tab-group>
