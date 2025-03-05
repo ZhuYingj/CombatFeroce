@@ -20,7 +20,7 @@ describe('SocketManager service tests', () => {
         service = server['socketManager'];
         clientSocket = ioClient(urlString);
         // eslint-disable-next-line import/no-named-as-default-member
-        sinon.stub(console, 'log'); // stop console.log
+        sinon.stub(console, 'log');
     });
 
     afterEach(() => {

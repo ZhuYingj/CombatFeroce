@@ -4,9 +4,8 @@ import { Service } from 'typedi';
 import { DatabaseService } from '@app/services/database-services/database.service';
 import { GameItemTypes } from '@common/game-item-types';
 import { TileTypes } from '@common/tile-type';
+import { MapSize } from '@common/map-size';
 
-const SMALL_MAP_SIZE = 10;
-const MEDIUM_MAP_SIZE = 15;
 const SMALL_MAP_ITEMS = 2;
 const MEDIUM_MAP_ITEMS = 4;
 const LARGE_MAP_ITEMS = 6;
@@ -94,7 +93,7 @@ export class GamesService {
             return false;
         }
         const mapSize = Math.sqrt(map.length);
-        this.validateMapStructure(game, map, mapSize, mapErrors);
+        this.validateMapStructure(game, map, mapErrors);
         const inaccessibleTiles = this.findInaccessibleTiles(map, mapSize);
         if (inaccessibleTiles.length > 0) {
             mapErrors.push(` Certaines tuiles sont inaccessibles à cause des murs : (${inaccessibleTiles[0]})`);
@@ -108,7 +107,7 @@ export class GamesService {
         return true;
     }
 
-    private validateMapStructure(game: Game, map: Tile[], mapSize: number, errors: string[]) {
+    private validateMapStructure(game: Game, map: Tile[], errors: string[]) {
         let terrainCount = 0;
         let hasFlag = false;
         let startpoints = 0;
@@ -122,10 +121,10 @@ export class GamesService {
             if (game.mode === 'ctf' && tile.object?.type === GameItemTypes.FLAG) hasFlag = true;
             if (tile.object?.type === GameItemTypes.STARTPOINT) startpoints++;
 
-            this.validateDoorPlacement(map, i, mapSize, errors);
+            this.validateDoorPlacement(map, i, game.size, errors);
         }
 
-        if (terrainCount < (mapSize * mapSize) / 2) {
+        if (terrainCount < (game.size * game.size) / 2) {
             errors.push('Au moins 50% de la carte doit être couverte de terrain');
         }
 
@@ -133,7 +132,7 @@ export class GamesService {
             errors.push('Vous devez placer un drapeau dans un mode CTF');
         }
 
-        return this.validateItemPlacement(mapSize, startpoints, itemCount, errors);
+        return this.validateItemPlacement(game.size, startpoints, itemCount, errors);
     }
 
     private validateDoorPlacement(map: Tile[], index: number, mapSize: number, errors: string[]) {
@@ -184,14 +183,14 @@ export class GamesService {
     }
 
     private validateItemPlacement(height: number, startpoints: number, itemCount: number, errors: string[]) {
-        if (height === SMALL_MAP_SIZE) {
+        if (height === MapSize.SMALL) {
             if (startpoints !== SMALL_MAP_START_POINTS) {
                 errors.push('Vous devez placer deux points de départ dans une carte 10x10');
             }
             if (itemCount !== SMALL_MAP_ITEMS) {
                 errors.push('Vous devez placer deux objets dans une carte 10x10');
             }
-        } else if (height === MEDIUM_MAP_SIZE) {
+        } else if (height === MapSize.MEDIUM) {
             if (startpoints !== MEDIUM_MAP_START_POINTS) {
                 errors.push('Vous devez placer quatre points de départ dans une carte 15x15');
             }

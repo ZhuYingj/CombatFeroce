@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import * as http from 'http';
 import * as io from 'socket.io';
 
@@ -12,12 +11,8 @@ export class SocketManager {
 
     handleSockets(): void {
         this.sio.on('connection', (socket) => {
-            console.log('Socket connected: ' + socket.id);
-
-            socket.on('disconnect', (reason) => {
-                console.log(`Disconnected with socket : ${socket.id}`);
-                console.log(`Disconnect reason : ${reason}`);
-            });
+            // eslint-disable-next-line @typescript-eslint/no-empty-function
+            socket.on('disconnect', () => {});
         });
     }
 }

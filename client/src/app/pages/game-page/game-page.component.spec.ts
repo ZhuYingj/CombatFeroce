@@ -3,7 +3,6 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { Game } from '@common/game';
-import { FormPlayer } from '@app/interfaces/form-player';
 import SpyObj = jasmine.SpyObj;
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
@@ -18,8 +17,6 @@ import { GameDataFormService } from '@app/services/game-data-form-services/game-
 import { FORM_PLAYER } from '@app/constants/form-player-test';
 import { GameMode } from '@common/game-mode';
 import { SECOND_TAB_INDEX } from '@app/constants/game-page-constants';
-import { ADDED_STAT_VALUE, DEFAULT_VALUE } from '@app/constants/form-player-constants';
-import { DiceValue } from '@app/enums/form-player-enum';
 import { MapSize } from '@common/map-size';
 
 const routes: Routes = [];
@@ -64,18 +61,18 @@ describe('GamePageComponent', () => {
         nStartPoints: 0,
         map: [],
     };
-    const mockCharacterForm: FormPlayer = {
-        name: 'testForm',
-        imageAvatarUrl: 'test',
-        stats: {
-            health: DEFAULT_VALUE,
-            speed: DEFAULT_VALUE + ADDED_STAT_VALUE,
-            attack: DEFAULT_VALUE,
-            defense: DEFAULT_VALUE,
-        },
-        dice4Value: DiceValue.ATTACK,
-        dice6Value: DiceValue.DEFENSE,
-    };
+    // const mockCharacterForm: FormPlayer = { // TODO: Remove this
+    //     name: 'testForm',
+    //     imageAvatarUrl: 'test',
+    //     stats: {
+    //         health: DEFAULT_VALUE,
+    //         speed: DEFAULT_VALUE + ADDED_STAT_VALUE,
+    //         attack: DEFAULT_VALUE,
+    //         defense: DEFAULT_VALUE,
+    //     },
+    //     dice4Value: DiceValue.ATTACK,
+    //     dice6Value: DiceValue.DEFENSE,
+    // };
 
     beforeEach(async () => {
         gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAvailable', 'isGameAndFormValid'], {
