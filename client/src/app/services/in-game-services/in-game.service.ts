@@ -8,7 +8,7 @@ import { Game } from '@common/game';
 export class InGameService {
     selectedGame: Game | null = null;
     players: FormPlayer[] = [];
-    codeAcess: string | null = null;
+    lobbyCode: string | null = null;
 
     addPlayerToGame(player: FormPlayer | null) {
         if (player) {

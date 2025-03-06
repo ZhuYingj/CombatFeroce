@@ -9,7 +9,7 @@
         {{ isCurrentTabLast() ? "Confirmer" : "Suivant" }}
     </button>
 </div>
-<mat-tab-group [(selectedIndex)]="currentTabIndex">
+<!-- <mat-tab-group [(selectedIndex)]="currentTabIndex">
     <mat-tab label="{{ gameDataForm.selectedGame ? 'Jeu sélectionné: ' + gameDataForm.selectedGame.name : 'Sélection du jeu' }}" (click)="checkGameAvailability()">
         <app-game-list [reloadEvent]="reloadEvent"></app-game-list>
     </mat-tab>
@@ -32,4 +32,28 @@
             <p>Message de confirmation</p>
         </div>
     </mat-tab>
-</mat-tab-group>
+</mat-tab-group> -->
+<mat-horizontal-stepper class="custom-stepper"  labelPosition="bottom" [linear]="true" [selectedIndex]="currentTabIndex" (selectionChange)="onTabChange($event)">
+    <mat-step [completed]="gameDataForm.selectedGame" [label]="gameDataForm.selectedGame ? 'Jeu sélectionné: ' + gameDataForm.selectedGame.name : 'Sélection du jeu'">
+        <app-game-list [reloadEvent]="reloadEvent"></app-game-list>
+    </mat-step>
+    <mat-step [completed]="gameDataForm.formInfo" label="Création du personnage">
+        <app-character-form></app-character-form>
+    </mat-step>
+    <mat-step [completed]="gameDataForm.formInfo && gameDataForm.selectedGame" label="Confirmation">
+        <div class="confirmation-display">
+            <ul> 
+                <li>Jeu sélectionné: {{ gameDataForm.selectedGame?.name }}</li>
+                <li><img src="{{ gameDataForm.formInfo?.imageAvatarUrl }}"></li>
+                <li>Nom : {{ gameDataForm.formInfo?.name }}</li>
+                <li>Vie : {{ gameDataForm.formInfo?.stats?.health }}</li>
+                <li>Rapidité : {{ gameDataForm.formInfo?.stats?.speed }}</li>
+                <li>Attaque : {{ gameDataForm.formInfo?.stats?.attack }}</li>
+                <li>Défense : {{ gameDataForm.formInfo?.stats?.defense }}</li>
+                <li>De6 associé à l'attribut : {{ gameDataForm.formInfo?.dice6Value }}</li>
+                <li>De4 associé à l'attribut : {{ gameDataForm.formInfo?.dice4Value }}</li>
+            </ul>
+            <p>Message de confirmation</p>
+        </div>
+    </mat-step>
+</mat-horizontal-stepper>

@@ -14,10 +14,10 @@ import { SECOND_TAB_INDEX } from '@app/constants/game-page-constants';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { Game } from '@common/game';
+import { GameMode } from '@common/game-mode';
 import { MapSize } from '@common/map-size';
 import { GamePageComponent } from './game-page.component';
 import SpyObj = jasmine.SpyObj;
-import { GameMode } from '@common/game-mode';
 
 const routes: Routes = [];
 
@@ -178,4 +178,17 @@ describe('GamePageComponent', () => {
         nextButton.triggerEventHandler('click', null);
         expect(component.checkGameAvailability).toHaveBeenCalled();
     });
+
+    it('should call onTabChange and update currentTabIndex when a step is clicked', fakeAsync(() => {
+        spyOn(component, 'onTabChange').and.callThrough();
+        gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
+        gameDataFormSpy.selectedGame = mockGame;
+        fixture.detectChanges();
+        const stepper = fixture.debugElement.query(By.css('mat-horizontal-stepper'));
+        const stepHeaders = stepper.queryAll(By.css('.mat-step-header'));
+        stepHeaders[1].nativeElement.click();
+        tick();
+        expect(component.onTabChange).toHaveBeenCalled();
+        expect(component.currentTabIndex).toEqual(SECOND_TAB_INDEX);
+    }));
 });

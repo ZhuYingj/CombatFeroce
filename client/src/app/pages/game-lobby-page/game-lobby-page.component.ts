@@ -15,7 +15,7 @@ export class GameLobbyPageComponent implements OnInit {
     readonly inGameService = inject(InGameService);
 
     ngOnInit(): void {
-        const existingCode = this.inGameService.codeAcess;
+        const existingCode = this.inGameService.lobbyCode;
         existingCode ? (this.lobbyCode = existingCode) : this.generateLobbyCode();
     }
 
@@ -23,6 +23,6 @@ export class GameLobbyPageComponent implements OnInit {
         for (let i = 0; i < CODE_LENGTH; i++) {
             this.lobbyCode += Math.floor(Math.random() * BASE_DECIMAL);
         }
-        this.inGameService.codeAcess = this.lobbyCode;
+        this.inGameService.lobbyCode = this.lobbyCode;
     }
 }
