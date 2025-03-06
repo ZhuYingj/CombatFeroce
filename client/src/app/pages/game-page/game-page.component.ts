@@ -43,8 +43,7 @@ export class GamePageComponent {
         return Boolean(this.gameDataForm.selectedGame) && (secondTabCondition || firstTabCondition);
     }
 
-    async onTabChange(event: StepperSelectionEvent) {
-        await this.checkGameAvailability();
+    onTabClick(event: StepperSelectionEvent) {
         this.currentTabIndex = event.selectedIndex;
     }
 

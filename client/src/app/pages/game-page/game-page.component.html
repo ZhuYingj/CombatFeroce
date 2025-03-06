@@ -9,35 +9,12 @@
         {{ isCurrentTabLast() ? "Confirmer" : "Suivant" }}
     </button>
 </div>
-<!-- <mat-tab-group [(selectedIndex)]="currentTabIndex">
-    <mat-tab label="{{ gameDataForm.selectedGame ? 'Jeu sélectionné: ' + gameDataForm.selectedGame.name : 'Sélection du jeu' }}" (click)="checkGameAvailability()">
-        <app-game-list [reloadEvent]="reloadEvent"></app-game-list>
-    </mat-tab>
-    <mat-tab label="Création du personnage" [disabled]="!gameDataForm.selectedGame" (click)="checkGameAvailability()">
-        <app-character-form></app-character-form>
-    </mat-tab>
-    <mat-tab label="Confirmation" [disabled]="!gameDataForm.formInfo || !gameDataForm.selectedGame" (click)="checkGameAvailability()">
-        <div class="confirmation-display">
-            <ul> 
-                <li>Jeu sélectionné: {{ gameDataForm.selectedGame?.name }}</li>
-                <li><img src = {{this.gameDataForm.formInfo?.imageAvatarUrl}}></li>
-                <li>Nom : {{this.gameDataForm.formInfo?.name}}</li>
-                <li>Vie : {{this.gameDataForm.formInfo?.stats?.health}}</li>
-                <li>Rapidité : {{this.gameDataForm.formInfo?.stats?.speed}}</li>
-                <li>Attaque : {{this.gameDataForm.formInfo?.stats?.attack}}</li>
-                <li>Défense : {{this.gameDataForm.formInfo?.stats?.defense}}</li>
-                <li>De6 associé à l'attribut : {{this.gameDataForm.formInfo?.dice6Value}}</li>
-                <li>De4 associé à l'attribut : {{this.gameDataForm.formInfo?.dice4Value}}</li>
-            </ul>
-            <p>Message de confirmation</p>
-        </div>
-    </mat-tab>
-</mat-tab-group> -->
-<mat-horizontal-stepper class="custom-stepper"  labelPosition="bottom" [linear]="true" [selectedIndex]="currentTabIndex" (selectionChange)="onTabChange($event)">
+
+<mat-horizontal-stepper class="custom-stepper"  labelPosition="bottom" [linear]="true" [selectedIndex]="currentTabIndex" (selectionChange)="onTabClick($event)">
     <mat-step [completed]="gameDataForm.selectedGame" [label]="gameDataForm.selectedGame ? 'Jeu sélectionné: ' + gameDataForm.selectedGame.name : 'Sélection du jeu'">
         <app-game-list [reloadEvent]="reloadEvent"></app-game-list>
     </mat-step>
-    <mat-step [completed]="gameDataForm.formInfo" label="Création du personnage">
+    <mat-step [completed]="gameDataForm.formInfo && gameDataForm.selectedGame" label="Création du personnage">
         <app-character-form></app-character-form>
     </mat-step>
     <mat-step [completed]="gameDataForm.formInfo && gameDataForm.selectedGame" label="Confirmation">
