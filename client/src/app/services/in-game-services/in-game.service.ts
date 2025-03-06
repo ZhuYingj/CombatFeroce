@@ -9,6 +9,9 @@ export class InGameService {
     selectedGame: Game | null = null;
     players: FormPlayer[] = [];
     lobbyCode: string | null = null;
+    isLobbyLocked: boolean = false;
+
+    selectedPlayer: string; //name of the selectedPlayer
 
     addPlayerToGame(player: FormPlayer | null) {
         if (player) {

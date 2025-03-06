@@ -1,6 +1,28 @@
 <app-home-button></app-home-button> 
 <h1>Le code d'accès : {{ lobbyCode }}</h1>
 
+<div class="lock-container" [hidden]="!this.isAdmin">
+    {{ this.inGameService.isLobbyLocked ? "Jeu verrouillé" : "Jeu déverrouillé" }}
+    <button mat-icon-button class="lock-button" (click)="toggleLock()">
+        <mat-icon>{{ this.inGameService.isLobbyLocked ? "lock" : "lock_open" }}</mat-icon>
+    </button>
+
+    <button mat-fab extended class="previous" (click)="kickPlayer()" [disabled]="!this.inGameService.selectedPlayer">
+        Exclure
+    </button>
+</div>
+
+<!-- ingameService va soccuper de ca -->
+<div class="lobby-info-container">
+    Nombre de joueurs: 1/5 
+</div>
+
+<!-- les deux en bas vont etre des components, liste de jouers va ressembler a game-list-component,
+peut etre besoin de player component, et ensuite player-list component  -->
+<div class="player-container">
+    liste de joueurs
+</div>
+
 <div class="chat-container">
-    Message box
+    Zone de clavardage
 </div>
