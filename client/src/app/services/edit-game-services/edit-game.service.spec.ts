@@ -4,7 +4,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Game } from '@common/game';
 import { Tile } from '@common/tile';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { EditGameService } from './edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
@@ -196,15 +196,6 @@ describe('EditGameService', () => {
 
         expect(mockGameService.validateGame).toHaveBeenCalledWith(editGameService.currentGame);
         expect(mockRouter.navigate).toHaveBeenCalledWith(['/admin']);
-    });
-
-    it('should display an error message if game validation fails', () => {
-        const errorResponse = { error: { errors: 'Test error message' } };
-        mockGameService.validateGame.and.returnValue(throwError(() => errorResponse));
-
-        editGameService.validateAndSaveGame();
-
-        expect(mockSnackBar.open).toHaveBeenCalled();
     });
 
     it('should set game size to SMALL if gamesize query param is SMALL', () => {

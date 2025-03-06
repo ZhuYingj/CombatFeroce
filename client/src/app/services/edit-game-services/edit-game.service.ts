@@ -1,14 +1,14 @@
-import { EventEmitter, Injectable, Output, inject, OnDestroy } from '@angular/core';
+import { EventEmitter, inject, Injectable, OnDestroy, Output } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Game } from '@common/game';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
-import { v4 as uuidv4 } from 'uuid';
-import { Subscription } from 'rxjs';
-import { TileTypes } from '@common/tile-type';
-import { MapSize } from '@common/map-size';
+import { Game } from '@common/game';
 import { GameMode } from '@common/game-mode';
+import { MapSize } from '@common/map-size';
+import { TileTypes } from '@common/tile-type';
+import { Subscription } from 'rxjs';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable({
     providedIn: 'root',
@@ -91,12 +91,11 @@ export class EditGameService implements OnDestroy {
                 if (res.valid) {
                     this.saveOrUpdateGame();
                     this.router.navigate(['/admin']);
+                } else {
+                    this.snackBar.open(`Le jeu n'est pas valide : \n${res.errorMessages}`, 'Fermer', {
+                        duration: 5000,
+                    });
                 }
-            },
-            error: (err) => {
-                this.snackBar.open(`Le jeu n'est pas valide : \n${err.error.errorMessages}`, 'Fermer', {
-                    duration: 5000,
-                });
             },
         });
         this.subscriptions.push(sub);

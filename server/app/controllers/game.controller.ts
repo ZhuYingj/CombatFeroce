@@ -114,7 +114,7 @@ export class GameController {
             const game = req.body;
             const errorMessages = await this.gameValidityService.validateGame(game);
             if (errorMessages.length > 0) {
-                return res.status(StatusCodes.BAD_REQUEST).json({ valid: false, errorMessages });
+                return res.status(StatusCodes.ACCEPTED).json({ valid: false, errorMessages });
             } else {
                 return res.status(StatusCodes.OK).json({ valid: true });
             }

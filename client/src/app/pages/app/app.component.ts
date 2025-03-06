@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { SocketClientService } from '@app/services/socket-client.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 
 @Component({
     selector: 'app-root',
@@ -21,19 +21,18 @@ export class AppComponent implements OnInit {
 
     connect() {
         if (!this.socketService.isSocketAlive()) {
-            // console.log('Connecting to WebSocket'); // TODO
             this.socketService.connect();
-            this.configureBaseSocketFeatures();
+            // this.configureBaseSocketFeatures();
         }
     }
 
-    configureBaseSocketFeatures() {
-        this.socketService.on('connect', () => {
-            // console.log(`Connexion par WebSocket sur le socket ${this.socketId}`);
-        });
+    // configureBaseSocketFeatures() {
+    //     this.socketService.on('connect', () => {
+    //         // console.log(`Connexion par WebSocket sur le socket ${this.socketId}`);
+    //     });
 
-        this.socketService.on('disconnect', () => {
-            // console.log('Disconnected from server');
-        });
-    }
+    //     this.socketService.on('disconnect', () => {
+    //         // console.log('Disconnected from server');
+    //     });
+    // }
 }

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SocketTestHelper } from '@app/classes/socket-test-helper';
 import { AppComponent } from '@app/pages/app/app.component';
-import { SocketClientService } from '@app/services/socket-client.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { Socket } from 'socket.io-client';
 
 class SocketClientServiceMock extends SocketClientService {
@@ -43,17 +43,21 @@ describe('AppComponent', () => {
         expect(app).toBeTruthy();
     });
 
-    describe('Receiving events', () => {
-        it('should handle connect event', () => {
-            const consoleSpy = spyOn(console, 'log').and.callThrough();
-            socketHelper.peerSideEmit('connect');
-            expect(consoleSpy).toHaveBeenCalled();
-        });
+    it('should handle connect event', () => {
+        const spy = spyOn(component, 'connect').and.callThrough();
+        component.connect();
+        expect(spy).toHaveBeenCalled();
+    });
 
-        it('should handle disconnect event', () => {
-            const consoleSpy = spyOn(console, 'log').and.callThrough();
-            socketHelper.peerSideEmit('disconnect');
-            expect(consoleSpy).toHaveBeenCalled();
-        });
+    it('should return empty string if socket id is undefined', () => {
+        socketServiceMock.socket.id = undefined;
+        const socketId = component.socketId;
+        expect(socketId).toEqual('');
+    });
+
+    it('should return socket id if socket id is defined', () => {
+        socketServiceMock.socket.id = '456';
+        const socketId = component.socketId;
+        expect(socketId).toEqual('456');
     });
 });

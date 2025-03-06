@@ -208,7 +208,7 @@ describe('GameController', () => {
 
     it('should return bad request if game is invalid', async () => {
         gameValidityService.validateGame.resolves(['error']);
-        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0]).expect(StatusCodes.BAD_REQUEST);
+        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0]).expect(StatusCodes.ACCEPTED);
     });
 
     it('should validate a game correctly', async () => {
