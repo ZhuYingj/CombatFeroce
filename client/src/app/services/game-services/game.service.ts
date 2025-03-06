@@ -42,7 +42,7 @@ export class GameService {
         return this.http.delete<void>(this.API_URL + gameId);
     }
 
-    validateGame(game: Partial<Game>): Observable<{ valid: boolean; errors?: any }> {
-        return this.http.post<{ valid: boolean; errors?: unknown }>(this.API_URL + 'validateGame', game);
+    validateGame(game: Partial<Game>): Observable<{ valid: boolean; errorMessages?: string[] }> {
+        return this.http.post<{ valid: boolean; errorMessages?: string[] }>(this.API_URL + 'validateGame', game);
     }
 }

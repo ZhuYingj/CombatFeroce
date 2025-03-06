@@ -2,15 +2,15 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 import { Game } from '@common/game';
 import { GameItemTypes } from '@common/game-item-types';
+import { GameMode } from '@common/game-mode';
+import { MapSize } from '@common/map-size';
 import { Tile } from '@common/tile';
+import { TileTypes } from '@common/tile-type';
 import { expect } from 'chai';
 import { describe } from 'mocha';
 import { Db, MongoClient } from 'mongodb';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { MapSize } from '@common/map-size';
 import { GamesService } from './games.service';
-import { TileTypes } from '@common/tile-type';
-import { GameMode } from '@common/game-mode';
 
 const DATABASE_NAME = 'database';
 const SMALL_SIZE = 3;
@@ -269,34 +269,6 @@ describe('GamesService', () => {
             gamesService['validateDoorPlacement'] = () => true;
         });
 
-        it('should return true for a correct map size and coverage', async () => {
-            const result = gamesService['validateMapStructure'](testGames[0], validMap, 2, errors);
-            expect(result).to.be.equal(true);
-        });
-
-        it('should return true for a correct ctf map mode', async () => {
-            testGames[0].mode = GameMode.CTF;
-            validMap[3].object.type = GameItemTypes.FLAG;
-            const result = gamesService['validateMapStructure'](testGames[0], validMap, 2, errors);
-            expect(result).to.be.equal(true);
-        });
-
-        it('should return false if missing flag with a validmap', async () => {
-            testGames[0].mode = GameMode.CTF;
-            gamesService['validateMapStructure'](testGames[0], validMap, 2, errors);
-            expect(errors).to.include('Vous devez placer un drapeau dans un mode CTF');
-        });
-
-        it('should have errors if less than 50% of the map is covered with terrain', async () => {
-            validMap = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-                { type: TileTypes.WALL, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-            ];
-            gamesService['validateMapStructure'](testGames[0], validMap, 2, errors);
-            expect(errors).to.include('Au moins 50% de la carte doit être couverte de terrain');
-        });
         it('should count items correctly excluding flags and startpoints', async () => {
             const mapWithItems: Tile[] = [
                 {
@@ -333,8 +305,63 @@ describe('GamesService', () => {
                 },
             ];
 
-            gamesService['validateMapStructure'](testGames[0], mapWithItems, 2, errors);
-            expect(errors.length).to.be.equal(0);
+            gamesService['validateMapStructure'](testGames[0], mapWithItems, errors);
+            expect(errors.length).to.be.equal(2);
+        });
+
+        it('should set hasFlag to true if a flag is present in CTF mode', async () => {
+            testGames[0].mode = GameMode.CTF;
+            const mapWithFlag: Tile[] = [
+                {
+                    type: TileTypes.GENERIC,
+                    position: { x: 0, y: 0 },
+                    hasObject: true,
+                    object: { type: GameItemTypes.FLAG, id: 0, name: '', description: '', imagePath: '' },
+                    image: '',
+                    id: '0;0',
+                },
+                {
+                    type: TileTypes.GENERIC,
+                    position: { x: 0, y: 1 },
+                    hasObject: false,
+                    image: '',
+                    id: '0;1',
+                },
+                {
+                    type: TileTypes.GENERIC,
+                    position: { x: 1, y: 0 },
+                    hasObject: false,
+                    image: '',
+                    id: '1;0',
+                },
+                {
+                    type: TileTypes.GENERIC,
+                    position: { x: 1, y: 1 },
+                    hasObject: false,
+                    image: '',
+                    id: '1;1',
+                },
+            ];
+
+            gamesService['validateMapStructure'](testGames[0], mapWithFlag, errors);
+            expect(errors).to.not.include('Vous devez placer un drapeau dans un mode CTF');
+        });
+
+        it('should return false if missing flag with a validmap', async () => {
+            testGames[0].mode = GameMode.CTF;
+            gamesService['validateMapStructure'](testGames[0], validMap, errors);
+            expect(errors).to.include('Vous devez placer un drapeau dans un mode CTF');
+        });
+
+        it('should have errors if less than 50% of the map is covered with terrain', async () => {
+            validMap = [
+                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+                { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
+                { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+                { type: TileTypes.WALL, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
+            ];
+            gamesService['validateMapStructure'](testGames[0], validMap, errors);
+            expect(errors).to.include('Au moins 50% de la carte doit être couverte de terrain');
         });
     });
 
