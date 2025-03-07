@@ -19,7 +19,10 @@ export class JoinGamePageComponent {
   noLobbyExistsMessage = "";
 
   joinLobby() {
-  //   this.lobbyService.getLobbyByCode(this.lobbyCode).subscribe({
+     this.lobbyService.getLobbyByCode(this.lobbyCode).subscribe({
+      next: (response) => {
+  
+      }
   //     next: (response) => {
   //       this.noLobbyExistsMessage = "";
   //       this.lobbyIsFullMessage = "";
@@ -42,8 +45,6 @@ export class JoinGamePageComponent {
   //       this.noLobbyExistsMessage = err;
   //     }
   //   });
-  // }
-  
-    return;
+   });
   }
 }

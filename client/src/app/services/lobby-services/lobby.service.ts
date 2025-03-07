@@ -20,7 +20,7 @@ export class LobbyService {
         return this.http.get<Lobby>(this.API_URL + lobbyCode);
     }
 
-    createLobby(players: FormPlayer[]): Observable<Lobby> {
+    createLobby(players: FormPlayer): Observable<Lobby> {
         return this.http.post<Lobby>(this.API_URL, players);
     }
 

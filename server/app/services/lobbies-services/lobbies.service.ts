@@ -41,13 +41,14 @@ export class LobbiesService {
         return uniqueCode;
     }
 
-    async createLobby(listPlayers : FormPlayer[]) {
+    async createLobby(player : FormPlayer) {
         try {
             const code = await this.generateUniqueLobbyCode();
             const newLobby: Lobby = {
                 code,  
-                players: listPlayers,
+                players: [player],
                 isLocked: false,
+                host: player.name,
             };
             await this.lobbiesCollection.insertOne(newLobby);
             return newLobby;
