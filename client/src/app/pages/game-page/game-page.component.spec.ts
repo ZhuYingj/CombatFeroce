@@ -62,18 +62,6 @@ describe('GamePageComponent', () => {
         nStartPoints: 0,
         map: [],
     };
-    // const mockCharacterForm: FormPlayer = { // TODO: Remove this
-    //     name: 'testForm',
-    //     imageAvatarUrl: 'test',
-    //     stats: {
-    //         health: DEFAULT_VALUE,
-    //         speed: DEFAULT_VALUE + ADDED_STAT_VALUE,
-    //         attack: DEFAULT_VALUE,
-    //         defense: DEFAULT_VALUE,
-    //     },
-    //     dice4Value: DiceValue.ATTACK,
-    //     dice6Value: DiceValue.DEFENSE,
-    // };
 
     beforeEach(async () => {
         gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAvailable', 'isGameAndFormValid'], {
