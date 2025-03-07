@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { FormPlayer } from '@app/interfaces/form-player';
@@ -8,7 +9,7 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 
 @Component({
     selector: 'app-game-lobby-page',
-    imports: [HomeButtonComponent, AppMaterialModule],
+    imports: [HomeButtonComponent, AppMaterialModule, NgClass],
     templateUrl: './game-lobby-page.component.html',
     styleUrl: './game-lobby-page.component.scss',
 })
@@ -19,6 +20,7 @@ export class GameLobbyPageComponent implements OnInit {
     readonly lobbyService = inject(LobbyService);
     readonly socketService = inject(SocketClientService);
     players = this.inGameService.players;
+    selectedPlayer: FormPlayer|null = null;
 
     testSocketMessage = 'nothing';
 
@@ -35,11 +37,15 @@ export class GameLobbyPageComponent implements OnInit {
               console.error('Error creating lobby:', err);
             }
           });
+          
           this.socketService.on('playerJoined', (updatedPlayers: FormPlayer[]) => {
             this.players = updatedPlayers;
-            this.lobbyService.updateLobbyPlayers(this.lobbyCode, this.players).subscribe(() => {
+            this.lobbyService.updateLobbyPlayers(this.lobbyCode, this.players).subscribe(() => {});
+          });
 
-            });
+          this.socketService.on('playerLeft', (updatedPlayers: FormPlayer[]) => {
+            this.players = updatedPlayers;
+            this.lobbyService.updateLobbyPlayers(this.lobbyCode, this.players).subscribe(() => {});
           });
     }
 
@@ -49,15 +55,17 @@ export class GameLobbyPageComponent implements OnInit {
         this.lobbyService.updateLobbyAccesibility(this.lobbyCode, { isLocked: !this.inGameService.lobby?.isLocked}).subscribe({
             next: () => {
                 this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
-            },
-            error: (error) => {
-             
-            },
+            }
         });
+    }
+
+    updateSelectedPlayer(player: FormPlayer) {
+        this.selectedPlayer = player;
+        this.inGameService.selectedPlayer = player.name;
     }
     
     kickPlayer() {
-        //logique kick player
+        this.socketService.send('kickPlayer',  {player: this.selectedPlayer, lobbyCode : this.lobbyCode});
     }
 
     testSocket() {

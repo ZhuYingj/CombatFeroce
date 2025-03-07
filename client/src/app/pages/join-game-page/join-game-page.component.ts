@@ -13,13 +13,21 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 export class JoinGamePageComponent {
   readonly socketService = inject(SocketClientService);
   lobbyService = inject(LobbyService);
-  lobbyCode = "";
   isLocked: boolean;
+  lobbyCode = "";
   playerName = "";
+  lobbyIsFullMessage = "";
+  noLobbyExistsMessage = "";
 
   joinLobby() {
     this.lobbyService.getLobbyByCode(this.lobbyCode).subscribe({
       next: (response) => {
+        this.noLobbyExistsMessage = "";
+        this.lobbyIsFullMessage = "";
+        if(response.players.length === 5) {
+          this.lobbyIsFullMessage = "Lobby is full";
+          return;
+        }
         if (!response.isLocked) {
           this.lobbyCode = response.code;
           this.isLocked = false;
@@ -32,7 +40,7 @@ export class JoinGamePageComponent {
         }
       },
       error: (err) => {
-        console.error('Error joining lobby:', err);
+        this.noLobbyExistsMessage = err;
       }
     });
   }

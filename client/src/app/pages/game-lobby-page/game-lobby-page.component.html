@@ -7,7 +7,7 @@
         <mat-icon>{{ this.inGameService.isLobbyLocked ? "lock" : "lock_open" }}</mat-icon>
     </button>
 
-    <button mat-fab extended class="previous" (click)="kickPlayer()" [disabled]="!this.inGameService.selectedPlayer">
+    <button mat-fab extended class="previous" (click)="kickPlayer()" [disabled]="this.inGameService.selectedPlayer === this.players[0].name">
         Exclure
     </button>
 </div>
@@ -28,8 +28,8 @@
 peut etre besoin de player component, et ensuite player-list component  -->
 <div class="player-container">
     liste de joueurs
-    @for (player of players; track player.name ) {
-        <div class="player-item">
+    @for (player of players; track $index ) {
+        <div class="player-item" [ngClass]="{'selected' : this.selectedPlayer?.name === player.name}" (click)="updateSelectedPlayer(player)">
             <label>{{player.name}}</label>
             <img src = {{player.imageAvatarUrl}}>
         </div>

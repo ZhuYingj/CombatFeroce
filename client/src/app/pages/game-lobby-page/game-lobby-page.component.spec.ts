@@ -35,7 +35,7 @@ describe('GameLobbyPageComponent', () => {
         fixture = TestBed.createComponent(GameLobbyPageComponent);
         component = fixture.debugElement.componentInstance;
         fixture.detectChanges();
-        spyGenerateLobbyCode = spyOn(component, 'generateLobbyCode').and.callThrough();
+       // spyGenerateLobbyCode = spyOn(component, 'generateLobbyCode').and.callThrough();
         component.lobbyCode = '';
         component.inGameService.lobbyCode = null;
     });

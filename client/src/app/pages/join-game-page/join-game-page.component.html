@@ -6,15 +6,20 @@
 <input type="text" [(ngModel)]="lobbyCode">
 <br>
 <button (click)="joinLobby()">Cliquez ici</button>
-<div>
-    Lobby : {{ lobbyCode }}
-</div>
-@if(isLocked) {
+@if (isLocked) {
     <div>
         Le lobby n'autorise pas des joueurs.
     </div>
 }
-<div>
-    À implémenter vue, mais le lobby est accessible !
-</div>
 
+@if (lobbyIsFullMessage) {
+    <div>
+        {{ lobbyIsFullMessage }}
+    </div>
+}
+
+@if (noLobbyExistsMessage) {
+    <div>
+        Le lobby n'existe pas.
+    </div>
+}
