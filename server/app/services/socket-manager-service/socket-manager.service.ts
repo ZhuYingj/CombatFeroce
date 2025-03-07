@@ -11,6 +11,7 @@ export class SocketManager {
 
     handleSockets(): void {
         this.sio.on('connection', (socket) => {
+            console.log(`Connexion par l'utilisateur avec id : ${socket.id}`);
             // eslint-disable-next-line @typescript-eslint/no-empty-function
             socket.on('disconnect', () => {});
         });

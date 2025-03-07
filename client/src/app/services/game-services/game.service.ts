@@ -8,7 +8,7 @@ import { environment } from 'src/environments/environment';
     providedIn: 'root',
 })
 export class GameService {
-    private readonly API_URL = environment.serverUrl;
+    private readonly API_URL = environment.serverUrl + '/api/games';
     private http = inject(HttpClient);
 
     getGames(isAdmin: boolean): Observable<Game[]> {
