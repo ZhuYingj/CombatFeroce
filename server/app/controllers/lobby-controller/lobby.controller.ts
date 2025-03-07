@@ -1,7 +1,7 @@
+import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { Service } from 'typedi';
-import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { FormPlayer } from '../../../../client/src/app/interfaces/form-player';
 
 @Service()
@@ -72,6 +72,22 @@ export class LobbyController {
                     res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
                 } else {
                     res.status(StatusCodes.OK).json({ message: 'Lobby accesibility changed successfuly' });
+                }
+            } catch (error) {
+                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
+            }
+        });
+
+        this.router.patch('/updateLobby/:code', async (req: Request, res: Response) => {
+            try {
+                const lobbyCode = req.params.code;
+                const newPlayerList = req.body;
+                const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                const isSucessful = await this.lobbiesService.updateLobbyPlayers(lobby, newPlayerList);
+                if (!isSucessful) {
+                    res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                } else {
+                    res.status(StatusCodes.OK).json({ message: 'Lobby player list updated successfuly' });
                 }
             } catch (error) {
                 res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });

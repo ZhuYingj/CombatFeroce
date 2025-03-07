@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { FormPlayer } from '@app/interfaces/form-player';
+import { Lobby } from '@common/lobby';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { Lobby } from '@common/lobby';
-import { FormPlayer } from '@app/interfaces/form-player';
 
 @Injectable({
     providedIn: 'root',
@@ -36,8 +36,7 @@ export class LobbyService {
         return this.http.patch<Lobby>(this.API_URL + "lock/" + lobbyCode, accesibility);
     }
 
-    updateGameVisibilityById(gameId: string, visibility: Partial<{ [key: string]: any }>): Observable<void> {
-        return this.http.patch<void>(this.API_URL + gameId, visibility);
+    updateLobbyPlayers(lobbyCode: string, playerList: FormPlayer[]) : Observable<Lobby> {
+        return this.http.patch<Lobby>(this.API_URL + "updateLobby/" + lobbyCode, playerList);
     }
-
 }
