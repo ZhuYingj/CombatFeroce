@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AppMaterialModule } from '@app/modules/material.module';
 
@@ -8,4 +8,10 @@ import { AppMaterialModule } from '@app/modules/material.module';
     templateUrl: './home-button.component.html',
     styleUrl: './home-button.component.scss',
 })
-export class HomeButtonComponent {}
+export class HomeButtonComponent {
+    @Output() homeButtonClicked = new EventEmitter<void>();
+
+    onClick() {
+      this.homeButtonClicked.emit();
+    }
+}
