@@ -19,7 +19,7 @@ export class GameLobbyPageComponent implements OnInit {
     readonly inGameService = inject(InGameService);
     readonly lobbyService = inject(LobbyService);
     readonly socketService = inject(SocketClientService);
-    players = this.inGameService.players;
+    players: FormPlayer[] = [];
     selectedPlayer: FormPlayer|null = null;
 
     testSocketMessage = 'nothing';
@@ -30,7 +30,7 @@ export class GameLobbyPageComponent implements OnInit {
               if (response && response.code) {
                 this.lobbyCode = response.code;
                 this.inGameService.lobby = response;
-                this.socketService.send('createLobby', {organisator: this.inGameService.players[0], lobbyCode : response.code});
+                //this.socketService.send('createLobby', {organisator: this.inGameService.players[0], lobbyCode : response.code});
               }
             },
             error: (err) => {
@@ -38,14 +38,16 @@ export class GameLobbyPageComponent implements OnInit {
             }
           });
           
-          this.socketService.on('playerJoined', (updatedPlayers: FormPlayer[]) => {
-            this.players = updatedPlayers;
-            this.lobbyService.updateLobbyPlayers(this.lobbyCode, this.players).subscribe(() => {});
-          });
+        //   this.socketService.on('playerJoined', (updatedPlayers: FormPlayer[]) => {
+        //     this.players = updatedPlayers;
+        //     //this.lobbyService.updateLobbyPlayers(this.lobbyCode, this.players).subscribe(() => {});
+        //   });
 
-          this.socketService.on('playerLeft', (updatedPlayers: FormPlayer[]) => {
+          this.socketService.on('updatePlayerList', (updatedPlayers: FormPlayer[]) => {
             this.players = updatedPlayers;
-            this.lobbyService.updateLobbyPlayers(this.lobbyCode, this.players).subscribe(() => {});
+            
+            //this.players = 
+            //this.lobbyService.updateLobbyPlayers(this.lobbyCode, this.players).subscribe(() => {});
           });
     }
 

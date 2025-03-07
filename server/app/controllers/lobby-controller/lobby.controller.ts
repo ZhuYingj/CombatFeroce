@@ -31,9 +31,8 @@ export class LobbyController {
                 const lobby = await this.lobbiesService.getLobbyByCode(req.params.code);
                 if (lobby) {
                     return res.status(StatusCodes.OK).json(lobby);
-                } else {
-                    return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Lobby not found' });
                 }
+                return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Lobby not found' });
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
             }
@@ -55,9 +54,22 @@ export class LobbyController {
                 const deleted = await this.lobbiesService.deleteLobby(req.params.code);
                 if (deleted) {
                     return res.status(StatusCodes.OK).json(deleted);
-                } else {
-                    return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Lobby not found' });
                 }
+                return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Lobby not found' });
+            } catch (error) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
+            }
+        });
+
+        this.router.patch('/:code', async (req: Request, res: Response) => {
+            try {
+                const lobbyCode = req.params.code;
+                const newAccesibility = req.body;
+                const isSucessful = await this.lobbiesService.updateLobbyAccesibility(lobbyCode, newAccesibility);
+                if (isSucessful) {
+                    return res.status(StatusCodes.OK).json({ message: 'Joined lobby successfuly' });
+                }
+                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
             }
