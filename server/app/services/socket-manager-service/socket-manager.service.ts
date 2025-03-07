@@ -30,13 +30,15 @@ export class SocketManager {
             });
 
             socket.on('joinLobby', ({ player, lobbyCode }) => {
-                if (!this.lobbies[lobbyCode]) {
-                    socket.emit('errorMessage', { message: 'Lobby does not exist.' });
-                    return;
-                }
                 this.lobbies[lobbyCode].push(player);
                 socket.join(lobbyCode);
                 this.sio.to(lobbyCode).emit('playerJoined', this.lobbies[lobbyCode]);
+            });
+
+            socket.on('kickPlayer', ({ player, lobbyCode }) => {
+                this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter(p => p.name !== player.name);
+                socket.leave(lobbyCode);
+                this.sio.to(lobbyCode).emit('playerLeft', this.lobbies[lobbyCode]); 
             });
         });
     }

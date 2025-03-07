@@ -13,12 +13,16 @@ h1 {
     text-align: center;
 }
 
+.selected {
+    border-color: yellow;
+    box-shadow: 0 0 20px yellow;
+}
+
 .player-container {
     width: 300px;
     height: 200px;
     border: 1px solid #ccc;
     border-radius: 8px;
-    overflow: hidden;
     background-color: #cf6868;
     padding: 10px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
