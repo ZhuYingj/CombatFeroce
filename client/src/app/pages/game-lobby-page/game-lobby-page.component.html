@@ -1,4 +1,4 @@
-<app-home-button></app-home-button> 
+<app-home-button (homeButtonClicked)="deleteLobby()"></app-home-button> 
 <h1>Le code d'accès : {{ lobbyCode }}</h1>
 
 <div class="lock-container" [hidden]="!this.isAdmin">

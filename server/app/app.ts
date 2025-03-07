@@ -6,9 +6,10 @@ import { StatusCodes } from 'http-status-codes';
 import swaggerJSDoc from 'swagger-jsdoc';
 import * as swaggerUi from 'swagger-ui-express';
 import { Service } from 'typedi';
-import { GameController } from './controllers/game.controller';
+import { GameController } from './controllers/game-controller/game.controller';
 import { DatabaseService } from './services/database-services/database.service';
 import { GamesService } from './services/games-services/games.service';
+import { LobbyController } from './controllers/lobby-controller/lobby.controller';
 
 @Service()
 export class Application {
@@ -18,7 +19,7 @@ export class Application {
     private readonly internalError: number = StatusCodes.INTERNAL_SERVER_ERROR;
     private readonly swaggerOptions: swaggerJSDoc.Options;
 
-    constructor(private readonly gamesController: GameController) {
+    constructor(private readonly gamesController: GameController, private readonly lobbiesController: LobbyController) {
         this.app = express();
         this.db = new DatabaseService();
         this.gamesDb = new GamesService(this.db);
@@ -40,6 +41,7 @@ export class Application {
     bindRoutes(): void {
         this.app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerJSDoc(this.swaggerOptions)));
         this.app.use('/api/games', this.gamesController.router);
+        this.app.use('/api/lobbies', this.lobbiesController.router);
         this.app.use('/', (req, res) => {
             res.redirect('/api/docs');
         });
