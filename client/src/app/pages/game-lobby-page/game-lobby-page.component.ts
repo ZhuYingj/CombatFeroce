@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { FormPlayer } from '@app/interfaces/form-player';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
@@ -17,6 +18,7 @@ export class GameLobbyPageComponent implements OnInit {
     readonly inGameService = inject(InGameService);
     readonly lobbyService = inject(LobbyService);
     readonly socketService = inject(SocketClientService);
+    players = this.inGameService.players;
 
     testSocketMessage = 'nothing';
 
@@ -32,6 +34,9 @@ export class GameLobbyPageComponent implements OnInit {
               console.error('Error creating lobby:', err);
             }
           });
+          this.socketService.on('playerJoined', (updatedPlayers: FormPlayer[]) => {
+            this.players = updatedPlayers;
+        });
     }
 
     toggleLock() {

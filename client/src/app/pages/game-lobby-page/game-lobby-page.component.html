@@ -28,6 +28,12 @@
 peut etre besoin de player component, et ensuite player-list component  -->
 <div class="player-container">
     liste de joueurs
+    @for (player of players; track player.name ) {
+        <div class="player-item">
+            <label>{{player.name}}</label>
+            <img src = {{player.imageAvatarUrl}}>
+        </div>
+    }
 </div>
 
 <div class="chat-container">
