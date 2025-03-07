@@ -13,6 +13,11 @@ export class SocketManager {
         this.sio.on('connection', (socket) => {
             console.log(`Connexion par l'utilisateur avec id : ${socket.id}`);
             // eslint-disable-next-line @typescript-eslint/no-empty-function
+            
+            socket.on('testSocket', (callback) => {
+                callback({message:'testSocket works'});
+            });
+            
             socket.on('disconnect', () => {});
         });
     }
