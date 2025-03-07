@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { InGameService } from './in-game.service';
-import { FORM_PLAYER } from '@app/constants/form-player-test';
+import { FORM_PLAYER_MOCK } from '@app/constants/form-player-constants';
 
 describe('InGameService', () => {
     let service: InGameService;
@@ -15,7 +15,7 @@ describe('InGameService', () => {
     });
 
     it('should add player to player list if player is not null', () => {
-        service.addPlayerToGame(FORM_PLAYER);
+        service.addPlayerToGame(FORM_PLAYER_MOCK);
         expect(service.players.length).toBeGreaterThan(0);
     });
 
