@@ -12,7 +12,6 @@ import { HomeButtonComponent } from '@app/components/home-button/home-button.com
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { SECOND_TAB_INDEX } from '@app/constants/game-page-constants';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
-import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { Game } from '@common/game';
 import { MapSize } from '@common/map-size';
 import { GamePageComponent } from './game-page.component';
@@ -46,7 +45,6 @@ export class MockCharacterFormComponent {}
 describe('GamePageComponent', () => {
     let component: GamePageComponent;
     let fixture: ComponentFixture<GamePageComponent>;
-    let inGameServiceSpy: SpyObj<InGameService>;
     let gameDataFormSpy: SpyObj<GameDataFormService>;
     let routerSpy: SpyObj<Router>;
 
@@ -64,21 +62,16 @@ describe('GamePageComponent', () => {
     };
 
     beforeEach(async () => {
-        gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAvailable', 'isGameAndFormValid'], {
+        gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAvailable'], {
             formInfo: FORM_PLAYER_MOCK,
         });
 
-        gameDataFormSpy.isGameAndFormValid.and.returnValue(true);
-        inGameServiceSpy = jasmine.createSpyObj('InGameService', ['addPlayerToGame'], {
-            selectedGame: mockGame,
-        });
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
         await TestBed.configureTestingModule({
             imports: [GamePageComponent, BrowserAnimationsModule],
             providers: [
                 { provide: GameDataFormService, useValue: gameDataFormSpy },
-                { provide: InGameService, useValue: inGameServiceSpy },
                 { provide: Router, useValue: routerSpy },
 
                 provideHttpClient(),
@@ -130,19 +123,15 @@ describe('GamePageComponent', () => {
 
     it('should navigate to lobby and save game and form if they are valid', fakeAsync(() => {
         gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
-        gameDataFormSpy.isGameAndFormValid.and.returnValue(true);
-        component.navigateToLobby();
+        component.createAndNavigateToLobby();
         tick();
-        expect(inGameServiceSpy.addPlayerToGame).toHaveBeenCalledWith(FORM_PLAYER_MOCK);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/lobby']);
     }));
 
     it('should not navigate if game or form is invalid', fakeAsync(() => {
-        gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
-        gameDataFormSpy.isGameAndFormValid.and.returnValue(false);
-        component.navigateToLobby();
+        gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(false));
+        component.createAndNavigateToLobby();
         tick();
-        expect(inGameServiceSpy.addPlayerToGame).not.toHaveBeenCalled();
         expect(routerSpy.navigate).not.toHaveBeenCalled();
     }));
 

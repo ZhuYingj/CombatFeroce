@@ -11,7 +11,7 @@ import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.
 import { FIRST_TAB_INDEX, GAME_DELETED_MESSAGE, LAST_TAB_INDEX } from '@app/constants/game-page-constants';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
-import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { LobbyService } from '@app/services/lobby-services/lobby.service';
 
 @Component({
   selector: 'app-game-page',
@@ -26,7 +26,7 @@ export class GamePageComponent {
     currentTabIndex = FIRST_TAB_INDEX;
     readonly dialog = inject(MatDialog);
     readonly gameDataForm = inject(GameDataFormService);
-    readonly inGameService = inject(InGameService);
+    private readonly lobbyService = inject(LobbyService);
     private readonly _router = inject(Router);
   
     isCurrentTabInit() {
@@ -50,7 +50,7 @@ export class GamePageComponent {
     async goToNextTab() {
         await this.checkGameAvailability();
         if (this.gameDataForm.selectedGame && this.currentTabIndex < LAST_TAB_INDEX) this.currentTabIndex += 1;
-        else this.navigateToLobby();
+        else this.createAndNavigateToLobby();
     }
 
     async goToPreviousTab() {
@@ -66,10 +66,10 @@ export class GamePageComponent {
         }
     }
 
-    async navigateToLobby() {
-        if (this.gameDataForm.isGameAndFormValid()) {
-            this.inGameService.addPlayerToGame(this.gameDataForm.formInfo);
-            this.inGameService.selectedGame = this.gameDataForm.selectedGame;
+    async createAndNavigateToLobby() {
+        const isGameValid = await this.gameDataForm.isGameAvailable();
+        if (isGameValid && this.gameDataForm.formInfo) {
+            this.lobbyService.createLobby(this.gameDataForm.formInfo);
             this._router.navigate(['/lobby']);
         }
     }

@@ -40,7 +40,7 @@ export class LobbyController {
 
         this.router.post('/', async (req: Request, res: Response) => {
             try {
-                const players: FormPlayer[] = req.body;
+                const players: FormPlayer = req.body;
                 const addedLobby = await this.lobbiesService.createLobby(players);
                 return res.status(StatusCodes.CREATED).json(addedLobby);
             }
