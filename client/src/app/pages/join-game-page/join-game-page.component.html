@@ -1,6 +1,18 @@
 <p>join-game-page works!</p>
 <span> Entrez le code du lobby à rejoindre : </span>
-<input type="text">
+<input type="text" [(ngModel)]="lobbyCode">
 <div>
-    <button onclick="joinLobby()">Clickez ici</button>
+    <button (click)="joinLobby()">Cliquez ici</button>
 </div>
+<div>
+    Lobby : {{ lobbyCode }}
+</div>
+@if(isLocked) {
+    <div>
+        Le lobby n'autorise pas des joueurs.
+    </div>
+}
+<div>
+    À implémenter vue, mais le lobby est accessible !
+</div>
+
