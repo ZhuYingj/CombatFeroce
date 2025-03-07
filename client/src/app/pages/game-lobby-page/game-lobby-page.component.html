@@ -7,12 +7,11 @@
         <mat-icon>{{ this.inGameService.isLobbyLocked ? "lock" : "lock_open" }}</mat-icon>
     </button>
 
-    <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="this.inGameService.selectedPlayer === this.players[0].name" [disabled]="this.players.length < 1">
+    <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="!this.isAdmin" [disabled]="this.players.length < 1">
         Exclure
     </button>
 </div>
 
-<!-- ingameService va soccuper de ca -->
 <div class="lobby-info-container">
     Nombre de joueurs: {{players.length}}/5 
 </div>
@@ -24,8 +23,6 @@
     </div>
 </button>
 
-<!-- les deux en bas vont etre des components, liste de jouers va ressembler a game-list-component,
-peut etre besoin de player component, et ensuite player-list component  -->
 <div class="player-container">
     liste de joueurs
     @for (player of players; track $index ) {
