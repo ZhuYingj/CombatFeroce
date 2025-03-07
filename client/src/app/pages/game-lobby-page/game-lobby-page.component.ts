@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 
 const CODE_LENGTH = 4;
 const BASE_DECIMAL = 10;
@@ -15,6 +16,9 @@ export class GameLobbyPageComponent implements OnInit {
     lobbyCode: string = '';
     isAdmin: boolean = true; //juste pour le moment
     readonly inGameService = inject(InGameService);
+    readonly socketService = inject(SocketClientService);
+
+    testSocketMessage = 'nothing';
 
     ngOnInit(): void {
         const existingCode = this.inGameService.lobbyCode;
@@ -37,5 +41,11 @@ export class GameLobbyPageComponent implements OnInit {
 
     kickPlayer() {
         //logique kick player
+    }
+
+    testSocket() {
+        this.socketService.send('testSocket', (res: { message: string }) => {
+            this.testSocketMessage = res.message;
+        });
     }
 }

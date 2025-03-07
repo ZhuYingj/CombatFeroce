@@ -17,6 +17,13 @@
     Nombre de joueurs: 1/5 
 </div>
 
+<button mat-fab extended class="previous" (click)="testSocket()">
+    Test socket
+    <div>
+        {{ this.testSocketMessage }}
+    </div>
+</button>
+
 <!-- les deux en bas vont etre des components, liste de jouers va ressembler a game-list-component,
 peut etre besoin de player component, et ensuite player-list component  -->
 <div class="player-container">
