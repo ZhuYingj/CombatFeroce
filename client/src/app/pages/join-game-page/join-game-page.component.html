@@ -1,9 +1,11 @@
 <p>join-game-page works!</p>
+<span>Entre ton nom: </span>
+<input type="text" [(ngModel)]="playerName">
+<br>
 <span> Entrez le code du lobby à rejoindre : </span>
 <input type="text" [(ngModel)]="lobbyCode">
-<div>
-    <button (click)="joinLobby()">Cliquez ici</button>
-</div>
+<br>
+<button (click)="joinLobby()">Cliquez ici</button>
 <div>
     Lobby : {{ lobbyCode }}
 </div>

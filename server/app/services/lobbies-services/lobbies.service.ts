@@ -1,6 +1,6 @@
-import { Service } from 'typedi';
 import { DatabaseService } from '@app/services/database-services/database.service';
 import { Lobby } from '@common/lobby';
+import { Service } from 'typedi';
 import { FormPlayer } from '../../../../client/src/app/interfaces/form-player';
 
 const CODE_LENGTH = 4;
@@ -23,7 +23,7 @@ export class LobbiesService {
     }
 
     async getLobbyByCode(lobbyCode: string) {
-        return await this.lobbiesCollection.findOne({ code: lobbyCode });
+        return await this.lobbiesCollection.findOne<Lobby>({ code: lobbyCode });
     }
 
     async generateUniqueLobbyCode(): Promise<string> {
@@ -61,15 +61,16 @@ export class LobbiesService {
         return Boolean(result.deletedCount);
     }
 
-    async updateLobby(lobby: Lobby) {
-        await this.lobbiesCollection.findOneAndUpdate(
+    async updateLobbyPlayers(lobby: Lobby, playerList: FormPlayer[]) {
+        const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
                 $set: {
-                    players : lobby.players,
+                    players : playerList,
                 },
             },
         );
+        return Boolean(updatedLobby);
     }
 
     async updateLobbyAccesibility(lobbyCode: string, visibility: Partial<{ [key: string]: boolean }>) {

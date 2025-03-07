@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { FORM_PLAYER_MOCK } from '@app/constants/form-player-constants';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 
@@ -14,6 +15,7 @@ export class JoinGamePageComponent {
   lobbyService = inject(LobbyService);
   lobbyCode = "";
   isLocked: boolean;
+  playerName = "";
 
   joinLobby() {
     this.lobbyService.getLobbyByCode(this.lobbyCode).subscribe({
@@ -21,15 +23,17 @@ export class JoinGamePageComponent {
         if (!response.isLocked) {
           this.lobbyCode = response.code;
           this.isLocked = false;
+          this.socketService.send('joinLobby', {
+            player: FORM_PLAYER_MOCK,
+            lobbyCode: this.lobbyCode
+          });
         } else {
           this.isLocked = true;
         }
       },
       error: (err) => {
-        console.error('Error creating lobby:', err);
+        console.error('Error joining lobby:', err);
       }
     });
   }
-
-  
 }

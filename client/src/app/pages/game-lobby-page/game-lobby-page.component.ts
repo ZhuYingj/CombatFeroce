@@ -28,6 +28,7 @@ export class GameLobbyPageComponent implements OnInit {
               if (response && response.code) {
                 this.lobbyCode = response.code;
                 this.inGameService.lobby = response;
+                this.socketService.send('createLobby', {organisator: this.inGameService.players[0], lobbyCode : response.code});
               }
             },
             error: (err) => {
@@ -36,7 +37,10 @@ export class GameLobbyPageComponent implements OnInit {
           });
           this.socketService.on('playerJoined', (updatedPlayers: FormPlayer[]) => {
             this.players = updatedPlayers;
-        });
+            this.lobbyService.updateLobbyPlayers(this.lobbyCode, this.players).subscribe(() => {
+
+            });
+          });
     }
 
     toggleLock() {
