@@ -29,12 +29,14 @@ export class GameLobbyPageComponent implements OnInit{
     testSocketMessage = 'nothing';
     
     ngOnInit() {
-        this.isHost = this.inGameService.lobby.host === this.inGameService.selfPlayer?.name;
-        this.players = this.inGameService.lobby.players;
+        this.isHost = this.inGameService.lobby?.host === this.inGameService.selfPlayer?.name;
+        this.players = this.inGameService.lobby?.players ?? [];
         this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
             this.players = playerList;
-            this.inGameService.lobby.players = playerList;
-            this.inGameService.lobby.isLocked = this.players.length === MAX_PLAYERS; 
+            if (this.inGameService.lobby) {
+                this.inGameService.lobby.players = playerList;
+                this.inGameService.lobby.isLocked = this.players.length === MAX_PLAYERS;
+            }
         });
         this.socketService.on('kickedFromLobby', (data: { message: string }) => {
             this.snackBar.open(data.message, 'Close', { duration: MESSAGE_DURATION });
@@ -42,12 +44,24 @@ export class GameLobbyPageComponent implements OnInit{
                 this._router.navigate(['/home']);
             }, 3000);
         });
+
+        this.socketService.on('hostQuit', (data: { message: string }) => {
+            if(!this.isHost) {
+                this.snackBar.open(data.message, 'Close', { duration: MESSAGE_DURATION });
+                setTimeout(() => {
+                    this._router.navigate(['/home']);
+                }, 3000);
+            }
+        });
     }
 
     toggleLock() {
-        this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby.code, { isLocked: !this.inGameService.lobby?.isLocked}).subscribe({
+        this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby?.code || '', { isLocked: !this.inGameService.lobby?.isLocked}).subscribe({
             next: () => {
-                this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
+                if (this.inGameService.lobby) {
+                    this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
+                }
+                
             }
         });
     }
@@ -59,8 +73,8 @@ export class GameLobbyPageComponent implements OnInit{
     
     kickPlayer() {
         if (this.selectedPlayer) {
-            this.lobbyService.kickPlayer(this.inGameService.lobby.code, this.selectedPlayer).subscribe(); //Ici on peut get le return value pour playerList aussi. (On le get avec socket rn)
-            this.socketService.send('kickPlayer',  { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby.code });
+            this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.selectedPlayer).subscribe(); //Ici on peut get le return value pour playerList aussi. (On le get avec socket rn)
+            this.socketService.send('kickPlayer',  { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby?.code });
             this.selectedPlayer = null;
         } else {
             console.error('No player selected to kick');
@@ -74,8 +88,14 @@ export class GameLobbyPageComponent implements OnInit{
     }
 
     deleteLobby() {
-        this.lobbyService.deleteLobby(this.inGameService.lobby.code).subscribe(() => {
-            this.players = [];
-        }); 
+        if(this.isHost) {
+            this.socketService.send('hostQuit', this.inGameService.lobby?.code);
+            this.lobbyService.deleteLobby(this.inGameService.lobby?.code || '').subscribe(() => {this.players = [];}); 
+            this.inGameService.selectedGame = null;
+            this.inGameService.selfPlayer = null;
+            this.inGameService.lobby = null;
+            this.inGameService.selectedPlayer = null; 
+            this.inGameService.usedAvatars = [];
+        } 
     }
 }
