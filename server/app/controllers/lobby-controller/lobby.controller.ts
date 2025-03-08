@@ -79,6 +79,25 @@ export class LobbyController {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
             }
         });
+
+        this.router.patch('/kick/:code', async (req: Request, res: Response) => {
+            try {
+                const lobbyCode = req.params.code;
+                const playerToKick = req.body;
+                const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                if (!lobby) {
+                    return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                }
+                const isSucessful = await this.lobbiesService.kickPlayerFromLobby(lobby, playerToKick);
+                const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                if (isSucessful) {
+                    return res.status(StatusCodes.OK).json(updatedLobby);
+                }
+                return res.status(StatusCodes.CONFLICT).json({ message: 'Cannot kick player' });
+            } catch (error) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
+            }
+        });
         
         this.router.patch('/lock/:code', async (req: Request, res: Response) => {
             try {
