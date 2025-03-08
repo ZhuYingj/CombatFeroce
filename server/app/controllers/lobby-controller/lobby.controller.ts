@@ -61,20 +61,25 @@ export class LobbyController {
             }
         });
 
-        this.router.patch('/:code', async (req: Request, res: Response) => {
+        this.router.patch('/join/:code', async (req: Request, res: Response) => {
             try {
                 const lobbyCode = req.params.code;
-                const newAccesibility = req.body;
-                const isSucessful = await this.lobbiesService.updateLobbyAccesibility(lobbyCode, newAccesibility);
-                if (isSucessful) {
-                    return res.status(StatusCodes.OK).json({ message: 'Joined lobby successfuly' });
+                const newPlayer = req.body;
+                const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                if (!lobby) {
+                    return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
                 }
-                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                const isSucessful = await this.lobbiesService.updateLobbyPlayers(lobby, newPlayer);
+                const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                if (isSucessful) {
+                    return res.status(StatusCodes.OK).json(updatedLobby);
+                }
+                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not joined' });
             } catch (error) {
-                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
             }
         });
-
+        
         this.router.patch('/lock/:code', async (req: Request, res: Response) => {
             try {
                 const lobbyCode = req.params.code;
@@ -89,22 +94,5 @@ export class LobbyController {
                 res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
             }
         });
-
-        this.router.patch('/updateLobby/:code', async (req: Request, res: Response) => {
-            try {
-                const lobbyCode = req.params.code;
-                const newPlayerList = req.body;
-                const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
-                const isSucessful = await this.lobbiesService.updateLobbyPlayers(lobby, newPlayerList);
-                if (!isSucessful) {
-                    res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
-                } else {
-                    res.status(StatusCodes.OK).json({ message: 'Lobby player list updated successfuly' });
-                }
-            } catch (error) {
-                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
-            }
-        });
-
     }
 }

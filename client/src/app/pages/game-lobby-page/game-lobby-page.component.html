@@ -7,7 +7,7 @@
         <mat-icon>{{ this.inGameService.isLobbyLocked ? "lock" : "lock_open" }}</mat-icon>
     </button>
 
-    <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="!this.isAdmin" [disabled]="this.players.length < 1">
+    <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="!this.isAdmin" [disabled]="this.selectedPlayer?.name === this.inGameService.lobby.host">
         Exclure
     </button>
 </div>

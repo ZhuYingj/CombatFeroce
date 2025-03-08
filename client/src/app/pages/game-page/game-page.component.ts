@@ -11,6 +11,7 @@ import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.
 import { FIRST_TAB_INDEX, GAME_DELETED_MESSAGE, LAST_TAB_INDEX } from '@app/constants/game-page-constants';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 
 @Component({
@@ -28,6 +29,7 @@ export class GamePageComponent {
     readonly gameDataForm = inject(GameDataFormService);
     private readonly lobbyService = inject(LobbyService);
     private readonly _router = inject(Router);
+    private readonly inGameService = inject(InGameService);
   
     isCurrentTabInit() {
         return this.currentTabIndex === FIRST_TAB_INDEX;
@@ -69,8 +71,17 @@ export class GamePageComponent {
     async createAndNavigateToLobby() {
         const isGameValid = await this.gameDataForm.isGameAvailable();
         if (isGameValid && this.gameDataForm.formInfo) {
-            this.lobbyService.createLobby(this.gameDataForm.formInfo);
-            this._router.navigate(['/lobby']);
+            this.lobbyService.createLobby(this.gameDataForm.formInfo).subscribe({
+                next: (response) => {
+                    this.inGameService.lobby = response;
+                    this.inGameService.isLobbyLocked = response.isLocked;
+                    this.inGameService.lobbyCode = response.code;
+                    if (this.gameDataForm.formInfo) {
+                        this.inGameService.selfPlayer = this.gameDataForm.formInfo;
+                    }
+                    this._router.navigate(['/lobby']);
+                },
+            })
         }
     }
 }

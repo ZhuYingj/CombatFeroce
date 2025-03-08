@@ -29,7 +29,7 @@ export class LobbyService {
     }
 
     joinLobby(lobbyCode: string, player: FormPlayer): Observable<Lobby> {
-        return this.http.patch<Lobby>(this.API_URL + lobbyCode, player);
+        return this.http.patch<Lobby>(this.API_URL + "join/" + lobbyCode, player);
     }
 
     updateLobbyAccesibility(lobbyCode: string, accesibility: Partial<{ [key: string]: any}>): Observable<Lobby> {

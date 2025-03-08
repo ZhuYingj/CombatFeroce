@@ -8,16 +8,9 @@ import { Lobby } from '@common/lobby';
 })
 export class InGameService {
     selectedGame: Game | null = null;
-    players: FormPlayer[] = [];
+    selfPlayer: FormPlayer;
     lobbyCode: string | null = null;
     isLobbyLocked: boolean = false;
     lobby: Lobby;
-
-    selectedPlayer: string; //name of the selectedPlayer
-
-    addPlayerToGame(player: FormPlayer | null) {
-        if (player) {
-            this.players.push(player);
-        }
-    }
+    selectedPlayer: FormPlayer | null; 
 }
