@@ -96,15 +96,15 @@ export class GameLobbyPageComponent implements OnInit{
         if(this.isHost) {
             this.socketService.send('hostQuit', this.inGameService.lobby?.code);
             this.lobbyService.deleteLobby(this.inGameService.lobby?.code || '').subscribe(() => {this.players = [];}); 
-            this.inGameService.selectedGame = null;
-            this.inGameService.selfPlayer = null;
-            this.inGameService.lobby = null;
-            this.inGameService.selectedPlayer = null; 
-            this.inGameService.usedAvatars = [];
         } else { //Quit lobby as a guest here
             this.socketService.send('guestLeaveLobby', {player : this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code});
             if(this.inGameService.selfPlayer) 
                 this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.inGameService.selfPlayer).subscribe();
         }
+        this.inGameService.selectedGame = null;
+        this.inGameService.selfPlayer = null;
+        this.inGameService.lobby = null;
+        this.inGameService.selectedPlayer = null; 
+        this.inGameService.usedAvatars = [];
     }
 }

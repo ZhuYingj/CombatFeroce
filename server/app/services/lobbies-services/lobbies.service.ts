@@ -82,8 +82,22 @@ export class LobbiesService {
             player.name.startsWith(newPlayer.name)
         ).length;
 
-        const uniqueName = nameOccurrences > 0 ? `${newPlayer.name}-${nameOccurrences + 1}` : newPlayer.name;
-        newPlayer.name = uniqueName;
+        let uniqueName = newPlayer.name.split("-")[0];
+        let highestIndex = 1;
+        if(nameOccurrences > 0) {
+            for(const player of lobby.players) {
+                let indexValue = parseInt(player.name.split("-")[1]);
+                if(indexValue > highestIndex) {
+                    highestIndex = indexValue;
+                }
+            }
+            uniqueName+= `-${highestIndex + 1}`;
+        } else {
+            uniqueName = newPlayer.name;
+        }
+
+        newPlayer.name = uniqueName; 
+
         const newLobbyPlayers = [...lobby.players, newPlayer];
         const shouldLock = newLobbyPlayers.length === MAX_PLAYER;
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
