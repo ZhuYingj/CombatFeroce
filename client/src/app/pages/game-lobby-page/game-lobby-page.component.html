@@ -27,7 +27,7 @@
     liste de joueurs
     @for (player of players; track $index ) {
         <div class="player-item" [ngClass]="{'selected' : this.selectedPlayer?.name === player.name}" (click)="updateSelectedPlayer(player)">
-            <label>{{player.name}}</label>
+            <label [ngClass]="{'host' : this.inGameService.lobby.host === player.name}">{{player.name}}</label>
             <img src = {{player.imageAvatarUrl}}>
         </div>
     }

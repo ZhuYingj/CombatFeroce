@@ -18,6 +18,11 @@ h1 {
     box-shadow: 0 0 20px yellow;
 }
 
+.player-item label.host {
+    color: rgb(6, 190, 231); 
+    font-weight: bolder;    
+}
+
 .player-container {
     width: 300px;
     height: 200px;
@@ -26,6 +31,8 @@ h1 {
     background-color: #cf6868;
     padding: 10px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    overflow-y: auto; 
+    white-space: nowrap; 
 }
 
 .player-item {
