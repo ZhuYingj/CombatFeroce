@@ -13,9 +13,9 @@ import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.
 import { FORM_PLAYER_MOCK } from '@app/constants/form-player-constants';
 import { SECOND_TAB_INDEX } from '@app/constants/game-page-constants';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
-import { Game } from '@common/game';
-import { GameMode } from '@common/game-mode';
-import { MapSize } from '@common/map-size';
+import { GameMode } from '@common/enums/game-mode';
+import { MapSize } from '@common/enums/map-size';
+import { Game } from '@common/interfaces/game';
 import { GamePageComponent } from './game-page.component';
 import SpyObj = jasmine.SpyObj;
 

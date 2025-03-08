@@ -4,7 +4,7 @@ import { NavigationStart, Router } from '@angular/router';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { FormPlayer } from '@app/interfaces/form-player';
 import { GameService } from '@app/services/game-services/game.service';
-import { Game } from '@common/game';
+import { Game } from '@common/interfaces/game';
 import { firstValueFrom } from 'rxjs';
 
 const POPUP_DELETED_ERROR_MESSAGE = 'Le jeu a déjà été supprimé';

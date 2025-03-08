@@ -33,8 +33,7 @@ describe('GameLobbyPageComponent', () => {
         fixture = TestBed.createComponent(GameLobbyPageComponent);
         component = fixture.debugElement.componentInstance;
         fixture.detectChanges();
-        component.lobbyCode = '';
-        component.inGameService.lobbyCode = null;
+        component.inGameService.lobby.code = '';
     });
 
     it('should create', () => {

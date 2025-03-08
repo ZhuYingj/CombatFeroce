@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { GameItem } from '@app/interfaces/game-item';
-import { GameItemTypes } from '@common/game-item-types';
-import { Tile } from '@common/tile';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
-import { TileTypes } from '@common/tile-type';
+import { GameItemTypes } from '@common/enums/game-item-types';
+import { TileTypes } from '@common/enums/tile-type';
+import { Tile } from '@common/interfaces/tile';
 import SpyObj = jasmine.SpyObj;
 
 describe('DragDropService', () => {

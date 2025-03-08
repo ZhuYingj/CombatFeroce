@@ -1,10 +1,10 @@
 <app-home-button (homeButtonClicked)="deleteLobby()"></app-home-button> 
-<h1>Le code d'accès : {{ lobbyCode }}</h1>
+<h1>Le code d'accès : {{ this.inGameService.lobby.code }}</h1>
 
 <div class="lock-container" [hidden]="!this.isAdmin">
-    {{ this.inGameService.isLobbyLocked ? "Jeu verrouillé" : "Jeu déverrouillé" }}
+    {{ this.inGameService.lobby.isLocked ? "Jeu verrouillé" : "Jeu déverrouillé" }}
     <button mat-icon-button class="lock-button" (click)="toggleLock()">
-        <mat-icon>{{ this.inGameService.isLobbyLocked ? "lock" : "lock_open" }}</mat-icon>
+        <mat-icon>{{ this.inGameService.lobby.isLocked ? "lock" : "lock_open" }}</mat-icon>
     </button>
 
     <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="!this.isAdmin" [disabled]="this.selectedPlayer?.name === this.inGameService.lobby.host">

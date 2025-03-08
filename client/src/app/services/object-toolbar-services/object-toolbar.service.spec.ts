@@ -4,8 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { GameItem } from '@app/interfaces/game-item';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { GameItemTypes } from '@common/enums/game-item-types';
 import { ObjectToolbarService } from './object-toolbar.service';
-import { GameItemTypes } from '@common/game-item-types';
 import SpyObj = jasmine.SpyObj;
 
 const NB_ITEMS_AFTER_FLAG = 9;

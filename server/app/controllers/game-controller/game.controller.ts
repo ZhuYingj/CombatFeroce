@@ -1,6 +1,6 @@
-import { Game } from '@common/game';
 import { GameValidityService } from '@app/services/game-validity-services/game-validity.service';
 import { GamesService } from '@app/services/games-services/games.service';
+import { Game } from '@common/interfaces/game';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { Service } from 'typedi';
