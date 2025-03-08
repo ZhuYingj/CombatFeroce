@@ -79,42 +79,23 @@ export class LobbiesService {
 
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
         this.lobbyValidation(lobby);
-        /*
-        const nameOccurrences = lobby.players.filter(player => 
-            player.name.startsWith(newPlayer.name)
-        ).length;
-
         let uniqueName = newPlayer.name.split("-")[0];
-        let highestIndex = 1;
-        if(nameOccurrences > 0) {
-            for(const player of lobby.players) {
-                let indexValue = parseInt(player.name.split("-")[1]);
-                if(indexValue > highestIndex) {
-                    highestIndex = indexValue;
-                }
-            }
-            uniqueName+= `-${highestIndex + 1}`;
-        } else {
-            uniqueName = newPlayer.name;
-        } */
-
-        let uniqueName = newPlayer.name.split("-")[0];
-        let usedIndices = [];
+        let usedIndex = [];
         for (const player of lobby.players) {
             if (player.name.startsWith(uniqueName)) {
                 let indexValue = parseInt(player.name.split("-")[1]);
-                usedIndices.push(indexValue);
+                usedIndex.push(indexValue);
             }
         }
-        usedIndices.sort((a, b) => a - b);
-        let nextIndex = 2;
-        for (let i = 0; i < usedIndices.length; i++) {
-            if (usedIndices[i] !== nextIndex) {
+        usedIndex.sort((a, b) => a - b);
+        let availableIndex = 2;
+        for (let i = 0; i < usedIndex.length; i++) {
+            if (usedIndex[i] !== availableIndex) {
                 break;
             }
-            nextIndex++;
+            availableIndex++;
         }
-        uniqueName += `-${nextIndex}`;
+        uniqueName += `-${availableIndex}`;
         newPlayer.name = uniqueName; 
         const newLobbyPlayers = [...lobby.players, newPlayer];
         const shouldLock = newLobbyPlayers.length === MAX_PLAYER;
