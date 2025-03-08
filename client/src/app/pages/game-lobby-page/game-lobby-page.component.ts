@@ -9,11 +9,10 @@ import { AppMaterialModule } from '@app/modules/material.module';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { AdminPageComponent } from "../admin-page/admin-page.component";
 
 @Component({
     selector: 'app-game-lobby-page',
-    imports: [HomeButtonComponent, AppMaterialModule, NgClass, AdminPageComponent],
+    imports: [HomeButtonComponent, AppMaterialModule, NgClass],
     templateUrl: './game-lobby-page.component.html',
     styleUrl: './game-lobby-page.component.scss',
 })
@@ -45,7 +44,6 @@ export class GameLobbyPageComponent implements OnInit{
     }
 
     toggleLock() {
-        this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
         this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby.code, { isLocked: !this.inGameService.lobby?.isLocked}).subscribe({
             next: () => {
                 this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;

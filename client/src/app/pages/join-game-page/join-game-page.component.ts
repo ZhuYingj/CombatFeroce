@@ -1,38 +1,60 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { FORM_PLAYER_MOCK } from '@app/constants/form-player-constants';
+import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
+import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 
 @Component({
   selector: 'app-join-game-page',
-  imports: [FormsModule],
+  imports: [FormsModule, CharacterFormComponent, HomeButtonComponent],
   templateUrl: './join-game-page.component.html',
   styleUrl: './join-game-page.component.scss'
 })
 export class JoinGamePageComponent {
-  isLocked: boolean;
   lobbyCode = "";
   playerName = "";
   lobbyMessageError = "";
   lobbyService = inject(LobbyService);
+  lobbyValid = false;
+  inGameService = inject(InGameService);
   readonly socketService = inject(SocketClientService);
-  private inGameService = inject(InGameService);
+  private gameDataFormService = inject(GameDataFormService);
   private readonly _router = inject(Router);
 
+  validateLobby() {
+    this.lobbyService.getLobbyByCode(this.lobbyCode).subscribe({
+     next: (response) => {
+      this.lobbyValid = true;
+      this.inGameService.lobby = response;
+      this.lobbyMessageError = "";
+     },
+     error: (err) => {
+      this.lobbyMessageError = err.error.message;
+    }
+    });
+  }
   joinLobby() {
-    this.lobbyService.joinLobby(this.lobbyCode, FORM_PLAYER_MOCK).subscribe({
-        next: (response) => {
-            this.inGameService.lobby = response;
-            this.inGameService.selfPlayer = FORM_PLAYER_MOCK;
-            this.socketService.send('joinLobby', {player: this.inGameService.selfPlayer, lobbyCode:this.lobbyCode});
+    this.lobbyService.joinLobby(this.inGameService.lobby.code, this.gameDataFormService.formInfo!).subscribe({
+      next: (response) => {
+          this.inGameService.lobby = response;
+          if (this.gameDataFormService.formInfo) {
+            const updatedPlayer = response.players[response.players.length-1];
+            if (updatedPlayer) {
+                this.inGameService.selfPlayer = updatedPlayer;
+            } else {
+                this.inGameService.selfPlayer = this.gameDataFormService.formInfo;
+            }
+            this.socketService.send('joinLobby', {player: this.inGameService.selfPlayer, lobbyCode:this.inGameService.lobby.code});
             this._router.navigate(['/lobby']);
+          }
         },
         error: (err) => {
-            this.lobbyMessageError = err.error.message;
+          this.lobbyMessageError = err.error.message;
         }
-    });
+      }); 
   }
 }
