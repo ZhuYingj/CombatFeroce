@@ -9,15 +9,16 @@ import { AppMaterialModule } from '@app/modules/material.module';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { AdminPageComponent } from "../admin-page/admin-page.component";
 
 @Component({
     selector: 'app-game-lobby-page',
-    imports: [HomeButtonComponent, AppMaterialModule, NgClass],
+    imports: [HomeButtonComponent, AppMaterialModule, NgClass, AdminPageComponent],
     templateUrl: './game-lobby-page.component.html',
     styleUrl: './game-lobby-page.component.scss',
 })
 export class GameLobbyPageComponent implements OnInit{
-    isAdmin: boolean = true;
+    isHost: boolean = true;
     players: FormPlayer[] = [];
     selectedPlayer: FormPlayer|null = null;
     readonly inGameService = inject(InGameService);
@@ -29,7 +30,7 @@ export class GameLobbyPageComponent implements OnInit{
     testSocketMessage = 'nothing';
     
     ngOnInit() {
-        this.isAdmin = this.inGameService.lobby.host === this.inGameService.selfPlayer?.name;
+        this.isHost = this.inGameService.lobby.host === this.inGameService.selfPlayer?.name;
         this.players = this.inGameService.lobby.players;
         this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
             this.players = playerList;
