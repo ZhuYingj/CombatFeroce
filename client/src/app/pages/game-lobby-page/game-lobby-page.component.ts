@@ -1,9 +1,10 @@
 import { NgClass } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { MAX_PLAYERS, MESSAGE_DURATION } from '@app/constants/game-lobby-constants';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
+import { MAX_PLAYERS } from '@app/constants/game-lobby-constants';
 import { FormPlayer } from '@app/interfaces/form-player';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
@@ -16,15 +17,15 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
     templateUrl: './game-lobby-page.component.html',
     styleUrl: './game-lobby-page.component.scss',
 })
-export class GameLobbyPageComponent implements OnInit{
+export class GameLobbyPageComponent implements OnInit, OnDestroy{
     isHost: boolean = true;
     players: FormPlayer[] = [];
     selectedPlayer: FormPlayer|null = null;
+    readonly dialog = inject(MatDialog);
     readonly inGameService = inject(InGameService);
     readonly lobbyService = inject(LobbyService);
     readonly socketService = inject(SocketClientService);
     private readonly _router = inject(Router);
-    private readonly snackBar = inject(MatSnackBar); 
 
     testSocketMessage = 'nothing';
     
@@ -40,22 +41,19 @@ export class GameLobbyPageComponent implements OnInit{
         });
 
         this.socketService.on('guestLeftLobby', (data: { message: string }) => {
-            this.snackBar.open(data.message, 'Close', { duration: MESSAGE_DURATION });
+            this.dialog.open(PopupDialogComponent, { data: data.message });
         });
 
         this.socketService.on('kickedFromLobby', (data: { message: string }) => {
-            this.snackBar.open(data.message, 'Close', { duration: MESSAGE_DURATION });
-            setTimeout(() => {
-                this._router.navigate(['/home']);
-            }, 3000);
+            this.dialog.open(PopupDialogComponent, { data: data.message });
+            this._router.navigate(['/home']);
+
         });
 
         this.socketService.on('hostQuit', (data: { message: string }) => {
             if(!this.isHost) {
-                this.snackBar.open(data.message, 'Close', { duration: MESSAGE_DURATION });
-                setTimeout(() => {
-                    this._router.navigate(['/home']);
-                }, 3000);
+                this.dialog.open(PopupDialogComponent, { data: data.message });
+                this._router.navigate(['/home']);
             }
         });
     }
@@ -80,7 +78,7 @@ export class GameLobbyPageComponent implements OnInit{
     
     kickPlayer() {
         if (this.selectedPlayer) {
-            this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.selectedPlayer).subscribe(); //Ici on peut get le return value pour playerList aussi. (On le get avec socket rn)
+            this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.selectedPlayer).subscribe();
             this.socketService.send('kickPlayer',  { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby?.code });
             this.selectedPlayer = null;
         } else {
@@ -108,5 +106,11 @@ export class GameLobbyPageComponent implements OnInit{
         this.inGameService.lobby = null;
         this.inGameService.selectedPlayer = null; 
         this.inGameService.usedAvatars = [];
+    }
+    ngOnDestroy() {
+        this.socketService.getSocket().off('updatePlayerList');
+        this.socketService.getSocket().off('guestLeftLobby');
+        this.socketService.getSocket().off('kickedFromLobby');
+        this.socketService.getSocket().off('hostQuit');
     }
 }

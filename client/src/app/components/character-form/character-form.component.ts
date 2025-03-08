@@ -100,6 +100,7 @@ export class CharacterFormComponent implements OnDestroy {
     ngOnDestroy() {
         this.nameStatusSubscription.unsubscribe();
         this.formStatusSubscription.unsubscribe();
+        this.socketService.getSocket().off('updatePlayerList');
     }
 
     private syncDiceValues(
