@@ -34,7 +34,12 @@ export class SocketManager {
                 socket.join(lobbyCode);
             });
 
+            socket.on('joinLobbyTemporary', (lobbyCode) => {       
+                socket.join(lobbyCode);
+            });
+
             socket.on('joinLobby', ({ player, lobbyCode }) => {
+                socket.leave(lobbyCode);
                 this.lobbies[lobbyCode] = this.lobbies[lobbyCode].concat([player]);
                 this.playerSocketList[player.name] = socket.id;
                 socket.join(lobbyCode);
