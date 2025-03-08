@@ -72,8 +72,8 @@ export class GamePageComponent {
 
     async createAndNavigateToLobby() {
         const isGameValid = await this.gameDataForm.isGameAvailable();
-        if (isGameValid && this.gameDataForm.formInfo) {
-            this.lobbyService.createLobby(this.gameDataForm.formInfo).subscribe({
+        if (isGameValid && this.gameDataForm.formInfo && this.gameDataForm.selectedGame) {
+            this.lobbyService.createLobby(this.gameDataForm.formInfo, this.gameDataForm.selectedGame).subscribe({
                 next: (response) => {
                     this.inGameService.lobby = response;
                     if (this.gameDataForm.formInfo) {

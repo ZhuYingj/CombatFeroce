@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { FormPlayer } from '@app/interfaces/form-player';
+import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -20,8 +21,8 @@ export class LobbyService {
         return this.http.get<Lobby>(this.API_URL + lobbyCode);
     }
 
-    createLobby(players: FormPlayer): Observable<Lobby> {
-        return this.http.post<Lobby>(this.API_URL, players);
+    createLobby(players: FormPlayer, game: Game): Observable<Lobby> {
+        return this.http.post<Lobby>(this.API_URL, {playerList : players, selectedGame : game});
     }
 
     deleteLobby(lobbyCode: string): Observable<void> {
