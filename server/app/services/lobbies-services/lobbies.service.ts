@@ -41,6 +41,17 @@ export class LobbiesService {
         return uniqueCode;
     }
 
+    async kickPlayerFromLobby(lobby: Lobby, player: FormPlayer) {
+        const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
+        const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
+            { code: lobby.code },
+            {
+                $set: { players: newLobbyPlayers },
+            }
+        );
+        return Boolean(updatedLobby);
+    }
+
     async createLobby(player : FormPlayer) {
         try {
             const code = await this.generateUniqueLobbyCode();

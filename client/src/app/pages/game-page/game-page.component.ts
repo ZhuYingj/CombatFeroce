@@ -13,6 +13,7 @@ import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 
 @Component({
   selector: 'app-game-page',
@@ -30,6 +31,7 @@ export class GamePageComponent {
     private readonly lobbyService = inject(LobbyService);
     private readonly _router = inject(Router);
     private readonly inGameService = inject(InGameService);
+    private readonly socketService = inject(SocketClientService);
   
     isCurrentTabInit() {
         return this.currentTabIndex === FIRST_TAB_INDEX;
@@ -79,6 +81,8 @@ export class GamePageComponent {
                     if (this.gameDataForm.formInfo) {
                         this.inGameService.selfPlayer = this.gameDataForm.formInfo;
                     }
+                    this.socketService.send('createLobby', 
+                        ({organisator : this.inGameService.selfPlayer, lobbyCode : this.inGameService.lobbyCode}));
                     this._router.navigate(['/lobby']);
                 },
             })

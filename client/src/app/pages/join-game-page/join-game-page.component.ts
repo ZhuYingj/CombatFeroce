@@ -13,14 +13,14 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
   styleUrl: './join-game-page.component.scss'
 })
 export class JoinGamePageComponent {
-  readonly socketService = inject(SocketClientService);
-  lobbyService = inject(LobbyService);
-  private inGameService = inject(InGameService);
-  private readonly _router = inject(Router);
   isLocked: boolean;
   lobbyCode = "";
   playerName = "";
   lobbyMessageError = "";
+  lobbyService = inject(LobbyService);
+  readonly socketService = inject(SocketClientService);
+  private inGameService = inject(InGameService);
+  private readonly _router = inject(Router);
 
   joinLobby() {
     this.lobbyService.joinLobby(this.lobbyCode, FORM_PLAYER_MOCK).subscribe({
@@ -28,6 +28,7 @@ export class JoinGamePageComponent {
             this.inGameService.lobby = response;
             this.inGameService.lobbyCode = response.code;
             this.inGameService.selfPlayer = FORM_PLAYER_MOCK;
+            this.socketService.send('joinLobby', {player: this.inGameService.selfPlayer, lobbyCode:this.lobbyCode});
             this._router.navigate(['/lobby']);
         },
         error: (err) => {

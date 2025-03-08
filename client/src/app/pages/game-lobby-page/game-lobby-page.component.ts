@@ -1,5 +1,6 @@
 import { NgClass } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { FormPlayer } from '@app/interfaces/form-player';
 import { AppMaterialModule } from '@app/modules/material.module';
@@ -15,10 +16,11 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 })
 export class GameLobbyPageComponent implements OnInit{
     lobbyCode: string = '';
-    isAdmin: boolean = true; //juste pour le moment
+    isAdmin: boolean = true;
     readonly inGameService = inject(InGameService);
     readonly lobbyService = inject(LobbyService);
     readonly socketService = inject(SocketClientService);
+    private readonly _router = inject(Router);
     players: FormPlayer[] = [];
     selectedPlayer: FormPlayer|null = null;
 
@@ -28,6 +30,13 @@ export class GameLobbyPageComponent implements OnInit{
         this.isAdmin = this.inGameService.lobby.host === this.inGameService.selfPlayer?.name;
         this.lobbyCode = this.inGameService.lobbyCode ?? "";
         this.players = this.inGameService.lobby.players;
+        this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
+            this.players = playerList;
+        });
+        this.socketService.on('kickedFromLobby', (data: { message: string }) => {
+            alert(data.message);
+            this._router.navigate(['/home']);
+        });
     }
 
     toggleLock() {
@@ -45,7 +54,13 @@ export class GameLobbyPageComponent implements OnInit{
     }
     
     kickPlayer() {
-        this.socketService.send('kickPlayer',  {player: this.selectedPlayer, lobbyCode : this.lobbyCode});
+        if (this.selectedPlayer) {
+            this.lobbyService.kickPlayer(this.lobbyCode, this.selectedPlayer).subscribe(); //Ici on peut get le return value pour playerList aussi. (On le get avec socket rn)
+            this.socketService.send('kickPlayer',  { player: this.selectedPlayer, lobbyCode: this.lobbyCode });
+            this.selectedPlayer = null;
+        } else {
+            console.error('No player selected to kick');
+        }
     }
 
     testSocket() {
