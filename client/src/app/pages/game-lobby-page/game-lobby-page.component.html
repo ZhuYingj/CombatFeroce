@@ -1,13 +1,19 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" />
+
 <app-home-button (homeButtonClicked)="deleteLobby()"></app-home-button> 
 <h1>Le code d'accès : {{ this.inGameService.lobby.code }}</h1>
 
-<div class="lock-container" [hidden]="!this.isAdmin">
+<div class="lock-container" [hidden]="!this.isHost">
     {{ this.inGameService.lobby.isLocked ? "Jeu verrouillé" : "Jeu déverrouillé" }}
     <button mat-icon-button class="lock-button" (click)="toggleLock()">
-        <mat-icon>{{ this.inGameService.lobby.isLocked ? "lock" : "lock_open" }}</mat-icon>
+        @if (this.inGameService.lobby.isLocked) {
+            <mat-icon>lock</mat-icon>
+        } @else {
+            <span class="material-symbols-outlined">lock_open_right</span>
+        }
     </button>
 
-    <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="!this.isAdmin" [disabled]="this.selectedPlayer?.name === this.inGameService.lobby.host">
+    <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="!this.isHost" [disabled]="this.selectedPlayer?.name === this.inGameService.lobby.host">
         Exclure
     </button>
 </div>
@@ -23,10 +29,16 @@
     </div>
 </button>
 
+
 <div class="player-container">
     liste de joueurs
     @for (player of players; track $index ) {
+        <span [hidden]="!this.isHost"></span>
         <div class="player-item" [ngClass]="{'selected' : this.selectedPlayer?.name === player.name}" (click)="updateSelectedPlayer(player)">
+            @if (this.inGameService.lobby.host === player.name) {
+                <span class="material-symbols-outlined">chef_hat</span>
+                <span class="material-symbols-outlined">crown</span>
+            }
             <label [ngClass]="{'host' : this.inGameService.lobby.host === player.name}">{{player.name}}</label>
             <img src = {{player.imageAvatarUrl}}>
         </div>
