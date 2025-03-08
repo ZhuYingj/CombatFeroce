@@ -61,14 +61,16 @@ export class GameLobbyPageComponent implements OnInit{
     }
 
     toggleLock() {
-        this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby?.code || '', { isLocked: !this.inGameService.lobby?.isLocked}).subscribe({
-            next: () => {
-                if (this.inGameService.lobby) {
-                    this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
+        if(this.inGameService.lobby?.players.length !== MAX_PLAYERS) {
+            this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby?.code || '', { isLocked: !this.inGameService.lobby?.isLocked}).subscribe({
+                next: () => {
+                    if (this.inGameService.lobby) {
+                        this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
+                    }
+                    
                 }
-                
-            }
-        });
+            });
+        }
     }
 
     updateSelectedPlayer(player: FormPlayer) {
