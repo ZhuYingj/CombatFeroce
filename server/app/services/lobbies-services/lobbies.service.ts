@@ -100,30 +100,22 @@ export class LobbiesService {
 
         let uniqueName = newPlayer.name.split("-")[0];
         let usedIndices = [];
-
         for (const player of lobby.players) {
             if (player.name.startsWith(uniqueName)) {
                 let indexValue = parseInt(player.name.split("-")[1]);
-                if (!isNaN(indexValue)) {
-                    usedIndices.push(indexValue);
-                }
+                usedIndices.push(indexValue);
             }
         }
-
         usedIndices.sort((a, b) => a - b);
-
-        let nextIndex = 1;
+        let nextIndex = 2;
         for (let i = 0; i < usedIndices.length; i++) {
             if (usedIndices[i] !== nextIndex) {
                 break;
             }
             nextIndex++;
         }
-
         uniqueName += `-${nextIndex}`;
-
         newPlayer.name = uniqueName; 
-
         const newLobbyPlayers = [...lobby.players, newPlayer];
         const shouldLock = newLobbyPlayers.length === MAX_PLAYER;
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
