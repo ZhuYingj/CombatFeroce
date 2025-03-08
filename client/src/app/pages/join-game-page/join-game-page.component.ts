@@ -21,8 +21,8 @@ export class JoinGamePageComponent {
   lobbyService = inject(LobbyService);
   lobbyValid = false;
   inGameService = inject(InGameService);
+  gameDataFormService = inject(GameDataFormService);
   readonly socketService = inject(SocketClientService);
-  private gameDataFormService = inject(GameDataFormService);
   private readonly _router = inject(Router);
 
   validateLobby() {
@@ -38,23 +38,25 @@ export class JoinGamePageComponent {
     });
   }
   joinLobby() {
-    this.lobbyService.joinLobby(this.inGameService.lobby.code, this.gameDataFormService.formInfo!).subscribe({
-      next: (response) => {
-          this.inGameService.lobby = response;
-          if (this.gameDataFormService.formInfo) {
-            const updatedPlayer = response.players[response.players.length-1];
-            if (updatedPlayer) {
-                this.inGameService.selfPlayer = updatedPlayer;
-            } else {
-                this.inGameService.selfPlayer = this.gameDataFormService.formInfo;
+    if(this.gameDataFormService.formInfo) {
+      this.lobbyService.joinLobby(this.inGameService.lobby.code, this.gameDataFormService.formInfo!).subscribe({
+        next: (response) => {
+            this.inGameService.lobby = response;
+            if (this.gameDataFormService.formInfo) {
+              const updatedPlayer = response.players[response.players.length-1];
+              if (updatedPlayer) {
+                  this.inGameService.selfPlayer = updatedPlayer;
+              } else {
+                  this.inGameService.selfPlayer = this.gameDataFormService.formInfo;
+              }
+              this.socketService.send('joinLobby', {player: this.inGameService.selfPlayer, lobbyCode:this.inGameService.lobby.code});
+              this._router.navigate(['/lobby']);
             }
-            this.socketService.send('joinLobby', {player: this.inGameService.selfPlayer, lobbyCode:this.inGameService.lobby.code});
-            this._router.navigate(['/lobby']);
+          },
+          error: (err) => {
+            this.lobbyMessageError = err.error.message;
           }
-        },
-        error: (err) => {
-          this.lobbyMessageError = err.error.message;
-        }
-      }); 
+        }); 
+    }
   }
 }

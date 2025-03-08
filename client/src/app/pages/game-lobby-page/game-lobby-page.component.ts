@@ -33,6 +33,7 @@ export class GameLobbyPageComponent implements OnInit{
         this.players = this.inGameService.lobby.players;
         this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
             this.players = playerList;
+            this.inGameService.lobby.players = playerList;
             this.inGameService.lobby.isLocked = this.players.length === MAX_PLAYERS; 
         });
         this.socketService.on('kickedFromLobby', (data: { message: string }) => {

@@ -44,10 +44,11 @@ export class LobbiesService {
 
     async kickPlayerFromLobby(lobby: Lobby, player: FormPlayer) {
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
+        const shouldLock = newLobbyPlayers.length === 5;
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
-                $set: { players: newLobbyPlayers },
+                $set: { players: newLobbyPlayers, isLocked: shouldLock},
             }
         );
         return Boolean(updatedLobby);

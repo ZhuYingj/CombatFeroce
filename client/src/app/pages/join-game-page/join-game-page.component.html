@@ -22,5 +22,5 @@
             {{this.lobbyMessageError}}
         </div>
     }
-    <button (click)="joinLobby()">Join lobby</button>
+    <button [disabled]="!this.gameDataFormService.formInfo" (click)="joinLobby()">Join lobby</button>
 }
