@@ -61,6 +61,15 @@ export class SocketManager {
                 delete this.lobbies[lobbyCode];
             }); 
 
+            socket.on('guestLeaveLobby', ({player, lobbyCode}) => {
+                this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter(p => p.name !== player.name);
+                this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]); 
+                const socketToKick = this.playerSocketList[lobbyCode][player.name];
+                this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
+                this.sio.to(lobbyCode).emit('guestLeftLobby', { message: `${player.name} a quitté le lobby.` });
+                delete this.playerSocketList[lobbyCode][player.name];
+            });
+
             socket.on('kickPlayer', ({ player, lobbyCode }) => {
                 this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter(p => p.name !== player.name);
                 this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]); 

@@ -38,6 +38,11 @@ export class GameLobbyPageComponent implements OnInit{
                 this.inGameService.lobby.isLocked = this.players.length === MAX_PLAYERS;
             }
         });
+
+        this.socketService.on('guestLeftLobby', (data: { message: string }) => {
+            this.snackBar.open(data.message, 'Close', { duration: MESSAGE_DURATION });
+        });
+
         this.socketService.on('kickedFromLobby', (data: { message: string }) => {
             this.snackBar.open(data.message, 'Close', { duration: MESSAGE_DURATION });
             setTimeout(() => {
@@ -96,6 +101,10 @@ export class GameLobbyPageComponent implements OnInit{
             this.inGameService.lobby = null;
             this.inGameService.selectedPlayer = null; 
             this.inGameService.usedAvatars = [];
-        } 
+        } else { //Quit lobby as a guest here
+            this.socketService.send('guestLeaveLobby', {player : this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code});
+            if(this.inGameService.selfPlayer) 
+                this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.inGameService.selfPlayer).subscribe();
+        }
     }
 }
