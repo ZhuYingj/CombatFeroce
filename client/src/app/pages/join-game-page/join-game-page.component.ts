@@ -17,8 +17,8 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 export class JoinGamePageComponent {
   lobbyCode = "";
   lobbyMessageError = "";
-  lobbyService = inject(LobbyService);
   lobbyValid = false;
+  lobbyService = inject(LobbyService);
   inGameService = inject(InGameService);
   gameDataFormService = inject(GameDataFormService);
   readonly socketService = inject(SocketClientService);
@@ -40,7 +40,7 @@ export class JoinGamePageComponent {
   }
   joinLobby() {
     if(this.gameDataFormService.formInfo) {
-      this.lobbyService.joinLobby(this.inGameService.lobby.code, this.gameDataFormService.formInfo!).subscribe({
+      this.lobbyService.joinLobby(this.inGameService.lobby?.code || '', this.gameDataFormService.formInfo!).subscribe({
         next: (response) => {
             this.inGameService.lobby = response;
             if (this.gameDataFormService.formInfo) {
@@ -59,5 +59,18 @@ export class JoinGamePageComponent {
           }
         }); 
     }
+
+  }
+  leaveLobby() { 
+    this.socketService.send('leaveTemporaryLobby',this.inGameService.lobby?.code);
+    this.gameDataFormService.clearStoredData();
+    this.inGameService.selectedGame = null;
+    this.inGameService.selfPlayer = null;
+    this.inGameService.lobby = null;
+    this.inGameService.selectedPlayer = null; 
+    this.inGameService.usedAvatars = [];
+    this.lobbyCode = "";
+    this.lobbyMessageError = "";
+    this.lobbyValid = false;
   }
 }

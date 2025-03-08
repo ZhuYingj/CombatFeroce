@@ -9,8 +9,8 @@ import { Lobby } from '@common/interfaces/lobby';
 })
 export class InGameService {
     selectedGame: Game | null = null;
-    selfPlayer: FormPlayer;
-    lobby: Lobby;
+    selfPlayer: FormPlayer | null;
+    lobby: Lobby | null;
     selectedPlayer: FormPlayer | null; 
     usedAvatars: number[] = [];
 
