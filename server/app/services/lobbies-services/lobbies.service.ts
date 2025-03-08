@@ -62,14 +62,20 @@ export class LobbiesService {
         return Boolean(result.deletedCount);
     }
 
-    async updateLobbyPlayers(lobby: Lobby, playerList: FormPlayer[]) {
+    async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
+        if (lobby.isLocked) {
+            throw new Error('Le lobby est bloqué, vous ne pouvez pas rejoindre');
+        }
+        if (lobby.players.length >= 5) {
+            throw new Error('Le lobby est rempli, vous ne pouvez pas rejoindre');
+        }
+
+        const newLobbyPlayers = [...lobby.players, newPlayer];
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
-                $set: {
-                    players : playerList,
-                },
-            },
+                $set: { players: newLobbyPlayers },
+            }
         );
         return Boolean(updatedLobby);
     }

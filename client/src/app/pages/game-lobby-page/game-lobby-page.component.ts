@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { FormPlayer } from '@app/interfaces/form-player';
 import { AppMaterialModule } from '@app/modules/material.module';
@@ -13,7 +13,7 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
     templateUrl: './game-lobby-page.component.html',
     styleUrl: './game-lobby-page.component.scss',
 })
-export class GameLobbyPageComponent {
+export class GameLobbyPageComponent implements OnInit{
     lobbyCode: string = '';
     isAdmin: boolean = true; //juste pour le moment
     readonly inGameService = inject(InGameService);
@@ -23,6 +23,12 @@ export class GameLobbyPageComponent {
     selectedPlayer: FormPlayer|null = null;
 
     testSocketMessage = 'nothing';
+    
+    ngOnInit() {
+        this.isAdmin = this.inGameService.lobby.host === this.inGameService.selfPlayer?.name;
+        this.lobbyCode = this.inGameService.lobbyCode ?? "";
+        this.players = this.inGameService.lobby.players;
+    }
 
     toggleLock() {
         this.inGameService.isLobbyLocked = !this.inGameService.isLobbyLocked;
@@ -35,7 +41,7 @@ export class GameLobbyPageComponent {
 
     updateSelectedPlayer(player: FormPlayer) {
         this.selectedPlayer = player;
-        this.inGameService.selectedPlayer = player.name;
+        this.inGameService.selectedPlayer = player;
     }
     
     kickPlayer() {
@@ -50,7 +56,7 @@ export class GameLobbyPageComponent {
 
     deleteLobby() {
         this.lobbyService.deleteLobby(this.lobbyCode).subscribe(() => {
-            this.inGameService.players = [];
+            this.players = [];
         }); 
     }
 }

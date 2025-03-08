@@ -1,5 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { FORM_PLAYER_MOCK } from '@app/constants/form-player-constants';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 
@@ -12,39 +15,24 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 export class JoinGamePageComponent {
   readonly socketService = inject(SocketClientService);
   lobbyService = inject(LobbyService);
+  private inGameService = inject(InGameService);
+  private readonly _router = inject(Router);
   isLocked: boolean;
   lobbyCode = "";
   playerName = "";
-  lobbyIsFullMessage = "";
-  noLobbyExistsMessage = "";
+  lobbyMessageError = "";
 
   joinLobby() {
-     this.lobbyService.getLobbyByCode(this.lobbyCode).subscribe({
-      next: (response) => {
-  
-      }
-  //     next: (response) => {
-  //       this.noLobbyExistsMessage = "";
-  //       this.lobbyIsFullMessage = "";
-  //       if(response.players.length === 5) {
-  //         this.lobbyIsFullMessage = "Lobby is full";
-  //         return;
-  //       }
-  //       if (!response.isLocked) {
-  //         this.lobbyCode = response.code;
-  //         this.isLocked = false;
-  //         this.socketService.send('joinLobby', {
-  //           player: FORM_PLAYER_MOCK,
-  //           lobbyCode: this.lobbyCode
-  //         });
-  //       } else {
-  //         this.isLocked = true;
-  //       }
-  //     },
-  //     error: (err) => {
-  //       this.noLobbyExistsMessage = err;
-  //     }
-  //   });
-   });
+    this.lobbyService.joinLobby(this.lobbyCode, FORM_PLAYER_MOCK).subscribe({
+        next: (response) => {
+            this.inGameService.lobby = response;
+            this.inGameService.lobbyCode = response.code;
+            this.inGameService.selfPlayer = FORM_PLAYER_MOCK;
+            this._router.navigate(['/lobby']);
+        },
+        error: (err) => {
+            this.lobbyMessageError = err.error.message;
+        }
+    });
   }
 }
