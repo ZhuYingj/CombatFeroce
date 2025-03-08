@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Game } from '@common/game';
+import { Game } from '@common/interfaces/game';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 

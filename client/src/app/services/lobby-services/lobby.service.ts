@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { FormPlayer } from '@app/interfaces/form-player';
-import { Lobby } from '@common/lobby';
+import { Lobby } from '@common/interfaces/lobby';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 

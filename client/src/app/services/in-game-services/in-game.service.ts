@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { FormPlayer } from '@app/interfaces/form-player';
-import { Game } from '@common/game';
-import { Lobby } from '@common/lobby';
+import { Game } from '@common/interfaces/game';
+import { Lobby } from '@common/interfaces/lobby';
 
 @Injectable({
     providedIn: 'root',
@@ -9,8 +9,6 @@ import { Lobby } from '@common/lobby';
 export class InGameService {
     selectedGame: Game | null = null;
     selfPlayer: FormPlayer;
-    lobbyCode: string | null = null;
-    isLobbyLocked: boolean = false;
     lobby: Lobby;
     selectedPlayer: FormPlayer | null; 
 }

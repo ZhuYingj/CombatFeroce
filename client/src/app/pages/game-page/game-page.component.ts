@@ -76,13 +76,11 @@ export class GamePageComponent {
             this.lobbyService.createLobby(this.gameDataForm.formInfo).subscribe({
                 next: (response) => {
                     this.inGameService.lobby = response;
-                    this.inGameService.isLobbyLocked = response.isLocked;
-                    this.inGameService.lobbyCode = response.code;
                     if (this.gameDataForm.formInfo) {
                         this.inGameService.selfPlayer = this.gameDataForm.formInfo;
                     }
                     this.socketService.send('createLobby', 
-                        ({organisator : this.inGameService.selfPlayer, lobbyCode : this.inGameService.lobbyCode}));
+                        ({organisator : this.inGameService.selfPlayer, lobbyCode : this.inGameService.lobby.code}));
                     this._router.navigate(['/lobby']);
                 },
             })

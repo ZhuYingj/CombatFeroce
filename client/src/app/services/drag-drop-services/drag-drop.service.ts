@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
-import { TileTypes } from '@common/tile-type';
 import { GameItem } from '@app/interfaces/game-item';
-import { Tile } from '@common/tile';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { TileTypes } from '@common/enums/tile-type';
+import { Tile } from '@common/interfaces/tile';
 
 @Injectable({
     providedIn: 'root',

@@ -9,8 +9,8 @@ import { Router } from '@angular/router';
 import { GameCreateFormComponent } from '@app/components/game-create-form/game-create-form.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { Game } from '@common/game';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
+import { Game } from '@common/interfaces/game';
 
 @Component({
     selector: 'app-admin-page',

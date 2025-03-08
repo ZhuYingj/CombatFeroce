@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameItem } from '@app/interfaces/game-item';
-import { Tile } from '@common/tile';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
+import { TileTypes } from '@common/enums/tile-type';
+import { Tile } from '@common/interfaces/tile';
 import { TileComponent } from './tile.component';
-import { TileTypes } from '@common/tile-type';
 import SpyObj = jasmine.SpyObj;
 
 describe('TileComponent', () => {

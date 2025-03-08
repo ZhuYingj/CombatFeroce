@@ -1,10 +1,11 @@
 import { DatabaseService } from '@app/services/database-services/database.service';
-import { Lobby } from '@common/lobby';
+import { Lobby } from '@common/interfaces/lobby';
 import { Service } from 'typedi';
 import { FormPlayer } from '../../../../client/src/app/interfaces/form-player';
 
 const CODE_LENGTH = 4;
 const BASE_DECIMAL = 10;
+const MAX_PLAYER = 5;
 
 @Service()
 export class LobbiesService {
@@ -77,15 +78,16 @@ export class LobbiesService {
         if (lobby.isLocked) {
             throw new Error('Le lobby est bloqué, vous ne pouvez pas rejoindre');
         }
-        if (lobby.players.length >= 5) {
+        if (lobby.players.length >= MAX_PLAYER) {
             throw new Error('Le lobby est rempli, vous ne pouvez pas rejoindre');
         }
 
         const newLobbyPlayers = [...lobby.players, newPlayer];
+        const shouldLock = newLobbyPlayers.length === MAX_PLAYER;
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
-                $set: { players: newLobbyPlayers },
+                $set: { players: newLobbyPlayers, isLocked: shouldLock },
             }
         );
         return Boolean(updatedLobby);

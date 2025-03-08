@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { NavigationStart } from '@angular/router';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { GameService } from '@app/services/game-services/game.service';
-import { Game } from '@common/game';
-import { GameMode } from '@common/game-mode';
-import { MapSize } from '@common/map-size';
+import { GameMode } from '@common/enums/game-mode';
+import { MapSize } from '@common/enums/map-size';
+import { Game } from '@common/interfaces/game';
 import { of, Subject, throwError } from 'rxjs';
 import { GameDataFormService } from './game-data-form.service';
 

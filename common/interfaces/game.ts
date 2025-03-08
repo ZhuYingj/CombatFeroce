@@ -1,6 +1,6 @@
+import { GameMode } from '../enums/game-mode';
+import { MapSize } from '../enums/map-size';
 import { Tile } from './tile';
-import { MapSize } from './map-size';
-import { GameMode } from './game-mode';
 
 export interface Game {
     id: string;

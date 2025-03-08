@@ -26,7 +26,6 @@ export class JoinGamePageComponent {
     this.lobbyService.joinLobby(this.lobbyCode, FORM_PLAYER_MOCK).subscribe({
         next: (response) => {
             this.inGameService.lobby = response;
-            this.inGameService.lobbyCode = response.code;
             this.inGameService.selfPlayer = FORM_PLAYER_MOCK;
             this.socketService.send('joinLobby', {player: this.inGameService.selfPlayer, lobbyCode:this.lobbyCode});
             this._router.navigate(['/lobby']);

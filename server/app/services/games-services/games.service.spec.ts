@@ -1,13 +1,12 @@
 // Disable max-lines rule and magic number  for this file because it is a test file
 /* eslint-disable max-lines */
 /* eslint-disable @typescript-eslint/no-magic-numbers */
-
-import { GameItemTypes } from '@common/game-item-types';
-import { GameMode } from '@common/game-mode';
-import { MapSize } from '@common/map-size';
-import { TileTypes } from '@common/tile-type';
-import { Game } from '@common/game';
-import { Tile } from '@common/tile';
+import { GameItemTypes } from '@common/enums/game-item-types';
+import { GameMode } from '@common/enums/game-mode';
+import { MapSize } from '@common/enums/map-size';
+import { TileTypes } from '@common/enums/tile-type';
+import { Game } from '@common/interfaces/game';
+import { Tile } from '@common/interfaces/tile';
 import { expect } from 'chai';
 import { describe } from 'mocha';
 import { Db, MongoClient } from 'mongodb';

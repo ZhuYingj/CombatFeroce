@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Game } from '@common/game';
 import { GameItem } from '@app/interfaces/game-item';
-import { GameItemTypes } from '@common/game-item-types';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
-import { MapSize } from '@common/map-size';
+import { GameItemTypes } from '@common/enums/game-item-types';
+import { GameMode } from '@common/enums/game-mode';
+import { MapSize } from '@common/enums/map-size';
+import { TileTypes } from '@common/enums/tile-type';
+import { Game } from '@common/interfaces/game';
 import { of } from 'rxjs';
 import { MapComponent } from './map.component';
-import { TileTypes } from '@common/tile-type';
-import { GameMode } from '@common/game-mode';
 import SpyObj = jasmine.SpyObj;
 
 const DEFAULT_MAP_SIZE = 10;
