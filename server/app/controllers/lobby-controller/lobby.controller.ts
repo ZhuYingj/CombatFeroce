@@ -30,11 +30,12 @@ export class LobbyController {
             try {
                 const lobby = await this.lobbiesService.getLobbyByCode(req.params.code);
                 if (lobby) {
+                    this.lobbiesService.lobbyValidation(lobby);
                     return res.status(StatusCodes.OK).json(lobby);
                 }
-                return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Lobby not found' });
+                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
             } catch (error) {
-                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
             }
         });
 

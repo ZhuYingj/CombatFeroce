@@ -75,13 +75,14 @@ export class LobbiesService {
     }
 
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
-        if (lobby.isLocked) {
-            throw new Error('Le lobby est bloqué, vous ne pouvez pas rejoindre');
-        }
-        if (lobby.players.length >= MAX_PLAYER) {
-            throw new Error('Le lobby est rempli, vous ne pouvez pas rejoindre');
-        }
+        this.lobbyValidation(lobby);
 
+        const nameOccurrences = lobby.players.filter(player => 
+            player.name.startsWith(newPlayer.name)
+        ).length;
+
+        const uniqueName = nameOccurrences > 0 ? `${newPlayer.name}-${nameOccurrences + 1}` : newPlayer.name;
+        newPlayer.name = uniqueName;
         const newLobbyPlayers = [...lobby.players, newPlayer];
         const shouldLock = newLobbyPlayers.length === MAX_PLAYER;
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
@@ -91,6 +92,15 @@ export class LobbiesService {
             }
         );
         return Boolean(updatedLobby);
+    }
+
+    lobbyValidation(lobby: Lobby) {
+        if (lobby.isLocked) {
+            throw new Error('Le lobby est bloqué, vous ne pouvez pas rejoindre');
+        }
+        if (lobby.players.length >= MAX_PLAYER) {
+            throw new Error('Le lobby est rempli, vous ne pouvez pas rejoindre');
+        }
     }
 
     async updateLobbyAccesibility(lobbyCode: string, visibility: Partial<{ [key: string]: boolean }>) {
