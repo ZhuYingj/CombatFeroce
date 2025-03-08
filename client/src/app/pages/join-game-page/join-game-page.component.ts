@@ -16,7 +16,6 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 })
 export class JoinGamePageComponent {
   lobbyCode = "";
-  playerName = "";
   lobbyMessageError = "";
   lobbyService = inject(LobbyService);
   lobbyValid = false;
@@ -28,9 +27,11 @@ export class JoinGamePageComponent {
   validateLobby() {
     this.lobbyService.getLobbyByCode(this.lobbyCode).subscribe({
      next: (response) => {
-      this.lobbyValid = true;
-      this.inGameService.lobby = response;
-      this.lobbyMessageError = "";
+       this.lobbyValid = true;
+       this.lobbyMessageError = ""; 
+       this.inGameService.lobby = response;
+       this.inGameService.updateUsedAvatars(response.players);
+      this.socketService.send('joinLobbyTemporary', this.lobbyCode);
      },
      error: (err) => {
       this.lobbyMessageError = err.error.message;

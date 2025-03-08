@@ -5,10 +5,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ADDED_STAT_VALUE, DEFAULT_VALUE, AVATARS } from '@app/constants/form-player-constants';
+import { ADDED_STAT_VALUE, AVATARS, DEFAULT_VALUE } from '@app/constants/form-player-constants';
 import { BonusValue, DiceValue, TypeDiceValue } from '@app/enums/form-player-enum';
 import { FormPlayer, Stats } from '@app/interfaces/form-player';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -36,7 +38,9 @@ export class CharacterFormComponent implements OnDestroy {
         dice4Value: new FormControl('', Validators.required),
         selectedAvatar: new FormControl<null | number>(null, Validators.required),
     });
+    inGameService = inject(InGameService);
     private gameDataFormService = inject(GameDataFormService);
+    private socketService = inject(SocketClientService);
     private nameStatusSubscription: Subscription;
     private formStatusSubscription: Subscription;
     constructor() {
@@ -57,6 +61,16 @@ export class CharacterFormComponent implements OnDestroy {
                 }
             });
         });
+
+        this.socketService.on('updatePlayerList',(playerList: FormPlayer[]) => {
+            this.inGameService.updateUsedAvatars(playerList);
+            this.selectedAvatar = null;
+            this.nameForm.controls['selectedAvatar'].setValue(null);
+        });
+    }
+
+    get usedAvatars() {
+        return this.inGameService.usedAvatars;
     }
 
     selectAvatar(index: number) {
