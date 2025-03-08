@@ -1,4 +1,5 @@
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
+import { Game } from '@common/interfaces/game';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { Service } from 'typedi';
@@ -41,8 +42,9 @@ export class LobbyController {
 
         this.router.post('/', async (req: Request, res: Response) => {
             try {
-                const players: FormPlayer = req.body;
-                const addedLobby = await this.lobbiesService.createLobby(players);
+                const players: FormPlayer = req.body.playerList;
+                const game: Game = req.body.selectedGame;
+                const addedLobby = await this.lobbiesService.createLobby(players, game);
                 return res.status(StatusCodes.CREATED).json(addedLobby);
             }
             catch (error) {

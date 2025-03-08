@@ -1,4 +1,5 @@
 import { DatabaseService } from '@app/services/database-services/database.service';
+import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
 import { Service } from 'typedi';
 import { FormPlayer } from '../../../../client/src/app/interfaces/form-player';
@@ -54,7 +55,7 @@ export class LobbiesService {
         return Boolean(updatedLobby);
     }
 
-    async createLobby(player : FormPlayer) {
+    async createLobby(player : FormPlayer, game: Game) {
         try {
             const code = await this.generateUniqueLobbyCode();
             const newLobby: Lobby = {
@@ -62,6 +63,7 @@ export class LobbiesService {
                 players: [player],
                 isLocked: false,
                 host: player.name,
+                game: game,
             };
             await this.lobbiesCollection.insertOne(newLobby);
             return newLobby;
@@ -77,7 +79,7 @@ export class LobbiesService {
 
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
         this.lobbyValidation(lobby);
-
+        /*
         const nameOccurrences = lobby.players.filter(player => 
             player.name.startsWith(newPlayer.name)
         ).length;
@@ -94,7 +96,31 @@ export class LobbiesService {
             uniqueName+= `-${highestIndex + 1}`;
         } else {
             uniqueName = newPlayer.name;
+        } */
+
+        let uniqueName = newPlayer.name.split("-")[0];
+        let usedIndices = [];
+
+        for (const player of lobby.players) {
+            if (player.name.startsWith(uniqueName)) {
+                let indexValue = parseInt(player.name.split("-")[1]);
+                if (!isNaN(indexValue)) {
+                    usedIndices.push(indexValue);
+                }
+            }
         }
+
+        usedIndices.sort((a, b) => a - b);
+
+        let nextIndex = 1;
+        for (let i = 0; i < usedIndices.length; i++) {
+            if (usedIndices[i] !== nextIndex) {
+                break;
+            }
+            nextIndex++;
+        }
+
+        uniqueName += `-${nextIndex}`;
 
         newPlayer.name = uniqueName; 
 
