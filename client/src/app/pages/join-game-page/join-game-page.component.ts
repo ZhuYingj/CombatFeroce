@@ -1,8 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
@@ -21,6 +23,7 @@ export class JoinGamePageComponent {
   lobbyService = inject(LobbyService);
   inGameService = inject(InGameService);
   gameDataFormService = inject(GameDataFormService);
+  readonly dialog = inject(MatDialog);
   readonly socketService = inject(SocketClientService);
   private readonly _router = inject(Router);
 
@@ -34,7 +37,7 @@ export class JoinGamePageComponent {
       this.socketService.send('joinLobbyTemporary', this.lobbyCode);
      },
      error: (err) => {
-      this.lobbyMessageError = err.error.message;
+      this.dialog.open(PopupDialogComponent, { data: err.error.message });
     }
     });
   }
@@ -55,7 +58,7 @@ export class JoinGamePageComponent {
             }
           },
           error: (err) => {
-            this.lobbyMessageError = err.error.message;
+            this.dialog.open(PopupDialogComponent, { data: err.error.message });
           }
         }); 
     }
