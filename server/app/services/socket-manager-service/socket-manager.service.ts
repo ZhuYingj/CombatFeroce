@@ -40,11 +40,11 @@ export class SocketManager {
                     if (player.name.startsWith("AI")) {
                         const avatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
                         const existingIndex = this.usedAvatarsByLobby[lobbyCode].indexOf(avatarIndex);
-                        this.usedAvatarsByLobby[lobbyCode].splice(existingIndex, 1);
+                        if (existingIndex !== -1) 
+                            this.usedAvatarsByLobby[lobbyCode].splice(existingIndex, 1);
                         this.usedAvatarsByLobby[lobbyCode].push(avatarIndex);
-                        if (!this.lobbies[lobbyCode].some(existingPlayer => existingPlayer.name === player.name)) {
+                        if (!this.lobbies[lobbyCode].some(existingPlayer => existingPlayer.name === player.name))
                             this.lobbies[lobbyCode].push(player);
-                        }
                         }
                     })
                 socket.to(lobbyCode).emit('virtualPlayerAdded', this.usedAvatarsByLobby[lobbyCode]);
@@ -113,10 +113,8 @@ export class SocketManager {
             socket.on('kickPlayer', ({ player, lobbyCode }) => {
                 const socketToKick = this.playerSocketList[lobbyCode][player.name];
                 this.sio.to(socketToKick).emit('kickedFromLobby', { message: 'Vous avez été renvoyé du lobby' });
-                if (this.sio.sockets.sockets.has(socketToKick)) {
+                if (this.sio.sockets.sockets.has(socketToKick)) 
                     this.sio.sockets.sockets.get(socketToKick)?.leave(lobbyCode);
-                }
-
                 this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter(p => p.name !== player.name);
                 
                 if (this.usedAvatarsByLobby[lobbyCode]) {

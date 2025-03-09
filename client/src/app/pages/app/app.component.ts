@@ -22,17 +22,6 @@ export class AppComponent implements OnInit {
     connect() {
         if (!this.socketService.isSocketAlive()) {
             this.socketService.connect();
-            // this.configureBaseSocketFeatures();
         }
     }
-
-    // configureBaseSocketFeatures() {
-    //     this.socketService.on('connect', () => {
-    //         // console.log(`Connexion par WebSocket sur le socket ${this.socketId}`);
-    //     });
-
-    //     this.socketService.on('disconnect', () => {
-    //         // console.log('Disconnected from server');
-    //     });
-    // }
 }

@@ -35,6 +35,21 @@ export class GameDataFormService {
         this.formInfo = null;
     }
 
+    deleteSelectedGame() {
+        if (this.selectedGame) {
+            this.gameService.deleteGame(this.selectedGame.id).subscribe({
+                next: () => {
+                    this.selectedGame = null;
+                    this.reloadEvent.emit();
+                },
+                error: () => {
+                    this.dialog.open(PopupDialogComponent, { data: POPUP_DELETED_ERROR_MESSAGE });
+                    this.reloadEvent.emit();
+                },
+            });
+        }
+    }
+
     async isGameAvailable(): Promise<boolean> {
         if (this.selectedGame) {
             try {
@@ -49,20 +64,5 @@ export class GameDataFormService {
             }
         }
         return false;
-    }
-
-    deleteSelectedGame() {
-        if (this.selectedGame) {
-            this.gameService.deleteGame(this.selectedGame.id).subscribe({
-                next: () => {
-                    this.selectedGame = null;
-                    this.reloadEvent.emit();
-                },
-                error: () => {
-                    this.dialog.open(PopupDialogComponent, { data: POPUP_DELETED_ERROR_MESSAGE });
-                    this.reloadEvent.emit();
-                },
-            });
-        }
     }
 }

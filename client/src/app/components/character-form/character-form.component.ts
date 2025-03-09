@@ -57,11 +57,7 @@ export class CharacterFormComponent implements OnDestroy {
             this.dice4Value = this.nameForm.get(TypeDiceValue.DICE_FOUR_VALUE)?.value || '';
             this.selectedAvatar = this.nameForm.get('selectedAvatar')?.value ?? null;
             setTimeout(() => {
-                if (this.nameForm.valid) {
-                    this.updateGameDataForm();
-                } else {
-                    this.gameDataFormService.formInfo = null;
-                }
+                this.nameForm.valid ? this.updateGameDataForm() : this.gameDataFormService.formInfo = null;
             });
         });
         
