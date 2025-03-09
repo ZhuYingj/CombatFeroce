@@ -1,8 +1,8 @@
 import { DatabaseService } from '@app/services/database-services/database.service';
+import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
 import { Service } from 'typedi';
-import { FormPlayer } from '../../../../client/src/app/interfaces/form-player';
 
 const CODE_LENGTH = 4;
 const BASE_DECIMAL = 10;

@@ -1,9 +1,9 @@
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
+import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Request, Response, Router } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { Service } from 'typedi';
-import { FormPlayer } from '../../../../client/src/app/interfaces/form-player';
 
 @Service()
 export class LobbyController {

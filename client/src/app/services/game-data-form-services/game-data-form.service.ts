@@ -2,8 +2,8 @@ import { EventEmitter, inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { NavigationStart, Router } from '@angular/router';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
-import { FormPlayer } from '@app/interfaces/form-player';
 import { GameService } from '@app/services/game-services/game.service';
+import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { firstValueFrom } from 'rxjs';
 

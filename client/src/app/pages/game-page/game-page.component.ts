@@ -32,6 +32,7 @@ export class GamePageComponent {
     private readonly _router = inject(Router);
     private readonly inGameService = inject(InGameService);
     private readonly socketService = inject(SocketClientService);
+
   
     isCurrentTabInit() {
         return this.currentTabIndex === FIRST_TAB_INDEX;

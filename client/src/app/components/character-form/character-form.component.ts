@@ -5,12 +5,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ADDED_STAT_VALUE, AVATARS, DEFAULT_VALUE } from '@app/constants/form-player-constants';
-import { BonusValue, DiceValue, TypeDiceValue } from '@app/enums/form-player-enum';
-import { FormPlayer, Stats } from '@app/interfaces/form-player';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { ADDED_STAT_VALUE, AVATARS, DEFAULT_VALUE } from '@common/constants/form-player-constants';
+import { BonusValue, DiceValue, TypeDiceValue } from '@common/enums/form-player-enum';
+import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -62,22 +62,32 @@ export class CharacterFormComponent implements OnDestroy {
             });
         });
 
-        this.socketService.on('updatePlayerList',(playerList: FormPlayer[]) => {
-            this.inGameService.updateUsedAvatars(playerList);
-            this.selectedAvatar = null;
-            this.nameForm.controls['selectedAvatar'].setValue(null);
-        });
+        if (this.inGameService.isJoinLobbyPage) {
+            this.socketService.on('avatarListUpdated', (usedAvatars: number[]) => {
+                this.inGameService.usedAvatars = usedAvatars;
+                if(this.selectedAvatar) {
+                    this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter(avatar => avatar !== this.selectedAvatar);
+                }
+            });
+        }
     }
 
     get usedAvatars() {
         return this.inGameService.usedAvatars;
     }
-
+    
     selectAvatar(index: number) {
-        this.selectedAvatar = index;
-        this.nameForm.controls['selectedAvatar'].setValue(index);
+        if(index != this.selectedAvatar) {
+            let oldIndex = this.selectedAvatar;
+            this.selectedAvatar = index;
+            this.inGameService.selectedAvatarIndex = index;
+            this.nameForm.controls['selectedAvatar'].setValue(index);
+            if (this.inGameService.isJoinLobbyPage) {
+                this.socketService.send('selectAvatar',{index: index, lobbyCode: this.inGameService.lobby?.code, oldIndex: oldIndex});
+            }
+        }
     }
-
+        
     attributeChange() {
         const bonusValue = this.nameForm.get('bonusValue')?.value;
         if (bonusValue === BonusValue.HP) {
