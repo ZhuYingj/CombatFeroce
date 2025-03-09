@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnDestroy } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
@@ -12,6 +13,7 @@ import { ADDED_STAT_VALUE, AVATARS, DEFAULT_VALUE } from '@common/constants/form
 import { BonusValue, DiceValue, TypeDiceValue } from '@common/enums/form-player-enum';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Subscription } from 'rxjs';
+import { PopupDialogComponent } from '../popup-dialog/popup-dialog.component';
 
 @Component({
     selector: 'app-character-form',
@@ -39,6 +41,7 @@ export class CharacterFormComponent implements OnDestroy {
         selectedAvatar: new FormControl<null | number>(null, Validators.required),
     });
     inGameService = inject(InGameService);
+    readonly dialog = inject(MatDialog);
     private gameDataFormService = inject(GameDataFormService);
     private socketService = inject(SocketClientService);
     private nameStatusSubscription: Subscription;
@@ -61,12 +64,23 @@ export class CharacterFormComponent implements OnDestroy {
                 }
             });
         });
-
+        
         if (this.inGameService.isJoinLobbyPage) {
             this.socketService.on('avatarListUpdated', (usedAvatars: number[]) => {
+                this.inGameService.usedAvatars = [...usedAvatars];
+                if(this.selectedAvatar) 
+                    this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter(avatar => avatar !== this.selectedAvatar);   
+            });
+            this.socketService.on('virtualPlayerAdded', (usedAvatars: number[]) => {
                 this.inGameService.usedAvatars = usedAvatars;
-                if(this.selectedAvatar) {
-                    this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter(avatar => avatar !== this.selectedAvatar);
+                if (this.selectedAvatar) {
+                    if (usedAvatars[usedAvatars.length-1] === this.selectedAvatar) {
+                        this.selectedAvatar = null;
+                        this.nameForm.controls['selectedAvatar'].setValue(null);
+                        this.dialog.open(PopupDialogComponent, { data: 'Un joueur virtuel du lobby a pris votre avatar !' });
+                    } else {
+                        this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter(avatar => avatar !== this.selectedAvatar);   
+                    }
                 }
             });
         }
@@ -111,6 +125,7 @@ export class CharacterFormComponent implements OnDestroy {
         this.nameStatusSubscription.unsubscribe();
         this.formStatusSubscription.unsubscribe();
         this.socketService.getSocket().off('updatePlayerList');
+        this.socketService.getSocket().off('virtualPlayerAdded');
     }
 
     private syncDiceValues(
@@ -140,4 +155,5 @@ export class CharacterFormComponent implements OnDestroy {
         };
         this.gameDataFormService.formInfo = formInfo;
     }
+
 }

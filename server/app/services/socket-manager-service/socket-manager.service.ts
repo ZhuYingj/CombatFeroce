@@ -24,10 +24,6 @@ export class SocketManager {
             console.log(`Connexion par l'utilisateur avec id : ${socket.id}`);
             // eslint-disable-next-line @typescript-eslint/no-empty-function
             
-            socket.on('testSocket', (callback) => {
-                callback({message:'testSocket works'});
-            });
-            
             socket.on('disconnect', () => {});
 
             socket.on('createLobby', ({organisator, lobbyCode}) => {
@@ -37,6 +33,22 @@ export class SocketManager {
                     this.usedAvatarsByLobby[lobbyCode] = [AVATARS.indexOf(organisator.imageAvatarUrl)];    
                 this.playerSocketList[lobbyCode] = { [organisator.name]: socket.id };
                 socket.join(lobbyCode);
+            });
+
+            socket.on('virtualPlayerAdded', ({ lobbyCode, players }) => {
+                players.forEach((player: FormPlayer) => {
+                    if (player.name.startsWith("AI")) {
+                        const avatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
+                        const existingIndex = this.usedAvatarsByLobby[lobbyCode].indexOf(avatarIndex);
+                        this.usedAvatarsByLobby[lobbyCode].splice(existingIndex, 1);
+                        this.usedAvatarsByLobby[lobbyCode].push(avatarIndex);
+                        if (!this.lobbies[lobbyCode].some(existingPlayer => existingPlayer.name === player.name)) {
+                            this.lobbies[lobbyCode].push(player);
+                        }
+                        }
+                    })
+                socket.to(lobbyCode).emit('virtualPlayerAdded', this.usedAvatarsByLobby[lobbyCode]);
+                socket.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]); 
             });
 
             socket.on('joinLobbyTemporary', (lobbyCode) => {       

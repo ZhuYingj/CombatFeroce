@@ -40,3 +40,9 @@
 <div class="chat-container">
     Zone de clavardage
 </div>
+
+<div [hidden]="!this.isHost" (click) = "addVirtualPlayer()" >
+    <button [disabled] = "this.inGameService.lobby?.players?.length === 5">
+        Ajouter joueur virtuel
+    </button>
+</div>

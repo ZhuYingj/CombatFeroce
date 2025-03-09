@@ -1,5 +1,8 @@
+import { VIRTUAL_PLAYERS_NAMES } from '@app/constants/virtual-player';
 import { DatabaseService } from '@app/services/database-services/database.service';
-import { FormPlayer } from '@common/interfaces/form-player';
+import { AVATARS, DEFAULT_VALUE } from '@common/constants/form-player-constants';
+import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
+import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
 import { Service } from 'typedi';
@@ -122,6 +125,51 @@ export class LobbiesService {
 
     async updateLobbyAccesibility(lobbyCode: string, visibility: Partial<{ [key: string]: boolean }>) {
         const updatedGame = await this.lobbiesCollection.findOneAndUpdate({ code: lobbyCode }, { $set: visibility }, { returnDocument: 'after' });
+        return Boolean(updatedGame);
+    }
+
+    async addVirtualPlayer(lobby : Lobby) {
+
+        const availableNames = VIRTUAL_PLAYERS_NAMES.filter(
+            (name) => !lobby.players.filter(player => player.name === name).length
+        );
+
+        const randomName = availableNames[Math.floor(Math.random() * availableNames.length)];
+
+        const availableAvatars = AVATARS.filter(
+            (avatar) => !lobby.players.some(player => player.imageAvatarUrl === avatar)
+        );
+        
+        const randomAvatar = availableAvatars[Math.floor(Math.random() * availableAvatars.length)];
+
+        const stats: Stats = {
+            health: DEFAULT_VALUE,
+            speed: DEFAULT_VALUE,
+            attack: DEFAULT_VALUE,
+            defense: DEFAULT_VALUE,
+        };
+
+        const statNames = [DiceValue.ATTACK, DiceValue.DEFENSE, BonusValue.HP, BonusValue.SPEED] as const;
+        const randomStat = statNames[Math.floor(Math.random() * statNames.length)];
+        stats[randomStat]+= 2;
+        const [dice4Value, dice6Value] = randomStat === DiceValue.ATTACK
+        ? [DiceValue.ATTACK, DiceValue.DEFENSE]
+        : [DiceValue.DEFENSE, DiceValue.ATTACK];
+
+        const virtualPlayer: FormPlayer = {
+            name: randomName,
+            imageAvatarUrl: randomAvatar,
+            stats: stats,
+            dice4Value: dice4Value,
+            dice6Value: dice6Value,
+        };
+
+        const newLobbyPlayers = [...lobby.players, virtualPlayer];
+        const shouldLock = newLobbyPlayers.length === MAX_PLAYER;
+        const updatedGame = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code }, { 
+            $set: { players: newLobbyPlayers , isLocked: shouldLock},
+        },
+            { returnDocument: 'after' });
         return Boolean(updatedGame);
     }
 }

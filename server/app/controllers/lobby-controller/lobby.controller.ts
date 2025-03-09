@@ -116,5 +116,21 @@ export class LobbyController {
                 res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
             }
         });
+
+        this.router.patch('/addVirtualPlayer/:code', async (req: Request, res: Response) => {
+            try {
+                const lobbyCode = req.params.code;
+                const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                const isSucessful = await this.lobbiesService.addVirtualPlayer(lobby);
+                const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                if (!isSucessful) {
+                    res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                } else {
+                    res.status(StatusCodes.OK).json(updatedLobby);
+                }
+            } catch (error) {
+                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
+            }
+        });
     }
 }

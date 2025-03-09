@@ -1,5 +1,5 @@
-import { DiceValue } from '@common/enums/form-player-enum';
-import { FormPlayer } from '@common/interfaces/form-player';
+import { DiceValue } from '../enums/form-player-enum';
+import { FormPlayer } from '../interfaces/form-player';
 
 export const DEFAULT_VALUE = 4;
 export const ADDED_STAT_VALUE = 2;
