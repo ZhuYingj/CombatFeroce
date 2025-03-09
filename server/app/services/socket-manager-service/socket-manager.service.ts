@@ -32,10 +32,9 @@ export class SocketManager {
 
             socket.on('createLobby', ({organisator, lobbyCode}) => {
                 if (!this.lobbies[lobbyCode]) 
-                    this.lobbies[lobbyCode] = [];
+                    this.lobbies[lobbyCode] = [organisator];
                 if(!this.usedAvatarsByLobby[lobbyCode]) 
                     this.usedAvatarsByLobby[lobbyCode] = [AVATARS.indexOf(organisator.imageAvatarUrl)];    
-                this.lobbies[lobbyCode] = [organisator];
                 this.playerSocketList[lobbyCode] = { [organisator.name]: socket.id };
                 socket.join(lobbyCode);
             });
@@ -48,20 +47,17 @@ export class SocketManager {
             socket.on('leaveTemporaryLobby', ({lobbyCode, selectedAvatar}) => {       
                 socket.leave(lobbyCode);
                 if (selectedAvatar !== undefined) {
-                    if (this.usedAvatarsByLobby[lobbyCode]) {
+                    if (this.usedAvatarsByLobby[lobbyCode]) 
                         this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter(avatar => avatar !== selectedAvatar);
-                    }
                 }
                 this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
             });
 
             socket.on('selectAvatar', ({index, lobbyCode, oldIndex}) => {
-                if (!this.usedAvatarsByLobby[lobbyCode].includes(index)) {
+                if (!this.usedAvatarsByLobby[lobbyCode].includes(index)) 
                     this.usedAvatarsByLobby[lobbyCode].push(index);
-                }
-                if (oldIndex !== undefined) {
+                if (oldIndex !== undefined) 
                     this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter(avatar => avatar !== oldIndex);
-                }
                 socket.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
             });
 
