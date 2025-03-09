@@ -22,14 +22,6 @@
     Nombre de joueurs: {{players.length}}/5 
 </div>
 
-<button mat-fab extended class="previous" (click)="testSocket()">
-    Test socket
-    <div>
-        {{ this.testSocketMessage }}
-    </div>
-</button>
-
-
 <div class="player-container">
     liste de joueurs
     @for (player of players; track $index ) {

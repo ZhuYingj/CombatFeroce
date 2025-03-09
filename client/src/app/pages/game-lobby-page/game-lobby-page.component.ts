@@ -5,11 +5,11 @@ import { Router } from '@angular/router';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { MAX_PLAYERS } from '@app/constants/game-lobby-constants';
-import { FormPlayer } from '@app/interfaces/form-player';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { FormPlayer } from '@common/interfaces/form-player';
 
 @Component({
     selector: 'app-game-lobby-page',
@@ -26,8 +26,6 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     readonly lobbyService = inject(LobbyService);
     readonly socketService = inject(SocketClientService);
     private readonly _router = inject(Router);
-
-    testSocketMessage = 'nothing';
     
     ngOnInit() {
         this.isHost = this.inGameService.lobby?.host === this.inGameService.selfPlayer?.name;
@@ -81,15 +79,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
             this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.selectedPlayer).subscribe();
             this.socketService.send('kickPlayer',  { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby?.code });
             this.selectedPlayer = null;
-        } else {
-            console.error('No player selected to kick');
         }
-    }
-
-    testSocket() {
-        this.socketService.send('testSocket', (res: { message: string }) => {
-            this.testSocketMessage = res.message;
-        });
     }
 
     deleteLobby() {
@@ -101,12 +91,9 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
             if(this.inGameService.selfPlayer) 
                 this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.inGameService.selfPlayer).subscribe();
         }
-        this.inGameService.selectedGame = null;
-        this.inGameService.selfPlayer = null;
-        this.inGameService.lobby = null;
-        this.inGameService.selectedPlayer = null; 
-        this.inGameService.usedAvatars = [];
+        this.inGameService.clearData();
     }
+
     ngOnDestroy() {
         this.socketService.getSocket().off('updatePlayerList');
         this.socketService.getSocket().off('guestLeftLobby');

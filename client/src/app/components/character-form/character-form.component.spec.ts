@@ -2,10 +2,9 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK, NB_AVATAR } from '@common/constants/form-player-constants';
+import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
 import { CharacterFormComponent } from './character-form.component';
-import { BonusValue, DiceValue } from '@app/enums/form-player-enum';
-import { ADDED_STAT_VALUE, DEFAULT_VALUE, NB_AVATAR } from '@app/constants/form-player-constants';
-import { FORM_PLAYER_MOCK } from '@app/constants/form-player-constants';
 /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les methodes privées
 describe('CharacterFormComponent', () => {
     let component: CharacterFormComponent;

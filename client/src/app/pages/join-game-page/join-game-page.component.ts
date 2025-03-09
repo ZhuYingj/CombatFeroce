@@ -27,13 +27,16 @@ export class JoinGamePageComponent {
   readonly socketService = inject(SocketClientService);
   private readonly _router = inject(Router);
 
+  constructor() {
+    this.inGameService.isJoinLobbyPage = true;
+  }
+
   validateLobby() {
     this.lobbyService.getLobbyByCode(this.lobbyCode).subscribe({
      next: (response) => {
-       this.lobbyValid = true;
-       this.lobbyMessageError = ""; 
-       this.inGameService.lobby = response;
-       this.inGameService.updateUsedAvatars(response.players);
+      this.lobbyValid = true;
+      this.lobbyMessageError = ""; 
+      this.inGameService.lobby = response;
       this.socketService.send('joinLobbyTemporary', this.lobbyCode);
      },
      error: (err) => {
@@ -62,16 +65,11 @@ export class JoinGamePageComponent {
           }
         }); 
     }
-
   }
   leaveLobby() { 
-    this.socketService.send('leaveTemporaryLobby',this.inGameService.lobby?.code);
+    this.socketService.send('leaveTemporaryLobby', {lobbyCode:this.inGameService.lobby?.code, selectedAvatar: this.inGameService.selectedAvatarIndex});
     this.gameDataFormService.clearStoredData();
-    this.inGameService.selectedGame = null;
-    this.inGameService.selfPlayer = null;
-    this.inGameService.lobby = null;
-    this.inGameService.selectedPlayer = null; 
-    this.inGameService.usedAvatars = [];
+    this.inGameService.clearData();
     this.lobbyCode = "";
     this.lobbyMessageError = "";
     this.lobbyValid = false;
