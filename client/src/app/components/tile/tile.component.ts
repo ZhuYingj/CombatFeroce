@@ -1,5 +1,4 @@
 import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
-import { MatGridListModule } from '@angular/material/grid-list';
 import { GameItem } from '@app/interfaces/game-item';
 import { Tile } from '@common/tile';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
@@ -8,7 +7,7 @@ import { ObjectToolbarService } from '@app/services/object-toolbar-services/obje
 @Component({
     selector: 'app-tile',
     standalone: true,
-    imports: [MatGridListModule],
+    imports: [],
     templateUrl: './tile.component.html',
     styleUrl: './tile.component.scss',
 })
