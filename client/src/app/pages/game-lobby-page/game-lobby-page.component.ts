@@ -10,7 +10,6 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FormPlayer } from '@common/interfaces/form-player';
-import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-game-lobby-page',
@@ -26,10 +25,6 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     readonly inGameService = inject(InGameService);
     readonly lobbyService = inject(LobbyService);
     readonly socketService = inject(SocketClientService);
-    private kickPlayerSubscription: Subscription;
-    private deleteLobbySubscription: Subscription;
-    private lobbyAccesibilitySubscription: Subscription;
-    private addVirtualPlayerSubscription: Subscription;
     private readonly _router = inject(Router);
     
     ngOnInit() {
@@ -55,7 +50,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
 
     toggleLock() {
         if(this.inGameService.lobby?.players.length !== MAX_PLAYERS) {
-            this.lobbyAccesibilitySubscription = this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby?.code || '', { isLocked: !this.inGameService.lobby?.isLocked}).subscribe({
+            this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby?.code || '', { isLocked: !this.inGameService.lobby?.isLocked}).subscribe({
                 next: () => {
                     if (this.inGameService.lobby) 
                         this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
@@ -71,7 +66,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     
     kickPlayer() {
         if (this.selectedPlayer) {
-            this.kickPlayerSubscription = this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.selectedPlayer).subscribe();
+            this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.selectedPlayer).subscribe();
             this.socketService.send('kickPlayer',  { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby?.code });
             this.selectedPlayer = null;
         }
@@ -80,7 +75,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     deleteLobby() {
         if(this.isHost) {
             this.socketService.send('hostQuit', this.inGameService.lobby?.code);
-            this.deleteLobbySubscription = this.lobbyService.deleteLobby(this.inGameService.lobby?.code || '').subscribe(() => {this.players = [];}); 
+            this.lobbyService.deleteLobby(this.inGameService.lobby?.code || '').subscribe(() => {this.players = [];}); 
         } else { //Quit lobby as a guest here
             this.socketService.send('guestLeaveLobby', {player : this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code});
             if(this.inGameService.selfPlayer) 
@@ -91,7 +86,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
 
     addVirtualPlayer() {
       if(this.inGameService.lobby) {
-          this.addVirtualPlayerSubscription = this.lobbyService.addVirtualPlayer(this.inGameService.lobby?.code).subscribe({
+          this.lobbyService.addVirtualPlayer(this.inGameService.lobby?.code).subscribe({
               next : (response) => {
                 this.players = response.players;
                 this.inGameService.lobby = response;
@@ -106,10 +101,6 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
         this.socketService.getSocket().off('guestLeftLobby');
         this.socketService.getSocket().off('kickedFromLobby');
         this.socketService.getSocket().off('hostQuit');
-        this.kickPlayerSubscription.unsubscribe();
-        this.deleteLobbySubscription.unsubscribe();
-        this.addVirtualPlayerSubscription.unsubscribe();
-        this.lobbyAccesibilitySubscription.unsubscribe();
     }
 
     private handleLobbyExit(message: string) {
