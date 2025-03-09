@@ -1,19 +1,39 @@
-<div class="player-info">
-    <app-player-info></app-player-info>
-</div>
+<div class="container">
+    <div class="player-info">
+        Player info
+        <app-player-info></app-player-info>
+    </div>
 
-<div class="inventory">
-    <app-inventory></app-inventory>
-</div>
+    <div class="inventory">
+        Inventory
+        <app-inventory></app-inventory>
+    </div>
 
-<div class="game-info">
-    <app-game-info></app-game-info>
-</div>
+    <div class="game-info">
+        Game info
+        <app-game-info></app-game-info>
+    </div>
 
-<div class="map-container">
-    <app-play-map></app-play-map>
-</div>
+    <div class="map-container">
+        <app-play-map [mapSize]="20"></app-play-map>
+    </div>
 
-<div class="player-list">
-    <app-player-list></app-player-list>
+    <div class="player-list">
+        Player list
+        <app-player-list></app-player-list>
+    </div>
+
+    <div class="chat">
+        chat
+    </div>
+
+    <div class="actions">
+        <button>Attack</button>
+        <button>Evade</button>
+    </div>
+
+    <div class="controls">
+        <button>Confirm</button>
+        <button>End Turn</button>
+    </div>
 </div>
