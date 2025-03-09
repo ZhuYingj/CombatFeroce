@@ -32,6 +32,10 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
         this.players = this.inGameService.lobby?.players ?? [];
         this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
             this.players = playerList;
+            if(this.inGameService.lobby) {
+                this.inGameService.lobby.players = playerList;
+                this.inGameService.lobby.isLocked = playerList.length === 5;
+            }
         });
 
         this.socketService.on('guestLeftLobby', (data: { message: string }) => {
@@ -66,7 +70,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     
     kickPlayer() {
         if (this.selectedPlayer) {
-            this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.selectedPlayer).subscribe();
+            this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.selectedPlayer).subscribe({next:(response) => {this.inGameService.lobby = response}});
             this.socketService.send('kickPlayer',  { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby?.code });
             this.selectedPlayer = null;
         }

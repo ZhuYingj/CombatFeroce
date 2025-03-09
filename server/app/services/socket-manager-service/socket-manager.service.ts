@@ -40,7 +40,7 @@ export class SocketManager {
                     if (player.name.startsWith("AI")) {
                         const avatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
                         const existingIndex = this.usedAvatarsByLobby[lobbyCode].indexOf(avatarIndex);
-                        if (existingIndex) 
+                        if (existingIndex !== -1) 
                             this.usedAvatarsByLobby[lobbyCode].splice(existingIndex, 1);
                         this.usedAvatarsByLobby[lobbyCode].push(avatarIndex);
                         if (!this.lobbies[lobbyCode].some(existingPlayer => existingPlayer.name === player.name))
