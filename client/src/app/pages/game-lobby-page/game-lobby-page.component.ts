@@ -44,6 +44,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
 
         this.socketService.on('kickedFromLobby', (data: { message: string }) => {
             this.dialog.open(PopupDialogComponent, { data: data.message });
+            this.inGameService.clearData();
             this._router.navigate(['/home']);
 
         });
@@ -51,6 +52,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
         this.socketService.on('hostQuit', (data: { message: string }) => {
             if(!this.isHost) {
                 this.dialog.open(PopupDialogComponent, { data: data.message });
+                this.inGameService.clearData();
                 this._router.navigate(['/home']);
             }
         });
