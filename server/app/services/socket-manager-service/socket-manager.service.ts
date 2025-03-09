@@ -14,6 +14,7 @@ export class SocketManager {
             cors: { origin: '*', methods: ['GET', 'POST'] },
         });
         this.lobbies = {};
+        this.playerSocketList = {};
         this.usedAvatarsByLobby = {};
     }
 
@@ -47,9 +48,9 @@ export class SocketManager {
             socket.on('leaveTemporaryLobby', ({lobbyCode, selectedAvatar}) => {       
                 socket.leave(lobbyCode);
                 if (selectedAvatar !== undefined) {
-                    console.log("ci");
-                    const indexToRemove = this.usedAvatarsByLobby[lobbyCode].indexOf(selectedAvatar);
-                    this.usedAvatarsByLobby[lobbyCode].splice(indexToRemove, 1);
+                    if (this.usedAvatarsByLobby[lobbyCode]) {
+                        this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter(avatar => avatar !== selectedAvatar);
+                    }
                 }
                 this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
             });
@@ -59,8 +60,7 @@ export class SocketManager {
                     this.usedAvatarsByLobby[lobbyCode].push(index);
                 }
                 if (oldIndex !== undefined) {
-                    const indexToRemove = this.usedAvatarsByLobby[lobbyCode].indexOf(oldIndex);
-                    this.usedAvatarsByLobby[lobbyCode].splice(indexToRemove, 1);
+                    this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter(avatar => avatar !== oldIndex);
                 }
                 socket.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
             });
@@ -82,6 +82,7 @@ export class SocketManager {
                     delete this.playerSocketList[lobbyCode][player.name];
                 }
                 delete this.lobbies[lobbyCode];
+                delete this.playerSocketList[lobbyCode];
                 delete this.usedAvatarsByLobby[lobbyCode];
             }); 
 
@@ -95,7 +96,6 @@ export class SocketManager {
                 if (this.usedAvatarsByLobby[lobbyCode]) {
                     const playerAvatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
                     this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter(index => index !== playerAvatarIndex);
-                    console.log(playerAvatarIndex);
                 }
                 this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
                 this.sio.to(lobbyCode).emit('guestLeftLobby', { message: `${player.name} a quitté le lobby.` });
@@ -105,7 +105,9 @@ export class SocketManager {
             socket.on('kickPlayer', ({ player, lobbyCode }) => {
                 const socketToKick = this.playerSocketList[lobbyCode][player.name];
                 this.sio.to(socketToKick).emit('kickedFromLobby', { message: 'Vous avez été renvoyé du lobby' });
-                this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
+                if (this.sio.sockets.sockets.has(socketToKick)) {
+                    this.sio.sockets.sockets.get(socketToKick)?.leave(lobbyCode);
+                }
 
                 this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter(p => p.name !== player.name);
                 
