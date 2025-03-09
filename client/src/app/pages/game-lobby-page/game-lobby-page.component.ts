@@ -65,7 +65,6 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
                     if (this.inGameService.lobby) {
                         this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
                     }
-                    
                 }
             });
         }
@@ -94,6 +93,18 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
                 this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.inGameService.selfPlayer).subscribe();
         }
         this.inGameService.clearData();
+    }
+
+    addVirtualPlayer() {
+      if(this.inGameService.lobby) {
+          this.lobbyService.addVirtualPlayer(this.inGameService.lobby?.code).subscribe({
+              next : (response) => {
+                this.players = response.players;
+                this.inGameService.lobby = response;
+                this.socketService.send('virtualPlayerAdded', {lobbyCode : response.code, players: response.players});
+              }
+          });
+      }  
     }
 
     ngOnDestroy() {

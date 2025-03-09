@@ -29,6 +29,10 @@ export class LobbyService {
         return this.http.delete<void>(this.API_URL + lobbyCode);
     }
 
+    addVirtualPlayer(lobbyCode: string): Observable<Lobby> {
+        return this.http.patch<Lobby>(this.API_URL + "addVirtualPlayer/" + lobbyCode, lobbyCode);
+    }
+
     joinLobby(lobbyCode: string, player: FormPlayer): Observable<Lobby> {
         return this.http.patch<Lobby>(this.API_URL + "join/" + lobbyCode, player);
     }
