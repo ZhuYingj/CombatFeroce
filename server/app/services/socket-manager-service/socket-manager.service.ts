@@ -40,7 +40,7 @@ export class SocketManager {
                     if (player.name.startsWith("AI")) {
                         const avatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
                         const existingIndex = this.usedAvatarsByLobby[lobbyCode].indexOf(avatarIndex);
-                        if (existingIndex !== -1) 
+                        if (existingIndex) 
                             this.usedAvatarsByLobby[lobbyCode].splice(existingIndex, 1);
                         this.usedAvatarsByLobby[lobbyCode].push(avatarIndex);
                         if (!this.lobbies[lobbyCode].some(existingPlayer => existingPlayer.name === player.name))
@@ -85,9 +85,11 @@ export class SocketManager {
                 this.sio.to(lobbyCode).emit('hostQuit', { message: "L'organisateur a quitté le lobby" });
                 const players = this.lobbies[lobbyCode];
                 for(const player of players) {
-                    const socketToKick = this.playerSocketList[lobbyCode][player.name];
-                    this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
-                    delete this.playerSocketList[lobbyCode][player.name];
+                    if(!player.name.startsWith('AI')) {
+                        const socketToKick = this.playerSocketList[lobbyCode][player.name];
+                        this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
+                        delete this.playerSocketList[lobbyCode][player.name];
+                    }
                 }
                 delete this.lobbies[lobbyCode];
                 delete this.playerSocketList[lobbyCode];
@@ -112,9 +114,10 @@ export class SocketManager {
             
             socket.on('kickPlayer', ({ player, lobbyCode }) => {
                 const socketToKick = this.playerSocketList[lobbyCode][player.name];
-                this.sio.to(socketToKick).emit('kickedFromLobby', { message: 'Vous avez été renvoyé du lobby' });
-                if (this.sio.sockets.sockets.has(socketToKick)) 
+                if (this.sio.sockets.sockets.has(socketToKick)) {
+                    this.sio.to(socketToKick).emit('kickedFromLobby', { message: 'Vous avez été renvoyé du lobby' });
                     this.sio.sockets.sockets.get(socketToKick)?.leave(lobbyCode);
+                }
                 this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter(p => p.name !== player.name);
                 
                 if (this.usedAvatarsByLobby[lobbyCode]) {

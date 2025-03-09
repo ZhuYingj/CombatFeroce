@@ -49,8 +49,7 @@ export class LobbiesService {
     async kickPlayerFromLobby(lobby: Lobby, player: FormPlayer) {
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
         const shouldLock = newLobbyPlayers.length === 5;
-        const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
-            { code: lobby.code },
+        const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
             {
                 $set: { players: newLobbyPlayers, isLocked: shouldLock},
             }
@@ -87,25 +86,22 @@ export class LobbiesService {
         for (const player of lobby.players) {
             if (player.name.startsWith(uniqueName)) {
                 let indexValue = parseInt(player.name.split("-")[1]);
-                if (!isNaN(indexValue)) {
-                    usedIndex.push(indexValue);
-                }
+                if (!isNaN(indexValue)) 
+                    usedIndex.push(indexValue);         
             }
         }
         usedIndex.sort((a, b) => a - b);
         let availableIndex = 2;
         for (let i = 0; i < usedIndex.length; i++) {
-            if (usedIndex[i] !== availableIndex) {
+            if (usedIndex[i] !== availableIndex) 
                 break;
-            }
             availableIndex++;
         }
         uniqueName += `-${availableIndex}`;
         newPlayer.name = uniqueName;
         const newLobbyPlayers = [...lobby.players, newPlayer];
         const shouldLock = newLobbyPlayers.length === MAX_PLAYER;
-        const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
-            { code: lobby.code },
+        const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
             {
                 $set: { players: newLobbyPlayers, isLocked: shouldLock },
             }
@@ -131,15 +127,13 @@ export class LobbiesService {
     async addVirtualPlayer(lobby : Lobby) {
 
         const availableNames = VIRTUAL_PLAYERS_NAMES.filter(
-            (name) => !lobby.players.filter(player => player.name === name).length
+            (name) => !lobby.players.some(player => player.name === name)
         );
-
         const randomName = availableNames[Math.floor(Math.random() * availableNames.length)];
 
         const availableAvatars = AVATARS.filter(
             (avatar) => !lobby.players.some(player => player.imageAvatarUrl === avatar)
         );
-        
         const randomAvatar = availableAvatars[Math.floor(Math.random() * availableAvatars.length)];
 
         const stats: Stats = {
