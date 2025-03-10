@@ -34,7 +34,6 @@ export class LobbiesService {
     async generateUniqueLobbyCode(): Promise<string> {
         let uniqueCode : string;
         let exists;
-
         do {
             uniqueCode = '';
             for (let i = 0; i < CODE_LENGTH; i++) {
@@ -48,7 +47,8 @@ export class LobbiesService {
 
     async kickPlayerFromLobby(lobby: Lobby, player: FormPlayer) {
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
-        const shouldLock = newLobbyPlayers.length === 5;
+        let shouldLock;
+        shouldLock = newLobbyPlayers.length === MAX_PLAYER ? shouldLock = true : shouldLock = lobby.isLocked;
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
             {
                 $set: { players: newLobbyPlayers, isLocked: shouldLock},
@@ -100,7 +100,8 @@ export class LobbiesService {
         uniqueName += `-${availableIndex}`;
         newPlayer.name = uniqueName;
         const newLobbyPlayers = [...lobby.players, newPlayer];
-        const shouldLock = newLobbyPlayers.length === MAX_PLAYER;
+        let shouldLock;
+        shouldLock = newLobbyPlayers.length === MAX_PLAYER ? shouldLock = true : shouldLock = lobby.isLocked;
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
             {
                 $set: { players: newLobbyPlayers, isLocked: shouldLock },
@@ -108,7 +109,6 @@ export class LobbiesService {
         );
         return Boolean(updatedLobby);
     }
-
 
     lobbyValidation(lobby: Lobby) {
         if (lobby.isLocked) {

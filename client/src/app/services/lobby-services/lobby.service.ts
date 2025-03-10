@@ -21,6 +21,10 @@ export class LobbyService {
         return this.http.get<Lobby>(this.API_URL + lobbyCode);
     }
 
+    getLobbyAccesibility(lobbyCode: string): Observable<boolean> {
+        return this.http.get<boolean>(this.API_URL + "accesibility/" + lobbyCode);
+    }
+
     createLobby(players: FormPlayer, game: Game): Observable<Lobby> {
         return this.http.post<Lobby>(this.API_URL, {playerList : players, selectedGame : game});
     }

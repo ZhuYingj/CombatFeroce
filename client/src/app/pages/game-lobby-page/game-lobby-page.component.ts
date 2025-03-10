@@ -33,8 +33,13 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
         this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
             this.players = playerList;
             if(this.inGameService.lobby) {
-                this.inGameService.lobby.players = playerList;
-                this.inGameService.lobby.isLocked = playerList.length === 5;
+                /* À modifier ici, ça marche mais pas la bonne chose à faire selon moi*/
+                this.lobbyService.getLobbyAccesibility(this.inGameService.lobby.code).subscribe({
+                    next: (response) => {
+                    if(this.inGameService.lobby) {
+                        this.inGameService.lobby.isLocked = response;
+                    }
+                }})
             }
         });
 

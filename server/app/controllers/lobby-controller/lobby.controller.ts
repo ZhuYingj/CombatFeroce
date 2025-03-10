@@ -40,6 +40,18 @@ export class LobbyController {
             }
         });
 
+        this.router.get('/accesibility/:code', async (req: Request, res: Response) => {
+            try {
+                const lobby = await this.lobbiesService.getLobbyByCode(req.params.code);
+                if (lobby) {
+                    return res.status(StatusCodes.OK).json(lobby.isLocked);
+                }
+                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+            } catch (error) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
+            }
+        });
+
         this.router.post('/', async (req: Request, res: Response) => {
             try {
                 const players: FormPlayer = req.body.playerList;
