@@ -32,8 +32,9 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
         this.players = this.inGameService.lobby?.players ?? [];
         this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
             this.players = playerList;
+            if(this.inGameService.lobby) 
+                this.inGameService.lobby.players = playerList;
             if(this.inGameService.lobby) {
-                /* À modifier ici, ça marche mais pas la bonne chose à faire selon moi*/
                 this.lobbyService.getLobbyAccesibility(this.inGameService.lobby.code).subscribe({
                     next: (response) => {
                     if(this.inGameService.lobby) {
