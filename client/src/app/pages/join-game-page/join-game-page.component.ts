@@ -29,6 +29,11 @@ export class JoinGamePageComponent {
 
     constructor() {
         this.inGameService.isJoinLobbyPage = true;
+        this.socketService.on('hostQuit', (data: { message: string }) => {
+            this.dialog.open(PopupDialogComponent, { data: data.message });
+            this.inGameService.clearData();
+            this._router.navigate(['/home']);
+        });
     }
 
     validateLobby() {
@@ -53,6 +58,7 @@ export class JoinGamePageComponent {
             const updatedPlayer = response.players[response.players.length-1];
             this.inGameService.selfPlayer = updatedPlayer ? updatedPlayer : this.gameDataFormService.formInfo;
             this.socketService.send('joinLobby', {player: this.inGameService.selfPlayer, lobbyCode:this.inGameService.lobby.code});
+            this.socketService.getSocket().off('hostQuit');
             this._router.navigate(['/lobby']);
           },
           error: (err) => {
@@ -68,5 +74,6 @@ export class JoinGamePageComponent {
         this.socketService.send('leaveTemporaryLobby', {lobbyCode:this.inGameService.lobby?.code, selectedAvatar: this.inGameService.selectedAvatarIndex});
         this.inGameService.clearData();
         this.gameDataFormService.clearStoredData();
+        this.socketService.getSocket().off('hostQuit');
     }
 }

@@ -3,6 +3,8 @@ import { SocketManager } from '@app/services/socket-manager-service/socket-manag
 import * as http from 'http';
 import { AddressInfo } from 'net';
 import { Service } from 'typedi';
+import { DatabaseService } from './services/database-services/database.service';
+import { LobbiesService } from './services/lobbies-services/lobbies.service';
 
 @Service()
 export class Server {
@@ -10,7 +12,9 @@ export class Server {
     // eslint-disable-next-line @typescript-eslint/no-magic-numbers
     private static readonly baseDix: number = 10;
     private server: http.Server;
+    private lobbiesService: LobbiesService;
     private socketManager: SocketManager;
+    private databaseService: DatabaseService;
 
     constructor(private readonly application: Application) {}
 
@@ -22,12 +26,14 @@ export class Server {
         this.application.app.set('port', Server.appPort);
 
         this.server = http.createServer(this.application.app);
+        this.databaseService = new DatabaseService();
+        this.lobbiesService = new LobbiesService(this.databaseService);
 
         this.server.listen(Server.appPort);
         this.server.on('error', (error: NodeJS.ErrnoException) => this.onError(error));
         this.server.on('listening', () => this.onListening());
 
-        this.socketManager = new SocketManager(this.server);
+        this.socketManager = new SocketManager(this.server, this.lobbiesService);
         this.socketManager.handleSockets();
     }
 
