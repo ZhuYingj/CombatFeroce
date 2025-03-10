@@ -98,21 +98,17 @@ export class SocketManager {
     }
 
     private handleLobbyCreation( socket: io.Socket, organisator: FormPlayer, lobbyCode: string) {
-        if (!this.lobbies[lobbyCode]) 
-            this.lobbies[lobbyCode] = [organisator];
-        if(!this.usedAvatarsByLobby[lobbyCode]) 
-            this.usedAvatarsByLobby[lobbyCode] = [AVATARS.indexOf(organisator.imageAvatarUrl)];    
-        this.playerSocketList[lobbyCode] = { [organisator.name]: socket.id };
+        this.lobbies[lobbyCode] = [organisator];
         this.socketAssociatedLobby[socket.id] = lobbyCode;
+        this.playerSocketList[lobbyCode] = { [organisator.name]: socket.id };
+        this.usedAvatarsByLobby[lobbyCode] = [AVATARS.indexOf(organisator.imageAvatarUrl)];    
         socket.join(lobbyCode);
     }
 
     private handleJoinLobby(socket: io.Socket, player: FormPlayer, lobbyCode: string) {
         this.socketAssociatedLobby[socket.id] = lobbyCode;
-        socket.leave(lobbyCode);
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].concat([player]);
         this.playerSocketList[lobbyCode][player.name] = socket.id;
-        socket.join(lobbyCode);
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]);
     }
 
@@ -130,13 +126,10 @@ export class SocketManager {
         } 
 
         for(const player in this.playerSocketList[lobbyCode]) {
-            const playerSocket = this.playerSocketList[lobbyCode][player];
-            if(playerSocket === socket.id) {
-                let playersInLobby = this.lobbies[lobbyCode];
-                let playerDisconnected = playersInLobby.find((p) => p.name === player);
+            if(this.playerSocketList[lobbyCode][player] === socket.id) {
+                const playerDisconnected = this.lobbies[lobbyCode].find((p) => p.name === player);
                 if(playerDisconnected) {
                     this.handleGuestQuit(playerDisconnected, lobbyCode);
-                    console.log(playerDisconnected);
                     this.lobbiesService.disconnectGuest(lobbyCode, playerDisconnected);
                     break;
                 }
@@ -148,15 +141,16 @@ export class SocketManager {
         const socketToKick = this.playerSocketList[lobbyCode][player.name];
         if (this.sio.sockets.sockets.has(socketToKick)) {
             this.sio.to(socketToKick).emit('kickedFromLobby', { message: 'Vous avez été renvoyé du lobby' });
-            this.sio.sockets.sockets.get(socketToKick)?.leave(lobbyCode);
+            this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
         }
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter(p => p.name !== player.name);
-        if (this.usedAvatarsByLobby[lobbyCode]) {
-            const playerAvatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
-            this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter(index => index !== playerAvatarIndex);
-        }
+        
+        const playerAvatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
+        this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter(index => index !== playerAvatarIndex);
+        
         this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]); 
+
         delete this.socketAssociatedLobby[socketToKick];
         delete this.playerSocketList[lobbyCode][player.name];
     }
@@ -173,14 +167,14 @@ export class SocketManager {
                 delete this.playerSocketList[lobbyCode][player.name];
             }
         }
+
         delete this.lobbies[lobbyCode];
         delete this.playerSocketList[lobbyCode];
         delete this.usedAvatarsByLobby[lobbyCode];
     }
-
+    
     private handleGuestQuit(player:FormPlayer, lobbyCode: string) {
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter(p => p.name !== player.name);
-        this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]); 
         const socketToKick = this.playerSocketList[lobbyCode][player.name];
         const socketInstance = this.sio.sockets.sockets.get(socketToKick);
         if (socketInstance) 
@@ -189,6 +183,7 @@ export class SocketManager {
             const playerAvatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
             this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter(index => index !== playerAvatarIndex);
         }
+        this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]); 
         this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
         this.sio.to(lobbyCode).emit('guestLeftLobby', { message: `${player.name} a quitté le lobby.` });
 
