@@ -42,7 +42,7 @@
 </div>
 
 <div [hidden]="!this.isHost" (click) = "addVirtualPlayer()" >
-    <button [disabled] = "this.inGameService.lobby?.players?.length === 5">
+    <button [disabled] = "this.inGameService.lobby?.players?.length === 5 || this.inGameService.lobby?.isLocked">
         Ajouter joueur virtuel
     </button>
 </div>
