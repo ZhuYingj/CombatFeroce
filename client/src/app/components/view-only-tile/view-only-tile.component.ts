@@ -3,6 +3,7 @@ import { Tile } from '@common/tile';
 
 @Component({
   selector: 'app-view-only-tile',
+  standalone: true,
   imports: [],
   templateUrl: './view-only-tile.component.html',
   styleUrl: './view-only-tile.component.scss',
