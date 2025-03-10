@@ -1,10 +1,14 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { io, Socket } from 'socket.io-client';
 
 @Injectable({
     providedIn: 'root',
 })
 export class SocketClientService {
+
+    constructor(private router: Router) {};
+
     socket: Socket;
 
     isSocketAlive() {
@@ -13,6 +17,7 @@ export class SocketClientService {
 
     connect(): void {
         this.socket = io("http://localhost:3000", { transports: ['websocket'], upgrade: false });
+        this.router.navigate(['/home']);
     }
 
     disconnect(): void {
