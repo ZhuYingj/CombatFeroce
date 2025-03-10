@@ -57,6 +57,18 @@ export class LobbiesService {
         return Boolean(updatedLobby);
     }
 
+    async disconnectGuest(lobbyCode: string, player: FormPlayer) {
+        const lobby = await this.getLobbyByCode(lobbyCode);
+        const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
+        let shouldLock;
+        shouldLock = newLobbyPlayers.length === MAX_PLAYER ? shouldLock = true : shouldLock = lobby.isLocked;
+        await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
+            {
+                $set: { players: newLobbyPlayers, isLocked: shouldLock},
+            }
+        );
+    }
+
     async createLobby(player : FormPlayer, game: Game) {
         try {
             const code = await this.generateUniqueLobbyCode();
