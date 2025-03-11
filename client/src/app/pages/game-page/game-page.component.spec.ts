@@ -13,14 +13,11 @@ import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.
 import { SECOND_TAB_INDEX } from '@app/constants/game-page-constants';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { GameMode } from '@common/enums/game-mode';
-import { MapSize } from '@common/enums/map-size';
-import { Game } from '@common/interfaces/game';
 import { GamePageComponent } from './game-page.component';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { of } from 'rxjs';
-import { Lobby } from '@common/interfaces/lobby';
+import { MOCK_LOBBY } from '@app/constants/mock-constants';
 import SpyObj = jasmine.SpyObj;
 
 const routes: Routes = [];
@@ -54,26 +51,7 @@ describe('GamePageComponent', () => {
     let lobbyServiceSpy: SpyObj<LobbyService>;
     let routerSpy: SpyObj<Router>;
 
-    const mockGame: Game = {
-        id: '1',
-        name: 'testGame',
-        size: MapSize.SMALL,
-        mode: GameMode.CLASSIC,
-        description: 'test',
-        imageUrl: '',
-        lastModified: new Date(),
-        isVisible: true,
-        nStartPoints: 0,
-        map: [],
-    };
-
-    const mockLobby: Lobby = {
-        code: '0000',
-        players: [FORM_PLAYER_MOCK],
-        isLocked: false,
-        host: FORM_PLAYER_MOCK.name,
-        game: mockGame,
-    };
+    const mockGame = MOCK_LOBBY.game;
 
     beforeEach(async () => {
         gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAvailable']);
@@ -141,7 +119,7 @@ describe('GamePageComponent', () => {
         gameDataFormSpy.formInfo = FORM_PLAYER_MOCK;
         gameDataFormSpy.selectedGame = mockGame;
         gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
-        lobbyServiceSpy.createLobby.and.returnValue(of(mockLobby));
+        lobbyServiceSpy.createLobby.and.returnValue(of(MOCK_LOBBY));
         component.createAndNavigateToLobby();
         tick();
         expect(socketServiceSpy.send).toHaveBeenCalled();
