@@ -2,15 +2,16 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK, NB_AVATAR } from '@common/constants/form-player-constants';
+import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
 import { CharacterFormComponent } from './character-form.component';
-import { BonusValue, DiceValue } from '@app/enums/form-player-enum';
-import { ADDED_STAT_VALUE, DEFAULT_VALUE, NB_AVATAR } from '@app/constants/form-player-constants';
-import { FORM_PLAYER } from '@app/constants/form-player-test';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les methodes privées
 describe('CharacterFormComponent', () => {
     let component: CharacterFormComponent;
     let fixture: ComponentFixture<CharacterFormComponent>;
     let gameDataFormServiceSpy: jasmine.SpyObj<GameDataFormService>;
+    let socketServiceSpy: jasmine.SpyObj<SocketClientService>
     let gameServiceSpy: jasmine.SpyObj<GameService>;
     let spySyncValues: jasmine.Spy;
 
@@ -31,6 +32,16 @@ describe('CharacterFormComponent', () => {
             'isGameAvailable',
             'deleteSelectedGame',
         ]);
+
+        socketServiceSpy = jasmine.createSpyObj('SocketClientService', [
+            'isSocketAlive',
+            'connect',
+            'disconnect',
+            'on',
+            'send',
+            'getSocket'
+        ]);
+        
         gameServiceSpy = jasmine.createSpyObj('GameService', ['getGameValidity', 'deleteGame']);
 
         await TestBed.configureTestingModule({
@@ -38,6 +49,7 @@ describe('CharacterFormComponent', () => {
             providers: [
                 { provide: GameDataFormService, useValue: gameDataFormServiceSpy },
                 { provide: GameService, useValue: gameServiceSpy },
+                { provide: SocketClientService, useValue: socketServiceSpy }
             ],
         }).compileComponents();
     });
@@ -50,8 +62,9 @@ describe('CharacterFormComponent', () => {
     });
 
     it('should create', () => {
+        fixture.detectChanges();
         expect(component).toBeTruthy();
-    });
+    });    
 
     it('should update selectedAvatar attribute when an avatar is selected', () => {
         const random = Math.floor(Math.random() * NB_AVATAR);
@@ -124,6 +137,6 @@ describe('CharacterFormComponent', () => {
     it('should synchronize gameDataFormService with form data when form is valid', fakeAsync(() => {
         setValidFormValues();
         tick();
-        expect(gameDataFormServiceSpy.formInfo).toEqual(FORM_PLAYER);
+        expect(gameDataFormServiceSpy.formInfo).toEqual(FORM_PLAYER_MOCK);
     }));
 });

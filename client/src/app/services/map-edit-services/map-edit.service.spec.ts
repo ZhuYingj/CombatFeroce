@@ -3,15 +3,15 @@
 /* eslint max-lines: off */
 
 import { TestBed } from '@angular/core/testing';
-import { GameItem } from '@app/interfaces/game-item';
-import { GameItemTypes } from '@common/game-item-types';
-import { Tile } from '@common/tile';
-import { GameService } from '@app/services/game-services/game.service';
-import { MapEditService } from './map-edit.service';
-import { TileTypes } from '@common/tile-type';
 import { NB_ITEMS_LARGE_MAP, NB_ITEMS_MEDIUM_MAP, NB_ITEMS_SMALL_MAP } from '@app/constants/map-edit-constants';
-import { MapSize } from '@common/map-size';
 import { PathTileImage } from '@app/enums/tile-type-path-enum';
+import { GameItem } from '@app/interfaces/game-item';
+import { GameService } from '@app/services/game-services/game.service';
+import { GameItemTypes } from '@common/enums/game-item-types';
+import { MapSize } from '@common/enums/map-size';
+import { TileTypes } from '@common/enums/tile-type';
+import { Tile } from '@common/interfaces/tile';
+import { MapEditService } from './map-edit.service';
 
 const RANDOM_MAP_SIZE = 999;
 const NB_ITEMS_RANDOM_MAP = 0;

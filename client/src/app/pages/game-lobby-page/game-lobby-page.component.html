@@ -1,28 +1,48 @@
-<app-home-button></app-home-button> 
-<h1>Le code d'accès : {{ lobbyCode }}</h1>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" />
 
-<div class="lock-container" [hidden]="!this.isAdmin">
-    {{ this.inGameService.isLobbyLocked ? "Jeu verrouillé" : "Jeu déverrouillé" }}
+<app-home-button (homeButtonClicked)="deleteLobby()"></app-home-button> 
+<h1>Le code d'accès : {{ this.inGameService.lobby?.code }}</h1>
+
+<div class="lock-container" [hidden]="!this.isHost">
+    {{ this.inGameService.lobby?.isLocked ? "Jeu verrouillé" : "Jeu déverrouillé" }}
     <button mat-icon-button class="lock-button" (click)="toggleLock()">
-        <mat-icon>{{ this.inGameService.isLobbyLocked ? "lock" : "lock_open" }}</mat-icon>
+        @if (this.inGameService.lobby?.isLocked) {
+            <mat-icon>lock</mat-icon>
+        } @else {
+            <span class="material-symbols-outlined">lock_open_right</span>
+        }
     </button>
 
-    <button mat-fab extended class="previous" (click)="kickPlayer()" [disabled]="!this.inGameService.selectedPlayer">
+    <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="!this.isHost" [disabled]="this.selectedPlayer?.name === this.inGameService.lobby?.host">
         Exclure
     </button>
 </div>
 
-<!-- ingameService va soccuper de ca -->
 <div class="lobby-info-container">
-    Nombre de joueurs: 1/5 
+    Nombre de joueurs: {{players.length}}/5 
 </div>
 
-<!-- les deux en bas vont etre des components, liste de jouers va ressembler a game-list-component,
-peut etre besoin de player component, et ensuite player-list component  -->
 <div class="player-container">
     liste de joueurs
+    @for (player of players; track $index ) {
+        <span [hidden]="!this.isHost"></span>
+        <div class="player-item" [ngClass]="{'selected' : this.selectedPlayer?.name === player.name}" (click)="updateSelectedPlayer(player)">
+            @if (this.inGameService.lobby?.host === player.name) {
+                <span class="material-symbols-outlined">chef_hat</span>
+                <span class="material-symbols-outlined">crown</span>
+            }
+            <label [ngClass]="{'host' : this.inGameService.lobby?.host === player.name}">{{player.name}}</label>
+            <img src = {{player.imageAvatarUrl}}>
+        </div>
+    }
 </div>
 
 <div class="chat-container">
     Zone de clavardage
+</div>
+
+<div [hidden]="!this.isHost" (click) = "addVirtualPlayer()" >
+    <button [disabled] = "this.inGameService.lobby?.players?.length === 5 || this.inGameService.lobby?.isLocked">
+        Ajouter joueur virtuel
+    </button>
 </div>

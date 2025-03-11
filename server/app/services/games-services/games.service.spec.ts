@@ -1,11 +1,11 @@
 /* eslint-disable max-lines */
 /* eslint-disable @typescript-eslint/no-magic-numbers */
-import { Game } from '@common/game';
-import { GameItemTypes } from '@common/game-item-types';
-import { GameMode } from '@common/game-mode';
-import { MapSize } from '@common/map-size';
-import { Tile } from '@common/tile';
-import { TileTypes } from '@common/tile-type';
+import { GameItemTypes } from '@common/enums/game-item-types';
+import { GameMode } from '@common/enums/game-mode';
+import { MapSize } from '@common/enums/map-size';
+import { TileTypes } from '@common/enums/tile-type';
+import { Game } from '@common/interfaces/game';
+import { Tile } from '@common/interfaces/tile';
 import { expect } from 'chai';
 import { describe } from 'mocha';
 import { Db, MongoClient } from 'mongodb';

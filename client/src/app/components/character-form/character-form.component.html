@@ -23,9 +23,8 @@
                     <li>
                         <div class = "img-container">
                             <img [src]="avatar" class = "avatar-img" [id]="'avatar-' + $index"
-                            [ngClass]="{ 'selected': selectedAvatar === $index }" (click)="selectAvatar($index)"/>
+                            [ngClass]="{ 'selected': selectedAvatar === $index, 'disabled': this.usedAvatars.includes($index)}" (click)="selectAvatar($index)"/>
                         </div>
-                        
                     </li>
                 }
             </ul>

@@ -1,6 +1,6 @@
-import { GameItem } from '../client/src/app/interfaces/game-item';
+import { GameItem } from '../../client/src/app/interfaces/game-item';
+import { TileTypes } from '../enums/tile-type';
 import { Point } from './point';
-import { TileTypes } from './tile-type';
 
 export interface Tile {
     id: string;

@@ -1,0 +1,148 @@
+import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
+import { FormPlayer } from '@common/interfaces/form-player';
+import { Game } from '@common/interfaces/game';
+import { Request, Response, Router } from 'express';
+import { StatusCodes } from 'http-status-codes';
+import { Service } from 'typedi';
+
+@Service()
+export class LobbyController {
+    router: Router;
+
+    constructor(
+        private readonly lobbiesService: LobbiesService,
+    ) {
+        this.configureRouter();
+    }
+
+    private configureRouter(): void {
+        this.router = Router();
+
+        this.router.get('/', async (req: Request, res: Response) => {
+            try {
+                const lobbiesList = await this.lobbiesService.getAllLobbies();
+                res.status(StatusCodes.OK).json(lobbiesList);
+            } catch (error) {
+                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: 'Error fetching lobbies', error });
+            }
+        });
+
+        this.router.get('/:code', async (req: Request, res: Response) => {
+            try {
+                const lobby = await this.lobbiesService.getLobbyByCode(req.params.code);
+                if (lobby) {
+                    this.lobbiesService.lobbyValidation(lobby);
+                    return res.status(StatusCodes.OK).json(lobby);
+                }
+                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+            } catch (error) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
+            }
+        });
+
+        this.router.get('/accesibility/:code', async (req: Request, res: Response) => {
+            try {
+                const lobby = await this.lobbiesService.getLobbyByCode(req.params.code);
+                if (lobby) {
+                    return res.status(StatusCodes.OK).json(lobby.isLocked);
+                }
+                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+            } catch (error) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
+            }
+        });
+
+        this.router.post('/', async (req: Request, res: Response) => {
+            try {
+                const players: FormPlayer = req.body.playerList;
+                const game: Game = req.body.selectedGame;
+                const addedLobby = await this.lobbiesService.createLobby(players, game);
+                return res.status(StatusCodes.CREATED).json(addedLobby);
+            }
+            catch (error) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
+            }
+        });
+
+        this.router.delete('/:code', async (req: Request, res: Response) => {
+            try {
+                const deleted = await this.lobbiesService.deleteLobby(req.params.code);
+                if (deleted) {
+                    return res.status(StatusCodes.OK).json(deleted);
+                }
+                return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Lobby not found' });
+            } catch (error) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
+            }
+        });
+
+        this.router.patch('/join/:code', async (req: Request, res: Response) => {
+            try {
+                const lobbyCode = req.params.code;
+                const newPlayer = req.body;
+                const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                if (!lobby) {
+                    return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                }
+                const isSucessful = await this.lobbiesService.updateLobbyPlayers(lobby, newPlayer);
+                const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                if (isSucessful) {
+                    return res.status(StatusCodes.OK).json(updatedLobby);
+                }
+                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not joined' });
+            } catch (error) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
+            }
+        });
+
+        this.router.patch('/kick/:code', async (req: Request, res: Response) => {
+            try {
+                const lobbyCode = req.params.code;
+                const playerToKick = req.body;
+                const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                if (!lobby) {
+                    return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                }
+                const isSucessful = await this.lobbiesService.kickPlayerFromLobby(lobby, playerToKick);
+                const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                if (isSucessful) {
+                    return res.status(StatusCodes.OK).json(updatedLobby);
+                }
+                return res.status(StatusCodes.CONFLICT).json({ message: 'Cannot kick player' });
+            } catch (error) {
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
+            }
+        });
+        
+        this.router.patch('/lock/:code', async (req: Request, res: Response) => {
+            try {
+                const lobbyCode = req.params.code;
+                const newAccesibility = req.body;
+                const isSucessful = await this.lobbiesService.updateLobbyAccesibility(lobbyCode, newAccesibility);
+                if (!isSucessful) {
+                    res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                } else {
+                    res.status(StatusCodes.OK).json({ message: 'Lobby accesibility changed successfuly' });
+                }
+            } catch (error) {
+                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
+            }
+        });
+
+        this.router.patch('/addVirtualPlayer/:code', async (req: Request, res: Response) => {
+            try {
+                const lobbyCode = req.params.code;
+                const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                const isSucessful = await this.lobbiesService.addVirtualPlayer(lobby);
+                const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                if (!isSucessful) {
+                    res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                } else {
+                    res.status(StatusCodes.OK).json(updatedLobby);
+                }
+            } catch (error) {
+                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
+            }
+        });
+    }
+}

@@ -6,12 +6,11 @@ import { Router } from '@angular/router';
 import { GameCreateFormComponent } from '@app/components/game-create-form/game-create-form.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { MapSize } from '@common/map-size';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
+import { GameMode } from '@common/enums/game-mode';
+import { MapSize } from '@common/enums/map-size';
 import { AdminPageComponent } from './admin-page.component';
-
 import SpyObj = jasmine.SpyObj;
-import { GameMode } from '@common/game-mode';
 
 @Component({
     selector: 'app-home-button',

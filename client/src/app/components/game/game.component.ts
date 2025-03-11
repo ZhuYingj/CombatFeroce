@@ -1,10 +1,10 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, inject, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { MapPreviewComponent } from '@app/components/map-preview/map-preview.component';
-import { Game } from '@common/game';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
+import { Game } from '@common/interfaces/game';
 import { Subscription } from 'rxjs';
 
 @Component({

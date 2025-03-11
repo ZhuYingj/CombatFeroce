@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { MapSize } from '@common/enums/map-size';
 import { MapPreviewComponent } from './map-preview.component';
-import { MapSize } from '@common/map-size';
 
 describe('MapPreviewComponent', () => {
     let component: MapPreviewComponent;

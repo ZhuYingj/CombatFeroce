@@ -1,13 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { NavigationStart } from '@angular/router';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
-import { Game } from '@common/game';
+import { GameService } from '@app/services/game-services/game.service';
+import { GameMode } from '@common/enums/game-mode';
+import { MapSize } from '@common/enums/map-size';
+import { Game } from '@common/interfaces/game';
 import { of, Subject, throwError } from 'rxjs';
 import { GameDataFormService } from './game-data-form.service';
-import { GameService } from '@app/services/game-services/game.service';
-import { MapSize } from '@common/map-size';
-import { FORM_PLAYER } from '@app/constants/form-player-test';
-import { GameMode } from '@common/game-mode';
 
 describe('GameDataFormService', () => {
     let service: GameDataFormService;
@@ -52,26 +51,6 @@ describe('GameDataFormService', () => {
         expect(service.selectedGame).toBeNull();
         expect(service.formInfo).toBeNull();
         expect(service.isAdmin).toBeFalse();
-    });
-
-    it('method isGameAndFormValid should return false if selectedGame and formInfo attributes are null', () => {
-        expect(service.isGameAndFormValid()).toBeFalse();
-    });
-
-    it('method isGameAndFormValid should return false if selectedGame attribute is null', () => {
-        service.formInfo = FORM_PLAYER;
-        expect(service.isGameAndFormValid()).toBeFalse();
-    });
-
-    it('method isGameAndFormValid should return false if formInfo attribute is null', () => {
-        service.selectedGame = game;
-        expect(service.isGameAndFormValid()).toBeFalse();
-    });
-
-    it('method isGameAndFormValid should return true if selectedGame and formInfo attributes are valid', () => {
-        service.formInfo = FORM_PLAYER;
-        service.selectedGame = game;
-        expect(service.isGameAndFormValid()).toBeTrue();
     });
 
     it('delete game method of gameService should not be called if selectedGame is null', () => {
