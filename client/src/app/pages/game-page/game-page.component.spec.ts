@@ -17,11 +17,11 @@ import { GameMode } from '@common/enums/game-mode';
 import { MapSize } from '@common/enums/map-size';
 import { Game } from '@common/interfaces/game';
 import { GamePageComponent } from './game-page.component';
-import SpyObj = jasmine.SpyObj;
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { of } from 'rxjs';
 import { Lobby } from '@common/interfaces/lobby';
+import SpyObj = jasmine.SpyObj;
 
 const routes: Routes = [];
 
