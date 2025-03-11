@@ -34,6 +34,7 @@ describe('HomeButtonComponent', () => {
     });
 
     it('should emit a signal on click', () => {
+        spyOn(component.homeButtonClicked, 'emit');
         const button = fixture.debugElement.query(By.css('#home-button')).nativeElement;
         button.click();
         fixture.detectChanges();
