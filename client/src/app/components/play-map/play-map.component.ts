@@ -1,8 +1,8 @@
-import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
-import { GameService } from '@app/services/game-services/game.service';
+//import { GameService } from '@app/services/game-services/game.service';
 import { Tile } from '@common/tile';
-import { Subscription } from 'rxjs';
+//import { Subscription } from 'rxjs';
 import { ViewOnlyTileComponent } from '../view-only-tile/view-only-tile.component';
 
 
@@ -16,21 +16,22 @@ export class PlayMapComponent implements OnInit, OnDestroy {
   @Input() mapSize: number;
   @Input() mapId: string;
 
-  gameService: GameService = inject(GameService);
+  //gameService: GameService = inject(GameService);
   
   map: Tile[];
  
-  private mapSubscription: Subscription;
+  //private mapSubscription: Subscription;
 
   ngOnInit(){
-    this.mapSubscription = this.gameService.getGameById(this.mapId).subscribe({
-      next: (game)=>{
-        this.map = game.map;
-      }
-    })
+    // this.mapSubscription = this.gameService.getGameById(this.mapId).subscribe({
+    //   next: (game)=>{
+    //     this.map = game.map;
+    //   }
+    // })
   }
 
   ngOnDestroy(){
-    this.mapSubscription.unsubscribe();
+    // if (this.mapSubscription)
+    //   this.mapSubscription.unsubscribe();
   }
 }

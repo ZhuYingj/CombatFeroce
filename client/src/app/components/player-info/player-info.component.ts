@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { FormPlayer } from '@app/interfaces/form-player';
 
 @Component({
   selector: 'app-player-info',
@@ -7,5 +8,5 @@ import { Component } from '@angular/core';
   styleUrl: './player-info.component.scss'
 })
 export class PlayerInfoComponent {
-  
+  @Input() player: FormPlayer;
 }
