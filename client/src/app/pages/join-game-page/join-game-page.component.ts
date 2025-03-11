@@ -58,7 +58,7 @@ export class JoinGamePageComponent {
             const updatedPlayer = response.players[response.players.length-1];
             this.inGameService.selfPlayer = updatedPlayer ? updatedPlayer : this.gameDataFormService.formInfo;
             this.socketService.send('joinLobby', {player: this.inGameService.selfPlayer, lobbyCode:this.inGameService.lobby.code});
-            this.socketService.getSocket().off('hostQuit');
+            this.socketService.socket.off('hostQuit');
             this._router.navigate(['/lobby']);
           },
           error: (err) => {
@@ -74,6 +74,6 @@ export class JoinGamePageComponent {
         this.socketService.send('leaveTemporaryLobby', {lobbyCode:this.inGameService.lobby?.code, selectedAvatar: this.inGameService.selectedAvatarIndex});
         this.inGameService.clearData();
         this.gameDataFormService.clearStoredData();
-        this.socketService.getSocket().off('hostQuit');
+        this.socketService.socket.off('hostQuit');
     }
 }

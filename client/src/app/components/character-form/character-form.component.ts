@@ -23,15 +23,16 @@ import { PopupDialogComponent } from '../popup-dialog/popup-dialog.component';
 })
 export class CharacterFormComponent implements OnDestroy {
     avatars = AVATARS;
-    bonusValue = '';
+    //faire un get avatars au serveur
     health = DEFAULT_VALUE;
     speed = DEFAULT_VALUE;
     attack = DEFAULT_VALUE;
     defense = DEFAULT_VALUE;
-    name: string = '';
-    dice6Value = '';
-    dice4Value = '';
+    private name: string = '';
     selectedAvatar: number | null;
+    private dice6Value = '';
+    private dice4Value = '';
+    private bonusValue: string | null | undefined = '';
 
     nameForm = new FormGroup({
         name: new FormControl('', [Validators.required, Validators.pattern(/^[^\s]+$/)]),
@@ -99,11 +100,12 @@ export class CharacterFormComponent implements OnDestroy {
     }
         
     attributeChange() {
-        const bonusValue = this.nameForm.get('bonusValue')?.value;
-        if (bonusValue === BonusValue.HP) {
+        this.bonusValue = this.nameForm.get('bonusValue')?.value;
+        if (!this.bonusValue) return;
+        if (this.bonusValue === BonusValue.HP) {
             this.health += ADDED_STAT_VALUE;
             this.speed = DEFAULT_VALUE;
-        } else if (bonusValue === BonusValue.SPEED) {
+        } else if (this.bonusValue === BonusValue.SPEED) {
             this.speed += ADDED_STAT_VALUE;
             this.health = DEFAULT_VALUE;
         }
@@ -118,10 +120,14 @@ export class CharacterFormComponent implements OnDestroy {
     }
 
     ngOnDestroy() {
-        this.nameStatusSubscription.unsubscribe();
-        this.formStatusSubscription.unsubscribe();
-        this.socketService.getSocket().off('updatePlayerList');
-        this.socketService.getSocket().off('virtualPlayerAdded');
+        if(this.nameStatusSubscription)
+            this.nameStatusSubscription.unsubscribe();
+        if(this.formStatusSubscription) 
+            this.formStatusSubscription.unsubscribe();
+        if(this.socketService.isSocketAlive()){
+            this.socketService.socket.off('updatePlayerList');
+            this.socketService.socket.off('virtualPlayerAdded');
+        }
     }
 
     private syncDiceValues(

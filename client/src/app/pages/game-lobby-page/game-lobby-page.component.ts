@@ -106,10 +106,10 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     }
 
     ngOnDestroy() {
-        this.socketService.getSocket().off('updatePlayerList');
-        this.socketService.getSocket().off('guestLeftLobby');
-        this.socketService.getSocket().off('kickedFromLobby');
-        this.socketService.getSocket().off('hostQuit');
+        this.socketService.socket.off('updatePlayerList');
+        this.socketService.socket.off('guestLeftLobby');
+        this.socketService.socket.off('kickedFromLobby');
+        this.socketService.socket.off('hostQuit');
     }
 
     private handleLobbyExit(message: string) {
