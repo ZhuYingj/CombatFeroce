@@ -179,10 +179,9 @@ export class SocketManager {
         const socketInstance = this.sio.sockets.sockets.get(socketToKick);
         if (socketInstance) 
             socketInstance.leave(lobbyCode);
-        if (this.usedAvatarsByLobby[lobbyCode]) {
-            const playerAvatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
-            this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter(index => index !== playerAvatarIndex);
-        }
+        const playerAvatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
+        this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter(index => index !== playerAvatarIndex);
+        
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]); 
         this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
         this.sio.to(lobbyCode).emit('guestLeftLobby', { message: `${player.name} a quitté le lobby.` });
