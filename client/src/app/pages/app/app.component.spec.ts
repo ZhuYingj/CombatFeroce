@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { SocketTestHelper } from '@app/classes/socket-test-helper';
 import { AppComponent } from '@app/pages/app/app.component';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { Socket } from 'socket.io-client';
+import SpyObj = jasmine.SpyObj;
 
 class SocketClientServiceMock extends SocketClientService {
     // eslint-disable-next-line @typescript-eslint/no-empty-function
@@ -13,10 +15,12 @@ describe('AppComponent', () => {
     let component: AppComponent;
     let socketServiceMock: SocketClientServiceMock;
     let socketHelper: SocketTestHelper;
+    let routerSpy: SpyObj<Router>;
 
     beforeEach(async () => {
+        routerSpy = jasmine.createSpyObj('Router', ['navigate']);
         socketHelper = new SocketTestHelper();
-        socketServiceMock = new SocketClientServiceMock();
+        socketServiceMock = new SocketClientServiceMock(routerSpy);
         socketServiceMock.socket = socketHelper as unknown as Socket;
 
         await TestBed.configureTestingModule({
