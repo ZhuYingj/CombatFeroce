@@ -6,6 +6,7 @@ import { ObjectId, WithId } from 'mongodb';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
 import { GameValidityService } from '@app/services/game-validity-services/game-validity.service';
 import { GamesService } from '@app/services/games-services/games.service';
+import { GameMode } from '@common/game-mode';
 
 describe('GameValidityService', () => {
     let gameValidityService: GameValidityService;
@@ -26,7 +27,7 @@ describe('GameValidityService', () => {
                 id: '1',
                 name: 'test',
                 size: 10,
-                mode: 'classique',
+                mode: GameMode.CLASSIC,
                 description: 'test',
                 imageUrl: 'test.png',
                 lastModified: new Date(),
@@ -39,7 +40,7 @@ describe('GameValidityService', () => {
                 id: '2',
                 name: 'example',
                 size: 20,
-                mode: 'ctf',
+                mode: GameMode.CTF,
                 description: 'example game',
                 imageUrl: 'example.png',
                 lastModified: new Date(),

@@ -24,8 +24,8 @@ describe('GameListComponent', () => {
     let editGameServiceSpy: SpyObj<EditGameService>;
 
     const game = {} as Game;
-    const games = [game, game, game].map((game, index) => {
-        const newGame = { ...game };
+    const games = [game, game, game].map((gameInstance, index) => {
+        const newGame = { ...gameInstance };
         newGame.id = index.toString();
         return newGame;
     });

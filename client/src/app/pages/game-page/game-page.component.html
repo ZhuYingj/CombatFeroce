@@ -1,46 +1,36 @@
 <div class="button">
     <app-home-button></app-home-button> 
 </div>
-<mat-tab-group [(selectedIndex)]="currentTabIndex">
-    <mat-tab label="{{ gameDataForm.selectedGame ? 'Jeu sélectionné: ' + gameDataForm.selectedGame.name : 'Sélection du jeu' }}" (click)="checkGameAvailability()">
+<div class="button-container">
+    <button mat-fab extended class="previous" (click)="goToPreviousTab()" [hidden]="isCurrentTabInit()">
+        Retour
+    </button>
+    <button mat-fab extended class="next" [ngClass]="{'confirmation-button': isCurrentTabLast()}" (click)="goToNextTab()" [disabled]="!canProceedToNextTab()">
+        {{ isCurrentTabLast() ? "Confirmer" : "Suivant" }}
+    </button>
+</div>
+
+<mat-horizontal-stepper class="custom-stepper"  labelPosition="bottom" [linear]="true" [selectedIndex]="currentTabIndex" (selectionChange)="onTabClick($event)">
+    <mat-step [completed]="gameDataForm.selectedGame" [label]="gameDataForm.selectedGame ? 'Jeu sélectionné: ' + gameDataForm.selectedGame.name : 'Sélection du jeu'">
         <app-game-list [reloadEvent]="reloadEvent"></app-game-list>
-        <div class="button-container">
-            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!gameDataForm.selectedGame">
-                Suivant
-            </button>
-        </div>
-    </mat-tab>
-    <mat-tab label="Création du personnage" [disabled]="!gameDataForm.selectedGame" (click)="checkGameAvailability()">
+    </mat-step>
+    <mat-step [completed]="gameDataForm.formInfo && gameDataForm.selectedGame" label="Création du personnage">
         <app-character-form></app-character-form>
-        <div class="button-container">
-            <button mat-fab extended class="previous" (click)="goToPreviousTab()">
-                Retour
-            </button>
-            <button mat-fab extended class="next" (click)="goToNextTab()" [disabled]="!gameDataForm.formInfo || !gameDataForm.selectedGame">
-                Suivant
-            </button>
-        </div>
-    </mat-tab>
-    <mat-tab label="Confirmation" [disabled]="!gameDataForm.formInfo || !gameDataForm.selectedGame" (click)="checkGameAvailability()">
-        <div class="confirmation">
+    </mat-step>
+    <mat-step [completed]="gameDataForm.formInfo && gameDataForm.selectedGame" label="Confirmation">
+        <div class="confirmation-display">
             <ul> 
                 <li>Jeu sélectionné: {{ gameDataForm.selectedGame?.name }}</li>
-                <li><img src = {{this.gameDataForm.formInfo?.imageAvatarUrl}}></li>
-                <li>Nom : {{this.gameDataForm.formInfo?.name}}</li>
-                <li>Vie : {{this.gameDataForm.formInfo?.stats?.health}}</li>
-                <li>Rapidité : {{this.gameDataForm.formInfo?.stats?.speed}}</li>
-                <li>Attaque : {{this.gameDataForm.formInfo?.stats?.attack}}</li>
-                <li>Défense : {{this.gameDataForm.formInfo?.stats?.defense}}</li>
-                <li>De6 associé à l'attribut : {{this.gameDataForm.formInfo?.dice6Value}}</li>
-                <li>De4 associé à l'attribut : {{this.gameDataForm.formInfo?.dice4Value}}</li>
+                <li><img src="{{ gameDataForm.formInfo?.imageAvatarUrl }}"></li>
+                <li>Nom : {{ gameDataForm.formInfo?.name }}</li>
+                <li>Vie : {{ gameDataForm.formInfo?.stats?.health }}</li>
+                <li>Rapidité : {{ gameDataForm.formInfo?.stats?.speed }}</li>
+                <li>Attaque : {{ gameDataForm.formInfo?.stats?.attack }}</li>
+                <li>Défense : {{ gameDataForm.formInfo?.stats?.defense }}</li>
+                <li>De6 associé à l'attribut : {{ gameDataForm.formInfo?.dice6Value }}</li>
+                <li>De4 associé à l'attribut : {{ gameDataForm.formInfo?.dice4Value }}</li>
             </ul>
             <p>Message de confirmation</p>
-            <button mat-fab extended class="previous" (click)="goToPreviousTab()">
-                Retour
-            </button>
-            <button (click)="navigateToLobby()" mat-fab extended id="lobby">
-                Confirmer
-            </button>
         </div>
-    </mat-tab>
-</mat-tab-group>
+    </mat-step>
+</mat-horizontal-stepper>

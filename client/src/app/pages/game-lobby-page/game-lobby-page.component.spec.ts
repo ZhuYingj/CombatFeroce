@@ -37,7 +37,7 @@ describe('GameLobbyPageComponent', () => {
         fixture.detectChanges();
         spyGenerateLobbyCode = spyOn(component, 'generateLobbyCode').and.callThrough();
         component.lobbyCode = '';
-        component.inGameService.codeAcess = null;
+        component.inGameService.lobbyCode = null;
     });
 
     it('should create', () => {
@@ -46,13 +46,13 @@ describe('GameLobbyPageComponent', () => {
 
     it('should generate a lobby code on ngOnInit if no code exists', () => {
         component.ngOnInit();
-        expect(component.lobbyCode).toEqual(inGameServiceSpy.codeAcess ?? '');
+        expect(component.lobbyCode).toEqual(inGameServiceSpy.lobbyCode ?? '');
         expect(spyGenerateLobbyCode).toHaveBeenCalled();
     });
 
     it('should not call generateLobbyCode if lobby code already exists', () => {
         const mockCode = '1234';
-        inGameServiceSpy.codeAcess = mockCode;
+        inGameServiceSpy.lobbyCode = mockCode;
         component.ngOnInit();
 
         expect(component.lobbyCode).toBe(mockCode);
@@ -66,6 +66,6 @@ describe('GameLobbyPageComponent', () => {
 
     it('if no lobby code exists, lobby code should be assign correctly to service', () => {
         component.ngOnInit();
-        expect(component.lobbyCode).toBe(inGameServiceSpy.codeAcess ?? '');
+        expect(component.lobbyCode).toBe(inGameServiceSpy.lobbyCode ?? '');
     });
 });

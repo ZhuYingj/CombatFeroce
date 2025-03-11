@@ -4,7 +4,6 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
-
 import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
 
 const GAME_SIZE = 'gamesize';
