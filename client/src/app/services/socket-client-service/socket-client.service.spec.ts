@@ -2,12 +2,22 @@ import { TestBed } from '@angular/core/testing';
 import { SocketTestHelper } from '@app/classes/socket-test-helper';
 import { Socket } from 'socket.io-client';
 import { SocketClientService } from './socket-client.service';
+import { Router } from '@angular/router';
+import SpyObj = jasmine.SpyObj;
 
 describe('SocketClientService', () => {
     let service: SocketClientService;
+    let routerSpy: SpyObj<Router>;
 
     beforeEach(() => {
         TestBed.configureTestingModule({});
+        routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+        TestBed.configureTestingModule({
+            providers: [
+              SocketClientService,
+              { provide: Router, useValue: routerSpy },
+            ]
+          });
         service = TestBed.inject(SocketClientService);
         service.socket = new SocketTestHelper() as unknown as Socket;
     });
@@ -19,6 +29,7 @@ describe('SocketClientService', () => {
     it('should connect', () => {
         service.connect();
         expect(service.socket).toBeTruthy();
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
     });
 
     it('should disconnect', () => {
