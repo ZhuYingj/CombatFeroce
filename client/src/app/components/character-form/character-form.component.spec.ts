@@ -5,7 +5,9 @@ import { GameService } from '@app/services/game-services/game.service';
 import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK, NB_AVATAR } from '@common/constants/form-player-constants';
 import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
 import { CharacterFormComponent } from './character-form.component';
+import { Socket } from 'socket.io-client';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { SocketTestHelper } from '@app/classes/socket-test-helper';
 /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les methodes privées
 describe('CharacterFormComponent', () => {
     let component: CharacterFormComponent;
@@ -14,6 +16,7 @@ describe('CharacterFormComponent', () => {
     let socketServiceSpy: jasmine.SpyObj<SocketClientService>
     let gameServiceSpy: jasmine.SpyObj<GameService>;
     let spySyncValues: jasmine.Spy;
+    let socketHelper: SocketTestHelper;
 
     const setValidFormValues = () => {
         component.nameForm.controls['name'].setValue('test');
@@ -39,8 +42,11 @@ describe('CharacterFormComponent', () => {
             'disconnect',
             'on',
             'send',
-            'getSocket'
+            'getSocket',
+            'off'
         ]);
+        socketHelper = new SocketTestHelper();
+        socketServiceSpy.socket = socketHelper as unknown as Socket;
         
         gameServiceSpy = jasmine.createSpyObj('GameService', ['getGameValidity', 'deleteGame']);
 
@@ -66,10 +72,12 @@ describe('CharacterFormComponent', () => {
         expect(component).toBeTruthy();
     });    
 
-    it('should update selectedAvatar attribute when an avatar is selected', () => {
+    it('should update selectedAvatar attribute when an avatar is selected and socket sends', () => {
         const random = Math.floor(Math.random() * NB_AVATAR);
+        component.inGameService.isJoinLobbyPage = true;
         component.selectAvatar(random);
         expect(component.selectedAvatar).toBe(random);
+        expect(socketServiceSpy.send).toHaveBeenCalled();
         expect(component.nameForm.get('selectedAvatar')?.value).toBe(random);
     });
 
@@ -139,4 +147,12 @@ describe('CharacterFormComponent', () => {
         tick();
         expect(gameDataFormServiceSpy.formInfo).toEqual(FORM_PLAYER_MOCK);
     }));
+
+    it('should unsubscribe from socket events when component is destroyed', () => {
+        socketServiceSpy.isSocketAlive.and.returnValue(true);
+        component.ngOnDestroy();
+        expect(socketServiceSpy.isSocketAlive).toHaveBeenCalled();
+        expect(component['socketService'].off).toHaveBeenCalledWith('updatePlayerList');
+        expect(component['socketService'].off).toHaveBeenCalledWith('virtualPlayerAdded');
+    });
 });
