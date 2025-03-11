@@ -64,7 +64,7 @@ export class CharacterFormComponent implements OnDestroy {
         if (this.inGameService.isJoinLobbyPage) {
             this.socketService.on('avatarListUpdated', (usedAvatars: number[]) => {
                 this.inGameService.usedAvatars = [...usedAvatars];
-                if(this.selectedAvatar) 
+                if(this.selectedAvatar !== null && this.selectedAvatar !== undefined) 
                     this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter(avatar => avatar !== this.selectedAvatar);   
             });
             this.socketService.on('virtualPlayerAdded', (usedAvatars: number[]) => {
@@ -147,7 +147,7 @@ export class CharacterFormComponent implements OnDestroy {
             name: this.name,
             dice6Value: this.dice6Value,
             dice4Value: this.dice4Value,
-            imageAvatarUrl: AVATARS[this.selectedAvatar || 0],
+            imageAvatarUrl: AVATARS[this.selectedAvatar ?? 0],
         };
         this.gameDataFormService.formInfo = formInfo;
     }
