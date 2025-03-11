@@ -1,7 +1,8 @@
+import { StepperSelectionEvent } from '@angular/cdk/stepper';
 import { NgClass } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { MatTabsModule } from '@angular/material/tabs';
+import { MatStepperModule } from '@angular/material/stepper';
 import { Router } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
@@ -13,20 +14,21 @@ import { GameDataFormService } from '@app/services/game-data-form-services/game-
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 
 @Component({
-    selector: 'app-game-page',
-    templateUrl: './game-page.component.html',
-    styleUrls: ['./game-page.component.scss'],
-    imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent, NgClass],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  selector: 'app-game-page',
+  templateUrl: './game-page.component.html',
+  styleUrls: ['./game-page.component.scss'],
+  imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatStepperModule, CharacterFormComponent, NgClass],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
+
 export class GamePageComponent {
     reloadEvent = new EventEmitter<void>();
     currentTabIndex = FIRST_TAB_INDEX;
     readonly dialog = inject(MatDialog);
     readonly gameDataForm = inject(GameDataFormService);
     readonly inGameService = inject(InGameService);
-    private readonly router = inject(Router);
-
+    private readonly _router = inject(Router);
+  
     isCurrentTabInit() {
         return this.currentTabIndex === FIRST_TAB_INDEX;
     }
@@ -39,6 +41,10 @@ export class GamePageComponent {
         const firstTabCondition = this.currentTabIndex === FIRST_TAB_INDEX;
         const secondTabCondition = this.currentTabIndex > FIRST_TAB_INDEX && this.gameDataForm.formInfo;
         return Boolean(this.gameDataForm.selectedGame) && (secondTabCondition || firstTabCondition);
+    }
+
+    onTabClick(event: StepperSelectionEvent) {
+        this.currentTabIndex = event.selectedIndex;
     }
 
     async goToNextTab() {
@@ -64,7 +70,7 @@ export class GamePageComponent {
         if (this.gameDataForm.isGameAndFormValid()) {
             this.inGameService.addPlayerToGame(this.gameDataForm.formInfo);
             this.inGameService.selectedGame = this.gameDataForm.selectedGame;
-            this.router.navigate(['/lobby']);
+            this._router.navigate(['/lobby']);
         }
     }
 }

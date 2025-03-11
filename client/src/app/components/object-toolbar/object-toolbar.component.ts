@@ -2,6 +2,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { Component, inject, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
+import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
 
@@ -18,6 +19,8 @@ const GAME_MODE = 'gameMode';
 export class ObjectToolbarComponent implements OnInit {
     objectToolbarService: ObjectToolbarService = inject(ObjectToolbarService);
     mapEditService: MapEditService = inject(MapEditService);
+    dragDropService: DragDropService = inject(DragDropService);
+
     private route = inject(ActivatedRoute);
 
     ngOnInit() {

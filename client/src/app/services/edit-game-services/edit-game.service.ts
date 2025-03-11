@@ -1,18 +1,19 @@
-import { EventEmitter, Injectable, Output, inject } from '@angular/core';
+import { EventEmitter, inject, Injectable, OnDestroy, Output } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Game } from '@common/game';
 import { GameService } from '@app/services/game-services/game.service';
-import { IdService } from '@app/services/id-services/id.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { Game } from '@common/game';
+import { GameMode } from '@common/game-mode';
 import { MapSize } from '@common/map-size';
 import { TileTypes } from '@common/tile-type';
-import { GameMode } from '@common/game-mode';
+import { Subscription } from 'rxjs';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable({
     providedIn: 'root',
 })
-export class EditGameService {
+export class EditGameService implements OnDestroy {
     @Output() gameSaved = new EventEmitter<void>();
     mapEditService = inject(MapEditService);
 
@@ -31,18 +32,19 @@ export class EditGameService {
 
     private route = inject(ActivatedRoute);
     private gameService = inject(GameService);
-    private idService = inject(IdService);
     private router = inject(Router);
     private snackBar = inject(MatSnackBar);
+    private subscriptions: Subscription[] = [];
 
     initializeEditPage() {
         this.resetCurrentGameInfo();
         this.setGamePropertiesFromQueryParams();
         this.mapEditService.currentSelectedType = TileTypes.NONE;
         if (!(this.currentGame.id === '')) {
-            this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
+            const sub = this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame = game;
             });
+            this.subscriptions.push(sub);
         }
     }
 
@@ -68,10 +70,11 @@ export class EditGameService {
     resetGame() {
         this.mapEditService.resetMap();
         if (!(this.currentGame.id === '')) {
-            this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
+            const sub = this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame.name = game.name;
                 this.currentGame.description = game.description;
             });
+            this.subscriptions.push(sub);
         } else {
             this.resetCurrentGameInfo();
         }
@@ -83,31 +86,37 @@ export class EditGameService {
 
     validateAndSaveGame() {
         this.currentGame.map = this.mapEditService.map;
-        this.gameService.validateGame(this.currentGame).subscribe({
-            next: (response) => {
-                if (response.valid) {
+        const sub = this.gameService.validateGame(this.currentGame).subscribe({
+            next: (res) => {
+                if (res.valid) {
                     this.saveOrUpdateGame();
                     this.router.navigate(['/admin']);
+                } else {
+                    this.snackBar.open(`Le jeu n'est pas valide : \n${res.errorMessages}`, 'Fermer', {
+                        duration: 5000,
+                    });
                 }
             },
-            error: (error) => {
-                this.snackBar.open("Le jeu n'est pas valide : \n" + error.error.errors, 'Fermer', {
-                    duration: 5000,
-                });
-            },
         });
+        this.subscriptions.push(sub);
     }
 
     saveOrUpdateGame() {
         if (this.currentGame.id === '') {
-            this.currentGame.id = this.idService.generateId();
-            this.gameService.addGame(this.currentGame).subscribe(() => {
+            this.currentGame.id = uuidv4();
+            const sub = this.gameService.addGame(this.currentGame).subscribe(() => {
                 this.gameSaved.emit();
             });
+            this.subscriptions.push(sub);
         } else {
-            this.gameService.updateGame(this.currentGame).subscribe(() => {
+            const sub = this.gameService.updateGame(this.currentGame).subscribe(() => {
                 this.gameSaved.emit();
             });
+            this.subscriptions.push(sub);
         }
+    }
+
+    ngOnDestroy() {
+        this.subscriptions.forEach((sub) => sub.unsubscribe());
     }
 }

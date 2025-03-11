@@ -7,6 +7,8 @@ import { MapEditService } from '@app/services/map-edit-services/map-edit.service
 import { ObjectToolbarService } from './object-toolbar.service';
 import { GameItemTypes } from '@common/game-item-types';
 import SpyObj = jasmine.SpyObj;
+import { Tile } from '@common/tile';
+import { TileTypes } from '@common/tile-type';
 
 const NB_ITEMS_AFTER_FLAG = 9;
 
@@ -25,7 +27,7 @@ describe('ObjectToolbarService', () => {
 
     beforeEach(() => {
         dragDropServiceSpy = jasmine.createSpyObj('DragDropService', ['onDragStart']);
-        mapEditServiceSpy = jasmine.createSpyObj('MapEditService', ['setMaxStartPoints', 'getRemainingStartPoints']);
+        mapEditServiceSpy = jasmine.createSpyObj('MapEditService', ['setMaxStartPoints', 'getRemainingStartPoints', 'unMarkAsPlaced']);
 
         TestBed.configureTestingModule({
             providers: [
@@ -96,5 +98,23 @@ describe('ObjectToolbarService', () => {
         service.currentDescription = 'test';
         service.hideDescription();
         expect(service.currentDescription).toBeNull();
+    });
+    it('should remove the object from the map when dragged in the toolbar', () => {
+        const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
+        const mockOrigin: Tile = { id: 'ss', type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: item };
+        mockDragEnd.dataTransfer?.setData('gameItem', JSON.stringify(item));
+        mockDragEnd.dataTransfer?.setData('originTile', mockOrigin.id);
+        mapEditServiceSpy.map = [mockOrigin];
+        service.onDropToolbar(mockDragEnd);
+        expect(mockOrigin.hasObject).toBeFalse();
+        expect(mockOrigin.object).toBeFalsy();
+    });
+    it('should not remove the object from the map if not dropped in the toolbar', () => {
+        const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
+        const mockOrigin: Tile = { id: 'ss', type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: item };
+        mapEditServiceSpy.map = [mockOrigin];
+        service.onDropToolbar(mockDragEnd);
+        expect(mockOrigin.hasObject).toBeTrue();
+        expect(mockOrigin.object).toBeTruthy();
     });
 });

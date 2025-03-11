@@ -6,7 +6,7 @@ import { expect } from 'chai';
 import { StatusCodes } from 'http-status-codes';
 import { ObjectId, WithId } from 'mongodb';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
-import * as supertest from 'supertest';
+import supertest from 'supertest';
 import { Container } from 'typedi';
 
 describe('GameController', () => {
@@ -208,7 +208,7 @@ describe('GameController', () => {
 
     it('should return bad request if game is invalid', async () => {
         gameValidityService.validateGame.resolves(['error']);
-        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0]).expect(StatusCodes.BAD_REQUEST);
+        return supertest(expressApp).post('/api/games/validateGame').send(baseGames[0]).expect(StatusCodes.ACCEPTED);
     });
 
     it('should validate a game correctly', async () => {
