@@ -30,4 +30,7 @@ export class SocketClientService {
         this.socket.emit(event, ...[data, callback].filter((x) => x));
     }
     
+    off(event: string): void {
+        this.socket.off(event);
+    }
 }

@@ -83,4 +83,11 @@ describe('SocketClientService', () => {
         expect(spy).toHaveBeenCalled();
         expect(spy).toHaveBeenCalledWith(event);
     });
+
+    it('should close socket for event', () => {
+        const event = 'helloWorld';
+        spyOn(service.socket, 'off');
+        service.off(event);
+        expect(service.socket.off).toHaveBeenCalledWith(event);
+    });
 });

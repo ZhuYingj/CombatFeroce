@@ -125,8 +125,8 @@ export class CharacterFormComponent implements OnDestroy {
         if(this.formStatusSubscription) 
             this.formStatusSubscription.unsubscribe();
         if(this.socketService.isSocketAlive()){
-            this.socketService.socket.off('updatePlayerList');
-            this.socketService.socket.off('virtualPlayerAdded');
+            this.socketService.off('updatePlayerList');
+            this.socketService.off('virtualPlayerAdded');
         }
     }
 
