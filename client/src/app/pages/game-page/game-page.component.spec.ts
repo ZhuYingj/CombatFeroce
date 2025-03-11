@@ -14,7 +14,6 @@ import { SECOND_TAB_INDEX } from '@app/constants/game-page-constants';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { Game } from '@common/game';
-import { GameMode } from '@common/game-mode';
 import { MapSize } from '@common/map-size';
 import { GamePageComponent } from './game-page.component';
 import SpyObj = jasmine.SpyObj;
