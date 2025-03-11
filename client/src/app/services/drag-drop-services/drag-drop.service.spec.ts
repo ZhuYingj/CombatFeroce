@@ -21,7 +21,7 @@ describe('DragDropService', () => {
             description: 'aaa',
             imagePath: 'aaa',
         };
-        };
+    
         mapEditServiceSpy = jasmine.createSpyObj('MapEditService', ['markAsPlaced', 'unMarkAsPlaced']);
         gameServiceSpy = jasmine.createSpyObj('GameService', ['']);
         TestBed.configureTestingModule({});
