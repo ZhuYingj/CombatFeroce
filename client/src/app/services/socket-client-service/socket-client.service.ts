@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { io, Socket } from 'socket.io-client';
 
@@ -7,7 +7,7 @@ import { io, Socket } from 'socket.io-client';
 })
 export class SocketClientService {
     socket: Socket;
-    constructor(private router: Router) {};
+    private router = inject(Router);
 
     isSocketAlive() {
         return this.socket && this.socket.connected;

@@ -1,26 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { SocketTestHelper } from '@app/classes/socket-test-helper';
 import { AppComponent } from '@app/pages/app/app.component';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { Socket } from 'socket.io-client';
 import SpyObj = jasmine.SpyObj;
 
-class SocketClientServiceMock extends SocketClientService {
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    override connect() {}
-}
-
 describe('AppComponent', () => {
     let component: AppComponent;
-    let socketServiceMock: SocketClientServiceMock;
+    let socketServiceMock: SpyObj<SocketClientService>;
     let socketHelper: SocketTestHelper;
-    let routerSpy: SpyObj<Router>;
 
     beforeEach(async () => {
-        routerSpy = jasmine.createSpyObj('Router', ['navigate']);
         socketHelper = new SocketTestHelper();
-        socketServiceMock = new SocketClientServiceMock(routerSpy);
+        socketServiceMock = jasmine.createSpyObj('SocketClientService', ['connect', 'isSocketAlive']);
         socketServiceMock.socket = socketHelper as unknown as Socket;
 
         await TestBed.configureTestingModule({
@@ -48,9 +40,10 @@ describe('AppComponent', () => {
     });
 
     it('should handle connect event', () => {
-        const spy = spyOn(component, 'connect').and.callThrough();
+        socketServiceMock.connect.and.callFake(() => {});
+        socketServiceMock.isSocketAlive.and.returnValue(true);
         component.connect();
-        expect(spy).toHaveBeenCalled();
+        expect(component.socketService.connect).toHaveBeenCalled();
     });
 
     it('should return empty string if socket id is undefined', () => {

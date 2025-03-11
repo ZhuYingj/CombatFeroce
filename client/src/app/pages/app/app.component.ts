@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 
@@ -9,10 +9,10 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
     imports: [RouterOutlet],
 })
 export class AppComponent implements OnInit {
-    constructor(public socketService: SocketClientService) {}
+    socketService = inject(SocketClientService);
 
     get socketId() {
-        return this.socketService.socket.id ? this.socketService.socket.id : '';
+        return this.socketService.socket.id ?? '';
     }
 
     ngOnInit(): void {
