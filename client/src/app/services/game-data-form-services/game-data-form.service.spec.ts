@@ -6,8 +6,8 @@ import { of, Subject, throwError } from 'rxjs';
 import { GameDataFormService } from './game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapSize } from '@common/map-size';
-import { FORM_PLAYER } from '@app/constants/form-player-test';
 import { GameMode } from '@common/game-mode';
+import { FORM_PLAYER_MOCK } from '@app/constants/form-player-constants';
 
 describe('GameDataFormService', () => {
     let service: GameDataFormService;
@@ -59,7 +59,7 @@ describe('GameDataFormService', () => {
     });
 
     it('method isGameAndFormValid should return false if selectedGame attribute is null', () => {
-        service.formInfo = FORM_PLAYER;
+        service.formInfo = FORM_PLAYER_MOCK;
         expect(service.isGameAndFormValid()).toBeFalse();
     });
 
@@ -69,7 +69,7 @@ describe('GameDataFormService', () => {
     });
 
     it('method isGameAndFormValid should return true if selectedGame and formInfo attributes are valid', () => {
-        service.formInfo = FORM_PLAYER;
+        service.formInfo = FORM_PLAYER_MOCK;
         service.selectedGame = game;
         expect(service.isGameAndFormValid()).toBeTrue();
     });

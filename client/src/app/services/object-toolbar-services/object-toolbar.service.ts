@@ -15,7 +15,7 @@ export class ObjectToolbarService {
     draggedItem: GameItem;
     maxItemCount: number = MAX_ITEM_COUNT;
 
-    dragDropService = inject(DragDropService);
+    dragDropService: DragDropService = inject(DragDropService);
     mapEditService: MapEditService = inject(MapEditService);
 
     placedObjects = new Set<number>();
@@ -103,6 +103,23 @@ export class ObjectToolbarService {
             event.preventDefault();
         } else {
             this.dragDropService.onDragStart(event, item, originTile);
+        }
+    }
+    onDropToolbar(event: DragEvent) {
+        event.preventDefault();
+        const droppedItemData = event.dataTransfer?.getData('gameItem');
+        if (!droppedItemData) return;
+        const droppedItem: GameItem = JSON.parse(droppedItemData);
+
+        this.mapEditService.unMarkAsPlaced(droppedItem);
+
+        const originTileId = event.dataTransfer?.getData('originTile');
+        if (originTileId) {
+            const originTile = this.mapEditService.map.find((t) => t.id === originTileId);
+            if (originTile) {
+                originTile.hasObject = false;
+                originTile.object = undefined;
+            }
         }
     }
 

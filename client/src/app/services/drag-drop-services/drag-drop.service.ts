@@ -26,6 +26,7 @@ export class DragDropService {
     onDrop(event: DragEvent, tile: Tile) {
         event.preventDefault();
         const originTile = event.dataTransfer?.getData('originTile');
+
         if (originTile) {
             const tileToChange = this.mapEditService.map.find((t) => t.id === originTile);
             if (tileToChange && tileToChange.object) {

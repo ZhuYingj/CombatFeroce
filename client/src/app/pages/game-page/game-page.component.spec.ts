@@ -10,15 +10,15 @@ import { CharacterFormComponent } from '@app/components/character-form/character
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
-import { FORM_PLAYER } from '@app/constants/form-player-test';
 import { SECOND_TAB_INDEX } from '@app/constants/game-page-constants';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { Game } from '@common/game';
-import { GameMode } from '@common/game-mode';
 import { MapSize } from '@common/map-size';
 import { GamePageComponent } from './game-page.component';
 import SpyObj = jasmine.SpyObj;
+import { GameMode } from '@common/game-mode';
+import { FORM_PLAYER_MOCK } from '@app/constants/form-player-constants';
 
 const routes: Routes = [];
 
@@ -77,7 +77,7 @@ describe('GamePageComponent', () => {
 
     beforeEach(async () => {
         gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAvailable', 'isGameAndFormValid'], {
-            formInfo: FORM_PLAYER,
+            formInfo: FORM_PLAYER_MOCK,
         });
 
         gameDataFormSpy.isGameAndFormValid.and.returnValue(true);
@@ -145,7 +145,7 @@ describe('GamePageComponent', () => {
         gameDataFormSpy.isGameAndFormValid.and.returnValue(true);
         component.navigateToLobby();
         tick();
-        expect(inGameServiceSpy.addPlayerToGame).toHaveBeenCalledWith(FORM_PLAYER);
+        expect(inGameServiceSpy.addPlayerToGame).toHaveBeenCalledWith(FORM_PLAYER_MOCK);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/lobby']);
     }));
 
@@ -168,7 +168,7 @@ describe('GamePageComponent', () => {
 
     it('should enable "Suivant" button the form is valid but a game is not selected', () => {
         gameDataFormSpy.selectedGame = null;
-        gameDataFormSpy.formInfo = FORM_PLAYER;
+        gameDataFormSpy.formInfo = FORM_PLAYER_MOCK;
         component.currentTabIndex = SECOND_TAB_INDEX;
         fixture.detectChanges();
         const nextButton = fixture.debugElement.query(By.css('.next')).nativeElement;
@@ -178,7 +178,7 @@ describe('GamePageComponent', () => {
 
     it('should enable "Suivant" button if a game is selected and the form is valid', () => {
         gameDataFormSpy.selectedGame = mockGame;
-        gameDataFormSpy.formInfo = FORM_PLAYER;
+        gameDataFormSpy.formInfo = FORM_PLAYER_MOCK;
         fixture.detectChanges();
         const nextButton = fixture.debugElement.query(By.css('.next')).nativeElement;
         expect(nextButton.disabled).toBeFalse();
