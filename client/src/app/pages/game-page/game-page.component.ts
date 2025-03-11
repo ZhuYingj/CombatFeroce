@@ -29,7 +29,7 @@ export class GamePageComponent {
     readonly dialog = inject(MatDialog);
     readonly gameDataForm = inject(GameDataFormService);
     private readonly lobbyService = inject(LobbyService);
-    private readonly _router = inject(Router);
+    private readonly router = inject(Router);
     private readonly inGameService = inject(InGameService);
     private readonly socketService = inject(SocketClientService);
   
@@ -81,7 +81,7 @@ export class GamePageComponent {
                     }
                     this.socketService.send('createLobby', 
                         ({organisator : this.inGameService.selfPlayer, lobbyCode : this.inGameService.lobby.code}));
-                    this._router.navigate(['/lobby']);
+                    this.router.navigate(['/lobby']);
                 },
             })
         }

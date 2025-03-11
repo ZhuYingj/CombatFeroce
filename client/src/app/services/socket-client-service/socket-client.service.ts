@@ -6,10 +6,8 @@ import { io, Socket } from 'socket.io-client';
     providedIn: 'root',
 })
 export class SocketClientService {
-
-    constructor(private router: Router) {};
-
     socket: Socket;
+    constructor(private router: Router) {};
 
     isSocketAlive() {
         return this.socket && this.socket.connected;
@@ -31,8 +29,5 @@ export class SocketClientService {
     send<T>(event: string, data?: T, callback?: () => void): void {
         this.socket.emit(event, ...[data, callback].filter((x) => x));
     }
-
-    getSocket(): Socket {
-        return this.socket;
-    }
+    
 }
