@@ -52,7 +52,7 @@ export class GamesService {
 
     async deleteGame(gameId: string) {
         const result = await this.gamesCollection.deleteOne({ id: gameId });
-        return result.deletedCount === 0 ? false : true;
+        return Boolean(result.deletedCount);
     }
 
     async getAllPublicGames() {
@@ -62,12 +62,12 @@ export class GamesService {
 
     async getGameValidity(gameId: string, isAdmin: boolean) {
         const game = await this.gamesCollection.findOne({ id: gameId });
-        return (game && game.isVisible) || isAdmin ? true : false;
+        return (game && game.isVisible) || isAdmin;
     }
 
     async updateGameVisibilityById(gameId: string, visibility: Partial<{ [key: string]: boolean }>) {
         const updatedGame = await this.gamesCollection.findOneAndUpdate({ id: gameId }, { $set: visibility }, { returnDocument: 'after' });
-        return updatedGame ? true : false;
+        return Boolean(updatedGame);
     }
 
     async updateGame(game: Game) {

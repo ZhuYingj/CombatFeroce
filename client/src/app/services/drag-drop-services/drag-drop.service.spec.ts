@@ -5,8 +5,8 @@ import { Tile } from '@common/tile';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
-import SpyObj = jasmine.SpyObj;
 import { TileTypes } from '@common/tile-type';
+import SpyObj = jasmine.SpyObj;
 
 describe('DragDropService', () => {
     let service: DragDropService;

@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -6,6 +7,7 @@ import { CharacterFormComponent } from '@app/components/character-form/character
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
+import { FIRST_TAB_INDEX, GAME_DELETED_MESSAGE, LAST_TAB_INDEX } from '@app/constants/game-page-constants';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
@@ -14,43 +16,51 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
     selector: 'app-game-page',
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
-    imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent],
+    imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatTabsModule, CharacterFormComponent, NgClass],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class GamePageComponent {
     reloadEvent = new EventEmitter<void>();
-    readonly defaultTabIndex: number = 0;
+    currentTabIndex = FIRST_TAB_INDEX;
     readonly dialog = inject(MatDialog);
     readonly gameDataForm = inject(GameDataFormService);
     readonly inGameService = inject(InGameService);
-    currentTabIndex = this.defaultTabIndex;
     private readonly router = inject(Router);
-    private readonly gameDeletedMessage: string = 'Le jeu sélectionné a été supprimé ou caché';
+
+    isCurrentTabInit() {
+        return this.currentTabIndex === FIRST_TAB_INDEX;
+    }
+
+    isCurrentTabLast() {
+        return this.currentTabIndex === LAST_TAB_INDEX;
+    }
+
+    canProceedToNextTab() {
+        const firstTabCondition = this.currentTabIndex === FIRST_TAB_INDEX;
+        const secondTabCondition = this.currentTabIndex > FIRST_TAB_INDEX && this.gameDataForm.formInfo;
+        return Boolean(this.gameDataForm.selectedGame) && (secondTabCondition || firstTabCondition);
+    }
 
     async goToNextTab() {
         await this.checkGameAvailability();
-        if (this.gameDataForm.selectedGame) {
-            this.currentTabIndex += 1;
-        }
+        if (this.gameDataForm.selectedGame && this.currentTabIndex < LAST_TAB_INDEX) this.currentTabIndex += 1;
+        else this.navigateToLobby();
     }
 
     async goToPreviousTab() {
         await this.checkGameAvailability();
-        if (this.gameDataForm.selectedGame) {
-            this.currentTabIndex -= 1;
-        }
+        if (this.gameDataForm.selectedGame) this.currentTabIndex -= 1;
     }
 
     async checkGameAvailability() {
         const isGameValid = await this.gameDataForm.isGameAvailable();
         if (!isGameValid) {
-            this.currentTabIndex = this.defaultTabIndex;
-            this.dialog.open(PopupDialogComponent, { data: this.gameDeletedMessage });
+            this.currentTabIndex = FIRST_TAB_INDEX;
+            this.dialog.open(PopupDialogComponent, { data: GAME_DELETED_MESSAGE });
         }
     }
 
     async navigateToLobby() {
-        await this.checkGameAvailability();
         if (this.gameDataForm.isGameAndFormValid()) {
             this.inGameService.addPlayerToGame(this.gameDataForm.formInfo);
             this.inGameService.selectedGame = this.gameDataForm.selectedGame;

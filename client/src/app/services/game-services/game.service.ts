@@ -26,7 +26,7 @@ export class GameService {
         return this.http.get<Game>(this.API_URL + gameId);
     }
 
-    updateGameVisibilityById(gameId: string, visibility: Partial<{ [key: string]: unknown }>): Observable<void> {
+    updateGameVisibilityById(gameId: string, visibility: Partial<{ [key: string]: any }>): Observable<void> {
         return this.http.patch<void>(this.API_URL + gameId, visibility);
     }
 
@@ -42,7 +42,7 @@ export class GameService {
         return this.http.delete<void>(this.API_URL + gameId);
     }
 
-    validateGame(game: Partial<Game>): Observable<{ valid: boolean; errors?: unknown }> {
+    validateGame(game: Partial<Game>): Observable<{ valid: boolean; errors?: any }> {
         return this.http.post<{ valid: boolean; errors?: unknown }>(this.API_URL + 'validateGame', game);
     }
 }

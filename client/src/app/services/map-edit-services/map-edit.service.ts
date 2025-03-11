@@ -6,13 +6,8 @@ import { Tile } from '@common/tile';
 import { BehaviorSubject } from 'rxjs';
 import { GameService } from '@app/services/game-services/game.service';
 import { TileTypes } from '@common/tile-type';
-
-const SMALL_MAP_SIZE = 10;
-const MEDIUM_MAP_SIZE = 15;
-const LARGE_MAP_SIZE = 20;
-const NB_ITEMS_SMALL_MAP = 2;
-const NB_ITEMS_MEDIUM_MAP = 4;
-const NB_ITEMS_LARGE_MAP = 6;
+import { NB_ITEMS_LARGE_MAP, NB_ITEMS_MEDIUM_MAP, NB_ITEMS_SMALL_MAP } from '@app/constants/map-edit-constants';
+import { PathTileImage } from '@app/enums/tile-type-path-enum';
 
 @Injectable({
     providedIn: 'root',
@@ -55,11 +50,11 @@ export class MapEditService {
     }
 
     calculateNumberOfRandomItems(size: number): number {
-        if (size === SMALL_MAP_SIZE) {
+        if (size === MapSize.SMALL) {
             return NB_ITEMS_SMALL_MAP;
-        } else if (size === MEDIUM_MAP_SIZE) {
+        } else if (size === MapSize.MEDIUM) {
             return NB_ITEMS_MEDIUM_MAP;
-        } else if (size === LARGE_MAP_SIZE) {
+        } else if (size === MapSize.LARGE) {
             return NB_ITEMS_LARGE_MAP;
         }
         return 0;
@@ -214,24 +209,24 @@ export class MapEditService {
         else if (this.currentSelectedType) tileToChange.type = this.currentSelectedType;
         switch (tileToChange.type) {
             case TileTypes.GENERIC:
-                tileToChange.image = 'assets/tuile-base.png';
+                tileToChange.image = PathTileImage.BASE;
                 break;
             case TileTypes.WATER:
-                tileToChange.image = 'assets/water.png';
+                tileToChange.image = PathTileImage.WATER;
                 break;
             case TileTypes.DOOR_OPEN:
-                tileToChange.image = 'assets/opened-door.png';
+                tileToChange.image = PathTileImage.OPENED_DOOR;
                 this.placeItemBack(tileToChange);
                 break;
             case TileTypes.DOOR_CLOSED:
-                tileToChange.image = 'assets/door.png';
+                tileToChange.image = PathTileImage.CLOSED_DOOR;
                 this.placeItemBack(tileToChange);
                 break;
             case TileTypes.ICE:
-                tileToChange.image = 'assets/ice.png';
+                tileToChange.image = PathTileImage.ICE;
                 break;
             case TileTypes.WALL:
-                tileToChange.image = 'assets/wall.png';
+                tileToChange.image = PathTileImage.WALL;
                 this.placeItemBack(tileToChange);
                 break;
             default:

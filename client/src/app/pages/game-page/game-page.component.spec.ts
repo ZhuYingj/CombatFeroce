@@ -1,23 +1,23 @@
 /* eslint-disable max-classes-per-file */ // À cause des mocks, on enleve cette contrainte
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { GamePageComponent } from './game-page.component';
-import { provideRouter, Router, Routes } from '@angular/router';
-import { Game } from '@common/game';
-import { FormPlayer } from '@app/interfaces/form-player';
-import SpyObj = jasmine.SpyObj;
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { provideRouter, Router, Routes } from '@angular/router';
+import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
-import { MapSize } from '@common/map-size';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
-import { By } from '@angular/platform-browser';
-import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { SECOND_TAB_INDEX } from '@app/constants/game-page-constants';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
-import { ADDED_STAT_VALUE, DEFAULT_VALUE } from '@app/constants/form-player-constants';
-import { DiceValue } from '@app/enums/form-player-enum';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { Game } from '@common/game';
+import { MapSize } from '@common/map-size';
+import { GamePageComponent } from './game-page.component';
+import SpyObj = jasmine.SpyObj;
+import { GameMode } from '@common/game-mode';
+import { FORM_PLAYER_MOCK } from '@app/constants/form-player-constants';
 
 const routes: Routes = [];
 
@@ -53,7 +53,7 @@ describe('GamePageComponent', () => {
         id: '1',
         name: 'testGame',
         size: MapSize.SMALL,
-        mode: 'classique',
+        mode: GameMode.CLASSIC,
         description: 'test',
         imageUrl: '',
         lastModified: new Date(),
@@ -61,22 +61,10 @@ describe('GamePageComponent', () => {
         nStartPoints: 0,
         map: [],
     };
-    const mockCharacterForm: FormPlayer = {
-        name: 'testForm',
-        imageAvatarUrl: 'test',
-        stats: {
-            health: DEFAULT_VALUE,
-            speed: DEFAULT_VALUE + ADDED_STAT_VALUE,
-            attack: DEFAULT_VALUE,
-            defense: DEFAULT_VALUE,
-        },
-        dice4Value: DiceValue.ATTACK,
-        dice6Value: DiceValue.DEFENSE,
-    };
 
     beforeEach(async () => {
         gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAvailable', 'isGameAndFormValid'], {
-            formInfo: mockCharacterForm,
+            formInfo: FORM_PLAYER_MOCK,
         });
 
         gameDataFormSpy.isGameAndFormValid.and.returnValue(true);
@@ -144,7 +132,7 @@ describe('GamePageComponent', () => {
         gameDataFormSpy.isGameAndFormValid.and.returnValue(true);
         component.navigateToLobby();
         tick();
-        expect(inGameServiceSpy.addPlayerToGame).toHaveBeenCalledWith(mockCharacterForm);
+        expect(inGameServiceSpy.addPlayerToGame).toHaveBeenCalledWith(FORM_PLAYER_MOCK);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/lobby']);
     }));
 
@@ -161,8 +149,27 @@ describe('GamePageComponent', () => {
         gameDataFormSpy.selectedGame = null;
         fixture.detectChanges();
         const nextButton = fixture.debugElement.query(By.css('.next')).nativeElement;
-        expect(gameDataFormSpy.selectedGame).toBeNull();
         expect(nextButton.disabled).toBeTrue();
+        expect(component.canProceedToNextTab()).toBeFalse();
+    });
+
+    it('should enable "Suivant" button the form is valid but a game is not selected', () => {
+        gameDataFormSpy.selectedGame = null;
+        gameDataFormSpy.formInfo = FORM_PLAYER_MOCK;
+        component.currentTabIndex = SECOND_TAB_INDEX;
+        fixture.detectChanges();
+        const nextButton = fixture.debugElement.query(By.css('.next')).nativeElement;
+        expect(nextButton.disabled).toBeTrue();
+        expect(component.canProceedToNextTab()).toBeFalse();
+    });
+
+    it('should enable "Suivant" button if a game is selected and the form is valid', () => {
+        gameDataFormSpy.selectedGame = mockGame;
+        gameDataFormSpy.formInfo = FORM_PLAYER_MOCK;
+        fixture.detectChanges();
+        const nextButton = fixture.debugElement.query(By.css('.next')).nativeElement;
+        expect(nextButton.disabled).toBeFalse();
+        expect(component.canProceedToNextTab()).toBeTrue();
     });
 
     it('should call checkGameAvailability() when a tab is changed', () => {

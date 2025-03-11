@@ -1,7 +1,5 @@
 import { ComponentFixture, MetadataOverride, TestBed } from '@angular/core/testing';
 import { EditPageComponent } from '@app/pages/edit-page/edit-page.component';
-
-import SpyObj = jasmine.SpyObj;
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { provideHttpClient, withFetch } from '@angular/common/http';
@@ -11,6 +9,7 @@ import { Component } from '@angular/core';
 import { ToolboxComponent } from '@app/components/toolbox/toolbox.component';
 import { MapComponent } from '@app/components/map/map.component';
 import { ObjectToolbarComponent } from '@app/components/object-toolbar/object-toolbar.component';
+import SpyObj = jasmine.SpyObj;
 
 @Component({
     selector: 'app-toolbox',

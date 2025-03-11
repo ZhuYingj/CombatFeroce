@@ -1,14 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ADDED_STAT_VALUE, DEFAULT_VALUE } from '@app/constants/form-player-constants';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE, AVATARS } from '@app/constants/form-player-constants';
 import { BonusValue, DiceValue, TypeDiceValue } from '@app/enums/form-player-enum';
 import { FormPlayer, Stats } from '@app/interfaces/form-player';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-character-form',
@@ -16,28 +17,14 @@ import { GameDataFormService } from '@app/services/game-data-form-services/game-
     templateUrl: './character-form.component.html',
     styleUrl: './character-form.component.scss',
 })
-export class CharacterFormComponent {
-    avatars = [
-        'assets/avatar1.jpg',
-        'assets/avatar2.jpg',
-        'assets/avatar3.png',
-        'assets/avatar4.png',
-        'assets/avatar5.png',
-        'assets/avatar6.png',
-        'assets/avatar7.png',
-        'assets/avatar8.png',
-        'assets/avatar9.png',
-        'assets/avatar10.jpg',
-        'assets/avatar11.png',
-        'assets/avatar12.png',
-    ];
-
+export class CharacterFormComponent implements OnDestroy {
+    avatars = AVATARS;
+    bonusValue = '';
     health = DEFAULT_VALUE;
     speed = DEFAULT_VALUE;
     attack = DEFAULT_VALUE;
     defense = DEFAULT_VALUE;
     name: string = '';
-    bonusValue = '';
     dice6Value = '';
     dice4Value = '';
     selectedAvatar: number | null;
@@ -50,12 +37,14 @@ export class CharacterFormComponent {
         selectedAvatar: new FormControl<null | number>(null, Validators.required),
     });
     private gameDataFormService = inject(GameDataFormService);
+    private nameStatusSubscription: Subscription;
+    private formStatusSubscription: Subscription;
     constructor() {
-        this.nameForm.controls['name'].statusChanges.subscribe(() => {
+        this.nameStatusSubscription = this.nameForm.controls['name'].statusChanges.subscribe(() => {
             this.name = this.nameForm.get('name')?.value || '';
         });
 
-        this.nameForm.statusChanges.subscribe(() => {
+        this.formStatusSubscription = this.nameForm.statusChanges.subscribe(() => {
             this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
             this.dice6Value = this.nameForm.get(TypeDiceValue.DICE_SIX_VALUE)?.value || '';
             this.dice4Value = this.nameForm.get(TypeDiceValue.DICE_FOUR_VALUE)?.value || '';
@@ -94,6 +83,11 @@ export class CharacterFormComponent {
         this.syncDiceValues(TypeDiceValue.DICE_FOUR_VALUE, TypeDiceValue.DICE_SIX_VALUE);
     }
 
+    ngOnDestroy() {
+        this.nameStatusSubscription.unsubscribe();
+        this.formStatusSubscription.unsubscribe();
+    }
+
     private syncDiceValues(
         source: TypeDiceValue.DICE_FOUR_VALUE | TypeDiceValue.DICE_SIX_VALUE,
         target: TypeDiceValue.DICE_SIX_VALUE | TypeDiceValue.DICE_FOUR_VALUE,
@@ -117,7 +111,7 @@ export class CharacterFormComponent {
             name: this.name,
             dice6Value: this.dice6Value,
             dice4Value: this.dice4Value,
-            imageAvatarUrl: this.avatars[this.selectedAvatar || 0],
+            imageAvatarUrl: AVATARS[this.selectedAvatar || 0],
         };
         this.gameDataFormService.formInfo = formInfo;
     }

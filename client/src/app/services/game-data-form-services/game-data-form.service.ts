@@ -30,7 +30,7 @@ export class GameDataFormService {
     }
 
     isGameAndFormValid(): boolean {
-        return this.selectedGame !== null && this.formInfo !== null;
+        return Boolean(this.selectedGame) && Boolean(this.formInfo);
     }
 
     clearStoredData() {

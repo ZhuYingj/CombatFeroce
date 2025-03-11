@@ -11,6 +11,7 @@ import { IdService } from '@app/services/id-services/id.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { MapSize } from '@common/map-size';
 import { TileTypes } from '@common/tile-type';
+import { GameMode } from '@common/game-mode';
 
 describe('EditGameService', () => {
     let editGameService: EditGameService;
@@ -27,7 +28,7 @@ describe('EditGameService', () => {
             id: '1234',
             name: 'test',
             size: MapSize.SMALL,
-            mode: 'classique',
+            mode: GameMode.CLASSIC,
             description: 'description',
             isVisible: false,
             lastModified: new Date(),
