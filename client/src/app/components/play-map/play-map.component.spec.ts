@@ -19,5 +19,6 @@ describe('PlayMapComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    
   });
 });

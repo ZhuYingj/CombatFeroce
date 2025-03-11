@@ -1,10 +1,13 @@
-<ul>
-    <li>name</li>
-    <li>avatar</li>
-    <li>hp</li>
-    <li>max_hp</li>
-    <li>attributs</li>
-    <li>dice_type</li>
-    <li>remaining_movement</li>
-    <li>remaining_action</li>
-</ul>
+<div class="container">
+    <img src="{{player.imageAvatarUrl}}">
+    <ul>
+        <li>name: {{player.name}}</li>
+        <li>hp: {{player.stats.health}}</li>
+        <li>max_hp: 6</li>
+        <li>attributs: {{player.stats.speed}}</li>
+        <li>dice_type: {{player.dice4Value}}</li>
+        <li>remaining_movement</li>
+        <li>remaining_action</li>
+    </ul>
+</div>
+

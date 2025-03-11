@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ViewOnlyTileComponent } from './view-only-tile.component';
+import { Tile } from '@common/tile';
 
 describe('ViewOnlyTileComponent', () => {
   let component: ViewOnlyTileComponent;
   let fixture: ComponentFixture<ViewOnlyTileComponent>;
-
+  let mockTile:Tile = {image:""} as Tile;
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ViewOnlyTileComponent]
@@ -14,6 +15,7 @@ describe('ViewOnlyTileComponent', () => {
 
     fixture = TestBed.createComponent(ViewOnlyTileComponent);
     component = fixture.componentInstance;
+    component.tile = mockTile;
     fixture.detectChanges();
   });
 
