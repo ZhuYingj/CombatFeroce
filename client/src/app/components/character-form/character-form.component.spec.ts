@@ -119,5 +119,4 @@ describe('CharacterFormComponent', () => {
         tick();
         expect(spy).toHaveBeenCalled();
     }));
-
 });

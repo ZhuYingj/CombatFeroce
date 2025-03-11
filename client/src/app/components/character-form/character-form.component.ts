@@ -94,7 +94,10 @@ export class CharacterFormComponent {
         this.syncDiceValues(TypeDiceValue.DICE_FOUR_VALUE, TypeDiceValue.DICE_SIX_VALUE);
     }
 
-    private syncDiceValues(source: TypeDiceValue.DICE_FOUR_VALUE | TypeDiceValue.DICE_SIX_VALUE, target: TypeDiceValue.DICE_SIX_VALUE | TypeDiceValue.DICE_FOUR_VALUE) {
+    private syncDiceValues(
+        source: TypeDiceValue.DICE_FOUR_VALUE | TypeDiceValue.DICE_SIX_VALUE,
+        target: TypeDiceValue.DICE_SIX_VALUE | TypeDiceValue.DICE_FOUR_VALUE,
+    ) {
         if (this.nameForm.get(source)?.value === DiceValue.ATTACK) {
             this.nameForm.controls[target].setValue(DiceValue.DEFENSE);
         } else if (this.nameForm.get(source)?.value === DiceValue.DEFENSE) {
