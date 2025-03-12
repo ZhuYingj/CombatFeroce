@@ -1,12 +1,10 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { SocketTestHelper } from '@app/classes/socket-test-helper';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK, NB_AVATAR } from '@common/constants/form-player-constants';
 import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
-import { Socket } from 'socket.io-client';
 import { CharacterFormComponent } from './character-form.component';
 /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les methodes privées
   
@@ -17,7 +15,6 @@ describe('CharacterFormComponent', () => {
     let socketServiceSpy: jasmine.SpyObj<SocketClientService>;
     let gameServiceSpy: jasmine.SpyObj<GameService>;
     let spySyncValues: jasmine.Spy;
-    let socketHelper: SocketTestHelper;
 
     const setValidFormValues = () => {
         component.nameForm.controls['name'].setValue('test');
@@ -48,9 +45,6 @@ describe('CharacterFormComponent', () => {
             'getSocket',
             'off'
         ]);
-
-        socketHelper = new SocketTestHelper();
-        socketServiceSpy.socket = socketHelper as unknown as Socket;
         
         gameServiceSpy = jasmine.createSpyObj('GameService', ['getGameValidity', 'deleteGame']);
 

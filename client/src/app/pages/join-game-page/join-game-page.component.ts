@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -16,7 +16,7 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
     templateUrl: './join-game-page.component.html',
     styleUrl: './join-game-page.component.scss'
 })
-export class JoinGamePageComponent {
+export class JoinGamePageComponent implements OnInit{
     lobbyCode = "";
     lobbyMessageError = "";
     lobbyValid = false;
@@ -27,7 +27,7 @@ export class JoinGamePageComponent {
     readonly socketService = inject(SocketClientService);
     private readonly _router = inject(Router);
 
-    constructor() {
+    ngOnInit(): void {
         this.inGameService.isJoinLobbyPage = true;
         this.socketService.on('hostQuit', (data: { message: string }) => {
             this.dialog.open(PopupDialogComponent, { data: data.message });
@@ -56,9 +56,9 @@ export class JoinGamePageComponent {
           next: (response) => {
             this.inGameService.lobby = response;
             const updatedPlayer = response.players[response.players.length-1];
-            this.inGameService.selfPlayer = updatedPlayer ? updatedPlayer : this.gameDataFormService.formInfo;
+            this.inGameService.selfPlayer = updatedPlayer;
             this.socketService.send('joinLobby', {player: this.inGameService.selfPlayer, lobbyCode:this.inGameService.lobby.code});
-            this.socketService.socket.off('hostQuit');
+            this.socketService.off('hostQuit');
             this._router.navigate(['/lobby']);
           },
           error: (err) => {
@@ -74,6 +74,6 @@ export class JoinGamePageComponent {
         this.socketService.send('leaveTemporaryLobby', {lobbyCode:this.inGameService.lobby?.code, selectedAvatar: this.inGameService.selectedAvatarIndex});
         this.inGameService.clearData();
         this.gameDataFormService.clearStoredData();
-        this.socketService.socket.off('hostQuit');
+        this.socketService.off('hostQuit');
     }
 }
