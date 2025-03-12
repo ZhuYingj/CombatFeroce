@@ -19,7 +19,6 @@ import { FormPlayer } from '@common/interfaces/form-player';
 })
 export class GameLobbyPageComponent implements OnInit, OnDestroy{
     isHost: boolean = true;
-    players: FormPlayer[] = [];
     selectedPlayer: FormPlayer|null = null;
     readonly dialog = inject(MatDialog);
     readonly inGameService = inject(InGameService);
@@ -29,9 +28,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     
     ngOnInit() {
         this.isHost = this.inGameService.lobby?.host === this.inGameService.selfPlayer?.name;
-        this.players = this.inGameService.lobby?.players ?? [];
         this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
-            this.players = playerList;
             if(this.inGameService.lobby) {
                 this.inGameService.lobby.players = playerList;
                 this.lobbyService.getLobbyAccesibility(this.inGameService.lobby.code).subscribe({
@@ -75,7 +72,12 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     
     kickPlayer() {
         if (this.selectedPlayer) {
-            this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.selectedPlayer).subscribe({next:(response) => {this.inGameService.lobby = response}});
+            this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.selectedPlayer).subscribe({
+                next:(response) => {
+                    this.inGameService.lobby = response},
+                error: (err) => {
+                    this.dialog.open(PopupDialogComponent, { data: err.error.message });}
+            });
             this.socketService.send('kickPlayer',  { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby?.code });
             this.selectedPlayer = null;
         }
@@ -84,11 +86,19 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     deleteLobby() {
         if(this.isHost) {
             this.socketService.send('hostQuit', this.inGameService.lobby?.code);
-            this.lobbyService.deleteLobby(this.inGameService.lobby?.code || '').subscribe(() => {this.players = [];}); 
+            this.lobbyService.deleteLobby(this.inGameService.lobby?.code || '').subscribe({
+                error: (err) => {
+                    this.dialog.open(PopupDialogComponent, { data: err.error.message });}
+            });
         } else {
             this.socketService.send('guestLeaveLobby', {player : this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code});
             if(this.inGameService.selfPlayer) 
-                this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.inGameService.selfPlayer).subscribe();
+                this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.inGameService.selfPlayer).subscribe({
+                    next:(response) => {
+                        this.inGameService.lobby = response},
+                    error: (err) => {
+                        this.dialog.open(PopupDialogComponent, { data: err.error.message });}
+                });
         }
         this.inGameService.clearData();
     }
@@ -97,7 +107,6 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
       if(this.inGameService.lobby) {
           this.lobbyService.addVirtualPlayer(this.inGameService.lobby.code).subscribe({
               next : (response) => {
-                this.players = response.players;
                 this.inGameService.lobby = response;
                 this.socketService.send('virtualPlayerAdded', {lobbyCode : response.code, players: response.players});
               }
