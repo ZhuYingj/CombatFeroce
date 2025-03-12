@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { FormPlayer } from '@app/interfaces/form-player';
+import { FormPlayer } from '@common/interfaces/form-player';
 
 @Component({
   selector: 'app-player-info',

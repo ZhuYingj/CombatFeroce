@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PlayerInfoComponent } from './player-info.component';
-import { FormPlayer, Stats } from '@app/interfaces/form-player';
+import { FormPlayer, Stats } from '@common/interfaces/form-player';
 
 describe('PlayerInfoComponent', () => {
   let component: PlayerInfoComponent;

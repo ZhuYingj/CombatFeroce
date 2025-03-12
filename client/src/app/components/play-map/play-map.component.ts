@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
 //import { GameService } from '@app/services/game-services/game.service';
-import { Tile } from '@common/tile';
+import { Tile } from '@common/interfaces/tile';
 //import { Subscription } from 'rxjs';
 import { ViewOnlyTileComponent } from '../view-only-tile/view-only-tile.component';
 
