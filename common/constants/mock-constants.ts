@@ -1,8 +1,8 @@
-import { FORM_PLAYER_MOCK } from "@common/constants/form-player-constants";
-import { GameMode } from "@common/enums/game-mode";
-import { MapSize } from "@common/enums/map-size";
-import { Game } from "@common/interfaces/game";
-import { Lobby } from "@common/interfaces/lobby";
+import { GameMode } from "../enums/game-mode";
+import { MapSize } from "../enums/map-size";
+import { Game } from "../interfaces/game";
+import { Lobby } from "../interfaces/lobby";
+import { FORM_PLAYER_MOCK } from "./form-player-constants";
 
 export const MOCK_GAME: Game = {
         id: '1',

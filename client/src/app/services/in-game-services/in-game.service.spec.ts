@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { InGameService } from './in-game.service';
 
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { MOCK_LOBBY } from '@app/constants/mock-constants';
+import { MOCK_LOBBY } from '@common/constants/mock-constants';
 
 describe('InGameService', () => {
     let service: InGameService;

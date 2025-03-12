@@ -1,8 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { MOCK_GAME, MOCK_LOBBY } from '@app/constants/mock-constants';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { MOCK_GAME, MOCK_LOBBY } from '@common/constants/mock-constants';
 import { Lobby } from '@common/interfaces/lobby';
 import { LobbyService } from './lobby.service';
 
