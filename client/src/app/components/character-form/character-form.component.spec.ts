@@ -29,6 +29,8 @@ describe('CharacterFormComponent', () => {
         component.selectAvatar(0);
     };
 
+    const mockUsedAvatar = [1,2,3];
+
     beforeEach(async () => {
         gameDataFormServiceSpy = jasmine.createSpyObj('GameDataFormService', [
             'isGameAndFormValid',
@@ -160,7 +162,6 @@ describe('CharacterFormComponent', () => {
 
     it('should handle avatarListUpdated event with a list of used avatar from the server and with a selected avatar', fakeAsync(() => {
         component.selectAvatar(1);
-        const mockUsedAvatar = [1,2,3];
         const mockUsedAvatarAfterFilter = [2,3];
         component.inGameService.isJoinLobbyPage = true;
         socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {
@@ -172,22 +173,19 @@ describe('CharacterFormComponent', () => {
     }));
     
     it('should handle virtualPlayerAdded event with a list of used avatar from the server and with a selected avatar', () => {
-        component.selectAvatar(1);
-        const mockUsedAvatar = [1,2,3];
-        const mockUsedAvatarAfterFilter = [2,3];
-        component.inGameService.isJoinLobbyPage = true;
         socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {
             if (event === 'virtualPlayerAdded') 
                 action(mockUsedAvatar);
         });
+        component.inGameService.isJoinLobbyPage = true;
+        const mockUsedAvatarAfterFilter = [2,3];
+        component.selectedAvatar = 1;
         component.ngOnInit();
         expect(component.inGameService.usedAvatars).toEqual(mockUsedAvatarAfterFilter);
     });
 
     it('should handle virtualPlayerAdded event with a list of used avatar from the server with no selected avatar', () => {
-        setValidFormValues();
-        const mockUsedAvatar = [1,2,3];
-        component.selectedAvatar = 3;
+        component.selectAvatar(3);
         component.inGameService.isJoinLobbyPage = true;
         socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {
             if (event === 'virtualPlayerAdded') {
@@ -195,7 +193,6 @@ describe('CharacterFormComponent', () => {
             }
         });
         component.ngOnInit();
-        socketHelper.peerSideEmit("virtualPlayerAdded", mockUsedAvatar);
         expect(component.inGameService.usedAvatars).toEqual(mockUsedAvatar);
     });
 });
