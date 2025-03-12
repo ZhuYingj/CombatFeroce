@@ -1,7 +1,9 @@
 import { VIRTUAL_PLAYERS_NAMES } from '@app/constants/virtual-player';
 import { DatabaseService } from '@app/services/database-services/database.service';
+import { MIN_PLAYERS } from '@common/constants/constants';
 import { AVATARS, DEFAULT_VALUE } from '@common/constants/form-player-constants';
 import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
+import { MapSize } from '@common/enums/map-size';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
@@ -72,12 +74,26 @@ export class LobbiesService {
     async createLobby(player : FormPlayer, game: Game) {
         try {
             const code = await this.generateUniqueLobbyCode();
+            let maxPlayers: number;
+            switch (game.size) {
+                case MapSize.SMALL:
+                    maxPlayers = 2;
+                    break;
+                case MapSize.MEDIUM:
+                    maxPlayers = 4;
+                    break;
+                case MapSize.LARGE:
+                    maxPlayers = 6;
+                    break;
+            }
             const newLobby: Lobby = {
                 code,  
                 players: [player],
                 isLocked: false,
                 host: player.name,
                 game: game,
+                minPlayers: MIN_PLAYERS,
+                maxPlayers: maxPlayers,
             };
             await this.lobbiesCollection.insertOne(newLobby);
             return newLobby;

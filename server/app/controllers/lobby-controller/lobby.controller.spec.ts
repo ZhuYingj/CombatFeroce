@@ -21,6 +21,8 @@ describe('LobbyController', () => {
             isLocked: true,
             host: "test",
             game: MOCK_GAME,
+            minPlayers: 2,
+            maxPlayers: 6,
         },
         {
             _id: new ObjectId('5f9d88f3c1b0e3b3b8b3b8b4'),
@@ -29,6 +31,8 @@ describe('LobbyController', () => {
             isLocked: true,
             host: "abc",
             game: MOCK_GAME,
+            minPlayers: 2,
+            maxPlayers: 6,
         },
     ];
     const newAccesibility = { isLocked: true };

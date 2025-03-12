@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { MIN_PLAYERS } from '@common/constants/constants';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_GAME, MOCK_LOBBY } from '@common/constants/mock-constants';
 import { Lobby } from '@common/interfaces/lobby';
@@ -9,6 +10,7 @@ import { LobbyService } from './lobby.service';
 describe('LobbyService', () => {
     let service: LobbyService;
     let httpMock: HttpTestingController;
+    const MAX_PLAYERS = 6;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -75,6 +77,8 @@ describe('LobbyService', () => {
             host: FORM_PLAYER_MOCK.name,
             game: MOCK_GAME,
             isLocked: false, 
+            minPlayers: MIN_PLAYERS,
+            maxPlayers: MAX_PLAYERS,
         };
         req.flush(mockResponse);
     });
