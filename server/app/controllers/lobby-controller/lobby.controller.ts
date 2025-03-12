@@ -89,7 +89,7 @@ export class LobbyController {
                 if (isSucessful) {
                     return res.status(StatusCodes.OK).json(updatedLobby);
                 }
-                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not joined' });
+                return res.status(StatusCodes.CONFLICT).json({ message: 'Lobby not joined' });
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
             }
