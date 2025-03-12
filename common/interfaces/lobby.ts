@@ -6,4 +6,6 @@ export interface Lobby {
     isLocked: boolean,
     host: string,
     game: Game,
+    minPlayers: number,
+    maxPlayers: number,
 }
