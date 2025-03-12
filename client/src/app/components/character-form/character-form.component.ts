@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnDestroy } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -21,15 +21,15 @@ import { PopupDialogComponent } from '../popup-dialog/popup-dialog.component';
     templateUrl: './character-form.component.html',
     styleUrl: './character-form.component.scss',
 })
-export class CharacterFormComponent implements OnDestroy {
+export class CharacterFormComponent implements OnInit, OnDestroy {
     avatars = AVATARS;
     //faire un get avatars au serveur
     health = DEFAULT_VALUE;
     speed = DEFAULT_VALUE;
     attack = DEFAULT_VALUE;
     defense = DEFAULT_VALUE;
-    private name: string = '';
     selectedAvatar: number | null;
+    private name: string = '';
     private dice6Value = '';
     private dice4Value = '';
     private bonusValue: string | null | undefined = '';
@@ -43,15 +43,16 @@ export class CharacterFormComponent implements OnDestroy {
     });
     inGameService = inject(InGameService);
     readonly dialog = inject(MatDialog);
-    private gameDataFormService = inject(GameDataFormService);
     private socketService = inject(SocketClientService);
+    private gameDataFormService = inject(GameDataFormService);
     private nameStatusSubscription: Subscription;
     private formStatusSubscription: Subscription;
-    constructor() {
+
+    ngOnInit() {
         this.nameStatusSubscription = this.nameForm.controls['name'].statusChanges.subscribe(() => {
             this.name = this.nameForm.get('name')?.value || '';
         });
-
+    
         this.formStatusSubscription = this.nameForm.statusChanges.subscribe(() => {
             this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
             this.dice6Value = this.nameForm.get(TypeDiceValue.DICE_SIX_VALUE)?.value || '';
@@ -100,8 +101,6 @@ export class CharacterFormComponent implements OnDestroy {
     }
         
     attributeChange() {
-        this.bonusValue = this.nameForm.get('bonusValue')?.value;
-        if (!this.bonusValue) return;
         if (this.bonusValue === BonusValue.HP) {
             this.health += ADDED_STAT_VALUE;
             this.speed = DEFAULT_VALUE;
@@ -125,8 +124,8 @@ export class CharacterFormComponent implements OnDestroy {
         if(this.formStatusSubscription) 
             this.formStatusSubscription.unsubscribe();
         if(this.socketService.isSocketAlive()){
-            this.socketService.socket.off('updatePlayerList');
-            this.socketService.socket.off('virtualPlayerAdded');
+            this.socketService.off('updatePlayerList');
+            this.socketService.off('virtualPlayerAdded');
         }
     }
 
@@ -153,9 +152,8 @@ export class CharacterFormComponent implements OnDestroy {
             name: this.name,
             dice6Value: this.dice6Value,
             dice4Value: this.dice4Value,
-            imageAvatarUrl: AVATARS[this.selectedAvatar ?? 0],
+            imageAvatarUrl: AVATARS[this.selectedAvatar || 0],
         };
         this.gameDataFormService.formInfo = formInfo;
     }
-
 }

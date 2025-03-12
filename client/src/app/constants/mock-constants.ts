@@ -4,7 +4,7 @@ import { MapSize } from "@common/enums/map-size";
 import { Game } from "@common/interfaces/game";
 import { Lobby } from "@common/interfaces/lobby";
 
-const MOCK_GAME: Game = {
+export const MOCK_GAME: Game = {
         id: '1',
         name: 'testGame',
         size: MapSize.SMALL,

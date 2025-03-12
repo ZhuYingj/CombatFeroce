@@ -89,7 +89,7 @@ export class LobbyController {
                 if (isSucessful) {
                     return res.status(StatusCodes.OK).json(updatedLobby);
                 }
-                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not joined' });
+                return res.status(StatusCodes.CONFLICT).json({ message: 'Lobby not joined' });
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
             }
@@ -129,9 +129,9 @@ export class LobbyController {
             }
         });
 
-        this.router.patch('/addVirtualPlayer/:code', async (req: Request, res: Response) => {
+        this.router.patch('/addVirtualPlayer', async (req: Request, res: Response) => {
             try {
-                const lobbyCode = req.params.code;
+                const lobbyCode = req.body.lobbyCode;
                 const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
                 const isSucessful = await this.lobbiesService.addVirtualPlayer(lobby);
                 const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
