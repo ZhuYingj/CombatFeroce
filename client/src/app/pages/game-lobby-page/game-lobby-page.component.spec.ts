@@ -9,7 +9,7 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { GameLobbyPageComponent } from './game-lobby-page.component';
 import SpyObj = jasmine.SpyObj;
 
@@ -35,14 +35,12 @@ describe('GameLobbyPageComponent', () => {
     beforeEach(async () => {
         inGameServiceSpy = jasmine.createSpyObj('InGameService', ['addPlayerToGame', 'clearData']);
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'send', 'off']);
-        //socketServiceSpy.send.and.callFake(() => {});
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['updateLobbyAccesibility', 'getLobbyAccesibility', 'kickPlayer', 'deleteLobby', 'addVirtualPlayer']);
         lobbyServiceSpy.updateLobbyAccesibility.and.returnValue(of(MOCK_LOBBY));
         lobbyServiceSpy.getLobbyAccesibility.and.returnValue(of(true));
         lobbyServiceSpy.kickPlayer.and.returnValue(of(MOCK_LOBBY));
         lobbyServiceSpy.deleteLobby.and.returnValue(of());
         lobbyServiceSpy.addVirtualPlayer.and.returnValue(of(MOCK_LOBBY));
-
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
         await TestBed.configureTestingModule({
@@ -66,6 +64,7 @@ describe('GameLobbyPageComponent', () => {
         fixture = TestBed.createComponent(GameLobbyPageComponent);
         component = fixture.debugElement.componentInstance;
         inGameServiceSpy.lobby = MOCK_LOBBY;
+        spyOn(component.dialog, 'open');
         fixture.detectChanges();
     });
 
@@ -74,7 +73,6 @@ describe('GameLobbyPageComponent', () => {
     });
 
     it('should update player list and lobby accessibility on updatePlayerList event', () => {
-        inGameServiceSpy.lobby = MOCK_LOBBY;
         component.ngOnInit();
         fixture.detectChanges();
         const updatePlayerListCallback = socketServiceSpy.on.calls.argsFor(0)[1];
@@ -84,7 +82,6 @@ describe('GameLobbyPageComponent', () => {
     });
 
     it('should open dialog on guestLeftLobby event', () => {
-        spyOn(component.dialog, 'open');
         component.ngOnInit();
         fixture.detectChanges();
         const guestLeftLobbyCallback = socketServiceSpy.on.calls.argsFor(1)[1];
@@ -120,6 +117,12 @@ describe('GameLobbyPageComponent', () => {
         expect(lobbyServiceSpy.updateLobbyAccesibility).toHaveBeenCalledWith(MOCK_LOBBY.code, { isLocked: MOCK_LOBBY.isLocked});
     });
 
+    it('should not change lobby accessibility after toggle lock if no lobby', () => {
+        inGameServiceSpy.lobby = null;
+        component.toggleLock();
+        expect(inGameServiceSpy.lobby).toEqual(null);
+    });
+
     it('should update selected player', () => {
         component.updateSelectedPlayer(FORM_PLAYER_MOCK);
         expect(component.selectedPlayer).toEqual(FORM_PLAYER_MOCK);
@@ -130,8 +133,26 @@ describe('GameLobbyPageComponent', () => {
         component.selectedPlayer = FORM_PLAYER_MOCK;
         component.kickPlayer();
         expect(lobbyServiceSpy.kickPlayer).toHaveBeenCalledWith(MOCK_LOBBY.code, FORM_PLAYER_MOCK);
+        expect(inGameServiceSpy.lobby).toEqual(MOCK_LOBBY);
         expect(socketServiceSpy.send).toHaveBeenCalledWith('kickPlayer', { player: FORM_PLAYER_MOCK, lobbyCode: MOCK_LOBBY.code });
         expect(component.selectedPlayer).toBeNull();
+    });
+
+    it('should not kick player if no player is selected', () => {
+        component.selectedPlayer = null;
+        component.kickPlayer();
+        expect(lobbyServiceSpy.kickPlayer).not.toHaveBeenCalled();
+        expect(socketServiceSpy.send).not.toHaveBeenCalled();
+        expect(component.selectedPlayer).toBeNull();
+    });
+
+    it('should handle error in kick player', () => {
+        component.selectedPlayer = FORM_PLAYER_MOCK;
+        lobbyServiceSpy.kickPlayer.and.returnValue(throwError(() => ({ error: { message: 'Erreur' } })));
+        component.kickPlayer();
+        expect(lobbyServiceSpy.kickPlayer).toHaveBeenCalled();
+        expect(socketServiceSpy.send).toHaveBeenCalled();
+        expect(component.dialog.open).toHaveBeenCalled();
     });
 
     it('should delete lobby', () => {
@@ -142,12 +163,51 @@ describe('GameLobbyPageComponent', () => {
         expect(inGameServiceSpy.clearData).toHaveBeenCalled();
     });
 
+    it('should not delete lobby if lobby is null', () => {
+        component.isHost = true;
+        inGameServiceSpy.lobby = null;
+        lobbyServiceSpy.deleteLobby.and.returnValue(throwError(() => ({ error: { message: 'Erreur' } })));
+        component.deleteLobby();
+        expect(component.dialog.open).toHaveBeenCalled();
+        expect(inGameServiceSpy.clearData).toHaveBeenCalled();
+    });
+
+    it('should handle deleteLobby error', () => {
+        component.isHost = true;
+        lobbyServiceSpy.deleteLobby.and.returnValue(throwError(() => ({ error: { message: 'Erreur' } })));
+        component.deleteLobby();
+        expect(socketServiceSpy.send).toHaveBeenCalledWith('hostQuit', MOCK_LOBBY.code);
+        expect(lobbyServiceSpy.deleteLobby).toHaveBeenCalledWith(MOCK_LOBBY.code);
+        expect(component.dialog.open).toHaveBeenCalled();
+    });
+
     it('guest should leave if is not the host of the lobby', () => {
         component.isHost = false;
         inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
         component.deleteLobby();
         expect(socketServiceSpy.send).toHaveBeenCalledWith('guestLeaveLobby', {player : inGameServiceSpy.selfPlayer, lobbyCode: inGameServiceSpy.lobby?.code});
         expect(lobbyServiceSpy.kickPlayer).toHaveBeenCalled();
+        expect(inGameServiceSpy.clearData).toHaveBeenCalled();
+    });
+
+    it('should handle error when guestLeaveLobby when deleteLobby is called', () => {
+        component.isHost = false;
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        lobbyServiceSpy.kickPlayer.and.returnValue(throwError(() => ({ error: { message: 'Erreur' } })));
+        component.deleteLobby();
+        expect(component.dialog.open).toHaveBeenCalled();
+        expect(inGameServiceSpy.clearData).toHaveBeenCalled();
+    });
+
+    it('should clearData if all conditions are false in delteLobby', () => {
+        component.isHost = false;
+        inGameServiceSpy.selfPlayer = null;
+        lobbyServiceSpy.kickPlayer.and.returnValue(throwError(() => ({ error: { message: 'Erreur' } })));
+        component.deleteLobby();
+        expect(lobbyServiceSpy.deleteLobby).not.toHaveBeenCalled();
+        expect(lobbyServiceSpy.kickPlayer).not.toHaveBeenCalled();
+        expect(component.dialog.open).not.toHaveBeenCalled();
+        expect(inGameServiceSpy.clearData).toHaveBeenCalled();
     });
 
     it('should add virtual player', () => {
