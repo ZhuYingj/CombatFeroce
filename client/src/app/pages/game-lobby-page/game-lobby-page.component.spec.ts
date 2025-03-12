@@ -4,18 +4,23 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
-import { MOCK_LOBBY } from '@app/constants/mock-constants';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { of, throwError } from 'rxjs';
 import { GameLobbyPageComponent } from './game-lobby-page.component';
 import SpyObj = jasmine.SpyObj;
 
 const routes: Routes = [];
 
-// const LOBBY_CODE_LENGTH = 4;
+@Component({
+    selector: 'app-home-button',
+    standalone: true,
+    template: '',
+})
+class MockHomeButtonComponent {}
 
 // @Component({
 //     selector: 'app-home-button',
