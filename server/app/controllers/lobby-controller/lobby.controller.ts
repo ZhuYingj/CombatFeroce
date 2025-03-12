@@ -131,7 +131,7 @@ export class LobbyController {
 
         this.router.patch('/addVirtualPlayer', async (req: Request, res: Response) => {
             try {
-                const lobbyCode = req.body;
+                const lobbyCode = req.body.lobbyCode;
                 const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
                 const isSucessful = await this.lobbiesService.addVirtualPlayer(lobby);
                 const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);

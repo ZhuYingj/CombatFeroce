@@ -95,7 +95,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
 
     addVirtualPlayer() {
       if(this.inGameService.lobby) {
-          this.lobbyService.addVirtualPlayer(this.inGameService.lobby?.code).subscribe({
+          this.lobbyService.addVirtualPlayer(this.inGameService.lobby.code).subscribe({
               next : (response) => {
                 this.players = response.players;
                 this.inGameService.lobby = response;
