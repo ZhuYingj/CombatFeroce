@@ -25,7 +25,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     readonly inGameService = inject(InGameService);
     readonly lobbyService = inject(LobbyService);
     readonly socketService = inject(SocketClientService);
-    private readonly _router = inject(Router);
+    private readonly router = inject(Router);
     
     ngOnInit() {
         this.isHost = this.inGameService.lobby?.host === this.inGameService.selfPlayer?.name;
@@ -85,7 +85,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
         if(this.isHost) {
             this.socketService.send('hostQuit', this.inGameService.lobby?.code);
             this.lobbyService.deleteLobby(this.inGameService.lobby?.code || '').subscribe(() => {this.players = [];}); 
-        } else { //Quit lobby as a guest here
+        } else {
             this.socketService.send('guestLeaveLobby', {player : this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code});
             if(this.inGameService.selfPlayer) 
                 this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.inGameService.selfPlayer).subscribe();
@@ -106,15 +106,15 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     }
 
     ngOnDestroy() {
-        this.socketService.socket.off('updatePlayerList');
-        this.socketService.socket.off('guestLeftLobby');
-        this.socketService.socket.off('kickedFromLobby');
-        this.socketService.socket.off('hostQuit');
+        this.socketService.off('updatePlayerList');
+        this.socketService.off('guestLeftLobby');
+        this.socketService.off('kickedFromLobby');
+        this.socketService.off('hostQuit');
     }
 
     private handleLobbyExit(message: string) {
         this.dialog.open(PopupDialogComponent, { data: message });
         this.inGameService.clearData();
-        this._router.navigate(['/home']);
+        this.router.navigate(['/home']);
     }
 }
