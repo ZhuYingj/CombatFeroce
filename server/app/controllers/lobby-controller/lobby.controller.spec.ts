@@ -53,6 +53,8 @@ describe('LobbyController', () => {
             game: MOCK_GAME,
         },
     ];
+    const newAccesibility = { isLocked: true };
+    const lobbyCode = MOCK_LOBBY.code;
     let lobbiesService: SinonStubbedInstance<LobbiesService>;
     let expressApp: Express.Application;
 
@@ -139,17 +141,17 @@ describe('LobbyController', () => {
 
     it('should successfully delete a lobby', async () => {
         lobbiesService.deleteLobby.resolves(true);
-        return supertest(expressApp).delete(`/api/lobbies/${MOCK_LOBBY.code}`).expect(StatusCodes.OK);
+        return supertest(expressApp).delete(`/api/lobbies/${lobbyCode}`).expect(StatusCodes.OK);
     });
 
     it('should throw not found error if the lobby is not found while deleting lobby', async () => {
         lobbiesService.deleteLobby.resolves(null);
-        return supertest(expressApp).delete(`/api/lobbies/${MOCK_LOBBY.code}`).expect(StatusCodes.NOT_FOUND)
+        return supertest(expressApp).delete(`/api/lobbies/${lobbyCode}`).expect(StatusCodes.NOT_FOUND);
     });
 
     it('should return server error if there is an internal server error during deletion of lobby', async () => {
         lobbiesService.deleteLobby.rejects(new Error('Database error'));
-        return supertest(expressApp).delete(`/api/lobbies/${MOCK_LOBBY.code}`).expect(StatusCodes.INTERNAL_SERVER_ERROR)
+        return supertest(expressApp).delete(`/api/lobbies/${lobbyCode}`).expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
 
     it('should successfully join a lobby', async () => {
@@ -159,7 +161,7 @@ describe('LobbyController', () => {
         const updatedLobby = { ...MOCK_LOBBY, players: [...MOCK_LOBBY.players, newPlayer] };
         lobbiesService.getLobbyByCode.resolves(updatedLobby); 
         return supertest(expressApp)
-            .patch(`/api/lobbies/join/${MOCK_LOBBY.code}`)
+            .patch(`/api/lobbies/join/${lobbyCode}`)
             .send(newPlayer)
             .expect(StatusCodes.OK)
             .then((response) => {
@@ -175,13 +177,13 @@ describe('LobbyController', () => {
     it('should throw error if player could not join the lobby', async () => {
         lobbiesService.getLobbyByCode.resolves(MOCK_LOBBY);
         lobbiesService.updateLobbyPlayers.resolves(false);
-        return supertest(expressApp).patch(`/api/lobbies/join/${MOCK_LOBBY.code}`).send(FORM_PLAYER_MOCK).expect(StatusCodes.CONFLICT);
+        return supertest(expressApp).patch(`/api/lobbies/join/${lobbyCode}`).send(FORM_PLAYER_MOCK).expect(StatusCodes.CONFLICT);
     });
 
     it('should return server error if updateLobbyPlayers throws an error while updating lobby players', async () => {
         lobbiesService.getLobbyByCode.resolves(MOCK_LOBBY);
         lobbiesService.updateLobbyPlayers.rejects(new Error('Database error'));
-        return supertest(expressApp).patch(`/api/lobbies/join/${MOCK_LOBBY.code}`).send(FORM_PLAYER_MOCK).expect(StatusCodes.INTERNAL_SERVER_ERROR);
+        return supertest(expressApp).patch(`/api/lobbies/join/${lobbyCode}`).send(FORM_PLAYER_MOCK).expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
 
     it('should successfully kick a player', async () => {
@@ -189,58 +191,52 @@ describe('LobbyController', () => {
         lobbiesService.getLobbyByCode.resolves(MOCK_LOBBY); 
         lobbiesService.kickPlayerFromLobby.resolves(true);
         lobbiesService.getLobbyByCode.resolves(updatedLobby);
-        return supertest(expressApp).patch(`/api/lobbies/kick/${MOCK_LOBBY.code}`).send(FORM_PLAYER_MOCK).expect(StatusCodes.OK);
+        return supertest(expressApp).patch(`/api/lobbies/kick/${lobbyCode}`).send(FORM_PLAYER_MOCK).expect(StatusCodes.OK);
     });
 
     it('should throw error if the lobby is not found', async () => {
         lobbiesService.getLobbyByCode.resolves(null); 
-        return supertest(expressApp).patch(`/api/lobbies/kick/${MOCK_LOBBY.code}`).send(FORM_PLAYER_MOCK).expect(StatusCodes.NOT_FOUND);
+        return supertest(expressApp).patch(`/api/lobbies/kick/${lobbyCode}`).send(FORM_PLAYER_MOCK).expect(StatusCodes.NOT_FOUND);
     });
 
     it('should throw conflit error if the player cannot be kicked', async () => {
         lobbiesService.getLobbyByCode.resolves(MOCK_LOBBY);
         lobbiesService.kickPlayerFromLobby.resolves(false); 
-        return supertest(expressApp).patch(`/api/lobbies/kick/${MOCK_LOBBY.code}`).send(FORM_PLAYER_MOCK).expect(StatusCodes.CONFLICT);
+        return supertest(expressApp).patch(`/api/lobbies/kick/${lobbyCode}`).send(FORM_PLAYER_MOCK).expect(StatusCodes.CONFLICT);
     });
 
     it('should return server error if there is an internal server error', async () => {
         lobbiesService.getLobbyByCode.rejects(new Error('Database error')); 
-        return supertest(expressApp).patch(`/api/lobbies/kick/${MOCK_LOBBY.code}`).send(FORM_PLAYER_MOCK).expect(StatusCodes.INTERNAL_SERVER_ERROR);
+        return supertest(expressApp).patch(`/api/lobbies/kick/${lobbyCode}`).send(FORM_PLAYER_MOCK).expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
 
     it('should successfully change the lobby accessibility', async () => {
-        const newAccesibility = { isLocked: true };
         lobbiesService.updateLobbyAccesibility.resolves(true);
-        return supertest(expressApp).patch(`/api/lobbies/lock/${MOCK_LOBBY.code}`).send(newAccesibility).expect(StatusCodes.OK);
+        return supertest(expressApp).patch(`/api/lobbies/lock/${lobbyCode}`).send(newAccesibility).expect(StatusCodes.OK);
     });
 
     it('should return not found if the lobby is not found', async () => {
-        const newAccesibility = { isLocked: true };
         lobbiesService.updateLobbyAccesibility.resolves(false);
-        return supertest(expressApp).patch(`/api/lobbies/lock/${MOCK_LOBBY.code}`).send(newAccesibility).expect(StatusCodes.NOT_FOUND);
+        return supertest(expressApp).patch(`/api/lobbies/lock/${lobbyCode}`).send(newAccesibility).expect(StatusCodes.NOT_FOUND);
     });
 
     it('should return server error if there is an internal error during accesibility updates', async () => {
-        const newAccesibility = { isLocked: true };
         lobbiesService.updateLobbyAccesibility.rejects(new Error('Database error'));
-        return supertest(expressApp).patch(`/api/lobbies/lock/${MOCK_LOBBY.code}`).send(newAccesibility).expect(StatusCodes.INTERNAL_SERVER_ERROR);
+        return supertest(expressApp).patch(`/api/lobbies/lock/${lobbyCode}`).send(newAccesibility).expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
 
     it('should successfully add a virtual player', async () => {
-        const lobbyCode = MOCK_LOBBY.code;
         lobbiesService.getLobbyByCode.resolves(MOCK_LOBBY);
         lobbiesService.addVirtualPlayer.resolves(true);
         return supertest(expressApp).patch('/api/lobbies/addVirtualPlayer').send({ lobbyCode }).expect(StatusCodes.OK);
     });
 
     it('should return not found if the lobby is not found while adding virtual player', async () => {
-        const lobbyCode = MOCK_LOBBY.code;
         lobbiesService.getLobbyByCode.resolves(null);
         return supertest(expressApp).patch('/api/lobbies/addVirtualPlayer').send({ lobbyCode }).expect(StatusCodes.NOT_FOUND);
     });
 
     it('should return server error if there is an error while adding virtual player', async () => {
-        const lobbyCode = MOCK_LOBBY.code;
         lobbiesService.getLobbyByCode.rejects(new Error('Database error')); 
         return supertest(expressApp).patch('/api/lobbies/addVirtualPlayer').send({ lobbyCode }).expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
