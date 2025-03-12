@@ -11,7 +11,6 @@ import { Service } from 'typedi';
 
 const CODE_LENGTH = 4;
 const BASE_DECIMAL = 10;
-const MAX_PLAYER = 5;
 
 @Service()
 export class LobbiesService {
@@ -50,7 +49,7 @@ export class LobbiesService {
     async kickPlayerFromLobby(lobby: Lobby, player: FormPlayer) {
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
         let shouldLock;
-        shouldLock = newLobbyPlayers.length === MAX_PLAYER ? shouldLock = true : shouldLock = lobby.isLocked;
+        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? shouldLock = true : shouldLock = lobby.isLocked;
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
             {
                 $set: { players: newLobbyPlayers, isLocked: shouldLock},
@@ -63,7 +62,7 @@ export class LobbiesService {
         const lobby = await this.getLobbyByCode(lobbyCode);
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
         let shouldLock;
-        shouldLock = newLobbyPlayers.length === MAX_PLAYER ? shouldLock = true : shouldLock = lobby.isLocked;
+        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? shouldLock = true : shouldLock = lobby.isLocked;
         await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
             {
                 $set: { players: newLobbyPlayers, isLocked: shouldLock},
@@ -129,7 +128,7 @@ export class LobbiesService {
         newPlayer.name = uniqueName;
         const newLobbyPlayers = [...lobby.players, newPlayer];
         let shouldLock;
-        shouldLock = newLobbyPlayers.length === MAX_PLAYER ? shouldLock = true : shouldLock = lobby.isLocked;
+        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? shouldLock = true : shouldLock = lobby.isLocked;
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
             {
                 $set: { players: newLobbyPlayers, isLocked: shouldLock },
@@ -142,7 +141,7 @@ export class LobbiesService {
         if (lobby.isLocked) {
             throw new Error('Le lobby est bloqué, vous ne pouvez pas rejoindre');
         }
-        if (lobby.players.length >= MAX_PLAYER) {
+        if (lobby.players.length >= lobby.maxPlayers) {
             throw new Error('Le lobby est rempli, vous ne pouvez pas rejoindre');
         }
     }
@@ -187,7 +186,7 @@ export class LobbiesService {
         };
 
         const newLobbyPlayers = [...lobby.players, virtualPlayer];
-        const shouldLock = newLobbyPlayers.length === MAX_PLAYER;
+        const shouldLock = newLobbyPlayers.length === lobby.maxPlayers;
         const updatedGame = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code }, { 
             $set: { players: newLobbyPlayers , isLocked: shouldLock},
         },
