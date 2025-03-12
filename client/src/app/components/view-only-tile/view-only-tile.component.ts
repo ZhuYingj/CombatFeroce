@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { Tile } from '@common/tile';
+import { Tile } from '@common/interfaces/tile';
 
 @Component({
   selector: 'app-view-only-tile',

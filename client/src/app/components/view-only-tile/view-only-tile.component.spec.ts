@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ViewOnlyTileComponent } from './view-only-tile.component';
-import { Tile } from '@common/tile';
+import { Tile } from '@common/interfaces/tile';
 
 describe('ViewOnlyTileComponent', () => {
   let component: ViewOnlyTileComponent;
