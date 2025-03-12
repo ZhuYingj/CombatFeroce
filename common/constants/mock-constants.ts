@@ -32,6 +32,5 @@ export const MOCK_LOBBY: Lobby = {
         game: MOCK_GAME,
         minPlayers: MIN_PLAYERS,
         maxPlayers: MAX_PLAYERS,
-
 };
 
