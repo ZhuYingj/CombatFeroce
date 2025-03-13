@@ -126,6 +126,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
         this.socketService.off('guestLeftLobby');
         this.socketService.off('kickedFromLobby');
         this.socketService.off('hostQuit');
+        this.socketService.off('navigateToPlayScreen');
     }
 
     startGame() {
@@ -138,5 +139,4 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
         this.inGameService.clearData();
         this.router.navigate(['/home']);
     }
-
 }
