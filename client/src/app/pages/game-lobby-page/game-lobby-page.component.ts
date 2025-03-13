@@ -51,6 +51,13 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
             if(!this.isHost) 
                 this.handleLobbyExit(data.message);
         });
+
+        this.socketService.on('navigateToPlayScreen', (data: { message: string }) => {
+            if(!this.isHost) {
+                this.dialog.open(PopupDialogComponent, { data: data.message });
+                this.router.navigate(['/play']);
+            }
+        });
     }
 
     toggleLock() {
@@ -122,6 +129,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     }
 
     startGame() {
+        this.socketService.send('hostStartsGame', this.inGameService.lobby?.code);
         this.router.navigate(['/play']);
     }
 
