@@ -10,7 +10,6 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { of, throwError } from 'rxjs';
 import { JoinGamePageComponent } from './join-game-page.component';
 import SpyObj = jasmine.SpyObj;
