@@ -121,7 +121,7 @@ export class LobbiesService {
         let availableIndex = 2;
         for (let i = 0; i < usedIndex.length; i++) {
             if (usedIndex[i] !== availableIndex) 
-                break;
+                break;  
             availableIndex++;
         }
         uniqueName += `-${availableIndex}`;

@@ -1,0 +1,13 @@
+<h2 mat-dialog-title>Abandonner la partie</h2>
+<mat-dialog-content>
+    Êtes-vous sûr de vouloir abandonner la partie?
+</mat-dialog-content>
+<mat-dialog-actions>
+    <button mat-button mat-dialog-close cdkFocusInitial (click)="this.abandonEvent.emit()">
+        <mat-icon>logout</mat-icon>
+        Oui
+    </button>
+    <button mat-button mat-dialog-close>
+        Non
+    </button>
+</mat-dialog-actions>

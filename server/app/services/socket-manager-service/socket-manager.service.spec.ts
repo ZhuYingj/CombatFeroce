@@ -1,17 +1,23 @@
 import { Application } from '@app/app';
 import { SocketManager } from '@app/services/socket-manager-service/socket-manager.service';
+import { AVATARS, FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { Server } from 'app/server';
 import { expect } from 'chai';
+import { assert } from 'console';
 import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
 
+const RESPONSE_DELAY = 200;
 describe('SocketManager service tests', () => {
     let service: SocketManager;
     let server: Server;
     let clientSocket: Socket;
 
     const urlString = 'http://localhost:3000';
+    const lobbyCode = MOCK_LOBBY.code; 
+    let emitSpy = sinon.spy();
 
     beforeEach(async () => {
         const app = Container.get(Application);
@@ -21,6 +27,11 @@ describe('SocketManager service tests', () => {
         clientSocket = ioClient(urlString);
         // eslint-disable-next-line import/no-named-as-default-member
         sinon.stub(console, 'log');
+        emitSpy = sinon.spy(clientSocket, 'emit');
+        service['lobbies'][lobbyCode] = [];
+        service['playerSocketList'][lobbyCode] = {};
+        service['socketAssociatedLobby'] = {};
+        service['usedAvatarsByLobby'][lobbyCode] = [];
     });
 
     afterEach(() => {
@@ -42,5 +53,122 @@ describe('SocketManager service tests', () => {
         clientSocket.on('disconnect', () => {
             done();
         });
+    });
+
+    it('should create a lobby when createLobby is emitted', (done) => {
+        clientSocket.emit('createLobby', { organisator: FORM_PLAYER_MOCK, lobbyCode: lobbyCode });
+        setTimeout(() => {
+            const newRoomSize = service['sio'].sockets.adapter.rooms.get(lobbyCode)?.size;
+            expect(newRoomSize).to.equal(1);
+            done();
+        }, RESPONSE_DELAY);
+    });
+    
+    it('should add virtual player when virtualPlayerAdded is emitted', (done) => {
+        const aiAvatarIndex = AVATARS.indexOf(FORM_PLAYER_AI_MOCK.imageAvatarUrl);
+        service['usedAvatarsByLobby'][lobbyCode] = [aiAvatarIndex];
+        service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK];
+        clientSocket.emit('virtualPlayerAdded', { lobbyCode, players: [FORM_PLAYER_AI_MOCK] });
+        setTimeout(() => {
+            expect(service['usedAvatarsByLobby'][lobbyCode]).to.include(aiAvatarIndex);
+            expect(service['lobbies'][lobbyCode]).to.deep.include(FORM_PLAYER_AI_MOCK);
+            assert(emitSpy.called);
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should join temporary', (done) => {
+        const emitSpyToSocket = sinon.spy(service['sio'], 'to');
+        clientSocket.emit('joinLobbyTemporary', lobbyCode);
+        setTimeout(() => {
+            assert(emitSpyToSocket.called);
+            done();
+        }, RESPONSE_DELAY);
+    });
+    
+
+    it('should remove selected avatar when leaving temporary lobby', (done) => {
+        const selectedAvatar = AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl);
+        service['usedAvatarsByLobby'][lobbyCode] = [selectedAvatar, AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl)];
+        clientSocket.emit('leaveTemporaryLobby', { lobbyCode, selectedAvatar });
+        setTimeout(() => {
+            expect(service['usedAvatarsByLobby'][lobbyCode]).to.not.include(selectedAvatar);
+            expect(emitSpy.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+    
+    it('should select avatar and update avatar list correctly', (done) => {
+        const oldAvatarIndex = AVATARS.indexOf(AVATARS[0]);
+        const selectedAvatarIndex = AVATARS.indexOf(AVATARS[1]);
+        service['usedAvatarsByLobby'][lobbyCode] = [oldAvatarIndex, AVATARS.indexOf(AVATARS[2])];
+        clientSocket.emit('selectAvatar', { index: selectedAvatarIndex, lobbyCode: lobbyCode, oldIndex: oldAvatarIndex });
+        setTimeout(() => {
+            expect(service['usedAvatarsByLobby'][lobbyCode]).to.not.include(oldAvatarIndex);
+            expect(service['usedAvatarsByLobby'][lobbyCode]).to.include(selectedAvatarIndex);
+            assert(emitSpy.called);
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should join the lobby and emit an event', (done) => {
+        clientSocket.emit('joinLobby', { player: FORM_PLAYER_MOCK, lobbyCode: lobbyCode });
+        setTimeout(() => {
+            expect(service['playerSocketList'][lobbyCode][FORM_PLAYER_MOCK.name]).to.equal(clientSocket.id);
+            expect(service['socketAssociatedLobby'][clientSocket.id]).to.equal(lobbyCode);
+            done();
+        }, RESPONSE_DELAY);
+    });
+    
+    it('should handle host quitting the lobby', (done) => {
+        service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK]; 
+        service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: clientSocket.id };
+        service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
+        clientSocket.emit('hostQuit', lobbyCode);
+        setTimeout(() => {
+            expect(service['socketAssociatedLobby'][clientSocket.id]).to.be.undefined;
+            expect(service['playerSocketList'][lobbyCode]).to.be.undefined;
+            expect(service['lobbies'][lobbyCode]).to.be.undefined;
+            expect(service['usedAvatarsByLobby'][lobbyCode]).to.be.undefined;
+            done();
+        }, RESPONSE_DELAY);
+    });
+    
+    it('should handle guest leaving the lobby', (done) => {
+        service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK];
+        service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: clientSocket.id };
+        service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
+        service['usedAvatarsByLobby'][lobbyCode] = [AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl)];
+        const mockSocketInstance = {leave: sinon.spy()};
+        sinon.stub(service['sio'].sockets.sockets, 'get').returns(mockSocketInstance as any);
+        clientSocket.emit('guestLeaveLobby', { player: FORM_PLAYER_MOCK, lobbyCode });
+        setTimeout(() => {
+            expect(service['lobbies'][lobbyCode]).to.not.include(FORM_PLAYER_MOCK);
+            expect(service['socketAssociatedLobby'][clientSocket.id]).to.be.undefined;
+            expect(service['playerSocketList'][lobbyCode][FORM_PLAYER_MOCK.name]).to.be.undefined;
+            expect(service['usedAvatarsByLobby'][lobbyCode]).to.not.include(AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl));
+            assert(mockSocketInstance.leave.called);
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should handle kicking a player from the lobby', (done) => {
+        service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK];
+        service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: clientSocket.id };
+        service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
+        service['usedAvatarsByLobby'][lobbyCode] = [AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl)];
+        const mockSocketInstance = {leave: sinon.spy(), emit: sinon.spy()};
+        sinon.stub(service['sio'].sockets.sockets, 'has').returns(true);
+        sinon.stub(service['sio'].sockets.sockets, 'get').returns(mockSocketInstance as any);
+        clientSocket.emit('kickPlayer', { player: FORM_PLAYER_MOCK, lobbyCode });
+        setTimeout(() => {
+            expect(service['lobbies'][lobbyCode]).to.not.include(FORM_PLAYER_MOCK);
+            expect(service['socketAssociatedLobby'][clientSocket.id]).to.be.undefined;
+            expect(service['playerSocketList'][lobbyCode][FORM_PLAYER_MOCK.name]).to.be.undefined;
+            expect(service['usedAvatarsByLobby'][lobbyCode]).to.not.include(AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl));
+            assert(mockSocketInstance.emit.called);
+            assert(mockSocketInstance.leave.called);
+            done();
+        }, RESPONSE_DELAY);
     });
 });

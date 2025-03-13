@@ -2,8 +2,8 @@ import { GameMode } from "../enums/game-mode";
 import { MapSize } from "../enums/map-size";
 import { Game } from "../interfaces/game";
 import { Lobby } from "../interfaces/lobby";
-import { MIN_PLAYERS } from "./constants";
 import { FORM_PLAYER_MOCK } from "./form-player-constants";
+import { MIN_PLAYERS } from "./constants";
 const MAX_PLAYERS = 6;
 
 export const MOCK_GAME: Game = {
@@ -27,4 +27,5 @@ export const MOCK_LOBBY: Lobby = {
         game: MOCK_GAME,
         minPlayers: MIN_PLAYERS,
         maxPlayers: MAX_PLAYERS,
+
 };
