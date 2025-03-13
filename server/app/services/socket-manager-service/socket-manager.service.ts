@@ -78,6 +78,10 @@ export class SocketManager {
             socket.on('kickPlayer', ({ player, lobbyCode }) => {
                 this.handleKickPlayer(player,lobbyCode);
             });
+
+            socket.on('hostStartsGame', (lobbyCode: string) => {
+                this.sio.to(lobbyCode).emit('navigateToPlayScreen', { message: "L'organisateur a commencé la partie !" });
+            });
         });
     }
 

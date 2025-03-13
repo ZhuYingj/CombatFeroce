@@ -4,13 +4,14 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-dialog.component';
 import { PlayMapComponent } from '@app/components/play-map/play-map.component';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Subscription } from 'rxjs';
 import { GameInfoComponent } from "../../components/game-info/game-info.component";
 import { InventoryComponent } from "../../components/inventory/inventory.component";
 import { PlayerInfoComponent } from "../../components/player-info/player-info.component";
 import { PlayerListComponent } from "../../components/player-list/player-list.component";
-import { FormPlayer, Stats } from '@common/interfaces/form-player';
 
 @Component({
   selector: 'app-play-game-component',
@@ -31,6 +32,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
   playerChat: unknown;
 
   readonly dialog: MatDialog = inject(MatDialog);
+  inGameService = inject(InGameService);
 
   constructor(private matIconReg: MatIconRegistry){}
 
