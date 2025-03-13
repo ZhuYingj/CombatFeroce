@@ -31,3 +31,7 @@ export const FORM_PLAYER_MOCK: FormPlayer = {
     dice4Value: DiceValue.DEFENSE,
     dice6Value: DiceValue.ATTACK,
 };
+export const FORM_PLAYER_AI_MOCK: FormPlayer = {
+    ...FORM_PLAYER_MOCK,
+    name: 'AI-TEST',
+};

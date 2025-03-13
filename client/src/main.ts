@@ -12,6 +12,7 @@ import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { JoinGamePageComponent } from '@app/pages/join-game-page/join-game-page.component';
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { environment } from './environments/environment';
+import { PlayGamePageComponent } from '@app/pages/play-game-page/play-game-page.component';
 
 if (environment.production) {
     enableProdMode();
@@ -26,6 +27,7 @@ const routes: Routes = [
     { path: 'edit', component : EditPageComponent},
     { path: 'edit/:parameter', component:EditPageComponent },
     { path: 'lobby', component : GameLobbyPageComponent},
+    { path: 'play', component : PlayGamePageComponent},
     { path: '**', redirectTo: '/home' },
 ];
 

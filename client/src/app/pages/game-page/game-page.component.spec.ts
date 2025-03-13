@@ -11,11 +11,11 @@ import { GameListComponent } from '@app/components/game-list/game-list.component
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { SECOND_TAB_INDEX } from '@app/constants/game-page-constants';
+import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { of } from 'rxjs';
 import { GamePageComponent } from './game-page.component';
 import SpyObj = jasmine.SpyObj;
