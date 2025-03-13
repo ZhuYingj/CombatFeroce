@@ -4,7 +4,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
-import { MAX_PLAYERS } from '@app/constants/game-lobby-constants';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
@@ -55,8 +54,8 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
     }
 
     toggleLock() {
-        if(this.inGameService.lobby?.players.length !== MAX_PLAYERS) {
-            this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby?.code || '', { isLocked: !this.inGameService.lobby?.isLocked}).subscribe({
+        if(this.inGameService.lobby?.players.length !== this.inGameService.lobby?.maxPlayers) {
+            this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby?.code || '', { isLocked: !this.inGameService.lobby?.isLocked}).subscribe({
                 next: () => {
                     if (this.inGameService.lobby) 
                         this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
@@ -74,7 +73,8 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
         if (this.selectedPlayer) {
             this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.selectedPlayer).subscribe({
                 next:(response) => {
-                    this.inGameService.lobby = response},
+                    this.inGameService.lobby = response
+                },
                 error: (err) => {
                     this.dialog.open(PopupDialogComponent, { data: err.error.message });}
             });
@@ -121,9 +121,14 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
         this.socketService.off('hostQuit');
     }
 
+    startGame() {
+        this.router.navigate(['/play']);
+    }
+
     private handleLobbyExit(message: string) {
         this.dialog.open(PopupDialogComponent, { data: message });
         this.inGameService.clearData();
         this.router.navigate(['/home']);
     }
+
 }
