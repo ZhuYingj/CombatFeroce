@@ -3,4 +3,5 @@ export const VIRTUAL_PLAYERS_NAMES: string[]= [
     "AI-HELLOWORLD",
     "AI-SPAGET",
     "AI-MIAS",
+    "AI-POPFIZZ"
 ];

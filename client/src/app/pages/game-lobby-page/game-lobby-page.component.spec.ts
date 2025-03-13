@@ -236,4 +236,18 @@ describe('GameLobbyPageComponent', () => {
         expect(socketServiceSpy.off).toHaveBeenCalledWith('kickedFromLobby');
         expect(socketServiceSpy.off).toHaveBeenCalledWith('hostQuit');
     });
+    
+    it('should call socketService.send and navigate when startGame is called', () => {
+        component.startGame();
+        expect(socketServiceSpy.send).toHaveBeenCalled();
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/play']);
+      });
+    
+      it('should navigate to /play and show a dialog when navigateToPlayScreen when receiving event from host', () => {
+        const mockData = { message: 'Game is starting!' };
+        component.isHost = false;
+        socketServiceSpy.on.calls.mostRecent().args[1](mockData);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/play']);
+      });
+    
 });
