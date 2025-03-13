@@ -1,10 +1,9 @@
-import { Game } from '@common/game';
-import { Tile } from '@common/tile';
-import { Service } from 'typedi';
 import { DatabaseService } from '@app/services/database-services/database.service';
 import { GameItemTypes } from '@common/game-item-types';
-import { TileTypes } from '@common/tile-type';
 import { MapSize } from '@common/map-size';
+import { TileTypes } from '@common/tile-type';
+import { Game } from '@common/game';
+import { Service } from 'typedi';
 
 const SMALL_MAP_ITEMS = 2;
 const MEDIUM_MAP_ITEMS = 4;
@@ -86,15 +85,13 @@ export class GamesService {
     }
 
     async isValidMap(game: Game, errors: string[]) {
-        const map = game.map;
         const mapErrors: string[] = [];
-        if (!map) {
+        if (!game.map) {
             mapErrors.push('La carte est manquante');
             return false;
         }
-        const mapSize = Math.sqrt(map.length);
-        this.validateMapStructure(game, map, mapErrors);
-        const inaccessibleTiles = this.findInaccessibleTiles(map, mapSize);
+        this.validateMapStructure(game, mapErrors);
+        const inaccessibleTiles = this.findInaccessibleTiles(game);
         if (inaccessibleTiles.length > 0) {
             mapErrors.push(` Certaines tuiles sont inaccessibles à cause des murs : (${inaccessibleTiles[0]})`);
         }
@@ -107,21 +104,21 @@ export class GamesService {
         return true;
     }
 
-    private validateMapStructure(game: Game, map: Tile[], errors: string[]) {
+    private validateMapStructure(game: Game, errors: string[]) {
         let terrainCount = 0;
         let hasFlag = false;
-        let startpoints = 0;
+        // let startpoints = 0;
         let itemCount = 0;
 
-        for (let i = 0; i < map.length; i++) {
-            const tile = map[i];
+        for (let i = 0; i < game.map.length; i++) {
+            const tile = game.map[i];
 
             if (tile.type === TileTypes.GENERIC) terrainCount++;
             if (tile.object && tile.object.type !== GameItemTypes.FLAG && tile.object.type !== GameItemTypes.STARTPOINT) itemCount++;
             if (game.mode === 'ctf' && tile.object?.type === GameItemTypes.FLAG) hasFlag = true;
-            if (tile.object?.type === GameItemTypes.STARTPOINT) startpoints++;
+            if (tile.object?.type === GameItemTypes.STARTPOINT) game.nStartPoints++;
 
-            this.validateDoorPlacement(map, i, game.size, errors);
+            this.validateDoorPlacement(game, i, errors);
         }
 
         if (terrainCount < (game.size * game.size) / 2) {
@@ -132,17 +129,17 @@ export class GamesService {
             errors.push('Vous devez placer un drapeau dans un mode CTF');
         }
 
-        return this.validateItemPlacement(game.size, startpoints, itemCount, errors);
+        return this.validateItemPlacement(game, itemCount, errors);
     }
 
-    private validateDoorPlacement(map: Tile[], index: number, mapSize: number, errors: string[]) {
-        const tile = map[index];
+    private validateDoorPlacement(game: Game, index: number, errors: string[]) {
+        const tile = game.map[index];
         if (tile.type !== TileTypes.DOOR_CLOSED && tile.type !== TileTypes.DOOR_OPEN) return true;
 
-        const x = index % mapSize;
-        const y = Math.floor(index / mapSize);
+        const x = index % game.size;
+        const y = Math.floor(index / game.size);
 
-        if (this.isValidHorizontalDoor(map, index, mapSize) || this.isValidVerticalDoor(map, index, mapSize)) {
+        if (this.isValidHorizontalDoor(game, index) || this.isValidVerticalDoor(game, index)) {
             return true;
         }
 
@@ -150,55 +147,63 @@ export class GamesService {
         return false;
     }
 
-    private isValidHorizontalDoor(map: Tile[], index: number, mapSize: number): boolean {
-        const x = index % mapSize;
-        const y = Math.floor(index / mapSize);
+    private isValidHorizontalDoor(game: Game, index: number): boolean {
+        const x = index % game.size;
+        const y = Math.floor(index / game.size);
 
         return (
-            x > 0 &&
-            x < mapSize - 1 &&
-            map[index - 1].type === TileTypes.WALL &&
-            map[index + 1].type === TileTypes.WALL &&
-            y > 0 &&
-            y < mapSize - 1 &&
-            map[index - mapSize].type === TileTypes.GENERIC &&
-            map[index + mapSize].type === TileTypes.GENERIC
+            this.isWithinBounds(x, game.size) &&
+            this.isWithinBounds(y, game.size) &&
+            this.isWall(index - 1, game) &&
+            this.isWall(index + 1, game) &&
+            this.isGeneric(index - game.size, game) &&
+            this.isGeneric(index + game.size, game)
         );
     }
 
-    private isValidVerticalDoor(map: Tile[], index: number, mapSize: number): boolean {
-        const x = index % mapSize;
-        const y = Math.floor(index / mapSize);
+    private isValidVerticalDoor(game: Game, index: number): boolean {
+        const x = index % game.size;
+        const y = Math.floor(index / game.size);
 
         return (
-            y > 0 &&
-            y < mapSize - 1 &&
-            map[index - mapSize].type === TileTypes.WALL &&
-            map[index + mapSize].type === TileTypes.WALL &&
-            x > 0 &&
-            x < mapSize - 1 &&
-            map[index - 1].type === TileTypes.GENERIC &&
-            map[index + 1].type === TileTypes.GENERIC
+            this.isWithinBounds(y, game.size) &&
+            this.isWithinBounds(x, game.size) &&
+            this.isWall(index - game.size, game) &&
+            this.isWall(index + game.size, game) &&
+            this.isGeneric(index - 1, game) &&
+            this.isGeneric(index + 1, game)
         );
     }
 
-    private validateItemPlacement(height: number, startpoints: number, itemCount: number, errors: string[]) {
-        if (height === MapSize.SMALL) {
-            if (startpoints !== SMALL_MAP_START_POINTS) {
+    private isWithinBounds(coord: number, limit: number) {
+        return coord > 0 && coord < limit - 1;
+    }
+
+    private isWall(i: number, game: Game) {
+        return game.map[i].type === TileTypes.WALL;
+    }
+
+    private isGeneric(i: number, game: Game) {
+        return game.map[i].type === TileTypes.GENERIC;
+    }
+
+    private validateItemPlacement(game: Game, itemCount: number, errors: string[]) {
+        if (game.size === MapSize.SMALL) {
+            if (game.nStartPoints !== SMALL_MAP_START_POINTS) {
                 errors.push('Vous devez placer deux points de départ dans une carte 10x10');
             }
             if (itemCount !== SMALL_MAP_ITEMS) {
                 errors.push('Vous devez placer deux objets dans une carte 10x10');
             }
-        } else if (height === MapSize.MEDIUM) {
-            if (startpoints !== MEDIUM_MAP_START_POINTS) {
+        } else if (game.size === MapSize.MEDIUM) {
+            if (game.nStartPoints !== MEDIUM_MAP_START_POINTS) {
                 errors.push('Vous devez placer quatre points de départ dans une carte 15x15');
             }
             if (itemCount !== MEDIUM_MAP_ITEMS) {
                 errors.push('Vous devez placer quatre objets dans une carte 15x15');
             }
         } else {
-            if (startpoints !== LARGE_MAP_START_POINTS) {
+            if (game.nStartPoints !== LARGE_MAP_START_POINTS) {
                 errors.push('Vous devez placer six points de départ dans une carte 20x20');
             }
             if (itemCount !== LARGE_MAP_ITEMS) {
@@ -207,12 +212,12 @@ export class GamesService {
         }
     }
 
-    private findInaccessibleTiles(map: Tile[], mapSize: number): number[][] {
-        const directions = [-1, 1, -mapSize, mapSize];
+    private findInaccessibleTiles(game: Game): number[][] {
+        const directions = [-1, 1, -game.size, game.size];
         const visited = new Set<number>();
         const inaccessibleTiles: number[][] = [];
 
-        const startTileIndex = map.findIndex((tile) => tile.type === TileTypes.GENERIC);
+        const startTileIndex = game.map.findIndex((tile) => tile.type === TileTypes.GENERIC);
         if (startTileIndex === -1) return [];
 
         const queue: number[] = [startTileIndex];
@@ -224,14 +229,14 @@ export class GamesService {
             for (const direction of directions) {
                 const neighbor = index + direction;
 
-                if (this.isNeighborValid(index, neighbor, mapSize, map, visited)) {
+                if (this.isNeighborValid(index, neighbor, game, visited)) {
                     visited.add(neighbor);
                     queue.push(neighbor);
                 }
             }
         }
 
-        map.forEach((tile, i) => {
+        game.map.forEach((tile, i) => {
             if (tile.type === TileTypes.GENERIC && !visited.has(i)) {
                 inaccessibleTiles.push([tile.position.y, tile.position.x]);
             }
@@ -240,15 +245,15 @@ export class GamesService {
         return inaccessibleTiles;
     }
 
-    private isNeighborValid(index: number, neighbor: number, mapSize: number, map: Tile[], visited: Set<number>): boolean {
-        const x = index % mapSize;
-        const y = Math.floor(index / mapSize);
-        const neighborX = neighbor % mapSize;
-        const neighborY = Math.floor(neighbor / mapSize);
+    private isNeighborValid(index: number, neighbor: number, game: Game, visited: Set<number>): boolean {
+        const x = index % game.size;
+        const y = Math.floor(index / game.size);
+        const neighborX = neighbor % game.size;
+        const neighborY = Math.floor(neighbor / game.size);
 
         if (Math.abs(x - neighborX) > 1 || Math.abs(y - neighborY) > 1) return false;
-        if (neighbor < 0 || neighbor >= map.length || visited.has(neighbor)) return false;
-        if (map[neighbor].type === TileTypes.WALL) return false;
+        if (neighbor < 0 || neighbor >= game.map.length || visited.has(neighbor)) return false;
+        if (game.map[neighbor].type === TileTypes.WALL) return false;
 
         return true;
     }
