@@ -18,7 +18,6 @@ describe('SocketManager service tests', () => {
     const urlString = 'http://localhost:3000';
     const lobbyCode = MOCK_LOBBY.code; 
     let emitSpy = sinon.spy();
-
     beforeEach(async () => {
         const app = Container.get(Application);
         server = new Server(app);
@@ -45,13 +44,35 @@ describe('SocketManager service tests', () => {
         expect(service).to.be.instanceOf(SocketManager);
     });
 
-    it('should handle disconnections', (done) => {
+    it('should handle guest disconnections and call disconnectGuest', (done) => {
+        const disconnectGuestSpy = sinon.spy(service['lobbiesService'], 'disconnectGuest');
         service.handleSockets();
+        const MOCK_PLAYER = { ...FORM_PLAYER_MOCK, name: "GuestPlayer" };
         clientSocket.on('connect', () => {
+            service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK, MOCK_PLAYER];
+            service['playerSocketList'][lobbyCode] = {
+                [FORM_PLAYER_MOCK.name]: "hostSocketId", 
+                [MOCK_PLAYER.name]: clientSocket.id 
+            };
+            service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
+            service['socketAssociatedLobby']["hostSocketId"] = lobbyCode;
+            service['usedAvatarsByLobby'][lobbyCode] = [
+                AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl),
+                AVATARS.indexOf(MOCK_PLAYER.imageAvatarUrl)
+            ];
             clientSocket.disconnect();
         });
+    
         clientSocket.on('disconnect', () => {
-            done();
+            setTimeout(() => {
+                expect(disconnectGuestSpy.called).to.be.true;
+                if (disconnectGuestSpy.called) {
+                    const [calledLobbyCode, calledPlayer] = disconnectGuestSpy.args[0];
+                    expect(calledLobbyCode).to.equal(lobbyCode);
+                    expect(calledPlayer.name).to.equal(MOCK_PLAYER.name);
+                }
+                done();
+            }, RESPONSE_DELAY);
         });
     });
 
@@ -120,6 +141,8 @@ describe('SocketManager service tests', () => {
     });
     
     it('should handle host quitting the lobby', (done) => {
+        const mockSocketInstance = {leave: sinon.spy()};
+        sinon.stub(service['sio'].sockets.sockets, 'get').returns(mockSocketInstance as any);
         service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK]; 
         service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: clientSocket.id };
         service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
@@ -129,6 +152,7 @@ describe('SocketManager service tests', () => {
             expect(service['playerSocketList'][lobbyCode]).to.be.undefined;
             expect(service['lobbies'][lobbyCode]).to.be.undefined;
             expect(service['usedAvatarsByLobby'][lobbyCode]).to.be.undefined;
+            assert(mockSocketInstance.leave.called);
             done();
         }, RESPONSE_DELAY);
     });
