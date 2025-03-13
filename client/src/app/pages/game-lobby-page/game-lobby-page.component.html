@@ -19,7 +19,7 @@
 </div>
 
 <div class="lobby-info-container">
-    Nombre de joueurs: {{inGameService.lobby?.players?.length}}/5 
+    Nombre de joueurs: {{inGameService.lobby?.players?.length}}/{{inGameService.lobby?.maxPlayers}}
 </div>
 
 <div class="player-container">
@@ -42,7 +42,7 @@
 </div>
 
 <div [hidden]="!this.isHost" (click) = "addVirtualPlayer()" >
-    <button [disabled] = "this.inGameService.lobby?.players?.length === 5 || this.inGameService.lobby?.isLocked">
+    <button [disabled] = "this.inGameService.lobby?.players?.length === this.inGameService.lobby?.maxPlayers">
         Ajouter joueur virtuel
     </button>
 </div>

@@ -16,6 +16,7 @@ import { GameDataFormService } from '@app/services/game-data-form-services/game-
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { of } from 'rxjs';
 import { GamePageComponent } from './game-page.component';
 import SpyObj = jasmine.SpyObj;
