@@ -51,7 +51,7 @@ describe('lobbies service tests', () => {
     });
     it('should lock the lobby after kick if full', async ()=>{
         const lobby = await service.getLobbyByCode('0000');
-        lobby.players.push({} as FormPlayer,{} as FormPlayer,{} as FormPlayer,{} as FormPlayer,{} as FormPlayer);
+        lobby.players.push({} as FormPlayer,{} as FormPlayer,{} as FormPlayer,{} as FormPlayer,{} as FormPlayer, {} as FormPlayer);
         await service.kickPlayerFromLobby(lobby, FORM_PLAYER_MOCK);
         expect((await service.getLobbyByCode(LOBBY_CODE)).isLocked).to.be.true;
     });
