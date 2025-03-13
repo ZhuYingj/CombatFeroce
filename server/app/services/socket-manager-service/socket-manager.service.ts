@@ -1,8 +1,8 @@
+import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { AVATARS } from '@common/constants/form-player-constants';
 import { FormPlayer } from '@common/interfaces/form-player';
 import * as http from 'http';
 import * as io from 'socket.io';
-import { LobbiesService } from '../lobbies-services/lobbies.service';
 
 export class SocketManager {
     private sio: io.Server;
@@ -27,8 +27,6 @@ export class SocketManager {
         
         this.sio.on('connection', (socket) => {
             console.log(`Connexion par l'utilisateur avec id : ${socket.id}`);
-            // eslint-disable-next-line @typescript-eslint/no-empty-function
-            
             socket.on('disconnect', () => {
                 this.handleDisconnect(socket);
             });

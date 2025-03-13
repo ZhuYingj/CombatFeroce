@@ -1,3 +1,4 @@
+import { DatabaseServiceMock } from '@app/services/games-services/games.service.spec';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_GAME, MOCK_LOBBY } from '@common/constants/mock-constants';
 import { MapSize } from '@common/enums/map-size';
@@ -5,9 +6,8 @@ import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
 import { expect } from 'chai';
-import { DatabaseServiceMock } from '../games-services/games.service.spec';
-import { LobbiesService } from './lobbies.service';
 import sinon from 'sinon';
+import { LobbiesService } from './lobbies.service';
 
 
 describe('lobbies service tests', () => {
