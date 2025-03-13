@@ -26,7 +26,7 @@ export class GameService {
         return this.http.get<Game>(this.API_URL + gameId);
     }
 
-    updateGameVisibilityById(gameId: string, visibility: Partial<{ [key: string]: any }>): Observable<void> {
+    updateGameVisibilityById(gameId: string, visibility: Partial<{ [key: string]: boolean }>): Observable<void> {
         return this.http.patch<void>(this.API_URL + gameId, visibility);
     }
 
