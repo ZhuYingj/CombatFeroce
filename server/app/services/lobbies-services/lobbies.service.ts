@@ -138,12 +138,10 @@ export class LobbiesService {
     }
 
     lobbyValidation(lobby: Lobby) {
-        if (lobby.isLocked) {
-            throw new Error('Le lobby est bloqué, vous ne pouvez pas rejoindre');
-        }
-        if (lobby.players.length >= lobby.maxPlayers) {
+        if (lobby.players.length >= lobby.maxPlayers) 
             throw new Error('Le lobby est rempli, vous ne pouvez pas rejoindre');
-        }
+        if (lobby.isLocked) 
+            throw new Error('Le lobby est bloqué, vous ne pouvez pas rejoindre');
     }
 
     async updateLobbyAccesibility(lobbyCode: string, visibility: Partial<{ [key: string]: boolean }>) {
