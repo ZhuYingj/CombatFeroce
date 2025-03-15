@@ -1,11 +1,11 @@
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" />
-
 <ul class="player-list">
-    @for (player of playerList; track player.name) {
-        <li>
+    @for (player of initialPlayers; track player.name) {
+        <li [class.disconnected]="isDisconnected(player)">
             {{ player.name }} 
             @if (isOrganizer(player)) {
                 <span>👑</span>
+            } @else if (isAi(player)) {
+                <span>🤖</span>
             }
         </li>
     } 

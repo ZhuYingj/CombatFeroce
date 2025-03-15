@@ -1,5 +1,6 @@
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
 
@@ -13,21 +14,36 @@ export class PlayerListComponent implements OnInit{
   @Input() lobby: Lobby;
   @Input() player: FormPlayer;
   readonly inGameService = inject(InGameService);
-  
+  private readonly socketService = inject(SocketClientService);
 
-  playerList: FormPlayer[] = [];
+  initialPlayers: FormPlayer[];
 
   ngOnInit(): void {
-    this.initializePlayerList();
-  }
 
-  initializePlayerList(): void {
-    this.playerList = [...this.inGameService.lobby!.players].sort();
-    //sort((a, b) => a.turnOrder - b.turnOrder)
+    if (this.inGameService.lobby) {
+      this.initialPlayers = [...this.inGameService.lobby.players];
+    }
+
+    this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
+      if (this.inGameService.lobby) {
+          this.inGameService.lobby.players = playerList;
+      }
+    });
   }
 
   isOrganizer(player: FormPlayer): boolean {
     return this.lobby.host === player.name;
   }
 
+  isAi(player: FormPlayer): boolean {
+    return player.name.includes("AI");
+  }
+
+  isDisconnected(player: FormPlayer): boolean {
+    return !this.inGameService.lobby!.players.some(p => p.name === player.name);
+  }
+
+  ngOnDestroy() {
+    this.socketService.off('updatePlayerList');
+  }
 }
