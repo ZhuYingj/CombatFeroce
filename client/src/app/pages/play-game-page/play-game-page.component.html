@@ -11,11 +11,11 @@
 
     <div class="game-info">
         Infos jeu
-        <app-game-info></app-game-info>
+        <app-game-info [lobby]="this.inGameService.lobby!"></app-game-info>
     </div>
 
     <div class="map-container">
-        <app-play-map [mapSize]="20" [mapId]="'cf224d89-db0e-44f5-bb4d-8ccd0f23522c'"></app-play-map>
+        <app-play-map [lobby]="this.inGameService.lobby!" ></app-play-map>
     </div>
 
     <div class="player-list">

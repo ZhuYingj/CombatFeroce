@@ -1,9 +1,11 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
-//import { GameService } from '@app/services/game-services/game.service';
+
 import { Tile } from '@common/interfaces/tile';
-//import { Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { ViewOnlyTileComponent } from '../view-only-tile/view-only-tile.component';
+import { Lobby } from '@common/interfaces/lobby';
+import { GameService } from '@app/services/game-services/game.service';
 
 
 @Component({
@@ -13,25 +15,24 @@ import { ViewOnlyTileComponent } from '../view-only-tile/view-only-tile.componen
   styleUrl: './play-map.component.scss'
 })
 export class PlayMapComponent implements OnInit, OnDestroy {
-  @Input() mapSize: number;
-  @Input() mapId: string;
+  @Input() lobby: Lobby;
 
-  //gameService: GameService = inject(GameService);
+  gameService: GameService = inject(GameService);
   
   map: Tile[];
  
-  //private mapSubscription: Subscription;
+  private mapSubscription: Subscription;
 
   ngOnInit(){
-    // this.mapSubscription = this.gameService.getGameById(this.mapId).subscribe({
-    //   next: (game)=>{
-    //     this.map = game.map;
-    //   }
-    // })
+    this.mapSubscription = this.gameService.getGameById(this.lobby.game.id).subscribe({
+      next: (game)=>{
+        this.map = game.map;
+      }
+    })
   }
 
   ngOnDestroy(){
-    // if (this.mapSubscription)
-    //   this.mapSubscription.unsubscribe();
+    if (this.mapSubscription)
+      this.mapSubscription.unsubscribe();
   }
 }

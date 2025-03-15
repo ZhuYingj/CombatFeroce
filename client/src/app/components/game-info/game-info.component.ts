@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { Lobby } from '@common/interfaces/lobby';
 
 @Component({
   selector: 'app-game-info',
@@ -7,5 +8,5 @@ import { Component } from '@angular/core';
   styleUrl: './game-info.component.scss'
 })
 export class GameInfoComponent {
-
+  @Input() lobby: Lobby;
 }
