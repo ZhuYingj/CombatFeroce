@@ -9,10 +9,10 @@ import { GameService } from '@app/services/game-services/game.service';
 
 
 @Component({
-  selector: 'app-play-map',
-  imports: [MatGridListModule, ViewOnlyTileComponent],
-  templateUrl: './play-map.component.html',
-  styleUrl: './play-map.component.scss'
+    selector: 'app-play-map',
+    imports: [MatGridListModule, ViewOnlyTileComponent],
+    templateUrl: './play-map.component.html',
+    styleUrl: './play-map.component.scss',
 })
 export class PlayMapComponent implements OnInit, OnDestroy {
   @Input() lobby: Lobby;

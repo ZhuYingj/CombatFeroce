@@ -11,11 +11,11 @@ import { GameListComponent } from '@app/components/game-list/game-list.component
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { SECOND_TAB_INDEX } from '@app/constants/game-page-constants';
-import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { of } from 'rxjs';
 import { GamePageComponent } from './game-page.component';
 import SpyObj = jasmine.SpyObj;
@@ -106,13 +106,13 @@ describe('GamePageComponent', () => {
     }));
 
     it('should open the dialog and reset tab index if game is unavailable', fakeAsync(() => {
-        spyOn(component.dialog, 'open');
+        spyOn(component['dialog'], 'open');
         gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(false));
         component.currentTabIndex = 2;
         component.checkGameAvailability();
         tick();
         expect(component.currentTabIndex).toBe(0);
-        expect(component.dialog.open).toHaveBeenCalledWith(PopupDialogComponent, { data: 'Le jeu sélectionné a été supprimé ou caché' });
+        expect(component['dialog'].open).toHaveBeenCalledWith(PopupDialogComponent, { data: 'Le jeu sélectionné a été supprimé ou caché' });
     }));
 
     it('should navigate to lobby and save game and form if they are valid', fakeAsync(() => {
@@ -168,7 +168,7 @@ describe('GamePageComponent', () => {
     });
 
     it('should onTabClick should update currentTabIndex when a step is clicked', () => {
-        const mockEvent = { selectedIndex:  SECOND_TAB_INDEX} as StepperSelectionEvent;
+        const mockEvent = { selectedIndex: SECOND_TAB_INDEX } as StepperSelectionEvent;
         spyOn(component, 'onTabClick').and.callThrough();
         component.onTabClick(mockEvent);
         expect(component.onTabClick).toHaveBeenCalledWith(mockEvent);

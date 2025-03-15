@@ -13,11 +13,8 @@ describe('SocketClientService', () => {
         TestBed.configureTestingModule({});
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
         TestBed.configureTestingModule({
-            providers: [
-              SocketClientService,
-              { provide: Router, useValue: routerSpy },
-            ]
-          });
+            providers: [SocketClientService, { provide: Router, useValue: routerSpy }],
+        });
         service = TestBed.inject(SocketClientService);
         service.socket = new SocketTestHelper() as unknown as Socket;
     });

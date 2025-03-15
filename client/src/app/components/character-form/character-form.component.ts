@@ -23,7 +23,7 @@ import { PopupDialogComponent } from '../popup-dialog/popup-dialog.component';
 })
 export class CharacterFormComponent implements OnInit, OnDestroy {
     avatars = AVATARS;
-    //faire un get avatars au serveur
+    // faire un get avatars au serveur
     health = DEFAULT_VALUE;
     speed = DEFAULT_VALUE;
     attack = DEFAULT_VALUE;
@@ -41,8 +41,9 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         dice4Value: new FormControl('', Validators.required),
         selectedAvatar: new FormControl<null | number>(null, Validators.required),
     });
-    inGameService = inject(InGameService);
-    readonly dialog = inject(MatDialog);
+
+    private dialog = inject(MatDialog);
+    private inGameService = inject(InGameService);
     private socketService = inject(SocketClientService);
     private gameDataFormService = inject(GameDataFormService);
     private nameStatusSubscription: Subscription;
@@ -52,32 +53,32 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         this.nameStatusSubscription = this.nameForm.controls['name'].statusChanges.subscribe(() => {
             this.name = this.nameForm.get('name')?.value || '';
         });
-    
+
         this.formStatusSubscription = this.nameForm.statusChanges.subscribe(() => {
             this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
             this.dice6Value = this.nameForm.get(TypeDiceValue.DICE_SIX_VALUE)?.value || '';
             this.dice4Value = this.nameForm.get(TypeDiceValue.DICE_FOUR_VALUE)?.value || '';
             this.selectedAvatar = this.nameForm.get('selectedAvatar')?.value ?? null;
             setTimeout(() => {
-                this.nameForm.valid ? this.updateGameDataForm() : this.gameDataFormService.formInfo = null;
+                this.nameForm.valid ? this.updateGameDataForm() : (this.gameDataFormService.formInfo = null);
             });
         });
-        
+
         if (this.inGameService.isJoinLobbyPage) {
             this.socketService.on('avatarListUpdated', (usedAvatars: number[]) => {
                 this.inGameService.usedAvatars = [...usedAvatars];
-                if(this.selectedAvatar !== null && this.selectedAvatar !== undefined) 
-                    this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter(avatar => avatar !== this.selectedAvatar);   
+                if (this.selectedAvatar !== null && this.selectedAvatar !== undefined)
+                    this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter((avatar) => avatar !== this.selectedAvatar);
             });
             this.socketService.on('virtualPlayerAdded', (usedAvatars: number[]) => {
                 this.inGameService.usedAvatars = usedAvatars;
                 if (this.selectedAvatar) {
-                    if (usedAvatars[usedAvatars.length-1] === this.selectedAvatar) {
+                    if (usedAvatars[usedAvatars.length - 1] === this.selectedAvatar) {
                         this.selectedAvatar = null;
                         this.nameForm.controls['selectedAvatar'].setValue(null);
                         this.dialog.open(PopupDialogComponent, { data: 'Un joueur virtuel du lobby a pris votre avatar !' });
                     } else {
-                        this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter(avatar => avatar !== this.selectedAvatar);   
+                        this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter((avatar) => avatar !== this.selectedAvatar);
                     }
                 }
             });
@@ -87,19 +88,18 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     get usedAvatars() {
         return this.inGameService.usedAvatars;
     }
-    
+
     selectAvatar(index: number) {
-        if(index != this.selectedAvatar) {
-            let oldIndex = this.selectedAvatar;
+        if (index != this.selectedAvatar) {
+            const oldIndex = this.selectedAvatar;
             this.selectedAvatar = index;
             this.inGameService.selectedAvatarIndex = index;
             this.nameForm.controls['selectedAvatar'].setValue(index);
-            if (this.inGameService.isJoinLobbyPage) {
-                this.socketService.send('selectAvatar',{index: index, lobbyCode: this.inGameService.lobby?.code, oldIndex: oldIndex});
-            }
+            if (this.inGameService.isJoinLobbyPage)
+                this.socketService.send('selectAvatar', { index, lobbyCode: this.inGameService.lobby?.code, oldIndex });
         }
     }
-        
+
     attributeChange() {
         if (this.bonusValue === BonusValue.HP) {
             this.health += ADDED_STAT_VALUE;
@@ -119,11 +119,9 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
-        if(this.nameStatusSubscription)
-            this.nameStatusSubscription.unsubscribe();
-        if(this.formStatusSubscription) 
-            this.formStatusSubscription.unsubscribe();
-        if(this.socketService.isSocketAlive()){
+        if (this.nameStatusSubscription) this.nameStatusSubscription.unsubscribe();
+        if (this.formStatusSubscription) this.formStatusSubscription.unsubscribe();
+        if (this.socketService.isSocketAlive()) {
             this.socketService.off('updatePlayerList');
             this.socketService.off('virtualPlayerAdded');
         }

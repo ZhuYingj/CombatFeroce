@@ -8,60 +8,52 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Subscription } from 'rxjs';
-import { GameInfoComponent } from "../../components/game-info/game-info.component";
-import { InventoryComponent } from "../../components/inventory/inventory.component";
-import { PlayerInfoComponent } from "../../components/player-info/player-info.component";
-import { PlayerListComponent } from "../../components/player-list/player-list.component";
+import { GameInfoComponent } from '../../components/game-info/game-info.component';
+import { InventoryComponent } from '../../components/inventory/inventory.component';
+import { PlayerInfoComponent } from '../../components/player-info/player-info.component';
+import { PlayerListComponent } from '../../components/player-list/player-list.component';
 
 @Component({
-  selector: 'app-play-game-component',
-  imports: [PlayMapComponent, PlayerInfoComponent, InventoryComponent, GameInfoComponent, PlayerListComponent, MatButtonModule, MatIconModule,],
-  templateUrl: './play-game-page.component.html',
-  styleUrl: './play-game-page.component.scss'
+    selector: 'app-play-game-component',
+    imports: [PlayMapComponent, PlayerInfoComponent, InventoryComponent, GameInfoComponent, PlayerListComponent, MatButtonModule, MatIconModule],
+    templateUrl: './play-game-page.component.html',
+    styleUrl: './play-game-page.component.scss',
 })
 export class PlayGamePageComponent implements OnInit, OnDestroy {
+    socketClientService = inject(SocketClientService);
 
-  socketClientService = inject(SocketClientService);
+    gameInfo: unknown; // add interface and subscription/socket
+    playerInfo: unknown; // add interface and subscription/socket
+    timeLeft: number; // add subscription/socket
+    playerList: unknown[]; // add interface and subscription/socket
+    playerListSubscription: Subscription;
+    // handle chat somehow?
+    playerChat: unknown;
 
-  gameInfo: unknown; // add interface and subscription/socket
-  playerInfo: unknown; // add interface and subscription/socket
-  timeLeft: number; // add subscription/socket
-  playerList: unknown[]; //add interface and subscription/socket
-  playerListSubscription: Subscription;
-  //handle chat somehow?
-  playerChat: unknown;
+    readonly dialog: MatDialog = inject(MatDialog);
+    inGameService = inject(InGameService);
 
-  readonly dialog: MatDialog = inject(MatDialog);
-  inGameService = inject(InGameService);
+    constructor(private matIconReg: MatIconRegistry) {}
 
-  constructor(private matIconReg: MatIconRegistry){}
+    tempPlayer: FormPlayer = { name: 'smolder', imageAvatarUrl: '../assets/avatar1.jpg', stats: {} as Stats, dice4Value: '', dice6Value: '' };
+    ngOnInit(): void {
+        this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
+    }
 
+    confirmAction(): void {}
+    endTurn(): void {}
+    FF(): void {
+        const dialogRef = this.dialog.open(AbandonDialogComponent);
+        const subscription = dialogRef.componentInstance.abandonEvent.subscribe(() => {
+            console.log("ff'd");
+            // go to homepage?
+        });
+        dialogRef.afterClosed().subscribe(() => {
+            subscription.unsubscribe();
+        });
+    }
 
-
-  tempPlayer:FormPlayer = {name:"smolder", imageAvatarUrl: "../assets/avatar1.jpg", stats:{} as Stats, dice4Value: "", dice6Value: ""};
-  ngOnInit(): void {
-    this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
-  }
-
-  confirmAction(): void {
-
-  }
-  endTurn(): void{
-
-  }
-  FF(): void{
-    const dialogRef = this.dialog.open(AbandonDialogComponent);
-    const subscription = dialogRef.componentInstance.abandonEvent.subscribe(()=>{
-      console.log("ff'd");
-      //go to homepage?
-    });
-    dialogRef.afterClosed().subscribe(()=>{
-      subscription.unsubscribe();
-    });
-  }
-  
-  ngOnDestroy(): void{
-    if (this.playerListSubscription)
-      this.playerListSubscription.unsubscribe();
-  }
+    ngOnDestroy(): void {
+        if (this.playerListSubscription) this.playerListSubscription.unsubscribe();
+    }
 }

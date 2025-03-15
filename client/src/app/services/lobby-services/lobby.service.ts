@@ -22,11 +22,11 @@ export class LobbyService {
     }
 
     getLobbyAccesibility(lobbyCode: string): Observable<boolean> {
-        return this.http.get<boolean>(this.API_URL + "accesibility/" + lobbyCode);
+        return this.http.get<boolean>(this.API_URL + 'accesibility/' + lobbyCode);
     }
 
     createLobby(players: FormPlayer, game: Game): Observable<Lobby> {
-        return this.http.post<Lobby>(this.API_URL, {playerList : players, selectedGame : game});
+        return this.http.post<Lobby>(this.API_URL, { playerList: players, selectedGame: game });
     }
 
     deleteLobby(lobbyCode: string): Observable<void> {
@@ -34,18 +34,18 @@ export class LobbyService {
     }
 
     addVirtualPlayer(lobbyCode: string): Observable<Lobby> {
-        return this.http.patch<Lobby>(this.API_URL + "addVirtualPlayer", {lobbyCode});
+        return this.http.patch<Lobby>(this.API_URL + 'addVirtualPlayer', { lobbyCode });
     }
 
     joinLobby(lobbyCode: string, player: FormPlayer): Observable<Lobby> {
-        return this.http.patch<Lobby>(this.API_URL + "join/" + lobbyCode, player);
+        return this.http.patch<Lobby>(this.API_URL + 'join/' + lobbyCode, player);
     }
 
     kickPlayer(lobbyCode: string, player: FormPlayer): Observable<Lobby> {
-        return this.http.patch<Lobby>(this.API_URL + "kick/" + lobbyCode, player);
+        return this.http.patch<Lobby>(this.API_URL + 'kick/' + lobbyCode, player);
     }
 
-    updateLobbyAccesibility(lobbyCode: string, accesibility: Partial<{ [key: string]: any}>): Observable<Lobby> {
-        return this.http.patch<Lobby>(this.API_URL + "lock/" + lobbyCode, accesibility);
+    updateLobbyAccesibility(lobbyCode: string, accesibility: Partial<{ [key: string]: unknown }>): Observable<Lobby> {
+        return this.http.patch<Lobby>(this.API_URL + 'lock/' + lobbyCode, accesibility);
     }
 }
