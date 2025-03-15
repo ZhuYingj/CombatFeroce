@@ -1,9 +1,9 @@
 <app-home-button (homeButtonClicked)="leaveLobby()"></app-home-button>
 @if (!lobbyValid) {
     <span> Entrez le code du lobby à rejoindre : </span>
-    <input type="text" [(ngModel)]="lobbyCode">
+    <input type="text" [(ngModel)]="lobbyCode" required="true">
     <br>
-    <button (click)="validateLobby()">Cliquez ici</button>
+    <button (click)="validateLobby()" [disabled]="!this.lobbyCode">Cliquez ici</button>
     @if (lobbyMessageError) {
         <div>
             {{this.lobbyMessageError}}
