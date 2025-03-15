@@ -117,15 +117,17 @@ export class LobbiesService {
                     usedIndex.push(indexValue);         
             }
         }
-        usedIndex.sort((a, b) => a - b);
         let availableIndex = 2;
-        for (let i = 0; i < usedIndex.length; i++) {
-            if (usedIndex[i] !== availableIndex) 
-                break;  
-            availableIndex++;
+        if (usedIndex.length > 0) {
+            usedIndex.sort((a, b) => a - b);
+            for (let i = 0; i < usedIndex.length; i++) {
+                if (usedIndex[i] !== availableIndex) break;
+                availableIndex++;
+            }
+        } 
+        if (lobby.players.some(player => player.name.split("-")[0] === uniqueName)) {
+            newPlayer.name = `${uniqueName}-${availableIndex}`;
         }
-        uniqueName += `-${availableIndex}`;
-        newPlayer.name = uniqueName;
         const newLobbyPlayers = [...lobby.players, newPlayer];
         let shouldLock;
         shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? shouldLock = true : shouldLock = lobby.isLocked;
