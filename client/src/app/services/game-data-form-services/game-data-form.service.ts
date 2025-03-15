@@ -2,10 +2,10 @@ import { EventEmitter, inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { NavigationStart, Router } from '@angular/router';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
-import { FormPlayer } from '@app/interfaces/form-player';
-import { Game } from '@common/game';
-import { firstValueFrom } from 'rxjs';
 import { GameService } from '@app/services/game-services/game.service';
+import { FormPlayer } from '@common/interfaces/form-player';
+import { Game } from '@common/interfaces/game';
+import { firstValueFrom } from 'rxjs';
 
 const POPUP_DELETED_ERROR_MESSAGE = 'Le jeu a déjà été supprimé';
 
@@ -29,14 +29,25 @@ export class GameDataFormService {
         });
     }
 
-    isGameAndFormValid(): boolean {
-        return Boolean(this.selectedGame) && Boolean(this.formInfo);
-    }
-
     clearStoredData() {
         this.isAdmin = false;
         this.selectedGame = null;
         this.formInfo = null;
+    }
+
+    deleteSelectedGame() {
+        if (this.selectedGame) {
+            this.gameService.deleteGame(this.selectedGame.id).subscribe({
+                next: () => {
+                    this.selectedGame = null;
+                    this.reloadEvent.emit();
+                },
+                error: () => {
+                    this.dialog.open(PopupDialogComponent, { data: POPUP_DELETED_ERROR_MESSAGE });
+                    this.reloadEvent.emit();
+                },
+            });
+        }
     }
 
     async isGameAvailable(): Promise<boolean> {
@@ -53,20 +64,5 @@ export class GameDataFormService {
             }
         }
         return false;
-    }
-
-    deleteSelectedGame() {
-        if (this.selectedGame) {
-            this.gameService.deleteGame(this.selectedGame.id).subscribe({
-                next: () => {
-                    this.selectedGame = null;
-                    this.reloadEvent.emit();
-                },
-                error: () => {
-                    this.dialog.open(PopupDialogComponent, { data: POPUP_DELETED_ERROR_MESSAGE });
-                    this.reloadEvent.emit();
-                },
-            });
-        }
     }
 }

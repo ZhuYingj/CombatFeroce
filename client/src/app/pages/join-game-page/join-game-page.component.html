@@ -1,1 +1,26 @@
-<p>join-game-page works!</p>
+<app-home-button (homeButtonClicked)="leaveLobby()"></app-home-button>
+@if (!lobbyValid) {
+    <span> Entrez le code du lobby à rejoindre : </span>
+    <input type="text" [(ngModel)]="lobbyCode">
+    <br>
+    <button (click)="validateLobby()">Cliquez ici</button>
+    @if (lobbyMessageError) {
+        <div>
+            {{this.lobbyMessageError}}
+        </div>
+    }
+}
+@else {
+    <div>
+        <label>Lobby code : {{this.inGameService.lobby?.code}}</label>
+    </div>
+    <div [hidden]="!this.lobbyValid">
+        <app-character-form></app-character-form>
+    </div>
+    @if (lobbyMessageError) {
+        <div>
+            {{this.lobbyMessageError}}
+        </div>
+    }
+    <button [disabled]="!this.gameDataFormService.formInfo" (click)="joinLobby()">Join lobby</button>
+}

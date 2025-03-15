@@ -1,12 +1,12 @@
 import { Component, EventEmitter } from '@angular/core';
 import { ComponentFixture, MetadataOverride, TestBed } from '@angular/core/testing';
 import { GameComponent } from '@app/components/game/game.component';
-import { Game } from '@common/game';
+import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
+import { Game } from '@common/interfaces/game';
 import { of, throwError } from 'rxjs';
 import { GameListComponent } from './game-list.component';
-import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import SpyObj = jasmine.SpyObj;
 
 @Component({

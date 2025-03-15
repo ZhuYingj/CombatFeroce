@@ -3,10 +3,10 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
-import { Game } from '@common/game';
-import { GameMode } from '@common/game-mode';
-import { MapSize } from '@common/map-size';
-import { TileTypes } from '@common/tile-type';
+import { GameMode } from '@common/enums/game-mode';
+import { MapSize } from '@common/enums/map-size';
+import { TileTypes } from '@common/enums/tile-type';
+import { Game } from '@common/interfaces/game';
 import { Subscription } from 'rxjs';
 import { v4 as uuidv4 } from 'uuid';
 

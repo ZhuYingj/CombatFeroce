@@ -11,7 +11,7 @@
 </div>
 
 <mat-horizontal-stepper class="custom-stepper"  labelPosition="bottom" [linear]="true" [selectedIndex]="currentTabIndex" (selectionChange)="onTabClick($event)">
-    <mat-step [completed]="gameDataForm.selectedGame" [label]="gameDataForm.selectedGame ? 'Jeu sélectionné: ' + gameDataForm.selectedGame.name : 'Sélection du jeu'">
+    <mat-step [completed]="gameDataForm.selectedGame" label='Sélection du jeu'>
         <app-game-list [reloadEvent]="reloadEvent"></app-game-list>
     </mat-step>
     <mat-step [completed]="gameDataForm.formInfo && gameDataForm.selectedGame" label="Création du personnage">

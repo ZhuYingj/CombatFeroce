@@ -1,5 +1,5 @@
-import { DiceValue } from '@app/enums/form-player-enum';
-import { FormPlayer } from '@app/interfaces/form-player';
+import { DiceValue } from '../enums/form-player-enum';
+import { FormPlayer } from '../interfaces/form-player';
 
 export const DEFAULT_VALUE = 4;
 export const ADDED_STAT_VALUE = 2;
@@ -31,4 +31,7 @@ export const FORM_PLAYER_MOCK: FormPlayer = {
     dice4Value: DiceValue.DEFENSE,
     dice6Value: DiceValue.ATTACK,
 };
-
+export const FORM_PLAYER_AI_MOCK: FormPlayer = {
+    ...FORM_PLAYER_MOCK,
+    name: 'AI-TEST',
+};

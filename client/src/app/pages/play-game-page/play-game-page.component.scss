@@ -1,0 +1,57 @@
+.container {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 10px;
+    width: 90%;
+    height: 90vh;
+}
+
+.player-info {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.inventory {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.game-info {
+    grid-column: 1;
+    grid-row: 3;
+}
+
+.player-list {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.chat {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+.map-container {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    display: flex;
+    align-items: center;
+    aspect-ratio: 1 / 1;
+}
+
+app-play-map {
+    width: 100%;
+    height: 100%;
+}
+
+.player-info, .game-info, .player-list, .chat, .map-container, .inventory {
+    border: 2px solid black;
+    padding: 10px;
+    background: white;
+}
+.ff{
+    position:absolute;
+    top:0;
+    right:0;
+}

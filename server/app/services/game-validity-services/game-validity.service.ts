@@ -1,7 +1,7 @@
-import { Game } from '@common/game';
 import { GamesService } from '@app/services/games-services/games.service';
+import { MAX_GAME_DESCRIPTION_LENGTH, MAX_GAME_NAME_LENGTH } from '@common/constants/constants';
+import { Game } from '@common/interfaces/game';
 import { Service } from 'typedi';
-import { MAX_GAME_DESCRIPTION_LENGTH, MAX_GAME_NAME_LENGTH } from '@common/constants';
 
 @Service()
 export class GameValidityService {

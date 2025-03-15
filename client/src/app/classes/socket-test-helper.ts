@@ -28,4 +28,8 @@ export class SocketTestHelper {
             callback(params);
         }
     }
+
+    off(): void {
+        return;
+    }
 }
