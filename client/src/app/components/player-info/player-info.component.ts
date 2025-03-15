@@ -9,4 +9,9 @@ import { FormPlayer } from '@common/interfaces/form-player';
 })
 export class PlayerInfoComponent {
   @Input() player: FormPlayer;
+  maxHealth: number;
+
+  ngOnInit(): void {
+      this.maxHealth = this.player.stats.health;
+  }
 }

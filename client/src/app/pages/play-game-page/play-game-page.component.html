@@ -11,7 +11,7 @@
 
     <div class="game-info">
         Infos jeu
-        <app-game-info></app-game-info>
+        <app-game-info [lobby]="this.inGameService.lobby!"></app-game-info>
     </div>
 
     <div class="map-container">
@@ -20,7 +20,7 @@
 
     <div class="player-list">
         Liste de joueurs
-        <app-player-list></app-player-list>
+        <app-player-list [lobby]="this.inGameService.lobby!" [player]="this.inGameService.selfPlayer!"></app-player-list>
     </div>
 
     <div class="chat">

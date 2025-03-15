@@ -3,9 +3,12 @@
     <ul>
         <li>name: {{player.name}}</li>
         <li>hp: {{player.stats.health}}</li>
-        <li>max_hp: 6</li>
-        <li>attributs: {{player.stats.speed}}</li>
-        <li>dice_type: {{player.dice4Value}}</li>
+        <li>max_hp: {{maxHealth}}</li>
+        <li>rapidité: {{player.stats.speed}}</li>
+        <li>attaque: {{player.stats.attack}}</li>
+        <li>défense: {{player.stats.defense}}</li>
+        <li>dé à 4 faces type: {{player.dice4Value}}</li>
+        <li>dé à 6 faces type: {{player.dice6Value}}</li>
         <li>remaining_movement</li>
         <li>remaining_action</li>
     </ul>

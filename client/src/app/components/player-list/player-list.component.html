@@ -1,5 +1,12 @@
-<ul>
-    <li>player1</li>
-    <li>player2</li>
-    <li>player3</li>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" />
+
+<ul class="player-list">
+    @for (player of playerList; track player.name) {
+        <li>
+            {{ player.name }} 
+            @if (isOrganizer(player)) {
+                <span>👑</span>
+            }
+        </li>
+    } 
 </ul>
