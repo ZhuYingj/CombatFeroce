@@ -19,10 +19,10 @@ import { FormPlayer } from '@common/interfaces/form-player';
 export class GameLobbyPageComponent implements OnInit, OnDestroy{
     isHost: boolean = true;
     selectedPlayer: FormPlayer|null = null;
-    readonly dialog = inject(MatDialog);
     readonly inGameService = inject(InGameService);
-    readonly lobbyService = inject(LobbyService);
-    readonly socketService = inject(SocketClientService);
+    private readonly dialog = inject(MatDialog);
+    private readonly lobbyService = inject(LobbyService);
+    private readonly socketService = inject(SocketClientService);
     private readonly router = inject(Router);
     
     ngOnInit() {

@@ -41,8 +41,9 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         dice4Value: new FormControl('', Validators.required),
         selectedAvatar: new FormControl<null | number>(null, Validators.required),
     });
-    inGameService = inject(InGameService);
-    readonly dialog = inject(MatDialog);
+
+    private dialog = inject(MatDialog);
+    private inGameService = inject(InGameService);
     private socketService = inject(SocketClientService);
     private gameDataFormService = inject(GameDataFormService);
     private nameStatusSubscription: Subscription;
@@ -94,9 +95,8 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
             this.selectedAvatar = index;
             this.inGameService.selectedAvatarIndex = index;
             this.nameForm.controls['selectedAvatar'].setValue(index);
-            if (this.inGameService.isJoinLobbyPage) {
+            if (this.inGameService.isJoinLobbyPage) 
                 this.socketService.send('selectAvatar',{index: index, lobbyCode: this.inGameService.lobby?.code, oldIndex: oldIndex});
-            }
         }
     }
         

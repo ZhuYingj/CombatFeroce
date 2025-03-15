@@ -26,8 +26,8 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 export class GamePageComponent {
     reloadEvent = new EventEmitter<void>();
     currentTabIndex = FIRST_TAB_INDEX;
-    readonly dialog = inject(MatDialog);
     readonly gameDataForm = inject(GameDataFormService);
+    private readonly dialog = inject(MatDialog);
     private readonly lobbyService = inject(LobbyService);
     private readonly router = inject(Router);
     private readonly inGameService = inject(InGameService);

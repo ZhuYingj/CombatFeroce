@@ -5,12 +5,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { of, throwError } from 'rxjs';
 import { JoinGamePageComponent } from './join-game-page.component';
 import SpyObj = jasmine.SpyObj;
@@ -105,7 +105,7 @@ describe('JoinGamePageComponent', () => {
     const mockErrorMessage = 'Lobby not found';
     lobbyServiceSpy.getLobbyByCode.and.returnValue(throwError(() => ({ error: { message: mockErrorMessage } })));
     component.validateLobby();
-    expect(component.dialog.open).toHaveBeenCalled();
+    expect(component['dialog'].open).toHaveBeenCalled();
   });
 
   it('should do nothing if lobby is not valid on joinLobby', () => {
@@ -130,7 +130,7 @@ describe('JoinGamePageComponent', () => {
     gameDataFormSpy.formInfo = FORM_PLAYER_MOCK;
     lobbyServiceSpy.joinLobby.and.returnValue(throwError(() => ({ error: { message: mockErrorMessage } })));
     component.joinLobby();
-    expect(component.dialog.open).toHaveBeenCalled();
+    expect(component['dialog'].open).toHaveBeenCalled();
   });
 
   it('should clear every data and attribute on leave', () => {

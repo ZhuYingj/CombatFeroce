@@ -33,7 +33,7 @@ describe('lobbies service tests', () => {
     it('should create a lobbies service', ()=>{
         expect(service).to.be.instanceOf(LobbiesService);
     });
-    it('should get all games', async ()=>{
+    it('should get all lobbies', async ()=>{
         const lobbies = await service.getAllLobbies();
         expect(lobbies).to.be.an('array').that.is.not.empty;
     });

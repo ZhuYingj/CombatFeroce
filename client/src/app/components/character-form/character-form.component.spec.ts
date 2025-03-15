@@ -72,7 +72,7 @@ describe('CharacterFormComponent', () => {
 
     it('should update selectedAvatar attribute when an avatar is selected and socket sends', () => {
         const random = Math.floor(Math.random() * NB_AVATAR);
-        component.inGameService.isJoinLobbyPage = true;
+        component['inGameService'].isJoinLobbyPage = true;
         component.selectAvatar(random);
         expect(component.selectedAvatar).toBe(random);
         expect(socketServiceSpy.send).toHaveBeenCalled();
@@ -157,13 +157,13 @@ describe('CharacterFormComponent', () => {
     it('should handle avatarListUpdated event with a list of used avatar from the server and with a selected avatar', fakeAsync(() => {
         component.selectAvatar(1);
         const mockUsedAvatarAfterFilter = [2,3];
-        component.inGameService.isJoinLobbyPage = true;
+        component['inGameService'].isJoinLobbyPage = true;
         socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {
             if (event === 'avatarListUpdated') 
                 action(mockUsedAvatar);
         });
         component.ngOnInit();
-        expect(component.inGameService.usedAvatars).toEqual(mockUsedAvatarAfterFilter);
+        expect(component['inGameService'].usedAvatars).toEqual(mockUsedAvatarAfterFilter);
     }));
     
     it('should handle virtualPlayerAdded event with a list of used avatar from the server and with a selected avatar', () => {
@@ -171,22 +171,22 @@ describe('CharacterFormComponent', () => {
             if (event === 'virtualPlayerAdded') 
                 action(mockUsedAvatar);
         });
-        component.inGameService.isJoinLobbyPage = true;
+        component['inGameService'].isJoinLobbyPage = true;
         const mockUsedAvatarAfterFilter = [2,3];
         component.selectedAvatar = 1;
         component.ngOnInit();
-        expect(component.inGameService.usedAvatars).toEqual(mockUsedAvatarAfterFilter);
+        expect(component['inGameService'].usedAvatars).toEqual(mockUsedAvatarAfterFilter);
     });
 
     it('should handle virtualPlayerAdded event with a list of used avatar from the server with no selected avatar', () => {
         component.selectAvatar(3);
-        component.inGameService.isJoinLobbyPage = true;
+        component['inGameService'].isJoinLobbyPage = true;
         socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {
             if (event === 'virtualPlayerAdded') {
                 action(mockUsedAvatar);
             }
         });
         component.ngOnInit();
-        expect(component.inGameService.usedAvatars).toEqual(mockUsedAvatar);
+        expect(component['inGameService'].usedAvatars).toEqual(mockUsedAvatar);
     });
 });

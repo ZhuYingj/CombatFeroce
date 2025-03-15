@@ -20,11 +20,11 @@ export class JoinGamePageComponent implements OnInit{
     lobbyCode = "";
     lobbyMessageError = "";
     lobbyValid = false;
-    lobbyService = inject(LobbyService);
     inGameService = inject(InGameService);
     gameDataFormService = inject(GameDataFormService);
-    readonly dialog = inject(MatDialog);
-    readonly socketService = inject(SocketClientService);
+    private readonly socketService = inject(SocketClientService);
+    private readonly dialog = inject(MatDialog);
+    private readonly lobbyService = inject(LobbyService);
     private readonly _router = inject(Router);
 
     ngOnInit(): void {
