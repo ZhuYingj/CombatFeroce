@@ -7,8 +7,8 @@ import { MapEditService } from '@app/services/map-edit-services/map-edit.service
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { ObjectToolbarService } from './object-toolbar.service';
 import SpyObj = jasmine.SpyObj;
-import { Tile } from '@common/tile';
-import { TileTypes } from '@common/tile-type';
+import { Tile } from '@common/interfaces/tile';
+import { TileTypes } from '@common/enums/tile-type';
 
 const NB_ITEMS_AFTER_FLAG = 9;
 

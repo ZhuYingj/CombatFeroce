@@ -22,12 +22,6 @@ const routes: Routes = [];
 })
 class MockHomeButtonComponent {}
 
-// @Component({
-//     selector: 'app-home-button',
-//     standalone: true,
-//     template: '',
-// })
-// class MockHomeButtonComponent {}
 
 describe('GameLobbyPageComponent', () => {
     let component: GameLobbyPageComponent;
