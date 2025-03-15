@@ -31,7 +31,12 @@
                 <span class="material-symbols-outlined">chef_hat</span>
                 <span class="material-symbols-outlined">crown</span>
             }
-            <label [ngClass]="{'host' : this.inGameService.lobby?.host === player.name, 'guest' : this.inGameService.lobby?.host !== player.name}">{{player.name}}</label>
+            <label [ngClass]="{
+            'host': player.name === inGameService.lobby?.host && player.name !== inGameService.selfPlayer?.name,
+            'guest': player.name === inGameService.selfPlayer?.name
+            }">
+            {{ player.name }}
+            </label>
             <img src = {{player.imageAvatarUrl}}>
         </div>
     }
