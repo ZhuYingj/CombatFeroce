@@ -1,9 +1,18 @@
 <app-home-button (homeButtonClicked)="leaveLobby()"></app-home-button>
 @if (!lobbyValid) {
-    <span> Entrez le code du lobby à rejoindre : </span>
-    <input type="text" [(ngModel)]="lobbyCode">
-    <br>
-    <button (click)="validateLobby()">Cliquez ici</button>
+    <form [formGroup] = "lobbyForm" class = "rounded-border"> 
+        <mat-form-field hintLabel="Max 4 caractères">
+            <mat-label>Entrez le code du lobby à rejoindre : </mat-label>
+            <input matInput #input maxlength="4" formControlName= "codeLobby"/>
+            @if (lobbyForm.get('codeLobby')?.hasError('required')) {
+                <mat-error>Le code est requis.</mat-error>
+            }
+            @if (lobbyForm.get('codeLobby')?.hasError('pattern')) {
+                <mat-error>Le code ne doit pas contenir d'espaces ou de /.</mat-error>
+            }
+          </mat-form-field>
+    </form>
+    <button (click)="validateLobby()" [disabled]="!this.lobbyCode">Cliquez ici</button>
     @if (lobbyMessageError) {
         <div>
             {{this.lobbyMessageError}}

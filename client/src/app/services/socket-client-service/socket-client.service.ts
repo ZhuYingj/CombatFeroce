@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { io, Socket } from 'socket.io-client';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
     providedIn: 'root',
@@ -14,7 +15,7 @@ export class SocketClientService {
     }
 
     connect(): void {
-        this.socket = io('http://localhost:3000', { transports: ['websocket'], upgrade: false });
+        this.socket = io(environment.serverUrl, { transports: ['websocket'], upgrade: false, reconnection: true});
         this.router.navigate(['/home']);
     }
 

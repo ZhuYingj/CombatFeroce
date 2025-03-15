@@ -12,7 +12,7 @@
             <span class="material-symbols-outlined">lock_open_right</span>
         }
     </button>
-    <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="!this.isHost" [disabled]="this.selectedPlayer?.name === this.inGameService.lobby?.host">
+    <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="!this.isHost" [disabled]="this.selectedPlayer?.name === this.inGameService.lobby?.host || !this.selectedPlayer">
         Exclure
     </button>
 </div>

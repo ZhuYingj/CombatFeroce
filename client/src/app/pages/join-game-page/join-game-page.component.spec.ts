@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
@@ -49,20 +50,22 @@ describe('JoinGamePageComponent', () => {
         inGameServiceSpy = jasmine.createSpyObj('InGameService', ['clearData']);
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
 
-        await TestBed.configureTestingModule({
-            imports: [JoinGamePageComponent],
-            providers: [
-                { provide: GameDataFormService, useValue: gameDataFormSpy },
-                { provide: Router, useValue: routerSpy },
-                { provide: LobbyService, useValue: lobbyServiceSpy },
-                { provide: SocketClientService, useValue: socketServiceSpy },
-                { provide: InGameService, useValue: inGameServiceSpy },
-                { provide: MatDialog, useValue: dialogSpy },
-                provideHttpClient(),
-                provideRouter(routes),
-            ],
-        }).compileComponents();
-    });
+    await TestBed.configureTestingModule({
+      imports: [JoinGamePageComponent, BrowserAnimationsModule],
+       providers: [
+          { provide: GameDataFormService, useValue: gameDataFormSpy },
+          { provide: Router, useValue: routerSpy },
+          { provide: LobbyService, useValue: lobbyServiceSpy },
+          { provide: SocketClientService, useValue: socketServiceSpy },
+          { provide: InGameService, useValue: inGameServiceSpy },
+          { provide: MatDialog, useValue: dialogSpy },
+          provideHttpClient(),
+          provideRouter(routes),
+          ]
+    })
+    .compileComponents();
+    
+  });
 
     beforeEach(() => {
         TestBed.overrideComponent(JoinGamePageComponent, {
@@ -92,14 +95,24 @@ describe('JoinGamePageComponent', () => {
     
     
 
-    it('should show character-form if lobby is valid on validateLobby', () => {
-        lobbyServiceSpy.getLobbyByCode.and.returnValue(of(MOCK_LOBBY));
-        component.validateLobby();
-        expect(component.lobbyValid).toBe(true);
-        expect(component.lobbyMessageError).toEqual('');
-        expect(inGameServiceSpy.lobby).toEqual(MOCK_LOBBY);
-        expect(socketServiceSpy.send).toHaveBeenCalled();
-    });
+  it('should show character-form if lobby is valid on validateLobby', () => {
+    lobbyServiceSpy.getLobbyByCode.and.returnValue(of(MOCK_LOBBY));
+    component.validateLobby();
+    expect(component.lobbyValid).toBe(true);
+    expect(component.lobbyMessageError).toEqual("");
+    expect(inGameServiceSpy.lobby).toEqual(MOCK_LOBBY);
+    expect(socketServiceSpy.send).toHaveBeenCalled();
+  });
+
+  it('name should be empty if code input is not valid', () => {
+    component.lobbyForm.controls['codeLobby'].setValue('');
+    expect(component.lobbyCode).toEqual('');
+  });
+
+  it('name should not be empty if code input is valid', () => {
+    component.lobbyForm.controls['codeLobby'].setValue(MOCK_LOBBY.code);
+    expect(component.lobbyCode).toEqual(MOCK_LOBBY.code);
+  });
 
     it('should show message error if lobby is not valid on validateLobby', () => {
         const mockErrorMessage = 'Lobby not found';

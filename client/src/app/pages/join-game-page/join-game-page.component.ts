@@ -1,6 +1,8 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
@@ -9,19 +11,24 @@ import { GameDataFormService } from '@app/services/game-data-form-services/game-
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-join-game-page',
-    imports: [FormsModule, CharacterFormComponent, HomeButtonComponent],
+    imports: [FormsModule, CharacterFormComponent, HomeButtonComponent, ReactiveFormsModule, MatFormFieldModule, MatInputModule],
     templateUrl: './join-game-page.component.html',
     styleUrl: './join-game-page.component.scss',
 })
-export class JoinGamePageComponent implements OnInit {
-    lobbyCode = '';
-    lobbyMessageError = '';
+export class JoinGamePageComponent implements OnInit, OnDestroy{
+    lobbyCode = "";
+    lobbyMessageError = "";
     lobbyValid = false;
+    lobbyForm = new FormGroup({
+        codeLobby : new FormControl('', [Validators.required, Validators.pattern(/^[^/\s]+$/)]),
+    });
     inGameService = inject(InGameService);
     gameDataFormService = inject(GameDataFormService);
+    private codeLobbySubscription: Subscription;
     private readonly socketService = inject(SocketClientService);
     private readonly dialog = inject(MatDialog);
     private readonly lobbyService = inject(LobbyService);
@@ -33,6 +40,9 @@ export class JoinGamePageComponent implements OnInit {
             this.dialog.open(PopupDialogComponent, { data: data.message });
             this.inGameService.clearData();
             this._router.navigate(['/home']);
+        });
+        this.codeLobbySubscription = this.lobbyForm.controls['codeLobby'].statusChanges.subscribe(() => {
+            this.lobbyCode = this.lobbyForm.controls['codeLobby'].valid ? this.lobbyForm.get('codeLobby')?.value ?? '' :  '';
         });
     }
 
@@ -65,6 +75,10 @@ export class JoinGamePageComponent implements OnInit {
                 this.dialog.open(PopupDialogComponent, { data: err.error.message });
             },
         });
+    }
+
+    ngOnDestroy() {
+        this.codeLobbySubscription.unsubscribe();
     }
 
     leaveLobby() {
