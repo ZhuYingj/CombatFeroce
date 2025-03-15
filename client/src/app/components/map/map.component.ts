@@ -1,14 +1,14 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { Component, inject, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { TileComponent } from '@app/components/tile/tile.component';
 import { GameItem } from '@app/interfaces/game-item';
-import { Tile } from '@common/tile';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { Tile } from '@common/interfaces/tile';
 import { Subscription } from 'rxjs';
 
 @Component({

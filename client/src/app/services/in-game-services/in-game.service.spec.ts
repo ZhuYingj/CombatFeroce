@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { InGameService } from './in-game.service';
-import { FORM_PLAYER_MOCK } from '@app/constants/form-player-constants';
+
+import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { MOCK_LOBBY } from '@common/constants/mock-constants';
 
 describe('InGameService', () => {
     let service: InGameService;
 
+    
     beforeEach(() => {
         TestBed.configureTestingModule({});
         service = TestBed.inject(InGameService);
@@ -14,13 +17,21 @@ describe('InGameService', () => {
         expect(service).toBeTruthy();
     });
 
-    it('should add player to player list if player is not null', () => {
-        service.addPlayerToGame(FORM_PLAYER_MOCK);
-        expect(service.players.length).toBeGreaterThan(0);
-    });
-
-    it('should not add player to player list if null is passed', () => {
-        service.addPlayerToGame(null);
-        expect(service.players.length).toBe(0);
+    it('all attributes should reset after clearData', () => {
+        service.lobby = MOCK_LOBBY;
+        service.selectedGame = MOCK_LOBBY.game;
+        service.selfPlayer = FORM_PLAYER_MOCK;
+        service.selectedPlayer = FORM_PLAYER_MOCK;
+        service.selectedAvatarIndex = 5;
+        service.usedAvatars = [1, 2, 3];
+        service.isJoinLobbyPage = true;
+        service.clearData();
+        expect(service.selectedGame).toBeNull();
+        expect(service.selfPlayer).toBeNull();
+        expect(service.lobby).toBeNull();
+        expect(service.selectedPlayer).toBeNull();
+        expect(service.selectedAvatarIndex).toBeNull();
+        expect(service.usedAvatars).toEqual([]);
+        expect(service.isJoinLobbyPage).toBeFalse();
     });
 });

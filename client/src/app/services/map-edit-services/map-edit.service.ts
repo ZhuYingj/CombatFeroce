@@ -1,13 +1,13 @@
 import { Injectable, inject } from '@angular/core';
-import { MapSize } from '@common/map-size';
-import { GameItem } from '@app/interfaces/game-item';
-import { GameItemTypes } from '@common/game-item-types';
-import { Tile } from '@common/tile';
-import { BehaviorSubject } from 'rxjs';
-import { GameService } from '@app/services/game-services/game.service';
-import { TileTypes } from '@common/tile-type';
 import { NB_ITEMS_LARGE_MAP, NB_ITEMS_MEDIUM_MAP, NB_ITEMS_SMALL_MAP } from '@app/constants/map-edit-constants';
 import { PathTileImage } from '@app/enums/tile-type-path-enum';
+import { GameItem } from '@app/interfaces/game-item';
+import { GameService } from '@app/services/game-services/game.service';
+import { GameItemTypes } from '@common/enums/game-item-types';
+import { MapSize } from '@common/enums/map-size';
+import { TileTypes } from '@common/enums/tile-type';
+import { Tile } from '@common/interfaces/tile';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',

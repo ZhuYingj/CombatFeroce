@@ -11,14 +11,14 @@ import { GameListComponent } from '@app/components/game-list/game-list.component
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { SECOND_TAB_INDEX } from '@app/constants/game-page-constants';
+import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
-import { InGameService } from '@app/services/in-game-services/in-game.service';
-import { Game } from '@common/game';
-import { MapSize } from '@common/map-size';
+import { LobbyService } from '@app/services/lobby-services/lobby.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { of } from 'rxjs';
 import { GamePageComponent } from './game-page.component';
 import SpyObj = jasmine.SpyObj;
-import { GameMode } from '@common/game-mode';
-import { FORM_PLAYER_MOCK } from '@app/constants/form-player-constants';
 
 const routes: Routes = [];
 
@@ -46,52 +46,27 @@ export class MockCharacterFormComponent {}
 describe('GamePageComponent', () => {
     let component: GamePageComponent;
     let fixture: ComponentFixture<GamePageComponent>;
-    let inGameServiceSpy: SpyObj<InGameService>;
     let gameDataFormSpy: SpyObj<GameDataFormService>;
+    let socketServiceSpy: SpyObj<SocketClientService>;
+    let lobbyServiceSpy: SpyObj<LobbyService>;
     let routerSpy: SpyObj<Router>;
 
-    const mockGame: Game = {
-        id: '1',
-        name: 'testGame',
-        size: MapSize.SMALL,
-        mode: GameMode.CLASSIC,
-        description: 'test',
-        imageUrl: '',
-        lastModified: new Date(),
-        isVisible: true,
-        nStartPoints: 0,
-        map: [],
-    };
-    // const mockCharacterForm: FormPlayer = { // TODO: Remove this
-    //     name: 'testForm',
-    //     imageAvatarUrl: 'test',
-    //     stats: {
-    //         health: DEFAULT_VALUE,
-    //         speed: DEFAULT_VALUE + ADDED_STAT_VALUE,
-    //         attack: DEFAULT_VALUE,
-    //         defense: DEFAULT_VALUE,
-    //     },
-    //     dice4Value: DiceValue.ATTACK,
-    //     dice6Value: DiceValue.DEFENSE,
-    // };
+    const mockGame = MOCK_LOBBY.game;
 
     beforeEach(async () => {
-        gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAvailable', 'isGameAndFormValid'], {
-            formInfo: FORM_PLAYER_MOCK,
-        });
-
-        gameDataFormSpy.isGameAndFormValid.and.returnValue(true);
-        inGameServiceSpy = jasmine.createSpyObj('InGameService', ['addPlayerToGame'], {
-            selectedGame: mockGame,
-        });
+        gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['isGameAvailable']);
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+        lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['createLobby']);
+        socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['emit', 'send']);
+        socketServiceSpy.send.and.callFake(() => {});
 
         await TestBed.configureTestingModule({
             imports: [GamePageComponent, BrowserAnimationsModule],
             providers: [
                 { provide: GameDataFormService, useValue: gameDataFormSpy },
-                { provide: InGameService, useValue: inGameServiceSpy },
                 { provide: Router, useValue: routerSpy },
+                { provide: LobbyService, useValue: lobbyServiceSpy },
+                { provide: SocketClientService, useValue: socketServiceSpy },
 
                 provideHttpClient(),
                 provideRouter(routes),
@@ -141,20 +116,20 @@ describe('GamePageComponent', () => {
     }));
 
     it('should navigate to lobby and save game and form if they are valid', fakeAsync(() => {
+        gameDataFormSpy.formInfo = FORM_PLAYER_MOCK;
+        gameDataFormSpy.selectedGame = mockGame;
         gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
-        gameDataFormSpy.isGameAndFormValid.and.returnValue(true);
-        component.navigateToLobby();
+        lobbyServiceSpy.createLobby.and.returnValue(of(MOCK_LOBBY));
+        component.createAndNavigateToLobby();
         tick();
-        expect(inGameServiceSpy.addPlayerToGame).toHaveBeenCalledWith(FORM_PLAYER_MOCK);
+        expect(socketServiceSpy.send).toHaveBeenCalled();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/lobby']);
     }));
 
     it('should not navigate if game or form is invalid', fakeAsync(() => {
-        gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
-        gameDataFormSpy.isGameAndFormValid.and.returnValue(false);
-        component.navigateToLobby();
+        gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(false));
+        component.createAndNavigateToLobby();
         tick();
-        expect(inGameServiceSpy.addPlayerToGame).not.toHaveBeenCalled();
         expect(routerSpy.navigate).not.toHaveBeenCalled();
     }));
 

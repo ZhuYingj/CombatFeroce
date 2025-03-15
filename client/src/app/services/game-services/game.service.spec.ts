@@ -1,7 +1,7 @@
-import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Game } from '@common/game';
+import { TestBed } from '@angular/core/testing';
+import { Game } from '@common/interfaces/game';
 import { GameService } from './game.service';
 
 describe('GameService', () => {

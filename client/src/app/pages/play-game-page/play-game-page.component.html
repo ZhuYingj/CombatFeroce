@@ -1,0 +1,58 @@
+<div class="container">
+    <div class="player-info">
+        Infos joueur
+        <app-player-info [player]="this.inGameService.selfPlayer!"></app-player-info>
+    </div>
+
+    <div class="inventory">
+        Inventaire
+        <app-inventory></app-inventory>
+    </div>
+
+    <div class="game-info">
+        Infos jeu
+        <app-game-info></app-game-info>
+    </div>
+
+    <div class="map-container">
+        <app-play-map [mapSize]="20" [mapId]="'cf224d89-db0e-44f5-bb4d-8ccd0f23522c'"></app-play-map>
+    </div>
+
+    <div class="player-list">
+        Liste de joueurs
+        <app-player-list></app-player-list>
+    </div>
+
+    <div class="chat">
+        chat
+    </div>
+
+    <div class="actions">
+        <button mat-fab extended>
+            <mat-icon>swords</mat-icon>
+            Attaquer
+        </button>
+        <button mat-fab extended>
+            <mat-icon>sprint</mat-icon>
+            Évader
+        </button>
+    </div>
+
+    <div class="controls">
+        <button mat-fab extended (click)="confirmAction()">
+            <mat-icon>check</mat-icon>
+            Confirmer
+        </button>
+        <button mat-fab extended (click)="endTurn()">
+            <mat-icon>done_all</mat-icon>
+            Finir le tour
+        </button>
+    </div>
+    <div class="ff">
+        <button mat-fab extended (click)="FF()">
+            
+            <mat-icon>logout</mat-icon>
+            Abandonner
+        </button>
+    </div>
+</div>

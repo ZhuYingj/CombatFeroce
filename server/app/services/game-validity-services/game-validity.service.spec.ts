@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
-import { Game } from '@common/game';
-import { Tile } from '@common/tile';
+import { GameValidityService } from '@app/services/game-validity-services/game-validity.service';
+import { GamesService } from '@app/services/games-services/games.service';
+import { GameMode } from '@common/enums/game-mode';
+import { Game } from '@common/interfaces/game';
+import { Tile } from '@common/interfaces/tile';
 import { expect } from 'chai';
 import { ObjectId, WithId } from 'mongodb';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
-import { GameValidityService } from '@app/services/game-validity-services/game-validity.service';
-import { GamesService } from '@app/services/games-services/games.service';
-import { GameMode } from '@common/game-mode';
 
 describe('GameValidityService', () => {
     let gameValidityService: GameValidityService;

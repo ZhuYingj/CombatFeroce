@@ -1,21 +1,28 @@
 import { Injectable } from '@angular/core';
-import { FormPlayer } from '@app/interfaces/form-player';
-import { Game } from '@common/game';
+import { FormPlayer } from '@common/interfaces/form-player';
+import { Game } from '@common/interfaces/game';
+import { Lobby } from '@common/interfaces/lobby';
 
 @Injectable({
     providedIn: 'root',
 })
 export class InGameService {
     selectedGame: Game | null = null;
-    players: FormPlayer[] = [];
-    lobbyCode: string | null = null;
-    isLobbyLocked: boolean = false;
+    selfPlayer: FormPlayer | null;
+    lobby: Lobby | null;
+    selectedPlayer: FormPlayer | null; 
+    selectedAvatarIndex :number | null;
+    usedAvatars: number[] = [];
+    isJoinLobbyPage = false;   
 
-    selectedPlayer: string; //name of the selectedPlayer
-
-    addPlayerToGame(player: FormPlayer | null) {
-        if (player) {
-            this.players.push(player);
-        }
+    clearData() {
+        this.selectedGame = null;
+        this.selfPlayer = null;
+        this.lobby = null;
+        this.selectedPlayer = null;
+        this.selectedAvatarIndex = null;
+        this.usedAvatars = [];
+        this.isJoinLobbyPage = false;
     }
+
 }

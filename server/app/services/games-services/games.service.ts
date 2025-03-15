@@ -1,8 +1,8 @@
 import { DatabaseService } from '@app/services/database-services/database.service';
-import { GameItemTypes } from '@common/game-item-types';
-import { MapSize } from '@common/map-size';
-import { TileTypes } from '@common/tile-type';
-import { Game } from '@common/game';
+import { GameItemTypes } from '@common/enums/game-item-types';
+import { MapSize } from '@common/enums/map-size';
+import { TileTypes } from '@common/enums/tile-type';
+import { Game } from '@common/interfaces/game';
 import { Service } from 'typedi';
 
 const SMALL_MAP_ITEMS = 2;
