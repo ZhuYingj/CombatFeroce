@@ -1,5 +1,5 @@
 <div class="container">
-    <mat-grid-list cols="{{ mapSize }}" rowHeight="1:1">
+    <mat-grid-list cols="{{ lobby.game.size }}" rowHeight="1:1">
         @for (case of map; track case.id){
         <mat-grid-tile>
             <app-view-only-tile

@@ -7,7 +7,7 @@ import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK, NB_AVATAR } from '@c
 import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
 import { CharacterFormComponent } from './character-form.component';
 /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les methodes privées
-  
+
 describe('CharacterFormComponent', () => {
     let component: CharacterFormComponent;
     let fixture: ComponentFixture<CharacterFormComponent>;
@@ -26,7 +26,7 @@ describe('CharacterFormComponent', () => {
         component.selectAvatar(0);
     };
 
-    const mockUsedAvatar = [1,2,3];
+    const mockUsedAvatar = [1, 2, 3];
 
     beforeEach(async () => {
         gameDataFormServiceSpy = jasmine.createSpyObj('GameDataFormService', [
@@ -36,16 +36,8 @@ describe('CharacterFormComponent', () => {
             'deleteSelectedGame',
         ]);
 
-        socketServiceSpy = jasmine.createSpyObj('SocketClientService', [
-            'isSocketAlive',
-            'connect',
-            'disconnect',
-            'on',
-            'send',
-            'getSocket',
-            'off'
-        ]);
-        
+        socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['isSocketAlive', 'connect', 'disconnect', 'on', 'send', 'getSocket', 'off']);
+
         gameServiceSpy = jasmine.createSpyObj('GameService', ['getGameValidity', 'deleteGame']);
 
         await TestBed.configureTestingModule({
@@ -68,7 +60,7 @@ describe('CharacterFormComponent', () => {
     it('should create', () => {
         fixture.detectChanges();
         expect(component).toBeTruthy();
-    });    
+    });
 
     it('should update selectedAvatar attribute when an avatar is selected and socket sends', () => {
         const random = Math.floor(Math.random() * NB_AVATAR);
@@ -156,23 +148,21 @@ describe('CharacterFormComponent', () => {
 
     it('should handle avatarListUpdated event with a list of used avatar from the server and with a selected avatar', fakeAsync(() => {
         component.selectAvatar(1);
-        const mockUsedAvatarAfterFilter = [2,3];
+        const mockUsedAvatarAfterFilter = [2, 3];
         component['inGameService'].isJoinLobbyPage = true;
         socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {
-            if (event === 'avatarListUpdated') 
-                action(mockUsedAvatar);
+            if (event === 'avatarListUpdated') action(mockUsedAvatar);
         });
         component.ngOnInit();
         expect(component['inGameService'].usedAvatars).toEqual(mockUsedAvatarAfterFilter);
     }));
-    
+
     it('should handle virtualPlayerAdded event with a list of used avatar from the server and with a selected avatar', () => {
         socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {
-            if (event === 'virtualPlayerAdded') 
-                action(mockUsedAvatar);
+            if (event === 'virtualPlayerAdded') action(mockUsedAvatar);
         });
         component['inGameService'].isJoinLobbyPage = true;
-        const mockUsedAvatarAfterFilter = [2,3];
+        const mockUsedAvatarAfterFilter = [2, 3];
         component.selectedAvatar = 1;
         component.ngOnInit();
         expect(component['inGameService'].usedAvatars).toEqual(mockUsedAvatarAfterFilter);

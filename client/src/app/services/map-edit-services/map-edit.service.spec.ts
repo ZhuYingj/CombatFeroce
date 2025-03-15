@@ -3,7 +3,6 @@
 /* eslint max-lines: off */
 
 import { TestBed } from '@angular/core/testing';
-import { NB_ITEMS_LARGE_MAP, NB_ITEMS_MEDIUM_MAP, NB_ITEMS_SMALL_MAP } from '@app/constants/map-edit-constants';
 import { PathTileImage } from '@app/enums/tile-type-path-enum';
 import { GameItem } from '@app/interfaces/game-item';
 import { GameService } from '@app/services/game-services/game.service';
@@ -12,19 +11,40 @@ import { MapSize } from '@common/enums/map-size';
 import { TileTypes } from '@common/enums/tile-type';
 import { Tile } from '@common/interfaces/tile';
 import { MapEditService } from './map-edit.service';
+import { MapObjectManagerService } from '../map-object-manager-services/map-object-manager.service';
+import { BehaviorSubject } from 'rxjs';
 
 const RANDOM_MAP_SIZE = 999;
-const NB_ITEMS_RANDOM_MAP = 0;
 
 describe('MapEditService', () => {
     let service: MapEditService;
+    let mockMapObjectManager: jasmine.SpyObj<MapObjectManagerService>;
 
     beforeEach(() => {
+        mockMapObjectManager = jasmine.createSpyObj('MapObjectManagerService', [
+            'setMaxRandomObjects',
+            'setMaxStartPoints',
+            'calculateNumberOfRandomItems',
+            'getRemainingRandomObjects',
+            'getRemainingStartPoints',
+        ]);
+
         const spy = jasmine.createSpyObj('GameService', ['someMethod']);
         TestBed.configureTestingModule({
-            providers: [MapEditService, { provide: GameService, useValue: spy }],
+            providers: [
+                MapEditService,
+                { provide: GameService, useValue: spy },
+                { provide: MapObjectManagerService, useValue: mockMapObjectManager },
+            ],
         });
         service = TestBed.inject(MapEditService);
+
+        mockMapObjectManager.placedRandomObjects$ = new BehaviorSubject<number>(0);
+        mockMapObjectManager.placedStartPoints$ = new BehaviorSubject<number>(0);
+        mockMapObjectManager.maxRandomObjects = 3;
+        mockMapObjectManager.placedRandomObjects = 0;
+        mockMapObjectManager.maxStartPoints = 2;
+        mockMapObjectManager.placedStartPoints = 0;
     });
 
     it('should be created', () => {
@@ -66,16 +86,6 @@ describe('MapEditService', () => {
             service.generateDefaultMap(RANDOM_MAP_SIZE);
 
             expect(service.map.length).toBe(0);
-        });
-
-        it('should call setMaxRandomObjects and setMaxStartPoints', () => {
-            spyOn(service, 'setMaxRandomObjects');
-            spyOn(service, 'setMaxStartPoints');
-
-            service.generateDefaultMap(MapSize.MEDIUM);
-
-            expect(service.setMaxRandomObjects).toHaveBeenCalled();
-            expect(service.setMaxStartPoints).toHaveBeenCalled();
         });
 
         it('should correctly set originalMap', () => {
@@ -412,17 +422,6 @@ describe('MapEditService', () => {
             expect(service.map[0].object?.isPlaced).toBeTrue();
         });
 
-        it('should return the right remaining random objects', () => {
-            (service as any)['maxRandomObjects'] = 5;
-            (service as any)['placedRandomObjects'] = 3;
-
-            expect(service.getRemainingRandomObjects()).toBe(2);
-        });
-        it('should return the right remaining start points', () => {
-            service['maxStartPoints'] = 5;
-            service['placedStartPoints'] = 3;
-            expect(service.getRemainingStartPoints()).toBe(2);
-        });
         it('should mark normal object as placed', () => {
             service.markAsPlaced(normalMockItem);
             expect(normalMockItem.isPlaced).toBeTrue();
@@ -436,29 +435,30 @@ describe('MapEditService', () => {
             expect(randomMockItem.isPlaced).toBeTrue();
         });
 
+        it('should increment placedRandomObjects when markAsPlaced is called', () => {
+            mockMapObjectManager.placedRandomObjects = 0;
+            mockMapObjectManager.maxRandomObjects = 2;
+            service.markAsPlaced(randomMockItem);
+            expect(mockMapObjectManager.placedRandomObjects).toBe(1);
+        });
+        it('should increment placedStartPoints when markAsPlaced is called', () => {
+            mockMapObjectManager.placedStartPoints = 0;
+            mockMapObjectManager.maxStartPoints = 2;
+            service.markAsPlaced(startPointMockItem);
+            expect(mockMapObjectManager.placedStartPoints).toBe(1);
+        });
+
         it('should mark start point as placed', () => {
-            service['maxStartPoints'] = 5;
-            service['placedStartPoints'] = 3;
+            (service as any)['maxStartPoints'] = 5;
+            (service as any)['placedStartPoints'] = 3;
             service.markAsPlaced(startPointMockItem);
             expect(startPointMockItem.isPlaced).toBeTrue();
         });
 
         it('should unmark normal object as placed', () => {
-            service.markAsPlaced(startPointMockItem);
+            service.markAsPlaced(normalMockItem);
             service.unMarkAsPlaced(normalMockItem);
             expect(normalMockItem.isPlaced).toBeFalse();
-            expect(service['placedObjects'].has(normalMockItem.id)).toBeFalse();
-        });
-
-        it('should unmark random object as placed', () => {
-            service.markAsPlaced(randomMockItem);
-            service.unMarkAsPlaced(randomMockItem);
-            expect(randomMockItem.isPlaced).toBeFalse();
-            expect(service['placedObjects'].has(normalMockItem.id)).toBeFalse();
-        });
-        it('should unmark start point as placed', () => {
-            service.markAsPlaced(startPointMockItem);
-            service.unMarkAsPlaced(startPointMockItem);
             expect(service['placedObjects'].has(normalMockItem.id)).toBeFalse();
         });
 
@@ -486,39 +486,31 @@ describe('MapEditService', () => {
             service.markAsPlaced(startPointMockItem);
             expect(startPointMockItem.isPlaced).toBeTrue();
         });
-
         it('should return false if start point is not placed', () => {
             service.unMarkAsPlaced(startPointMockItem);
             expect(startPointMockItem.isPlaced).toBeFalse();
         });
-
-        it('should calculate number of random items correctly', () => {
-            expect(service.calculateNumberOfRandomItems(MapSize.SMALL)).toBe(NB_ITEMS_SMALL_MAP);
-            expect(service.calculateNumberOfRandomItems(MapSize.MEDIUM)).toBe(NB_ITEMS_MEDIUM_MAP);
-            expect(service.calculateNumberOfRandomItems(MapSize.LARGE)).toBe(NB_ITEMS_LARGE_MAP);
-            expect(service.calculateNumberOfRandomItems(RANDOM_MAP_SIZE)).toBe(NB_ITEMS_RANDOM_MAP);
-        });
         it('should return true if maximum random objects is reached', () => {
-            (service as any)['maxRandomObjects'] = 1;
-            (service as any)['placedRandomObjects'] = 1;
+            mockMapObjectManager.maxRandomObjects = 1;
+            mockMapObjectManager.placedRandomObjects = 1;
             service.markAsPlaced(randomMockItem);
             expect(service.isMaxObjectPlaced(randomMockItem)).toBeTrue();
         });
         it('should return false if maximum random objects is not reached', () => {
-            (service as any)['maxRandomObjects'] = 2;
-            (service as any)['placedRandomObjects'] = 0;
+            mockMapObjectManager.maxRandomObjects = 2;
+            mockMapObjectManager.placedRandomObjects = 0;
             service.markAsPlaced(randomMockItem);
             expect(service.isMaxObjectPlaced(randomMockItem)).toBeFalse();
         });
         it('should return true if maximum start points is placed', () => {
-            service['maxStartPoints'] = 1;
-            service['placedStartPoints'] = 1;
+            mockMapObjectManager.maxStartPoints = 1;
+            mockMapObjectManager.placedStartPoints = 1;
             service.markAsPlaced(startPointMockItem);
             expect(service.isMaxObjectPlaced(startPointMockItem)).toBeTrue();
         });
         it('should return false if maximum start points is not placed', () => {
-            service['maxStartPoints'] = 2;
-            service['placedStartPoints'] = 0;
+            mockMapObjectManager.maxStartPoints = 2;
+            mockMapObjectManager.placedStartPoints = 0;
             service.markAsPlaced(startPointMockItem);
             expect(service.isMaxObjectPlaced(startPointMockItem)).toBeFalse();
         });

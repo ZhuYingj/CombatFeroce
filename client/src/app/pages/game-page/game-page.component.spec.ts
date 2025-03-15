@@ -168,7 +168,7 @@ describe('GamePageComponent', () => {
     });
 
     it('should onTabClick should update currentTabIndex when a step is clicked', () => {
-        const mockEvent = { selectedIndex:  SECOND_TAB_INDEX} as StepperSelectionEvent;
+        const mockEvent = { selectedIndex: SECOND_TAB_INDEX } as StepperSelectionEvent;
         spyOn(component, 'onTabClick').and.callThrough();
         component.onTabClick(mockEvent);
         expect(component.onTabClick).toHaveBeenCalledWith(mockEvent);

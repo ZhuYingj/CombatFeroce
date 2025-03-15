@@ -16,13 +16,12 @@ import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 
 @Component({
-  selector: 'app-game-page',
-  templateUrl: './game-page.component.html',
-  styleUrls: ['./game-page.component.scss'],
-  imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatStepperModule, CharacterFormComponent, NgClass],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'app-game-page',
+    templateUrl: './game-page.component.html',
+    styleUrls: ['./game-page.component.scss'],
+    imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatStepperModule, CharacterFormComponent, NgClass],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-
 export class GamePageComponent {
     reloadEvent = new EventEmitter<void>();
     currentTabIndex = FIRST_TAB_INDEX;
@@ -32,7 +31,7 @@ export class GamePageComponent {
     private readonly router = inject(Router);
     private readonly inGameService = inject(InGameService);
     private readonly socketService = inject(SocketClientService);
-  
+
     isCurrentTabInit() {
         return this.currentTabIndex === FIRST_TAB_INDEX;
     }
@@ -79,11 +78,10 @@ export class GamePageComponent {
                     if (this.gameDataForm.formInfo) {
                         this.inGameService.selfPlayer = this.gameDataForm.formInfo;
                     }
-                    this.socketService.send('createLobby', 
-                        ({organisator : this.inGameService.selfPlayer, lobbyCode : this.inGameService.lobby.code}));
+                    this.socketService.send('createLobby', { organisator: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby.code });
                     this.router.navigate(['/lobby']);
                 },
-            })
+            });
         }
     }
 }

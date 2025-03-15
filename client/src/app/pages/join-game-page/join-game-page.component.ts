@@ -17,7 +17,7 @@ import { Subscription } from 'rxjs';
     selector: 'app-join-game-page',
     imports: [FormsModule, CharacterFormComponent, HomeButtonComponent, ReactiveFormsModule, MatFormFieldModule, MatInputModule],
     templateUrl: './join-game-page.component.html',
-    styleUrl: './join-game-page.component.scss'
+    styleUrl: './join-game-page.component.scss',
 })
 export class JoinGamePageComponent implements OnInit, OnDestroy{
     lobbyCode = "";
@@ -48,44 +48,47 @@ export class JoinGamePageComponent implements OnInit, OnDestroy{
 
     validateLobby() {
         this.lobbyService.getLobbyByCode(this.lobbyCode).subscribe({
-          next: (response) => {
-              this.lobbyValid = true;
-              this.lobbyMessageError = ""; 
-              this.inGameService.lobby = response;
-              this.socketService.send('joinLobbyTemporary', this.lobbyCode);
-          },
-          error: (err) => {
-              this.dialog.open(PopupDialogComponent, { data: err.error.message });
-          }
+            next: (response) => {
+                this.lobbyValid = true;
+                this.lobbyMessageError = '';
+                this.inGameService.lobby = response;
+                this.socketService.send('joinLobbyTemporary', this.lobbyCode);
+            },
+            error: (err) => {
+                this.dialog.open(PopupDialogComponent, { data: err.error.message });
+            },
         });
     }
 
     joinLobby() {
-      if(!this.gameDataFormService.formInfo) return;
-      this.lobbyService.joinLobby(this.inGameService.lobby?.code || '', this.gameDataFormService.formInfo!).subscribe({
-          next: (response) => {
-            this.inGameService.lobby = response;
-            const updatedPlayer = response.players[response.players.length-1];
-            this.inGameService.selfPlayer = updatedPlayer;
-            this.socketService.send('joinLobby', {player: this.inGameService.selfPlayer, lobbyCode:this.inGameService.lobby.code});
-            this.socketService.off('hostQuit');
-            this._router.navigate(['/lobby']);
-          },
-          error: (err) => {
-              this.dialog.open(PopupDialogComponent, { data: err.error.message });
-          }
-        }); 
+        if (!this.gameDataFormService.formInfo) return;
+        this.lobbyService.joinLobby(this.inGameService.lobby?.code || '', this.gameDataFormService.formInfo!).subscribe({
+            next: (response) => {
+                this.inGameService.lobby = response;
+                const updatedPlayer = response.players[response.players.length - 1];
+                this.inGameService.selfPlayer = updatedPlayer;
+                this.socketService.send('joinLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby.code });
+                this.socketService.off('hostQuit');
+                this._router.navigate(['/lobby']);
+            },
+            error: (err) => {
+                this.dialog.open(PopupDialogComponent, { data: err.error.message });
+            },
+        });
     }
 
     ngOnDestroy() {
         this.codeLobbySubscription.unsubscribe();
     }
 
-    leaveLobby() { 
-        this.lobbyCode = "";
-        this.lobbyMessageError = "";
+    leaveLobby() {
+        this.lobbyCode = '';
+        this.lobbyMessageError = '';
         this.lobbyValid = false;
-        this.socketService.send('leaveTemporaryLobby', {lobbyCode:this.inGameService.lobby?.code, selectedAvatar: this.inGameService.selectedAvatarIndex});
+        this.socketService.send('leaveTemporaryLobby', {
+            lobbyCode: this.inGameService.lobby?.code,
+            selectedAvatar: this.inGameService.selectedAvatarIndex,
+        });
         this.inGameService.clearData();
         this.gameDataFormService.clearStoredData();
         this.socketService.off('hostQuit');

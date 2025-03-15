@@ -12,6 +12,6 @@ export class HomeButtonComponent {
     @Output() homeButtonClicked = new EventEmitter<void>();
 
     onClick() {
-      this.homeButtonClicked.emit();
+        this.homeButtonClicked.emit();
     }
 }

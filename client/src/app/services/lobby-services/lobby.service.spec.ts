@@ -76,7 +76,7 @@ describe('LobbyService', () => {
             players: [FORM_PLAYER_MOCK],
             host: FORM_PLAYER_MOCK.name,
             game: MOCK_GAME,
-            isLocked: false, 
+            isLocked: false,
             minPlayers: MIN_PLAYERS,
             maxPlayers: MAX_PLAYERS,
         };
@@ -122,7 +122,7 @@ describe('LobbyService', () => {
 
     it('should update lobby accesibility', () => {
         const mockAccessibility = { isLocked: true };
-        const mockResponse: Lobby = { ...MOCK_LOBBY, isLocked: true }
+        const mockResponse: Lobby = { ...MOCK_LOBBY, isLocked: true };
         service.updateLobbyAccesibility(MOCK_LOBBY.code, mockAccessibility).subscribe((lobby) => {
             expect(lobby).toBeTruthy;
             expect(lobby.isLocked).toBe(true);
