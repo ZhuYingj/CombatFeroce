@@ -1,8 +1,6 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
@@ -11,11 +9,12 @@ import { GameDataFormService } from '@app/services/game-data-form-services/game-
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { NgOtpInputModule } from 'ng-otp-input';
 import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-join-game-page',
-    imports: [FormsModule, CharacterFormComponent, HomeButtonComponent, ReactiveFormsModule, MatFormFieldModule, MatInputModule],
+    imports: [FormsModule, CharacterFormComponent, HomeButtonComponent, ReactiveFormsModule, NgOtpInputModule],
     templateUrl: './join-game-page.component.html',
     styleUrl: './join-game-page.component.scss',
 })
@@ -24,7 +23,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy{
     lobbyMessageError = "";
     lobbyValid = false;
     lobbyForm = new FormGroup({
-        codeLobby : new FormControl('', [Validators.required, Validators.pattern(/^[^/\s]+$/)]),
+        codeLobby : new FormControl('', [Validators.required]),
     });
     inGameService = inject(InGameService);
     gameDataFormService = inject(GameDataFormService);
