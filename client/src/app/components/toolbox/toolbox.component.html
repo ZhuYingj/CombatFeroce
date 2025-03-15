@@ -1,7 +1,8 @@
 <p>Boite à outil</p>
 <div class="toolbox">
-    <app-wall (click)="selectComponent('wall')" [isSelected]="selectedComponent === 'wall'"></app-wall>
-    <app-ice (click)="selectComponent('ice')" [isSelected]="selectedComponent === 'ice'"></app-ice>
-    <app-water (click)="selectComponent('water')" [isSelected]="selectedComponent === 'water'"></app-water>
-    <app-door (click)="selectComponent('door')" [isSelected]="selectedComponent === 'door'"></app-door>
+    <app-toolbox-select-tile (click)="selectComponent('wall')" [isSelected]="selectedComponent === 'wall'" [type]="'wall'" [tooltip]="'C\'est juste une porte'"></app-toolbox-select-tile>
+    <app-toolbox-select-tile (click)="selectComponent('ice')" [isSelected]="selectedComponent === 'ice'" [type]="'ice'" [tooltip]="'C\'est juste de la glace'"></app-toolbox-select-tile>
+    <app-toolbox-select-tile (click)="selectComponent('water')" [isSelected]="selectedComponent === 'water'" [type]="'water'" [tooltip]="'C\'est juste de l\'eau'"></app-toolbox-select-tile>
+    <app-toolbox-select-tile (click)="selectComponent('door')" [isSelected]="selectedComponent === 'door'" [type]="'door'" [tooltip]="'C\'est juste une porte'"></app-toolbox-select-tile>
+    
 </div>

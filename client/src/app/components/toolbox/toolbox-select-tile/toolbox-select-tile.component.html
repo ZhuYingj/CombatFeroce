@@ -1,0 +1,7 @@
+<div class="toolbox-select-tile" 
+    [class.hovered]="isHovered" (mouseenter)="isHovered = true" (mouseleave)="isHovered = false"
+    [class.selected]="isSelected"
+    matTooltip="{{tooltip}}"
+    >
+    <img src="assets/{{type}}.png" alt="{{type}}" draggable="false" srcset="assets/{{type}}-100w.png 100w" sizes="(max-width: 600px) 100px, 200px">
+</div>
