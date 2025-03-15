@@ -122,12 +122,6 @@ describe('GameLobbyPageComponent', () => {
         expect(inGameServiceSpy.lobby).toEqual(null);
     });
 
-    it('should update selected player', () => {
-        component.updateSelectedPlayer(FORM_PLAYER_MOCK);
-        expect(component.selectedPlayer).toEqual(FORM_PLAYER_MOCK);
-        expect(inGameServiceSpy.selectedPlayer).toEqual(FORM_PLAYER_MOCK);
-    });
-
     it('should kick player', () => {
         component.selectedPlayer = FORM_PLAYER_MOCK;
         component.kickPlayer();

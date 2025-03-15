@@ -10,7 +10,6 @@ export class InGameService {
     selectedGame: Game | null = null;
     selfPlayer: FormPlayer | null;
     lobby: Lobby | null;
-    selectedPlayer: FormPlayer | null; 
     selectedAvatarIndex :number | null;
     usedAvatars: number[] = [];
     isJoinLobbyPage = false;   
@@ -19,7 +18,6 @@ export class InGameService {
         this.selectedGame = null;
         this.selfPlayer = null;
         this.lobby = null;
-        this.selectedPlayer = null;
         this.selectedAvatarIndex = null;
         this.usedAvatars = [];
         this.isJoinLobbyPage = false;

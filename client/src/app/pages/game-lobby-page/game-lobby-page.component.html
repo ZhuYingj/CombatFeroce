@@ -12,7 +12,6 @@
             <span class="material-symbols-outlined">lock_open_right</span>
         }
     </button>
-
     <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="!this.isHost" [disabled]="this.selectedPlayer?.name === this.inGameService.lobby?.host">
         Exclure
     </button>
@@ -26,7 +25,7 @@
     liste de joueurs
     @for (player of inGameService.lobby?.players; track $index ) {
         <span [hidden]="!this.isHost"></span>
-        <div class="player-item" [ngClass]="{'selected' : this.selectedPlayer?.name === player.name}" (click)="updateSelectedPlayer(player)">
+        <div class="player-item" [ngClass]="{'selected' : this.selectedPlayer?.name === player.name}" (click)="this.selectedPlayer = player">
             @if (this.inGameService.lobby?.host === player.name) {
                 <span class="material-symbols-outlined">chef_hat</span>
                 <span class="material-symbols-outlined">crown</span>

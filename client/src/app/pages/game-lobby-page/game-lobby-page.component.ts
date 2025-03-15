@@ -70,11 +70,6 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy{
             });
         }
     }
-
-    updateSelectedPlayer(player: FormPlayer) {
-        this.selectedPlayer = player;
-        this.inGameService.selectedPlayer = player;
-    }
     
     kickPlayer() {
         if (this.selectedPlayer) {

@@ -21,7 +21,6 @@ describe('InGameService', () => {
         service.lobby = MOCK_LOBBY;
         service.selectedGame = MOCK_LOBBY.game;
         service.selfPlayer = FORM_PLAYER_MOCK;
-        service.selectedPlayer = FORM_PLAYER_MOCK;
         service.selectedAvatarIndex = 5;
         service.usedAvatars = [1, 2, 3];
         service.isJoinLobbyPage = true;
@@ -29,7 +28,6 @@ describe('InGameService', () => {
         expect(service.selectedGame).toBeNull();
         expect(service.selfPlayer).toBeNull();
         expect(service.lobby).toBeNull();
-        expect(service.selectedPlayer).toBeNull();
         expect(service.selectedAvatarIndex).toBeNull();
         expect(service.usedAvatars).toEqual([]);
         expect(service.isJoinLobbyPage).toBeFalse();
