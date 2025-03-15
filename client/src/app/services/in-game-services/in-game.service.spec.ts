@@ -7,7 +7,6 @@ import { MOCK_LOBBY } from '@common/constants/mock-constants';
 describe('InGameService', () => {
     let service: InGameService;
 
-    
     beforeEach(() => {
         TestBed.configureTestingModule({});
         service = TestBed.inject(InGameService);

@@ -14,7 +14,7 @@ export class SocketClientService {
     }
 
     connect(): void {
-        this.socket = io("http://localhost:3000", { transports: ['websocket'], upgrade: false });
+        this.socket = io('http://localhost:3000', { transports: ['websocket'], upgrade: false });
         this.router.navigate(['/home']);
     }
 
@@ -29,7 +29,7 @@ export class SocketClientService {
     send<T>(event: string, data?: T, callback?: () => void): void {
         this.socket.emit(event, ...[data, callback].filter((x) => x));
     }
-    
+
     off(event: string): void {
         this.socket.off(event);
     }

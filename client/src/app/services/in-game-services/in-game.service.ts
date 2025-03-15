@@ -8,11 +8,11 @@ import { Lobby } from '@common/interfaces/lobby';
 })
 export class InGameService {
     selectedGame: Game | null = null;
-    selfPlayer: FormPlayer | null;
+    selfPlayer: FormPlayer | null;
     lobby: Lobby | null;
-    selectedAvatarIndex :number | null;
+    selectedAvatarIndex: number | null;
     usedAvatars: number[] = [];
-    isJoinLobbyPage = false;   
+    isJoinLobbyPage = false;
 
     clearData() {
         this.selectedGame = null;
@@ -22,5 +22,4 @@ export class InGameService {
         this.usedAvatars = [];
         this.isJoinLobbyPage = false;
     }
-
 }

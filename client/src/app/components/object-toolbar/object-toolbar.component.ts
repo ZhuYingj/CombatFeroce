@@ -4,6 +4,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { MapObjectManagerService } from '@app/services/map-object-manager-services/map-object-manager.service';
 import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
 
 const GAME_SIZE = 'gamesize';
@@ -18,6 +19,8 @@ const GAME_MODE = 'gameMode';
 })
 export class ObjectToolbarComponent implements OnInit {
     objectToolbarService: ObjectToolbarService = inject(ObjectToolbarService);
+    mapObjectManager: MapObjectManagerService = inject(MapObjectManagerService);
+
     mapEditService: MapEditService = inject(MapEditService);
     dragDropService: DragDropService = inject(DragDropService);
 
@@ -28,18 +31,18 @@ export class ObjectToolbarComponent implements OnInit {
             this.objectToolbarService.mapSize = Number(params.get(GAME_SIZE)) || 0;
             this.objectToolbarService.gameMode = params.get(GAME_MODE) || '';
 
-            this.objectToolbarService.numberOfObjects = this.mapEditService.calculateNumberOfRandomItems(this.objectToolbarService.mapSize);
+            this.objectToolbarService.numberOfObjects = this.mapObjectManager.calculateNumberOfRandomItems(this.objectToolbarService.mapSize);
 
             if (this.objectToolbarService.isCaptureTheFlagMode()) {
                 this.objectToolbarService.generateFlag();
             }
         });
 
-        this.mapEditService.placedRandomObjects$.subscribe(() => {
-            this.objectToolbarService.remainingRandomObjects = this.mapEditService.getRemainingRandomObjects();
+        this.mapObjectManager.placedRandomObjects$.subscribe(() => {
+            this.objectToolbarService.remainingRandomObjects = this.mapObjectManager.getRemainingRandomObjects();
         });
-        this.mapEditService.placedStartPoints$.subscribe(() => {
-            this.objectToolbarService.remainingStartPoints = this.mapEditService.getRemainingStartPoints();
+        this.mapObjectManager.placedStartPoints$.subscribe(() => {
+            this.objectToolbarService.remainingStartPoints = this.mapObjectManager.getRemainingStartPoints();
         });
     }
 }
