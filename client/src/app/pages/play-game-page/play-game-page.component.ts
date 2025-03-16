@@ -36,7 +36,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
+        this.inGameService.setBattlesWon();
         this.inGameService.initializeTurnOrder();
+        this.inGameService.calculateRemainingMouvement();
     }
 
     confirmAction(): void {}

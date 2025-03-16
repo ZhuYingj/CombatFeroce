@@ -12,6 +12,6 @@ export class PlayerInfoComponent {
   maxHealth: number;
 
   ngOnInit(): void {
-      this.maxHealth = this.player.stats.health;
+    this.maxHealth = this.player.stats.health;
   }
 }

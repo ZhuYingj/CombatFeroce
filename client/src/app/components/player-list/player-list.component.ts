@@ -12,7 +12,7 @@ import { Lobby } from '@common/interfaces/lobby';
 })
 export class PlayerListComponent implements OnInit{
   @Input() lobby: Lobby;
-  @Input() player: FormPlayer;
+  player: FormPlayer;
   readonly inGameService = inject(InGameService);
   private readonly socketService = inject(SocketClientService);
 
@@ -30,6 +30,16 @@ export class PlayerListComponent implements OnInit{
       }
     });
   }
+
+  getPlayerbattlesWon(playerName: string) : number {
+    for (const player of this.inGameService.lobby!.players) {
+      if (player.name === playerName) {
+          return player.stats.battlesWon!;
+      }
+    }
+    return 0;
+  }
+  
 
   isOrganizer(player: FormPlayer): boolean {
     return this.lobby.host === player.name;
