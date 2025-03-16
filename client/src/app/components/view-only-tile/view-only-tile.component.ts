@@ -13,7 +13,7 @@ import { TileInfoDialogComponent } from '../tile-info-dialog/tile-info-dialog.co
 export class ViewOnlyTileComponent {
     @Input() tile: Tile;
 
-    readonly dialog = inject(MatDialog);
+    private dialog = inject(MatDialog);
 
     onRightClick(event: MouseEvent) {
         event.preventDefault();
