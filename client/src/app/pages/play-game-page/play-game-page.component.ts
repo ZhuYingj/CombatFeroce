@@ -58,8 +58,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     FF(): void {
         const dialogRef = this.dialog.open(AbandonDialogComponent);
         const subscription = dialogRef.componentInstance.abandonEvent.subscribe(() => {
-            console.log("ff'd");
-            // go to homepage?
+            location.reload();
         });
         dialogRef.afterClosed().subscribe(() => {
             subscription.unsubscribe();
