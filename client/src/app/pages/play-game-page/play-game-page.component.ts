@@ -6,6 +6,7 @@ import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-d
 import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { Lobby } from '@common/interfaces/lobby';
 import { Subscription } from 'rxjs';
 import { GameInfoComponent } from '../../components/game-info/game-info.component';
 import { InventoryComponent } from '../../components/inventory/inventory.component';
@@ -37,8 +38,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
-        this.inGameService.initializeTurnOrder();
         this.inGameService.calculateRemainingMouvement();
+        this.socketClientService.send('getPlayerOrder', this.inGameService.lobby, (res: Lobby)=>{
+            this.inGameService.lobby = res;
+            this.inGameService.initializeTurnOrder();
+        });
     }
 
     confirmAction(): void {}

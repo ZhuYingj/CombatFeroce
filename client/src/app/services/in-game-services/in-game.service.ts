@@ -40,10 +40,10 @@ export class InGameService {
     }
 
     initializeTurnOrder(): void {
-    if(this.lobby){
-        this.playerOrder = [...this.lobby.players]
-            .sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - 0.5);
+        if(this.lobby){
+            this.playerOrder = [...this.lobby.players];
         }
+        
     }
 
 

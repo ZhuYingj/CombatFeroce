@@ -1,6 +1,7 @@
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { AVATARS } from '@common/constants/form-player-constants';
 import { FormPlayer } from '@common/interfaces/form-player';
+import { Lobby } from '@common/interfaces/lobby';
 import * as http from 'http';
 import * as io from 'socket.io';
 
@@ -11,6 +12,8 @@ export class SocketManager {
     private socketAssociatedLobby: { [socketId: string]: string };
     private usedAvatarsByLobby: { [lobby: string]: number[] }
     private playerSocketList: { [lobby: string]: { [playerName: string]: string } };
+
+    //private gameLobbies: {[code: string]: {lobby: Lobby, currentPlayer: FormPlayer, }};
 
     constructor(server: http.Server, lobbiesService: LobbiesService) {
         this.sio = new io.Server(server, {
@@ -80,6 +83,15 @@ export class SocketManager {
             socket.on('hostStartsGame', (lobbyCode: string) => {
                 this.sio.to(lobbyCode).emit('navigateToPlayScreen', { message: "L'organisateur a commencé la partie !" });
             });
+
+
+            // in game
+
+            socket.on('getPlayerOrder', (lobby: Lobby, callback)=>{
+                lobby.players.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - 0.5);
+                callback(lobby);
+            });
+
         });
     }
 

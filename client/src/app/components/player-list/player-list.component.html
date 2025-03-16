@@ -1,5 +1,5 @@
 <ul class="player-list">
-    @for (player of initialPlayers; track player.name) {
+    @for (player of this.inGameService.playerOrder; track player.name) {
         <li [class.disconnected]="isDisconnected(player)">
             {{ player.name }}: {{getPlayerbattlesWon(player.name)}}
             @if (isOrganizer(player)) {

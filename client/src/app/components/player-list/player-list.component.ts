@@ -16,14 +16,7 @@ export class PlayerListComponent implements OnInit{
   readonly inGameService = inject(InGameService);
   private readonly socketService = inject(SocketClientService);
 
-  initialPlayers: FormPlayer[];
-
   ngOnInit(): void {
-
-    if (this.inGameService.lobby) {
-      this.initialPlayers = this.inGameService.playerOrder;
-    }
-
     this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
       if (this.inGameService.lobby) {
           this.inGameService.lobby.players = playerList;
