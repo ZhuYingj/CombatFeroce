@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -17,6 +17,7 @@ import { Subscription } from 'rxjs';
     imports: [FormsModule, CharacterFormComponent, HomeButtonComponent, ReactiveFormsModule, NgOtpInputComponent],
     templateUrl: './join-game-page.component.html',
     styleUrl: './join-game-page.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class JoinGamePageComponent implements OnInit, OnDestroy{
     lobbyCode: string = "";
