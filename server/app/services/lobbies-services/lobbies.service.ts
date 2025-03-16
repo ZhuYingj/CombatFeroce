@@ -8,7 +8,6 @@ import { MapSize } from '@common/enums/map-size';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
-// import { Tile } from '@common/interfaces/tile';
 import { Service } from 'typedi';
 
 const CODE_LENGTH = 4;

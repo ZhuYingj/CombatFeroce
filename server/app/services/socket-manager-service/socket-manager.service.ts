@@ -4,7 +4,7 @@ import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
 import * as http from 'http';
 import * as io from 'socket.io';
-//const INITIAL_TIME = 30;
+
 export class SocketManager {
     private sio: io.Server;
     private lobbiesService: LobbiesService;
@@ -12,8 +12,6 @@ export class SocketManager {
     private socketAssociatedLobby: { [socketId: string]: string };
     private usedAvatarsByLobby: { [lobby: string]: number[] };
     private playerSocketList: { [lobby: string]: { [playerName: string]: string } };
-
-    //private gameLobbies: {[code: string]: InGameLobby};
 
     constructor(server: http.Server, lobbiesService: LobbiesService) {
         this.sio = new io.Server(server, {

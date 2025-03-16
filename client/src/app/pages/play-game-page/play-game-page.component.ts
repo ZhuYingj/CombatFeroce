@@ -58,7 +58,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.lobby = lobby;
             this.inGameService.initializeTurnOrder();
         });
-        console.log(this.inGameService.lobby?.game);
+        console.log(this.inGameService.lobby?.game.map);
     }
 
     confirmAction(): void {}
