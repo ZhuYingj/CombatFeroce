@@ -51,6 +51,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.on('updateCurrentPlayer', (playerName: string)=>{
             this.currentPlayerName = playerName;
         });
+        console.log(this.inGameService.lobby?.game.map);
     }
 
     confirmAction(): void {}

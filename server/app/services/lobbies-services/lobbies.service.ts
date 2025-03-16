@@ -3,10 +3,12 @@ import { DatabaseService } from '@app/services/database-services/database.servic
 import { MIN_PLAYERS } from '@common/constants/constants';
 import { AVATARS, DEFAULT_VALUE } from '@common/constants/form-player-constants';
 import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
+import { GameItemTypes } from '@common/enums/game-item-types';
 import { MapSize } from '@common/enums/map-size';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
+// import { Tile } from '@common/interfaces/tile';
 import { Service } from 'typedi';
 
 const CODE_LENGTH = 4;
@@ -69,11 +71,17 @@ export class LobbiesService {
             }
         );
     }
+   
 
     async createLobby(player : FormPlayer, game: Game) {
         try {
             const code = await this.generateUniqueLobbyCode();
             let maxPlayers: number;
+
+            const startPointTiles = game.map.filter(tile => tile.object?.type === GameItemTypes.STARTPOINT);
+            startPointTiles[0].player = player;
+
+
             switch (game.size) {
                 case MapSize.SMALL:
                     maxPlayers = 2;
@@ -108,6 +116,8 @@ export class LobbiesService {
 
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
         this.lobbyValidation(lobby);
+        const availableTiles= lobby.game.map.filter(tile => tile.object?.type === GameItemTypes.STARTPOINT && !tile.player);
+        availableTiles[0].player = newPlayer;
         let uniqueName = newPlayer.name.split("-")[0];
         let usedIndex = [];
         for (const player of lobby.players) {
@@ -133,7 +143,7 @@ export class LobbiesService {
         shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? shouldLock = true : shouldLock = lobby.isLocked;
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
             {
-                $set: { players: newLobbyPlayers, isLocked: shouldLock },
+                $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game },
             }
         );
         return Boolean(updatedLobby);

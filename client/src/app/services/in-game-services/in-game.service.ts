@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
+// import { Tile } from '@common/interfaces/tile';
+// import { GameItemTypes } from '@common/enums/game-item-types';
 
 @Injectable({
     providedIn: 'root',
@@ -20,8 +22,14 @@ export class InGameService {
     socketClientService = inject(SocketClientService);
 
     constructor(){
+        this.socketClientService.on('updateGame', (updatedGame: Lobby) => {
+            this.lobby= updatedGame;
+        });
         this.handleDebugUpdates();
     }
+
+   
+    
 
     private handleDebugUpdates(){
         this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string, isDebugMode: boolean,message:string }) => {

@@ -92,7 +92,11 @@ export class SocketManager {
                 callback(lobby);
 
             });
-        
+
+            socket.on('updateGame', (lobbyCode: string) => {
+                this.handleGameUpdate(lobbyCode);
+            });
+            
             // in debug mode 
             socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {  
                 this.sio.to(lobbyCode).emit('debugModeToggled', { 
@@ -102,6 +106,11 @@ export class SocketManager {
             });
              
         });
+    }
+
+    private async handleGameUpdate(lobbyCode: string) {
+        const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+        this.sio.to(lobbyCode).emit('updateGame', lobby);
     }
 
     private handleVirtualPlayerAdded(socket: io.Socket, lobbyCode: string, players: FormPlayer[]) {
@@ -128,13 +137,16 @@ export class SocketManager {
         socket.join(lobbyCode);
     }
 
-    private handleJoinLobby(socket: io.Socket, player: FormPlayer, lobbyCode: string) {
+    async  handleJoinLobby(socket: io.Socket, player: FormPlayer, lobbyCode: string) {
         this.socketAssociatedLobby[socket.id] = lobbyCode;
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].concat([player]);
         this.playerSocketList[lobbyCode][player.name] = socket.id;
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]);
+        await this.handleGameUpdate(lobbyCode);
     }
 
+
+    
     private handleDisconnect(socket: io.Socket) {
         console.log(`Deconnexion de l'utilisateur avec id : ${socket.id}`);
         const lobbyCode = this.socketAssociatedLobby[socket.id];
