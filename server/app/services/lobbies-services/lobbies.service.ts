@@ -3,6 +3,7 @@ import { DatabaseService } from '@app/services/database-services/database.servic
 import { MIN_PLAYERS } from '@common/constants/constants';
 import { AVATARS, DEFAULT_VALUE } from '@common/constants/form-player-constants';
 import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
+import { GameItemTypes } from '@common/enums/game-item-types';
 import { MapSize } from '@common/enums/map-size';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
@@ -72,10 +73,15 @@ export class LobbiesService {
         );
     }
 
-    async createLobby(player: FormPlayer, game: Game) {
+    async createLobby(player : FormPlayer, game: Game) {
         try {
             const code = await this.generateUniqueLobbyCode();
             let maxPlayers: number;
+
+            const startPointTiles = game.map.filter(tile => tile.object?.type === GameItemTypes.STARTPOINT);
+            startPointTiles[0].player = player;
+
+
             switch (game.size) {
                 case MapSize.SMALL:
                     maxPlayers = 2;
@@ -88,13 +94,13 @@ export class LobbiesService {
                     break;
             }
             const newLobby: Lobby = {
-                code,
+                code,  
                 players: [player],
                 isLocked: false,
                 host: player.name,
-                game,
+                game: game,
                 minPlayers: MIN_PLAYERS,
-                maxPlayers,
+                maxPlayers: maxPlayers,
             };
             await this.lobbiesCollection.insertOne(newLobby);
             return newLobby;
@@ -110,12 +116,17 @@ export class LobbiesService {
 
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
         this.lobbyValidation(lobby);
-        const uniqueName = newPlayer.name.split('-')[0];
-        const usedIndex = [];
+        const availableStartTile = lobby.game.map.find(tile => 
+            tile.object?.type === GameItemTypes.STARTPOINT && !tile.player
+        );
+        availableStartTile.player = newPlayer;
+        let uniqueName = newPlayer.name.split("-")[0];
+        let usedIndex = [];
         for (const player of lobby.players) {
             if (player.name.startsWith(uniqueName)) {
-                const indexValue = parseInt(player.name.split('-')[1]);
-                if (!isNaN(indexValue)) usedIndex.push(indexValue);
+                let indexValue = parseInt(player.name.split("-")[1]);
+                if (!isNaN(indexValue)) 
+                    usedIndex.push(indexValue);         
             }
         }
         let availableIndex = 2;
@@ -125,18 +136,17 @@ export class LobbiesService {
                 if (usedIndex[i] !== availableIndex) break;
                 availableIndex++;
             }
-        }
-        if (lobby.players.some((player) => player.name.split('-')[0] === uniqueName)) {
+        } 
+        if (lobby.players.some(player => player.name.split("-")[0] === uniqueName)) {
             newPlayer.name = `${uniqueName}-${availableIndex}`;
         }
         const newLobbyPlayers = [...lobby.players, newPlayer];
         let shouldLock;
-        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? (shouldLock = true) : (shouldLock = lobby.isLocked);
-        const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
-            { code: lobby.code },
+        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? shouldLock = true : shouldLock = lobby.isLocked;
+        const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
             {
-                $set: { players: newLobbyPlayers, isLocked: shouldLock },
-            },
+                $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game },
+            }
         );
         return Boolean(updatedLobby);
     }
