@@ -12,12 +12,15 @@
     <div class="game-info">
         Infos jeu
         <app-game-info [lobby]="this.inGameService.lobby!"></app-game-info>
+        <div class="countdown">
+            Temps restant pour le tour: {{timeLeft}}s
+        </div>
     </div>
-
+    
     <div class="map-container">
         <app-play-map [lobby]="this.inGameService.lobby!" ></app-play-map>
     </div>
-
+    
     <div class="player-list">
         Liste de joueurs
         <app-player-list [lobby]="this.inGameService.lobby!"></app-player-list>
@@ -37,7 +40,7 @@
             Évader
         </button>
     </div>
-
+    
     <div class="controls">
         <button mat-fab extended (click)="confirmAction()">
             <mat-icon>check</mat-icon>
@@ -48,6 +51,7 @@
             Finir le tour
         </button>
     </div>
+    
     <div class="ff">
         <button mat-fab extended (click)="FF()">
             
@@ -55,4 +59,5 @@
             Abandonner
         </button>
     </div>
+    
 </div>

@@ -24,17 +24,13 @@
 <div class="player-container">
     liste de joueurs
     @for (player of inGameService.lobby?.players; track $index ) {
-        <span [hidden]="!this.isHost"></span>
         <div class="player-item" [ngClass]="{'selected' : this.selectedPlayer?.name === player.name}" (click)="this.selectedPlayer = player">
             @if (this.inGameService.lobby?.host === player.name) {
-                <span class="material-symbols-outlined">chef_hat</span>
                 <span class="material-symbols-outlined">crown</span>
             }
-            <label [ngClass]="{
-            'host': player.name === inGameService.lobby?.host && player.name !== inGameService.selfPlayer?.name,
-            'guest': player.name === inGameService.selfPlayer?.name
-            }">
-            {{ player.name }}
+            @else {<span class="empty-icon"></span>}
+            <label class='guest' [ngClass]="{'self-player': player.name === inGameService.selfPlayer?.name}">
+                {{ player.name }}
             </label>
             <img src = {{player.imageAvatarUrl}}>
         </div>

@@ -62,18 +62,21 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     }
 
     toggleLock() {
-        if (this.inGameService.lobby?.players.length !== this.inGameService.lobby?.maxPlayers) {
-            this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby?.code!, { isLocked: !this.inGameService.lobby?.isLocked }).subscribe({
+        if (this.inGameService.lobby?.players.length !== this.inGameService.lobby?.maxPlayers && this.inGameService.lobby?.code) {
+            this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby?.code, { isLocked: !this.inGameService.lobby?.isLocked }).subscribe({
                 next: () => {
                     if (this.inGameService.lobby) this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
+                },
+                error: (err) => {
+                    this.dialog.open(PopupDialogComponent, { data: err.error.message });
                 },
             });
         }
     }
 
     kickPlayer() {
-        if (this.selectedPlayer) {
-            this.lobbyService.kickPlayer(this.inGameService.lobby?.code!, this.selectedPlayer).subscribe({
+        if (this.selectedPlayer && this.inGameService.lobby?.code) {
+            this.lobbyService.kickPlayer(this.inGameService.lobby?.code, this.selectedPlayer).subscribe({
                 next: (response) => {
                     this.inGameService.lobby = response;
                 },
@@ -96,8 +99,8 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
             });
         } else {
             this.socketService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
-            if (this.inGameService.selfPlayer)
-                this.lobbyService.kickPlayer(this.inGameService.lobby?.code!, this.inGameService.selfPlayer).subscribe({
+            if (this.inGameService.selfPlayer && this.inGameService.lobby?.code)
+                this.lobbyService.kickPlayer(this.inGameService.lobby?.code, this.inGameService.selfPlayer).subscribe({
                     next: (response) => {
                         this.inGameService.lobby = response;
                     },
@@ -131,6 +134,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     startGame() {
         this.socketService.send('hostStartsGame', this.inGameService.lobby?.code);
         this.router.navigate(['/play']);
+        this.socketService.send('getPlayerOrder', this.inGameService.lobby);
     }
 
     private handleLobbyExit(message: string) {

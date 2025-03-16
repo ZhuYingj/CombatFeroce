@@ -9,3 +9,8 @@ export interface Lobby {
     minPlayers: number,
     maxPlayers: number,
 }
+
+export interface InGameLobby{
+    lobby: Lobby,
+    currentPlayer: FormPlayer,
+}

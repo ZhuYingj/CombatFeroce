@@ -35,7 +35,7 @@ export class LobbiesService {
     }
 
     async generateUniqueLobbyCode(): Promise<string> {
-        let uniqueCode : string;
+        let uniqueCode: string;
         let exists;
         do {
             uniqueCode = '';
@@ -51,11 +51,12 @@ export class LobbiesService {
     async kickPlayerFromLobby(lobby: Lobby, player: FormPlayer) {
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
         let shouldLock;
-        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? shouldLock = true : shouldLock = lobby.isLocked;
-        const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
+        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? (shouldLock = true) : (shouldLock = lobby.isLocked);
+        const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
+            { code: lobby.code },
             {
-                $set: { players: newLobbyPlayers, isLocked: shouldLock},
-            }
+                $set: { players: newLobbyPlayers, isLocked: shouldLock },
+            },
         );
         return Boolean(updatedLobby);
     }
@@ -64,11 +65,12 @@ export class LobbiesService {
         const lobby = await this.getLobbyByCode(lobbyCode);
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
         let shouldLock;
-        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? shouldLock = true : shouldLock = lobby.isLocked;
-        await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
+        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? (shouldLock = true) : (shouldLock = lobby.isLocked);
+        await this.lobbiesCollection.findOneAndUpdate(
+            { code: lobby.code },
             {
-                $set: { players: newLobbyPlayers, isLocked: shouldLock},
-            }
+                $set: { players: newLobbyPlayers, isLocked: shouldLock },
+            },
         );
     }
    
@@ -116,8 +118,10 @@ export class LobbiesService {
 
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
         this.lobbyValidation(lobby);
-        const availableTiles= lobby.game.map.filter(tile => tile.object?.type === GameItemTypes.STARTPOINT && !tile.player);
-        availableTiles[0].player = newPlayer;
+        const availableStartTile = lobby.game.map.find(tile => 
+            tile.object?.type === GameItemTypes.STARTPOINT && !tile.player
+        );
+        availableStartTile.player = newPlayer;
         let uniqueName = newPlayer.name.split("-")[0];
         let usedIndex = [];
         for (const player of lobby.players) {
@@ -150,10 +154,8 @@ export class LobbiesService {
     }
 
     lobbyValidation(lobby: Lobby) {
-        if (lobby.players.length >= lobby.maxPlayers) 
-            throw new Error('Le lobby est rempli, vous ne pouvez pas rejoindre');
-        if (lobby.isLocked) 
-            throw new Error('Le lobby est bloqué, vous ne pouvez pas rejoindre');
+        if (lobby.players.length >= lobby.maxPlayers) throw new Error('Le lobby est rempli, vous ne pouvez pas rejoindre');
+        if (lobby.isLocked) throw new Error('Le lobby est bloqué, vous ne pouvez pas rejoindre');
     }
 
     async updateLobbyAccesibility(lobbyCode: string, visibility: Partial<{ [key: string]: boolean }>) {
@@ -161,16 +163,11 @@ export class LobbiesService {
         return Boolean(updatedGame);
     }
 
-    async addVirtualPlayer(lobby : Lobby) {
-
-        const availableNames = VIRTUAL_PLAYERS_NAMES.filter(
-            (name) => !lobby.players.some(player => player.name === name)
-        );
+    async addVirtualPlayer(lobby: Lobby) {
+        const availableNames = VIRTUAL_PLAYERS_NAMES.filter((name) => !lobby.players.some((player) => player.name === name));
         const randomName = availableNames[Math.floor(Math.random() * availableNames.length)];
 
-        const availableAvatars = AVATARS.filter(
-            (avatar) => !lobby.players.some(player => player.imageAvatarUrl === avatar)
-        );
+        const availableAvatars = AVATARS.filter((avatar) => !lobby.players.some((player) => player.imageAvatarUrl === avatar));
         const randomAvatar = availableAvatars[Math.floor(Math.random() * availableAvatars.length)];
 
         const stats: Stats = {
@@ -182,25 +179,27 @@ export class LobbiesService {
 
         const statNames = [DiceValue.ATTACK, DiceValue.DEFENSE, BonusValue.HP, BonusValue.SPEED] as const;
         const randomStat = statNames[Math.floor(Math.random() * statNames.length)];
-        stats[randomStat]+= 2;
-        const [dice4Value, dice6Value] = randomStat === DiceValue.ATTACK
-        ? [DiceValue.ATTACK, DiceValue.DEFENSE]
-        : [DiceValue.DEFENSE, DiceValue.ATTACK];
+        stats[randomStat] += 2;
+        const [dice4Value, dice6Value] =
+            randomStat === DiceValue.ATTACK ? [DiceValue.ATTACK, DiceValue.DEFENSE] : [DiceValue.DEFENSE, DiceValue.ATTACK];
 
         const virtualPlayer: FormPlayer = {
             name: randomName,
             imageAvatarUrl: randomAvatar,
-            stats: stats,
-            dice4Value: dice4Value,
-            dice6Value: dice6Value,
+            stats,
+            dice4Value,
+            dice6Value,
         };
 
         const newLobbyPlayers = [...lobby.players, virtualPlayer];
         const shouldLock = newLobbyPlayers.length === lobby.maxPlayers;
-        const updatedGame = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code }, { 
-            $set: { players: newLobbyPlayers , isLocked: shouldLock},
-        },
-            { returnDocument: 'after' });
+        const updatedGame = await this.lobbiesCollection.findOneAndUpdate(
+            { code: lobby.code },
+            {
+                $set: { players: newLobbyPlayers, isLocked: shouldLock },
+            },
+            { returnDocument: 'after' },
+        );
         return Boolean(updatedGame);
     }
 }
