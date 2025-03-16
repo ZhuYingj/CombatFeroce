@@ -13,6 +13,7 @@ export class InGameService {
     selectedAvatarIndex: number | null;
     usedAvatars: number[] = [];
     isJoinLobbyPage = false;
+    playerOrder: FormPlayer[] = [];
 
     clearData() {
         this.selectedGame = null;
@@ -21,5 +22,12 @@ export class InGameService {
         this.selectedAvatarIndex = null;
         this.usedAvatars = [];
         this.isJoinLobbyPage = false;
+    }
+
+    initializeTurnOrder(): void {
+    if(this.lobby){
+        this.playerOrder = [...this.lobby.players]
+            .sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - 0.5);
+        }
     }
 }

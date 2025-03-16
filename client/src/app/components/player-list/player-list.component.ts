@@ -21,7 +21,7 @@ export class PlayerListComponent implements OnInit{
   ngOnInit(): void {
 
     if (this.inGameService.lobby) {
-      this.initialPlayers = [...this.inGameService.lobby.players];
+      this.initialPlayers = this.inGameService.playerOrder;
     }
 
     this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {

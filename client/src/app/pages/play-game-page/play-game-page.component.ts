@@ -6,7 +6,6 @@ import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-d
 import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Subscription } from 'rxjs';
 import { GameInfoComponent } from '../../components/game-info/game-info.component';
 import { InventoryComponent } from '../../components/inventory/inventory.component';
@@ -35,9 +34,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     constructor(private matIconReg: MatIconRegistry) {}
 
-    tempPlayer: FormPlayer = { name: 'smolder', imageAvatarUrl: '../assets/avatar1.jpg', stats: {} as Stats, dice4Value: '', dice6Value: '' };
     ngOnInit(): void {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
+        this.inGameService.initializeTurnOrder();
     }
 
     confirmAction(): void {}
