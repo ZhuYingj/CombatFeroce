@@ -17,11 +17,8 @@ export class ViewOnlyTileComponent {
 
     onRightClick(event: MouseEvent) {
         event.preventDefault();
-        if (event.button === 2){
-            this.dialog.open(TileInfoDialogComponent, {
-                data: this.tile,
-            });
-        }
+        this.dialog.open(TileInfoDialogComponent, {
+            data: this.tile,
+        });
     }
-
 }
