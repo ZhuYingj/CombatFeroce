@@ -1,5 +1,6 @@
 import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
@@ -15,9 +16,10 @@ describe('GameComponent', () => {
     let fixture: ComponentFixture<GameComponent>;
     let gameServiceSpy: SpyObj<GameService>;
     let gameDataFormSpy: SpyObj<GameDataFormService>;
+    let dialogSpy: SpyObj<MatDialog>;
     let gameButton: DebugElement;
     let visibilityButton: DebugElement;
-
+    const mockErrorMessage = 'Erreur';
     const testGame: Game = {
         id: '1',
         name: 'testGame',
@@ -34,6 +36,7 @@ describe('GameComponent', () => {
     beforeEach(async () => {
         gameServiceSpy = jasmine.createSpyObj('GameService', ['getGameById', 'updateGameVisibilityById']);
         gameDataFormSpy = jasmine.createSpyObj('GameDataForm', ['']);
+        dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         gameServiceSpy.getGameById.and.returnValue(of(testGame));
         gameServiceSpy.updateGameVisibilityById.and.returnValue(of(undefined));
         await TestBed.configureTestingModule({
@@ -41,6 +44,7 @@ describe('GameComponent', () => {
             providers: [
                 { provide: GameService, useValue: gameServiceSpy },
                 { provide: GameDataFormService, useValue: gameDataFormSpy },
+                { provide: MatDialog, useValue: dialogSpy }
             ],
         }).compileComponents();
     });
@@ -59,15 +63,15 @@ describe('GameComponent', () => {
     });
 
     it('should updateMapPreview when game is loaded', () => {
-        spyOn(component, 'updateMapPreview');
         component.ngOnInit();
-        expect(component.updateMapPreview).toHaveBeenCalled();
+        expect(component['updateMapPreview']).toHaveBeenCalled();
     });
 
     it('should throw an error when updateMapPreview fails', () => {
-        gameServiceSpy.getGameById.and.returnValue(throwError(() => new Error('Error getting game map')));
-        component.updateMapPreview();
-        expect(component.error.toString()).toBe('Error: Error getting game map');
+        spyOn(component['dialog'], 'open');
+        gameServiceSpy.getGameById.and.returnValue(throwError(() => ({ error: { message: mockErrorMessage } })));
+        component['updateMapPreview']();
+        expect(component['dialog'].open).toHaveBeenCalled();
     });
 
     it('should update GameDataForm.selectedGame when game-content is clicked', () => {
@@ -85,9 +89,10 @@ describe('GameComponent', () => {
     });
 
     it('should throw an error when toggleVisibility fails', () => {
-        gameServiceSpy.updateGameVisibilityById.and.returnValue(throwError(() => new Error('Error updating game visibility')));
+        spyOn(component['dialog'], 'open');
+        gameServiceSpy.updateGameVisibilityById.and.returnValue(throwError(() => ({ error: { message: mockErrorMessage } })));
         component.toggleVisibility();
-        expect(component.error.toString()).toBe('Error: Error updating game visibility');
+        expect(component['dialog'].open).toHaveBeenCalled();
     });
 
     it('should display mat-icon as visibility_off when game.isVisible is false', () => {
