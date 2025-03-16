@@ -1,7 +1,6 @@
 import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Tile } from '@common/interfaces/tile';
-import { getCostTile } from '@common/interfaces/tile';
+import { getCostTile, Tile } from '@common/interfaces/tile';
 
 @Component({
     selector: 'app-tile-info-dialog',
