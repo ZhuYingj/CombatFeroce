@@ -14,8 +14,8 @@ import { Router } from '@angular/router';
     styleUrl: './game-create-form.component.scss',
 })
 export class GameCreateFormComponent {
-    gameModeSelected: string;
-    gameSizeSelected: string;
+    private gameModeSelected: string;
+    private gameSizeSelected: string;
 
     createForm = new FormGroup({
         gamemode: new FormControl('', [Validators.required]),

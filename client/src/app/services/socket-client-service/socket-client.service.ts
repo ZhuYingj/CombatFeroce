@@ -27,7 +27,7 @@ export class SocketClientService {
         this.socket.on(event, callback);
     }
 
-    send<T>(event: string, data?: T, callback?: () => void): void {
+    send<T>(event: string, data?: T, callback?: Function): void {
         this.socket.emit(event, ...[data, callback].filter((x) => x));
     }
 

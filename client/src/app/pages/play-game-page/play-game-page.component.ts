@@ -6,12 +6,13 @@ import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-d
 import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { FormPlayer, Stats } from '@common/interfaces/form-player';
+import { Lobby } from '@common/interfaces/lobby';
 import { Subscription } from 'rxjs';
 import { GameInfoComponent } from '../../components/game-info/game-info.component';
 import { InventoryComponent } from '../../components/inventory/inventory.component';
 import { PlayerInfoComponent } from '../../components/player-info/player-info.component';
 import { PlayerListComponent } from '../../components/player-list/player-list.component';
+import { FormPlayer } from '@common/interfaces/form-player';
 
 @Component({
     selector: 'app-play-game-component',
@@ -23,12 +24,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     socketClientService = inject(SocketClientService);
 
     gameInfo: unknown; // add interface and subscription/socket
-    playerInfo: unknown; // add interface and subscription/socket
+    playerInfo: FormPlayer; // add interface and subscription/socket
+    currentPlayerName: string;
     timeLeft: number; // add subscription/socket
-    playerList: unknown[]; // add interface and subscription/socket
     playerListSubscription: Subscription;
-    // handle chat somehow?
-    playerChat: unknown;
 
     readonly dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
@@ -38,6 +37,15 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
+        this.inGameService.setBattlesWon();
+        this.inGameService.calculateRemainingMouvement();
+        this.socketClientService.send('getPlayerOrder', this.inGameService.lobby, (res: Lobby)=>{
+            this.inGameService.lobby = res;
+            this.inGameService.initializeTurnOrder();
+        });
+        this.socketClientService.on('updateCurrentPlayer', (playerName: string)=>{
+            this.currentPlayerName = playerName;
+        });
     }
 
     confirmAction(): void {}

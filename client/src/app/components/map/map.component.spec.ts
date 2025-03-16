@@ -84,13 +84,13 @@ describe('MapComponent', () => {
     it('should load map if mapId is provided', () => {
         component.mapId = 'aaa';
         component.mapSize = DEFAULT_MAP_SIZE;
-        component.loadOrDefaultMap();
+        component['loadOrDefaultMap']();
         expect(mapEditServiceSpy.loadMap).toHaveBeenCalledWith(mockGame.map);
     });
 
     it('should generate default map if no mapId is provided', () => {
         component.mapSize = DEFAULT_MAP_SIZE;
-        component.loadOrDefaultMap();
+        component['loadOrDefaultMap']();
         expect(mapEditServiceSpy.loadMap).not.toHaveBeenCalled();
         expect(mapEditServiceSpy.generateDefaultMap).toHaveBeenCalledWith(DEFAULT_MAP_SIZE);
     });

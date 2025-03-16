@@ -25,12 +25,12 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 export class GamePageComponent {
     reloadEvent = new EventEmitter<void>();
     currentTabIndex = FIRST_TAB_INDEX;
-    readonly gameDataForm = inject(GameDataFormService);
-    private readonly dialog = inject(MatDialog);
-    private readonly lobbyService = inject(LobbyService);
-    private readonly router = inject(Router);
-    private readonly inGameService = inject(InGameService);
-    private readonly socketService = inject(SocketClientService);
+    gameDataForm = inject(GameDataFormService);
+    private  dialog = inject(MatDialog);
+    private  lobbyService = inject(LobbyService);
+    private  router = inject(Router);
+    private  inGameService = inject(InGameService);
+    private  socketService = inject(SocketClientService);
 
     isCurrentTabInit() {
         return this.currentTabIndex === FIRST_TAB_INDEX;
@@ -61,7 +61,7 @@ export class GamePageComponent {
         if (this.gameDataForm.selectedGame) this.currentTabIndex -= 1;
     }
 
-    async checkGameAvailability() {
+    private async checkGameAvailability() {
         const isGameValid = await this.gameDataForm.isGameAvailable();
         if (!isGameValid) {
             this.currentTabIndex = FIRST_TAB_INDEX;
@@ -69,7 +69,7 @@ export class GamePageComponent {
         }
     }
 
-    async createAndNavigateToLobby() {
+    private async createAndNavigateToLobby() {
         const isGameValid = await this.gameDataForm.isGameAvailable();
         if (isGameValid && this.gameDataForm.formInfo && this.gameDataForm.selectedGame) {
             this.lobbyService.createLobby(this.gameDataForm.formInfo, this.gameDataForm.selectedGame).subscribe({

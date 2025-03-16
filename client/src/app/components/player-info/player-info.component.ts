@@ -11,7 +11,7 @@ export class PlayerInfoComponent implements OnInit {
     @Input() player: FormPlayer;
     maxHealth: number;
 
-    ngOnInit(): void {
-        this.maxHealth = this.player.stats.health;
-    }
+  ngOnInit(): void {
+    this.maxHealth = this.player.stats.health;
+  }
 }

@@ -11,4 +11,6 @@ export interface Stats {
     speed: number;
     attack: number;
     defense: number;
+    movement?: number;
+    battlesWon? : number;
 }

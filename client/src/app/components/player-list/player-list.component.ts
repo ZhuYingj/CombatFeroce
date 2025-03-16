@@ -10,23 +10,29 @@ import { Lobby } from '@common/interfaces/lobby';
     templateUrl: './player-list.component.html',
     styleUrl: './player-list.component.scss',
 })
-export class PlayerListComponent implements OnInit, OnDestroy {
-    @Input() lobby: Lobby;
-    @Input() player: FormPlayer;
-    initialPlayers: FormPlayer[];
-    readonly inGameService = inject(InGameService);
-    private readonly socketService = inject(SocketClientService);
-    ngOnInit(): void {
-        if (this.inGameService.lobby) {
-            this.initialPlayers = [...this.inGameService.lobby.players];
-        }
+export class PlayerListComponent implements OnInit{
+  @Input() lobby: Lobby;
+  player: FormPlayer;
+  readonly inGameService = inject(InGameService);
+  private readonly socketService = inject(SocketClientService);
 
-        this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
-            if (this.inGameService.lobby) {
-                this.inGameService.lobby.players = playerList;
-            }
-        });
+  ngOnInit(): void {
+    this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
+      if (this.inGameService.lobby) {
+          this.inGameService.lobby.players = playerList;
+      }
+    });
+  }
+
+  getPlayerbattlesWon(playerName: string) : number {
+    for (const player of this.inGameService.lobby!.players) {
+      if (player.name === playerName) {
+          return player.stats.battlesWon!;
+      }
     }
+    return 0;
+  }
+  
 
     isOrganizer(player: FormPlayer): boolean {
         return this.lobby.host === player.name;

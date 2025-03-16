@@ -1,10 +1,12 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { GameComponent } from '@app/components/game/game.component';
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { Game } from '@common/interfaces/game';
 import { Subscription } from 'rxjs';
+import { PopupDialogComponent } from '../popup-dialog/popup-dialog.component';
 
 @Component({
     selector: 'app-game-list',
@@ -15,12 +17,11 @@ import { Subscription } from 'rxjs';
 })
 export class GameListComponent implements OnInit, OnDestroy {
     @Input() reloadEvent: EventEmitter<void>;
-
     @Input() games: Game[] = [];
-    error: string | null = null;
 
-    readonly gameDataForm = inject(GameDataFormService);
-    readonly editGameService = inject(EditGameService);
+    private dialog = inject(MatDialog);
+    private gameDataForm = inject(GameDataFormService);
+    private editGameService = inject(EditGameService);
     private gameService = inject(GameService);
 
     private reloadEventSubscription?: Subscription;
@@ -33,16 +34,17 @@ export class GameListComponent implements OnInit, OnDestroy {
         this.loadGameList();
     }
 
-    loadGameList() {
+    private loadGameList() {
         this.loadGameSubscription = this.gameService.getGames(this.gameDataForm.isAdmin).subscribe({
             next: (game) => {
                 this.games = game;
             },
-            error: (error) => {
-                this.error = error;
+            error: (err) => {
+                this.dialog.open(PopupDialogComponent, { data: err.error.message });
             },
         });
     }
+
     ngOnDestroy() {
         this.reloadEventSubscription?.unsubscribe();
         this.gameSavedSubscription?.unsubscribe();

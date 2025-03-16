@@ -13,6 +13,20 @@ export class InGameService {
     selectedAvatarIndex: number | null;
     usedAvatars: number[] = [];
     isJoinLobbyPage = false;
+    playerOrder: FormPlayer[] = [];
+    currentActivePlayer: FormPlayer | null;
+
+    setBattlesWon(): void {
+        this.lobby?.players.forEach(player => {
+            player.stats.battlesWon = 0;
+        });
+    }
+
+    calculateRemainingMouvement(){
+        if(this.selfPlayer){
+            this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;
+        }
+    }
 
     clearData() {
         this.selectedGame = null;
@@ -21,5 +35,16 @@ export class InGameService {
         this.selectedAvatarIndex = null;
         this.usedAvatars = [];
         this.isJoinLobbyPage = false;
+        this.playerOrder = [];
+        this.currentActivePlayer = null;
     }
+
+    initializeTurnOrder(): void {
+        if(this.lobby){
+            this.playerOrder = [...this.lobby.players];
+        }
+        
+    }
+
+
 }

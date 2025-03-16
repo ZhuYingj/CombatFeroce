@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, MetadataOverride, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { GameCreateFormComponent } from '@app/components/game-create-form/game-create-form.component';
 import { GameListComponent } from '@app/components/game-list/game-list.component';
@@ -32,7 +31,6 @@ describe('AdminPageComponent', () => {
     let fixture: ComponentFixture<AdminPageComponent>;
     let routerSpy: SpyObj<Router>;
     let dialogSpy: SpyObj<MatDialog>;
-    let snackBarSpy: SpyObj<MatSnackBar>;
 
     beforeEach(async () => {
         const overrideInfo: MetadataOverride<Component> = {
@@ -50,12 +48,10 @@ describe('AdminPageComponent', () => {
         gameDataFormSpy = jasmine.createSpyObj('GameDataFormService', ['deleteSelectedGame']);
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
-        snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
 
         TestBed.overrideProvider(GameDataFormService, { useValue: gameDataFormSpy });
         TestBed.overrideProvider(Router, { useValue: routerSpy });
         TestBed.overrideProvider(MatDialog, { useValue: dialogSpy });
-        TestBed.overrideProvider(MatSnackBar, { useValue: snackBarSpy });
 
         fixture = TestBed.createComponent(AdminPageComponent);
         component = fixture.debugElement.componentInstance;
@@ -111,9 +107,9 @@ describe('AdminPageComponent', () => {
     });
 
     it('should open dialog on openDialog', () => {
-        spyOn(component.dialog, 'open');
+        spyOn(component['dialog'], 'open');
         component.openDialog();
-        expect(component.dialog.open).toHaveBeenCalledWith(GameCreateFormComponent);
+        expect(component['dialog'].open).toHaveBeenCalledWith(GameCreateFormComponent);
     });
 
     it('should not navigate if no game is selected on navigateToEditGame', () => {

@@ -1,11 +1,13 @@
 import { DatePipe, NgClass } from '@angular/common';
 import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MapPreviewComponent } from '@app/components/map-preview/map-preview.component';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { Game } from '@common/interfaces/game';
 import { Subscription } from 'rxjs';
+import { PopupDialogComponent } from '../popup-dialog/popup-dialog.component';
 
 @Component({
     selector: 'app-game',
@@ -15,9 +17,8 @@ import { Subscription } from 'rxjs';
 })
 export class GameComponent implements OnInit, OnDestroy {
     @Input() game!: Game;
-
-    error: string;
-    readonly gameDataForm = inject(GameDataFormService);
+    gameDataForm = inject(GameDataFormService);
+    private dialog = inject(MatDialog);
     private gameService = inject(GameService);
 
     private updateGameSubscription?: Subscription;
@@ -26,13 +27,13 @@ export class GameComponent implements OnInit, OnDestroy {
         this.updateMapPreview();
     }
 
-    updateMapPreview() {
+    private updateMapPreview() {
         this.updateGameSubscription = this.gameService.getGameById(this.game.id).subscribe({
             next: (game) => {
                 this.game.map = game.map;
             },
-            error: (error) => {
-                this.error = error;
+            error: (err) => {
+                this.dialog.open(PopupDialogComponent, { data: err.error.message });
             },
         });
     }
@@ -46,8 +47,8 @@ export class GameComponent implements OnInit, OnDestroy {
             next: () => {
                 this.game.isVisible = !this.game.isVisible;
             },
-            error: (error) => {
-                this.error = error;
+            error: (err) => {
+                this.dialog.open(PopupDialogComponent, { data: err.error.message });
             },
         });
     }
