@@ -1,6 +1,5 @@
 import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
@@ -16,7 +15,6 @@ describe('GameComponent', () => {
     let fixture: ComponentFixture<GameComponent>;
     let gameServiceSpy: SpyObj<GameService>;
     let gameDataFormSpy: SpyObj<GameDataFormService>;
-    let dialogSpy: SpyObj<MatDialog>;
     let gameButton: DebugElement;
     let visibilityButton: DebugElement;
     const mockErrorMessage = 'Erreur';
@@ -36,7 +34,6 @@ describe('GameComponent', () => {
     beforeEach(async () => {
         gameServiceSpy = jasmine.createSpyObj('GameService', ['getGameById', 'updateGameVisibilityById']);
         gameDataFormSpy = jasmine.createSpyObj('GameDataForm', ['']);
-        dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         gameServiceSpy.getGameById.and.returnValue(of(testGame));
         gameServiceSpy.updateGameVisibilityById.and.returnValue(of(undefined));
         await TestBed.configureTestingModule({
@@ -44,7 +41,6 @@ describe('GameComponent', () => {
             providers: [
                 { provide: GameService, useValue: gameServiceSpy },
                 { provide: GameDataFormService, useValue: gameDataFormSpy },
-                { provide: MatDialog, useValue: dialogSpy }
             ],
         }).compileComponents();
     });

@@ -5,4 +5,5 @@ export enum GameItemTypes {
     FLAG = 'flag',
     RANDOM = 'random',
     STARTPOINT = 'startpoint',
+    NONE = 'none',
 }

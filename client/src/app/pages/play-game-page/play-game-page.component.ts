@@ -58,13 +58,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.lobby = lobby;
             this.inGameService.initializeTurnOrder();
         });
-        this.socketClientService.on('changeTurn', (currentPlayer: FormPlayer)=>{
-            this.inGameService.currentActivePlayer = currentPlayer;
-            console.log(this.inGameService.currentActivePlayer);
-        });
-        this.socketClientService.on('hostQuit', ()=>{
-            location.reload();
-        });
     }
 
     confirmAction(): void {}

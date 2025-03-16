@@ -11,5 +11,19 @@ export interface Tile {
     object?: GameItem;
     image: string;
     player?:FormPlayer;
-    cost?: number;
+}
+
+export function getCostTile(tile:Tile):number{
+    switch(tile.type){
+        case TileTypes.GENERIC:
+            return 1;
+        case TileTypes.DOOR_OPEN:
+            return 1;
+        case TileTypes.ICE:
+            return 0;
+        case TileTypes.WATER:
+            return 2;
+        default:
+            return 0;
+        }
 }

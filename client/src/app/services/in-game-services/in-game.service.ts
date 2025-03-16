@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { GameItemTypes } from '@common/enums/game-item-types';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
@@ -21,21 +22,9 @@ export class InGameService {
     socketClientService = inject(SocketClientService);
 
     constructor(){
-        this.socketClientService.on('updateGame', (updatedGame: Lobby) => {
-            this.lobby= updatedGame;
-        });
+        this.handleUpdateGame();
         this.handleDebugUpdates();
     }
-
-   
-    
-
-    private handleDebugUpdates(){
-        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string, isDebugMode: boolean,message:string }) => {
-            this.isDebugMode = data.isDebugMode;
-            alert(data.message)});  
-    }
-   
 
     toggleDebugMode(): void {
         if (this.lobby?.host !== this.selfPlayer?.name) return;
@@ -72,5 +61,20 @@ export class InGameService {
         
     }
 
-
+    private handleUpdateGame() {
+        this.socketClientService.on('updateGame', (updatedGame: Lobby) => {
+            this.lobby = updatedGame;
+            this.lobby.game.map.forEach((tile) => {
+                if (tile.object?.type === GameItemTypes.STARTPOINT && !tile.player) {
+                    delete tile.object;
+                }
+            });
+        });
+    }
+    
+    private handleDebugUpdates(){
+        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string, isDebugMode: boolean,message:string }) => {
+            this.isDebugMode = data.isDebugMode;
+            alert(data.message)});  
+    }
 }

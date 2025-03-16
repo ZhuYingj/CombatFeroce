@@ -1,0 +1,16 @@
+<h2>Informations de la tuile</h2>
+<p><strong>Type :</strong> {{ tile.type }}</p>
+<p><strong>Coût :</strong> {{ tileCost || 'N/A' }}</p>
+
+<div>
+    @if(tile.object){
+        <h3>Objet : {{tile.object.name}}</h3>
+    }
+</div>
+
+<div>
+    @if(tile.player){
+        <img src="{{tile.player.imageAvatarUrl}}">
+        <h3>Joueur : {{tile.player.name}}</h3>
+    }
+</div>

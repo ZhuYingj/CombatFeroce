@@ -7,3 +7,4 @@ export enum TileTypes {
     WALL = 'wall',
     NONE = '',
 }
+
