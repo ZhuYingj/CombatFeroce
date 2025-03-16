@@ -13,7 +13,7 @@ export class SocketManager {
     private usedAvatarsByLobby: { [lobby: string]: number[] }
     private playerSocketList: { [lobby: string]: { [playerName: string]: string } };
 
-    private gameLobbies: {[code: string]: { currentPlayerIndex: number, }};
+    //private gameLobbies: {[code: string]: { currentPlayerIndex: number, }};
 
     constructor(server: http.Server, lobbiesService: LobbiesService) {
         this.sio = new io.Server(server, {

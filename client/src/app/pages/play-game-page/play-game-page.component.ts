@@ -12,7 +12,7 @@ import { GameInfoComponent } from '../../components/game-info/game-info.componen
 import { InventoryComponent } from '../../components/inventory/inventory.component';
 import { PlayerInfoComponent } from '../../components/player-info/player-info.component';
 import { PlayerListComponent } from '../../components/player-list/player-list.component';
-import { FormPlayer } from '@common/interfaces/form-player';
+import { FormPlayer, Stats } from '@common/interfaces/form-player';
 
 @Component({
     selector: 'app-play-game-component',
