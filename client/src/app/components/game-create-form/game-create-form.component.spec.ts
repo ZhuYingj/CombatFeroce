@@ -26,8 +26,8 @@ describe('GameCreateFormComponent', () => {
         expect(component).toBeTruthy();
     });
     it('should only redirect to /edit with queries after submit', () => {
-        expect(component.gameModeSelected).toBeFalsy();
-        expect(component.gameSizeSelected).toBeFalsy();
+        expect(component['gameModeSelected']).toBeFalsy();
+        expect(component['gameSizeSelected']).toBeFalsy();
         component.submitMap();
 
         expect(routerSpy.navigate).not.toHaveBeenCalled();
@@ -37,7 +37,7 @@ describe('GameCreateFormComponent', () => {
 
         component.submitMap();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/edit'], {
-            queryParams: { gamemode: component.gameModeSelected, gamesize: component.gameSizeSelected },
+            queryParams: { gamemode: component['gameModeSelected'], gamesize: component['gameSizeSelected'] },
         });
     });
 });

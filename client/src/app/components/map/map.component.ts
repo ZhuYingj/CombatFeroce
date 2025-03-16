@@ -5,7 +5,6 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { TileComponent } from '@app/components/tile/tile.component';
 import { GameItem } from '@app/interfaces/game-item';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
-import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { Tile } from '@common/interfaces/tile';
@@ -23,16 +22,15 @@ export class MapComponent implements OnInit, OnDestroy {
 
     map: Tile[];
     mapEditService: MapEditService = inject(MapEditService);
-    gameService: GameService = inject(GameService);
-    editGameService: EditGameService = inject(EditGameService);
     dragDropService: DragDropService = inject(DragDropService);
+    private gameService: GameService = inject(GameService);
 
     private loadOrDefaultMapSubscription?: Subscription;
 
     ngOnInit() {
         this.loadOrDefaultMap();
     }
-    loadOrDefaultMap() {
+    private loadOrDefaultMap() {
         if (this.mapId) {
             this.loadOrDefaultMapSubscription = this.gameService.getGameById(this.mapId).subscribe((game) => {
                 this.mapEditService.loadMap(game.map);
