@@ -1,10 +1,10 @@
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { AVATARS } from '@common/constants/form-player-constants';
 import { FormPlayer } from '@common/interfaces/form-player';
-import { Lobby } from '@common/interfaces/lobby';
+import { InGameLobby, Lobby } from '@common/interfaces/lobby';
 import * as http from 'http';
 import * as io from 'socket.io';
-
+const INITIAL_TIME = 30;
 export class SocketManager {
     private sio: io.Server;
     private lobbiesService: LobbiesService;
@@ -13,7 +13,7 @@ export class SocketManager {
     private usedAvatarsByLobby: { [lobby: string]: number[] }
     private playerSocketList: { [lobby: string]: { [playerName: string]: string } };
 
-    //private gameLobbies: {[code: string]: { currentPlayerIndex: number, }};
+    private gameLobbies: {[code: string]: InGameLobby};
 
     constructor(server: http.Server, lobbiesService: LobbiesService) {
         this.sio = new io.Server(server, {
@@ -87,10 +87,9 @@ export class SocketManager {
 
             // in game
 
-            socket.on('getPlayerOrder', (lobby: Lobby, callback)=>{
+            socket.on('getPlayerOrder', (lobby: Lobby)=>{
                 lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - 0.5);
-                callback(lobby);
-
+                this.sio.to(lobby.code).emit('initializePlayerOrder', lobby);
             });
         
             // in debug mode 
@@ -99,6 +98,19 @@ export class SocketManager {
                     isDebugMode, 
                     message: isDebugMode ? "Debug mode has started" : "Debug mode has ended"
                 });
+            });
+            socket.on('countdownStart', (lobbyCode: string)=>{
+                let timeLeft = INITIAL_TIME;
+                setInterval(()=>{
+                    if(timeLeft >= 0){
+                        this.sio.to(lobbyCode).emit('updateCountdown', timeLeft--);
+                    }
+                    else{
+                        timeLeft = INITIAL_TIME;
+                        this.gameLobbies[lobbyCode].currentPlayer;
+                    }
+                    
+                }, 1000);
             });
              
         });

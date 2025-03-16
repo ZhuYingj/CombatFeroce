@@ -6,13 +6,13 @@ import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-d
 import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { Lobby } from '@common/interfaces/lobby';
 import { Subscription } from 'rxjs';
 import { GameInfoComponent } from '../../components/game-info/game-info.component';
 import { InventoryComponent } from '../../components/inventory/inventory.component';
 import { PlayerInfoComponent } from '../../components/player-info/player-info.component';
 import { PlayerListComponent } from '../../components/player-list/player-list.component';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
+import { Lobby } from '@common/interfaces/lobby';
 
 @Component({
     selector: 'app-play-game-component',
@@ -26,7 +26,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     gameInfo: unknown; // add interface and subscription/socket
     playerInfo: FormPlayer; // add interface and subscription/socket
     currentPlayerName: string;
-    timeLeft: number; // add subscription/socket
+    timeLeft: number;
     playerListSubscription: Subscription;
 
     readonly dialog: MatDialog = inject(MatDialog);
@@ -34,6 +34,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     tempPlayer: FormPlayer = { name: 'smolder', imageAvatarUrl: '../assets/avatar1.jpg', stats: {} as Stats, dice4Value: '', dice6Value: '' };
     constructor(private matIconReg: MatIconRegistry) {}
+    
+    
 
     @HostListener('document:keydown.d', ['$event'])
         onToggleDebugMode(event: KeyboardEvent) { 
@@ -44,12 +46,17 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMouvement();
-        this.socketClientService.send('getPlayerOrder', this.inGameService.lobby, (res: Lobby)=>{
-            this.inGameService.lobby = res;
-            this.inGameService.initializeTurnOrder();
-        });
+        
         this.socketClientService.on('updateCurrentPlayer', (playerName: string)=>{
             this.currentPlayerName = playerName;
+        });
+        this.socketClientService.on('updateCountdown', (time: number)=>{
+            this.timeLeft = time;
+        });
+        this.socketClientService.send('countdownStart', this.inGameService.lobby?.code);
+        this.socketClientService.on('initializePlayerOrder', (lobby:Lobby)=>{
+            this.inGameService.lobby = lobby;
+            this.inGameService.initializeTurnOrder();
         });
     }
 
