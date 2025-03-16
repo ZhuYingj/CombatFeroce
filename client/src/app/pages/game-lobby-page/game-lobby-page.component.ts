@@ -132,9 +132,10 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     }
 
     startGame() {
-        this.socketService.send('hostStartsGame', this.inGameService.lobby?.code);
+        this.socketService.send('hostStartsGame', this.inGameService.lobby);
         this.router.navigate(['/play']);
         this.socketService.send('getPlayerOrder', this.inGameService.lobby);
+        this.socketService.send('countdownStart', this.inGameService.lobby?.code);
     }
 
     private handleLobbyExit(message: string) {

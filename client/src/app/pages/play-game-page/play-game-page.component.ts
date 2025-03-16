@@ -53,7 +53,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.on('updateCountdown', (time: number)=>{
             this.timeLeft = time;
         });
-        this.socketClientService.send('countdownStart', this.inGameService.lobby?.code);
+        
         this.socketClientService.on('initializePlayerOrder', (lobby:Lobby)=>{
             this.inGameService.lobby = lobby;
             this.inGameService.initializeTurnOrder();

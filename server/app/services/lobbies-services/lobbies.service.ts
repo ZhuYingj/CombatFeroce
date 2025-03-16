@@ -8,7 +8,6 @@ import { MapSize } from '@common/enums/map-size';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
-// import { Tile } from '@common/interfaces/tile';
 import { Service } from 'typedi';
 
 const CODE_LENGTH = 4;
@@ -81,8 +80,8 @@ export class LobbiesService {
             let maxPlayers: number;
 
             const startPointTiles = game.map.filter(tile => tile.object?.type === GameItemTypes.STARTPOINT);
-            startPointTiles[0].player = player;
-
+            const randomIndex = Math.floor(Math.random() * startPointTiles.length);
+            startPointTiles[randomIndex].player = player;
 
             switch (game.size) {
                 case MapSize.SMALL:
@@ -118,10 +117,13 @@ export class LobbiesService {
 
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
         this.lobbyValidation(lobby);
-        const availableStartTile = lobby.game.map.find(tile => 
+
+        const availableStartTiles = lobby.game.map.filter(tile => 
             tile.object?.type === GameItemTypes.STARTPOINT && !tile.player
         );
-        availableStartTile.player = newPlayer;
+        let randomIndex = Math.floor(Math.random() * availableStartTiles.length);
+        availableStartTiles[randomIndex].player = newPlayer;
+        
         let uniqueName = newPlayer.name.split("-")[0];
         let usedIndex = [];
         for (const player of lobby.players) {

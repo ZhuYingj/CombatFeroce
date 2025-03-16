@@ -1,10 +1,10 @@
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { AVATARS } from '@common/constants/form-player-constants';
 import { FormPlayer } from '@common/interfaces/form-player';
-import { Lobby } from '@common/interfaces/lobby';
+import { InGameLobby, Lobby } from '@common/interfaces/lobby';
 import * as http from 'http';
 import * as io from 'socket.io';
-//const INITIAL_TIME = 30;
+const INITIAL_TIME = 5;
 export class SocketManager {
     private sio: io.Server;
     private lobbiesService: LobbiesService;
@@ -13,7 +13,9 @@ export class SocketManager {
     private usedAvatarsByLobby: { [lobby: string]: number[] };
     private playerSocketList: { [lobby: string]: { [playerName: string]: string } };
 
-    //private gameLobbies: {[code: string]: InGameLobby};
+    private gameLobbies: {[code: string]: InGameLobby};
+    private countdowns: {[code: string]: NodeJS.Timeout};
+
 
     constructor(server: http.Server, lobbiesService: LobbiesService) {
         this.sio = new io.Server(server, {
@@ -24,7 +26,10 @@ export class SocketManager {
         this.usedAvatarsByLobby = {};
         this.socketAssociatedLobby = {};
         this.lobbiesService = lobbiesService;
+        this.gameLobbies = {};
+        this.countdowns = {};
     }
+    
 
     handleSockets(): void {
         this.sio.on('connection', (socket) => {
@@ -56,7 +61,7 @@ export class SocketManager {
             });
 
             socket.on('selectAvatar', ({ index, lobbyCode, oldIndex }) => {
-                if (!this.usedAvatarsByLobby[lobbyCode].includes(index)) this.usedAvatarsByLobby[lobbyCode].push(index);
+                if (!this.usedAvatarsByLobby[lobbyCode]?.includes(index)) this.usedAvatarsByLobby[lobbyCode].push(index);
                 if (oldIndex !== undefined)
                     this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter((avatar) => avatar !== oldIndex);
                 socket.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
@@ -78,8 +83,8 @@ export class SocketManager {
                 this.handleKickPlayer(player, lobbyCode);
             });
 
-            socket.on('hostStartsGame', (lobbyCode: string) => {
-                this.sio.to(lobbyCode).emit('navigateToPlayScreen', { message: "L'organisateur a commencé la partie !" });
+            socket.on('hostStartsGame', (lobby: Lobby) => {
+                this.sio.to(lobby.code).emit('navigateToPlayScreen', { message: "L'organisateur a commencé la partie !" });
             });
 
             // in game
@@ -88,11 +93,9 @@ export class SocketManager {
                 lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - 0.5);
                 this.sio.to(lobby.code).emit('initializePlayerOrder', lobby);
             });
-
             socket.on('updateGame', (lobbyCode: string) => {
                 this.handleGameUpdate(lobbyCode);
             });
-            
             // in debug mode 
             socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {  
                 this.sio.to(lobbyCode).emit('debugModeToggled', { 
@@ -100,8 +103,30 @@ export class SocketManager {
                     message: isDebugMode ? "Debug mode has started" : "Debug mode has ended"
                 });
             });
+            socket.on('countdownStart', (lobbyCode: string)=>{
+                let timeLeft = INITIAL_TIME;
+                const ONE_SECOND = 1000;
+                this.countdowns[lobbyCode] = setInterval(()=>{
+                    if(timeLeft >= 0){
+                        this.sio.to(lobbyCode).emit('updateCountdown', timeLeft--);
+                    }
+                    else{
+                        timeLeft = INITIAL_TIME;
+                        if (this.gameLobbies[lobbyCode].currentPlayerIndex + 1 >= this.gameLobbies[lobbyCode].lobby.players.length){
+                            this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
+                        }
+                        else{
+                            this.gameLobbies[lobbyCode].currentPlayerIndex++;
+                        }
+                        const nextTurnIndex = this.gameLobbies[lobbyCode].currentPlayerIndex;
+                        this.sio.to(lobbyCode).emit('changeTurn', this.gameLobbies[lobbyCode].lobby.players[nextTurnIndex]);
+                    }
+                    
+                }, ONE_SECOND);
+            });
              
         });
+             
     }
 
     private async handleGameUpdate(lobbyCode: string) {
@@ -200,9 +225,22 @@ export class SocketManager {
         delete this.lobbies[lobbyCode];
         delete this.playerSocketList[lobbyCode];
         delete this.usedAvatarsByLobby[lobbyCode];
-    }
 
+        delete this.gameLobbies[lobbyCode];
+        clearInterval(this.countdowns[lobbyCode]);
+        delete this.countdowns[lobbyCode];
+    }
     private handleGuestQuit(player: FormPlayer, lobbyCode: string) {
+        if (this.gameLobbies[lobbyCode]){
+            this.gameLobbies[lobbyCode].lobby.players = this.gameLobbies[lobbyCode].lobby.players.filter(
+                (p) => p.name !== player.name
+            );
+            if(this.gameLobbies[lobbyCode].currentPlayerIndex === 0 ||
+                this.gameLobbies[lobbyCode].currentPlayerIndex === (this.gameLobbies[lobbyCode].lobby.players.length-1)
+            ){
+                this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
+            }
+        }
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter((p) => p.name !== player.name);
         const socketToKick = this.playerSocketList[lobbyCode][player.name];
         const socketInstance = this.sio.sockets.sockets.get(socketToKick);
