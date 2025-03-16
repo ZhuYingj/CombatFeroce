@@ -13,7 +13,7 @@ const POPUP_DELETED_ERROR_MESSAGE = 'Le jeu a déjà été supprimé';
     providedIn: 'root',
 })
 export class GameDataFormService {
-    readonly dialog = inject(MatDialog);
+    dialog = inject(MatDialog);
     reloadEvent = new EventEmitter<void>();
     selectedGame: Game | null = null;
     formInfo: FormPlayer | null = null;
