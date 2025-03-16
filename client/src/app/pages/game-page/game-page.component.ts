@@ -61,7 +61,7 @@ export class GamePageComponent {
         if (this.gameDataForm.selectedGame) this.currentTabIndex -= 1;
     }
 
-    async checkGameAvailability() {
+    private async checkGameAvailability() {
         const isGameValid = await this.gameDataForm.isGameAvailable();
         if (!isGameValid) {
             this.currentTabIndex = FIRST_TAB_INDEX;
@@ -69,7 +69,7 @@ export class GamePageComponent {
         }
     }
 
-    async createAndNavigateToLobby() {
+    private async createAndNavigateToLobby() {
         const isGameValid = await this.gameDataForm.isGameAvailable();
         if (isGameValid && this.gameDataForm.formInfo && this.gameDataForm.selectedGame) {
             this.lobbyService.createLobby(this.gameDataForm.formInfo, this.gameDataForm.selectedGame).subscribe({

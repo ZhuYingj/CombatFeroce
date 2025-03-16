@@ -109,7 +109,7 @@ describe('GamePageComponent', () => {
         spyOn(component['dialog'], 'open');
         gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(false));
         component.currentTabIndex = 2;
-        component.checkGameAvailability();
+        component['checkGameAvailability']();
         tick();
         expect(component.currentTabIndex).toBe(0);
         expect(component['dialog'].open).toHaveBeenCalledWith(PopupDialogComponent, { data: 'Le jeu sélectionné a été supprimé ou caché' });
@@ -120,7 +120,7 @@ describe('GamePageComponent', () => {
         gameDataFormSpy.selectedGame = mockGame;
         gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(true));
         lobbyServiceSpy.createLobby.and.returnValue(of(MOCK_LOBBY));
-        component.createAndNavigateToLobby();
+        component['createAndNavigateToLobby']();
         tick();
         expect(socketServiceSpy.send).toHaveBeenCalled();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/lobby']);
@@ -128,7 +128,7 @@ describe('GamePageComponent', () => {
 
     it('should not navigate if game or form is invalid', fakeAsync(() => {
         gameDataFormSpy.isGameAvailable.and.returnValue(Promise.resolve(false));
-        component.createAndNavigateToLobby();
+        component['createAndNavigateToLobby']();
         tick();
         expect(routerSpy.navigate).not.toHaveBeenCalled();
     }));
@@ -161,10 +161,10 @@ describe('GamePageComponent', () => {
     });
 
     it('should call checkGameAvailability() when a tab is changed', () => {
-        spyOn(component, 'checkGameAvailability');
+        spyOn<any>(component, 'checkGameAvailability');
         const nextButton = fixture.debugElement.query(By.css('.next'));
         nextButton.triggerEventHandler('click', null);
-        expect(component.checkGameAvailability).toHaveBeenCalled();
+        expect(component['checkGameAvailability']).toHaveBeenCalled();
     });
 
     it('should onTabClick should update currentTabIndex when a step is clicked', () => {
