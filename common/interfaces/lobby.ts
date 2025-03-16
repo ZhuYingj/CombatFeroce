@@ -12,5 +12,5 @@ export interface Lobby {
 
 export interface InGameLobby{
     lobby: Lobby,
-    currentPlayer: FormPlayer,
+    currentPlayerIndex: number,
 }

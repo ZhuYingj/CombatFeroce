@@ -16,7 +16,7 @@ export class InGameService {
     usedAvatars: number[] = [];
     isJoinLobbyPage = false;
     playerOrder: FormPlayer[] = [];
-    currentActivePlayer: FormPlayer | null;
+    currentActivePlayer: FormPlayer;
     socketClientService = inject(SocketClientService);
 
     constructor() {
@@ -48,12 +48,12 @@ export class InGameService {
         this.usedAvatars = [];
         this.isJoinLobbyPage = false;
         this.playerOrder = [];
-        this.currentActivePlayer = null;
     }
 
     initializeTurnOrder(): void {
         if (this.lobby) {
             this.playerOrder = [...this.lobby.players];
+            this.currentActivePlayer = this.playerOrder[0];
         }
     }
 
