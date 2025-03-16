@@ -1,5 +1,6 @@
 import { Component, EventEmitter } from '@angular/core';
 import { ComponentFixture, MetadataOverride, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { GameComponent } from '@app/components/game/game.component';
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
@@ -22,6 +23,7 @@ describe('GameListComponent', () => {
     let gameServiceSpy: SpyObj<GameService>;
     let gameDataFormServiceSpy: SpyObj<GameDataFormService>;
     let editGameServiceSpy: SpyObj<EditGameService>;
+    let dialogSpy: SpyObj<MatDialog>;
 
     const game = {} as Game;
     const games = [game, game, game].map((gameInstance, index) => {
@@ -45,6 +47,7 @@ describe('GameListComponent', () => {
         gameServiceSpy = jasmine.createSpyObj('GameService', ['getGames']);
         gameDataFormServiceSpy = jasmine.createSpyObj('GameDataFormService', ['']);
         editGameServiceSpy = jasmine.createSpyObj('EditGameService', ['']);
+        dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         gameServiceSpy.getGames.and.returnValue(of(games));
         gameDataFormServiceSpy.reloadEvent = new EventEmitter<void>();
         editGameServiceSpy.gameSaved = new EventEmitter<void>();
@@ -52,6 +55,7 @@ describe('GameListComponent', () => {
         TestBed.overrideProvider(GameService, { useValue: gameServiceSpy });
         TestBed.overrideProvider(GameDataFormService, { useValue: gameDataFormServiceSpy });
         TestBed.overrideProvider(EditGameService, { useValue: editGameServiceSpy });
+        TestBed.overrideProvider(MatDialog, { useValue: dialogSpy });
 
         fixture = TestBed.createComponent(GameListComponent);
         component = fixture.debugElement.componentInstance;
@@ -68,21 +72,23 @@ describe('GameListComponent', () => {
     });
 
     it('should handle error when loading game list', () => {
-        gameServiceSpy.getGames.and.returnValue(throwError(() => new Error('error')));
-        component.loadGameList();
-        expect(component.error?.toString()).toBe('Error: error');
+        const mockErrorMessage = 'Erreur';
+        gameServiceSpy.getGames.and.returnValue(throwError(() => ({ error: { message: mockErrorMessage } })));
+        component['loadGameList']();
+        fixture.detectChanges();
+        expect(component['dialog'].open).toHaveBeenCalled();
     });
 
     it('should reload game list when reloadEvent is emitted', () => {
-        spyOn(component, 'loadGameList');
+        spyOn<any>(component, 'loadGameList');
         gameDataFormServiceSpy.reloadEvent.emit();
-        expect(component.loadGameList).toHaveBeenCalled();
+        expect(component['loadGameList']).toHaveBeenCalled();
     });
 
     it('should reload game list when gameSaved event is emitted', () => {
-        spyOn(component, 'loadGameList');
+        spyOn<any>(component, 'loadGameList');
         editGameServiceSpy.gameSaved.emit();
-        expect(component.loadGameList).toHaveBeenCalled();
+        expect(component['loadGameList']).toHaveBeenCalled();
     });
 
     it('should update games input', () => {

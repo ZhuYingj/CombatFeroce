@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { Component, forwardRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { provideRouter, Router, Routes } from '@angular/router';
@@ -12,11 +13,10 @@ import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_LOBBY } from '@common/constants/mock-constants';
+import { NgOtpInputComponent } from 'ng-otp-input';
 import { of, throwError } from 'rxjs';
 import { JoinGamePageComponent } from './join-game-page.component';
 import SpyObj = jasmine.SpyObj;
-import { NgOtpInputComponent } from 'ng-otp-input';
-import { NG_VALUE_ACCESSOR } from '@angular/forms';
 
 const routes: Routes = [];
 
@@ -82,8 +82,7 @@ describe('JoinGamePageComponent', () => {
           { provide: MatDialog, useValue: dialogSpy },
           provideHttpClient(),
           provideRouter(routes),
-          ]
-    })
+    ]})
     .compileComponents();
     
   });
