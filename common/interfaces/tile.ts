@@ -14,6 +14,7 @@ export interface Tile {
 }
 
 export function getCostTile(tile:Tile):number{
+    if (tile.player) return -1;
     switch(tile.type){
         case TileTypes.GENERIC:
             return 1;
@@ -24,6 +25,6 @@ export function getCostTile(tile:Tile):number{
         case TileTypes.WATER:
             return 2;
         default:
-            return 0;
+            return -1;
         }
 }

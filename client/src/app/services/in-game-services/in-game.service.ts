@@ -28,8 +28,6 @@ export class InGameService {
     }
 
    
-    
-
     private handleDebugUpdates(){
         this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string, isDebugMode: boolean,message:string }) => {
             this.isDebugMode = data.isDebugMode;
