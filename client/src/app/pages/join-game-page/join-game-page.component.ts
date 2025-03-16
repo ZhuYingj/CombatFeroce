@@ -9,17 +9,17 @@ import { GameDataFormService } from '@app/services/game-data-form-services/game-
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { NgOtpInputModule } from 'ng-otp-input';
+import { NgOtpInputComponent } from 'ng-otp-input';
 import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-join-game-page',
-    imports: [FormsModule, CharacterFormComponent, HomeButtonComponent, ReactiveFormsModule, NgOtpInputModule],
+    imports: [FormsModule, CharacterFormComponent, HomeButtonComponent, ReactiveFormsModule, NgOtpInputComponent],
     templateUrl: './join-game-page.component.html',
     styleUrl: './join-game-page.component.scss',
 })
 export class JoinGamePageComponent implements OnInit, OnDestroy{
-    lobbyCode = "";
+    lobbyCode: string = "";
     lobbyMessageError = "";
     lobbyValid = false;
     lobbyForm = new FormGroup({
@@ -41,7 +41,8 @@ export class JoinGamePageComponent implements OnInit, OnDestroy{
             this._router.navigate(['/home']);
         });
         this.codeLobbySubscription = this.lobbyForm.controls['codeLobby'].statusChanges.subscribe(() => {
-            this.lobbyCode = this.lobbyForm.controls['codeLobby'].valid ? this.lobbyForm.get('codeLobby')?.value ?? '' :  '';
+            const codeLobbyValue = this.lobbyForm.get('codeLobby')?.value;
+            this.lobbyCode = (this.lobbyForm.controls['codeLobby'].valid && codeLobbyValue) ? codeLobbyValue : ''; 
         });
     }
 

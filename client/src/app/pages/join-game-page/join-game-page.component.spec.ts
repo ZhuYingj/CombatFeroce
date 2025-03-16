@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, forwardRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -15,6 +15,8 @@ import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { of, throwError } from 'rxjs';
 import { JoinGamePageComponent } from './join-game-page.component';
 import SpyObj = jasmine.SpyObj;
+import { NgOtpInputComponent } from 'ng-otp-input';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 
 const routes: Routes = [];
 
@@ -31,6 +33,25 @@ export class MockCharacterFormComponent {}
     standalone: true,
 })
 export class MockHomeButtonComponent {}
+
+@Component({
+    selector: 'ng-otp-input',
+    template: '',
+    standalone: true,
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => MockOtpInputComponent),
+            multi: true,
+        },
+    ],
+})
+export class MockOtpInputComponent {
+    writeValue(value: any): void {}
+    registerOnChange(fn: any): void {}
+    registerOnTouched(fn: any): void {}
+    setDisabledState?(isDisabled: boolean): void {}
+}
 
 describe('JoinGamePageComponent', () => {
     let component: JoinGamePageComponent;
@@ -69,8 +90,8 @@ describe('JoinGamePageComponent', () => {
 
     beforeEach(() => {
         TestBed.overrideComponent(JoinGamePageComponent, {
-            add: { imports: [MockHomeButtonComponent, MockCharacterFormComponent] },
-            remove: { imports: [HomeButtonComponent, CharacterFormComponent] },
+            add: { imports: [MockHomeButtonComponent, MockCharacterFormComponent, MockOtpInputComponent] },
+            remove: { imports: [HomeButtonComponent, CharacterFormComponent, NgOtpInputComponent] },
         });
         fixture = TestBed.createComponent(JoinGamePageComponent);
         component = fixture.debugElement.componentInstance;
@@ -104,6 +125,7 @@ describe('JoinGamePageComponent', () => {
     expect(socketServiceSpy.send).toHaveBeenCalled();
   });
 
+  
   it('name should be empty if code input is not valid', () => {
     component.lobbyForm.controls['codeLobby'].setValue('');
     expect(component.lobbyCode).toEqual('');
@@ -113,6 +135,7 @@ describe('JoinGamePageComponent', () => {
     component.lobbyForm.controls['codeLobby'].setValue(MOCK_LOBBY.code);
     expect(component.lobbyCode).toEqual(MOCK_LOBBY.code);
   });
+
 
     it('should show message error if lobby is not valid on validateLobby', () => {
         const mockErrorMessage = 'Lobby not found';

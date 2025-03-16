@@ -1,6 +1,6 @@
 <app-home-button (homeButtonClicked)="leaveLobby()"></app-home-button>
 @if (!lobbyValid) {
-    <form [formGroup] = "lobbyForm" class = "rounded-border">
+    <form [formGroup]="lobbyForm" class="rounded-border">
         <label>Entrez le code du lobby à rejoindre : </label>
         <ng-otp-input formControlName ="codeLobby" [config]="{ length: 4, allowNumbersOnly: true }" minlength="4"></ng-otp-input>
         @if (lobbyForm.get('codeLobby')?.hasError('required')) {
