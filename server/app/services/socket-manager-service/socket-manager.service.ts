@@ -92,14 +92,15 @@ export class SocketManager {
             socket.on('getPlayerOrder', (lobby: Lobby)=>{
                 lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - 0.5);
                 this.sio.to(lobby.code).emit('initializePlayerOrder', lobby);
-                this.gameLobbies[lobby.code] = {lobby: lobby, currentPlayerIndex: 0};
             });
-
-            // in debug mode
-            socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {
-                this.sio.to(lobbyCode).emit('debugModeToggled', {
-                    isDebugMode,
-                    message: isDebugMode ? 'Debug mode has started' : 'Debug mode has ended',
+            socket.on('updateGame', (lobbyCode: string) => {
+                this.handleGameUpdate(lobbyCode);
+            });
+            // in debug mode 
+            socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {  
+                this.sio.to(lobbyCode).emit('debugModeToggled', { 
+                    isDebugMode, 
+                    message: isDebugMode ? "Debug mode has started" : "Debug mode has ended"
                 });
             });
             socket.on('countdownStart', (lobbyCode: string)=>{
@@ -125,6 +126,12 @@ export class SocketManager {
             });
              
         });
+             
+    }
+
+    private async handleGameUpdate(lobbyCode: string) {
+        const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+        this.sio.to(lobbyCode).emit('updateGame', lobby);
     }
 
     private handleVirtualPlayerAdded(socket: io.Socket, lobbyCode: string, players: FormPlayer[]) {
@@ -149,13 +156,16 @@ export class SocketManager {
         socket.join(lobbyCode);
     }
 
-    private handleJoinLobby(socket: io.Socket, player: FormPlayer, lobbyCode: string) {
+    async  handleJoinLobby(socket: io.Socket, player: FormPlayer, lobbyCode: string) {
         this.socketAssociatedLobby[socket.id] = lobbyCode;
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].concat([player]);
         this.playerSocketList[lobbyCode][player.name] = socket.id;
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]);
+        await this.handleGameUpdate(lobbyCode);
     }
 
+
+    
     private handleDisconnect(socket: io.Socket) {
         console.log(`Deconnexion de l'utilisateur avec id : ${socket.id}`);
         const lobbyCode = this.socketAssociatedLobby[socket.id];

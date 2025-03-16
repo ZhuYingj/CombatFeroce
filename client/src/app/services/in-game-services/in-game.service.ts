@@ -4,6 +4,7 @@ import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
 
+
 @Injectable({
     providedIn: 'root',
 })
@@ -19,9 +20,22 @@ export class InGameService {
     currentActivePlayer: FormPlayer;
     socketClientService = inject(SocketClientService);
 
-    constructor() {
+    constructor(){
+        this.socketClientService.on('updateGame', (updatedGame: Lobby) => {
+            this.lobby= updatedGame;
+        });
         this.handleDebugUpdates();
     }
+
+   
+    
+
+    private handleDebugUpdates(){
+        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string, isDebugMode: boolean,message:string }) => {
+            this.isDebugMode = data.isDebugMode;
+            alert(data.message)});  
+    }
+   
 
     toggleDebugMode(): void {
         if (this.lobby?.host !== this.selfPlayer?.name) return;
@@ -55,12 +69,8 @@ export class InGameService {
             this.playerOrder = [...this.lobby.players];
             this.currentActivePlayer = this.playerOrder[0];
         }
+        
     }
 
-    private handleDebugUpdates() {
-        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
-            this.isDebugMode = data.isDebugMode;
-            alert(data.message);
-        });
-    }
+
 }
