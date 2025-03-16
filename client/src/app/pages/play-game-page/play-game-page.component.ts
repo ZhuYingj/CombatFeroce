@@ -33,9 +33,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     readonly dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
 
+    tempPlayer: FormPlayer = { name: 'smolder', imageAvatarUrl: '../assets/avatar1.jpg', stats: {} as Stats, dice4Value: '', dice6Value: '' };
     constructor(private matIconReg: MatIconRegistry) {}
 
-    tempPlayer: FormPlayer = { name: 'smolder', imageAvatarUrl: '../assets/avatar1.jpg', stats: {} as Stats, dice4Value: '', dice6Value: '' };
     ngOnInit(): void {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
     }

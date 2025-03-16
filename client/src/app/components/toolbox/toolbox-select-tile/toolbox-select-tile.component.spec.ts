@@ -3,21 +3,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToolboxSelectTileComponent } from './toolbox-select-tile.component';
 
 describe('ToolboxSelectTileComponent', () => {
-  let component: ToolboxSelectTileComponent;
-  let fixture: ComponentFixture<ToolboxSelectTileComponent>;
+    let component: ToolboxSelectTileComponent;
+    let fixture: ComponentFixture<ToolboxSelectTileComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ToolboxSelectTileComponent]
-    })
-    .compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [ToolboxSelectTileComponent],
+        }).compileComponents();
 
-    fixture = TestBed.createComponent(ToolboxSelectTileComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+        fixture = TestBed.createComponent(ToolboxSelectTileComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

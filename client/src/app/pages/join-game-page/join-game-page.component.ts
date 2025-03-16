@@ -28,17 +28,17 @@ export class JoinGamePageComponent implements OnInit, OnDestroy{
     inGameService = inject(InGameService);
     gameDataFormService = inject(GameDataFormService);
     private codeLobbySubscription: Subscription;
-    private readonly socketService = inject(SocketClientService);
-    private readonly dialog = inject(MatDialog);
-    private readonly lobbyService = inject(LobbyService);
-    private readonly _router = inject(Router);
+    private  socketService = inject(SocketClientService);
+    private  dialog = inject(MatDialog);
+    private  lobbyService = inject(LobbyService);
+    private  router = inject(Router);
 
     ngOnInit(): void {
         this.inGameService.isJoinLobbyPage = true;
         this.socketService.on('hostQuit', (data: { message: string }) => {
             this.dialog.open(PopupDialogComponent, { data: data.message });
             this.inGameService.clearData();
-            this._router.navigate(['/home']);
+            this.router.navigate(['/home']);
         });
         this.codeLobbySubscription = this.lobbyForm.controls['codeLobby'].statusChanges.subscribe(() => {
             const codeLobbyValue = this.lobbyForm.get('codeLobby')?.value;
@@ -69,7 +69,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy{
                 this.inGameService.selfPlayer = updatedPlayer;
                 this.socketService.send('joinLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby.code });
                 this.socketService.off('hostQuit');
-                this._router.navigate(['/lobby']);
+                this.router.navigate(['/lobby']);
             },
             error: (err) => {
                 this.dialog.open(PopupDialogComponent, { data: err.error.message });

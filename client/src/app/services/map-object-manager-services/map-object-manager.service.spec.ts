@@ -43,7 +43,7 @@ describe('MapObjectManagerService', () => {
 
     it('should return correct remaining random objects', () => {
         service.setMaxRandomObjects(MAX_RANDOM_OBJECTS);
-        service.placedRandomObjects =7;
+        service.placedRandomObjects = 7;
         expect(service.getRemainingRandomObjects()).toBe(PLACED_RANDOM_OBJECTS);
     });
 

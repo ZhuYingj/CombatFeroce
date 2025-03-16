@@ -62,19 +62,17 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
 
     toggleLock() {
         if (this.inGameService.lobby?.players.length !== this.inGameService.lobby?.maxPlayers) {
-            this.lobbyService
-                .updateLobbyAccesibility(this.inGameService.lobby?.code || '', { isLocked: !this.inGameService.lobby?.isLocked })
-                .subscribe({
-                    next: () => {
-                        if (this.inGameService.lobby) this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
-                    },
-                });
+            this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby?.code!, { isLocked: !this.inGameService.lobby?.isLocked }).subscribe({
+                next: () => {
+                    if (this.inGameService.lobby) this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
+                },
+            });
         }
     }
 
     kickPlayer() {
         if (this.selectedPlayer) {
-            this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.selectedPlayer).subscribe({
+            this.lobbyService.kickPlayer(this.inGameService.lobby?.code!, this.selectedPlayer).subscribe({
                 next: (response) => {
                     this.inGameService.lobby = response;
                 },
@@ -90,7 +88,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     deleteLobby() {
         if (this.isHost) {
             this.socketService.send('hostQuit', this.inGameService.lobby?.code);
-            this.lobbyService.deleteLobby(this.inGameService.lobby?.code || '').subscribe({
+            this.lobbyService.deleteLobby(this.inGameService.lobby?.code!).subscribe({
                 error: (err) => {
                     this.dialog.open(PopupDialogComponent, { data: err.error.message });
                 },
@@ -98,7 +96,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
         } else {
             this.socketService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
             if (this.inGameService.selfPlayer)
-                this.lobbyService.kickPlayer(this.inGameService.lobby?.code || '', this.inGameService.selfPlayer).subscribe({
+                this.lobbyService.kickPlayer(this.inGameService.lobby?.code!, this.inGameService.selfPlayer).subscribe({
                     next: (response) => {
                         this.inGameService.lobby = response;
                     },

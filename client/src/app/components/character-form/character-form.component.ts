@@ -29,11 +29,6 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     attack = DEFAULT_VALUE;
     defense = DEFAULT_VALUE;
     selectedAvatar: number | null;
-    private name: string = '';
-    private dice6Value = '';
-    private dice4Value = '';
-    private bonusValue: string | null | undefined = '';
-
     nameForm = new FormGroup({
         name: new FormControl('', [Validators.required, Validators.pattern(/^[^\s]+$/)]),
         bonusValue: new FormControl('', Validators.required),
@@ -42,12 +37,21 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         selectedAvatar: new FormControl<null | number>(null, Validators.required),
     });
 
+    private name: string = '';
+    private dice6Value = '';
+    private dice4Value = '';
+    private bonusValue: string | null | undefined = '';
+
     private dialog = inject(MatDialog);
     private inGameService = inject(InGameService);
     private socketService = inject(SocketClientService);
     private gameDataFormService = inject(GameDataFormService);
     private nameStatusSubscription: Subscription;
     private formStatusSubscription: Subscription;
+
+    get usedAvatars() {
+        return this.inGameService.usedAvatars;
+    }
 
     ngOnInit() {
         this.nameStatusSubscription = this.nameForm.controls['name'].statusChanges.subscribe(() => {
@@ -85,12 +89,8 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         }
     }
 
-    get usedAvatars() {
-        return this.inGameService.usedAvatars;
-    }
-
     selectAvatar(index: number) {
-        if (index != this.selectedAvatar) {
+        if (index !== this.selectedAvatar) {
             const oldIndex = this.selectedAvatar;
             this.selectedAvatar = index;
             this.inGameService.selectedAvatarIndex = index;

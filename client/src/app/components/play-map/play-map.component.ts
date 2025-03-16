@@ -7,7 +7,6 @@ import { ViewOnlyTileComponent } from '../view-only-tile/view-only-tile.componen
 import { Lobby } from '@common/interfaces/lobby';
 import { GameService } from '@app/services/game-services/game.service';
 
-
 @Component({
     selector: 'app-play-map',
     imports: [MatGridListModule, ViewOnlyTileComponent],
@@ -15,24 +14,23 @@ import { GameService } from '@app/services/game-services/game.service';
     styleUrl: './play-map.component.scss',
 })
 export class PlayMapComponent implements OnInit, OnDestroy {
-  @Input() lobby: Lobby;
+    @Input() lobby: Lobby;
 
-  gameService: GameService = inject(GameService);
-  
-  map: Tile[];
- 
-  private mapSubscription: Subscription;
+    gameService: GameService = inject(GameService);
 
-  ngOnInit(){
-    this.mapSubscription = this.gameService.getGameById(this.lobby.game.id).subscribe({
-      next: (game)=>{
-        this.map = game.map;
-      }
-    })
-  }
+    map: Tile[];
 
-  ngOnDestroy(){
-    if (this.mapSubscription)
-      this.mapSubscription.unsubscribe();
-  }
+    private mapSubscription: Subscription;
+
+    ngOnInit() {
+        this.mapSubscription = this.gameService.getGameById(this.lobby.game.id).subscribe({
+            next: (game) => {
+                this.map = game.map;
+            },
+        });
+    }
+
+    ngOnDestroy() {
+        if (this.mapSubscription) this.mapSubscription.unsubscribe();
+    }
 }

@@ -116,6 +116,7 @@ describe('GameLobbyPageComponent', () => {
     });
 
     it('should change lobby accessibility after toggle lock', () => {
+        lobbyServiceSpy.updateLobbyAccesibility.and.returnValue(of(MOCK_LOBBY));
         component.toggleLock();
         expect(lobbyServiceSpy.updateLobbyAccesibility).toHaveBeenCalledWith(MOCK_LOBBY.code, { isLocked: MOCK_LOBBY.isLocked });
     });

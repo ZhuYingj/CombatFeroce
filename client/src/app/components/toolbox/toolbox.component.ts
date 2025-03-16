@@ -6,7 +6,6 @@ import { ToolboxSelectTileComponent } from './toolbox-select-tile/toolbox-select
 // import { WallComponent } from './wall/wall.component';
 // import { WaterComponent } from './water/water.component';
 
-
 @Component({
     selector: 'app-toolbox',
     imports: [ToolboxSelectTileComponent],
