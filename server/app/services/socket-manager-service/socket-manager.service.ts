@@ -88,7 +88,7 @@ export class SocketManager {
             // in game
 
             socket.on('getPlayerOrder', (lobby: Lobby, callback)=>{
-                lobby.players.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - 0.5);
+                lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - 0.5);
                 callback(lobby);
 
             });
