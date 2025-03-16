@@ -1,5 +1,5 @@
-import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { Injectable, inject } from '@angular/core';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
@@ -19,30 +19,23 @@ export class InGameService {
     currentActivePlayer: FormPlayer | null;
     socketClientService = inject(SocketClientService);
 
-    constructor(){
+    constructor() {
         this.handleDebugUpdates();
     }
 
-    private handleDebugUpdates(){
-        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string, isDebugMode: boolean,message:string }) => {
-            this.isDebugMode = data.isDebugMode;
-            alert(data.message)});  
-    }
-   
-
     toggleDebugMode(): void {
         if (this.lobby?.host !== this.selfPlayer?.name) return;
-        this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode:! this.isDebugMode });
+        this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode: !this.isDebugMode });
     }
 
     setBattlesWon(): void {
-        this.lobby?.players.forEach(player => {
+        this.lobby?.players.forEach((player) => {
             player.stats.battlesWon = 0;
         });
     }
 
-    calculateRemainingMouvement(){
-        if(this.selfPlayer){
+    calculateRemainingMouvement() {
+        if (this.selfPlayer) {
             this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;
         }
     }
@@ -59,11 +52,15 @@ export class InGameService {
     }
 
     initializeTurnOrder(): void {
-        if(this.lobby){
+        if (this.lobby) {
             this.playerOrder = [...this.lobby.players];
         }
-        
     }
 
-
+    private handleDebugUpdates() {
+        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
+            this.isDebugMode = data.isDebugMode;
+            alert(data.message);
+        });
+    }
 }

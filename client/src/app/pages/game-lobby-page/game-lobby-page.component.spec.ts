@@ -127,6 +127,12 @@ describe('GameLobbyPageComponent', () => {
         expect(inGameServiceSpy.lobby).toEqual(null);
     });
 
+    it('should handle error of lobby accessibility', () => {
+        lobbyServiceSpy.updateLobbyAccesibility.and.returnValue(throwError(() => ({ error: { message: 'Erreur' } })));
+        component.toggleLock();
+        expect(component['dialog'].open).toHaveBeenCalled();
+    });
+
     it('should kick player', () => {
         component.selectedPlayer = FORM_PLAYER_MOCK;
         component.kickPlayer();
