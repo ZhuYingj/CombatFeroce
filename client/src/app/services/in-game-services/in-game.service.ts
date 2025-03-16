@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { Injectable, inject } from '@angular/core';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
@@ -7,6 +8,7 @@ import { Lobby } from '@common/interfaces/lobby';
     providedIn: 'root',
 })
 export class InGameService {
+    isDebugMode = false;
     selectedGame: Game | null = null;
     selfPlayer: FormPlayer | null;
     lobby: Lobby | null;
@@ -15,6 +17,23 @@ export class InGameService {
     isJoinLobbyPage = false;
     playerOrder: FormPlayer[] = [];
     currentActivePlayer: FormPlayer | null;
+    socketClientService = inject(SocketClientService);
+
+    constructor(){
+        this.handleDebugUpdates();
+    }
+
+    private handleDebugUpdates(){
+        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string, isDebugMode: boolean,message:string }) => {
+            this.isDebugMode = data.isDebugMode;
+            alert(data.message)});  
+    }
+   
+
+    toggleDebugMode(): void {
+        if (this.lobby?.host !== this.selfPlayer?.name) return;
+        this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode:! this.isDebugMode });
+    }
 
     setBattlesWon(): void {
         this.lobby?.players.forEach(player => {

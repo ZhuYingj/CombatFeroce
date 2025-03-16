@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
@@ -35,6 +35,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     tempPlayer: FormPlayer = { name: 'smolder', imageAvatarUrl: '../assets/avatar1.jpg', stats: {} as Stats, dice4Value: '', dice6Value: '' };
     constructor(private matIconReg: MatIconRegistry) {}
 
+    @HostListener('document:keydown.d', ['$event'])
+        onToggleDebugMode(event: KeyboardEvent) { 
+          this.inGameService.toggleDebugMode();
+        }
+    
     ngOnInit(): void {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();

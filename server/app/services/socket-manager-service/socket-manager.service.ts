@@ -93,8 +93,14 @@ export class SocketManager {
 
             });
         
-
-
+            // in debug mode 
+            socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {  
+                this.sio.to(lobbyCode).emit('debugModeToggled', { 
+                    isDebugMode, 
+                    message: isDebugMode ? "Debug mode has started" : "Debug mode has ended"
+                });
+            });
+             
         });
     }
 

@@ -32,6 +32,7 @@ export class GamePageComponent {
     private  inGameService = inject(InGameService);
     private  socketService = inject(SocketClientService);
 
+    
     isCurrentTabInit() {
         return this.currentTabIndex === FIRST_TAB_INDEX;
     }
