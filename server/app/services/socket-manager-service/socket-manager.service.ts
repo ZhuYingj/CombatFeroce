@@ -67,8 +67,8 @@ export class SocketManager {
                 socket.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
             });
 
-            socket.on('joinLobby', ({ player, lobbyCode }) => {
-                this.handleJoinLobby(socket, player, lobbyCode);
+            socket.on('joinLobby', async ({ player, lobbyCode }) => {
+                await this.handleJoinLobby(socket, player, lobbyCode);
             });
 
             socket.on('hostQuit', (lobbyCode: string) => {
@@ -85,6 +85,7 @@ export class SocketManager {
 
             socket.on('hostStartsGame', (lobby: Lobby) => {
                 this.sio.to(lobby.code).emit('navigateToPlayScreen', { message: "L'organisateur a commencé la partie !" });
+                
             });
 
             // in game
@@ -92,6 +93,7 @@ export class SocketManager {
             socket.on('getPlayerOrder', (lobby: Lobby)=>{
                 lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - 0.5);
                 this.sio.to(lobby.code).emit('initializePlayerOrder', lobby);
+                this.gameLobbies[lobby.code] = {lobby: lobby, currentPlayerIndex: 0};
             });
             socket.on('updateGame', (lobbyCode: string) => {
                 this.handleGameUpdate(lobbyCode);
@@ -112,11 +114,8 @@ export class SocketManager {
                     }
                     else{
                         timeLeft = INITIAL_TIME;
-                        if (this.gameLobbies[lobbyCode].currentPlayerIndex + 1 >= this.gameLobbies[lobbyCode].lobby.players.length){
+                        if (++this.gameLobbies[lobbyCode].currentPlayerIndex >= this.gameLobbies[lobbyCode].lobby.players.length){
                             this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
-                        }
-                        else{
-                            this.gameLobbies[lobbyCode].currentPlayerIndex++;
                         }
                         const nextTurnIndex = this.gameLobbies[lobbyCode].currentPlayerIndex;
                         this.sio.to(lobbyCode).emit('changeTurn', this.gameLobbies[lobbyCode].lobby.players[nextTurnIndex]);
@@ -156,7 +155,7 @@ export class SocketManager {
         socket.join(lobbyCode);
     }
 
-    async  handleJoinLobby(socket: io.Socket, player: FormPlayer, lobbyCode: string) {
+    async handleJoinLobby(socket: io.Socket, player: FormPlayer, lobbyCode: string) {
         this.socketAssociatedLobby[socket.id] = lobbyCode;
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].concat([player]);
         this.playerSocketList[lobbyCode][player.name] = socket.id;
