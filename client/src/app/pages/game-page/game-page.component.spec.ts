@@ -59,7 +59,7 @@ describe('GamePageComponent', () => {
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['createLobby']);
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['emit', 'send', 'on']);
         socketServiceSpy.send.and.callFake(() => {});
-
+        
         await TestBed.configureTestingModule({
             imports: [GamePageComponent, BrowserAnimationsModule],
             providers: [
@@ -67,7 +67,6 @@ describe('GamePageComponent', () => {
                 { provide: Router, useValue: routerSpy },
                 { provide: LobbyService, useValue: lobbyServiceSpy },
                 { provide: SocketClientService, useValue: socketServiceSpy },
-
                 provideHttpClient(),
                 provideRouter(routes),
             ],

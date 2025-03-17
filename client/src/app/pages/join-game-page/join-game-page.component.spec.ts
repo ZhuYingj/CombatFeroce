@@ -127,7 +127,7 @@ describe('JoinGamePageComponent', () => {
         const mockErrorMessage = 'Lobby not found';
         lobbyServiceSpy.getLobbyByCode.and.returnValue(throwError(() => ({ error: { message: mockErrorMessage } })));
         component.validateLobby();
-        expect(component['dialog'].open).toHaveBeenCalled();
+        expect(dialogSpy.open).toHaveBeenCalled();
     });
     it('should do nothing if lobby is not valid on joinLobby', () => {
         gameDataFormSpy.formInfo = null;
@@ -149,7 +149,7 @@ describe('JoinGamePageComponent', () => {
         gameDataFormSpy.formInfo = FORM_PLAYER_MOCK;
         lobbyServiceSpy.joinLobby.and.returnValue(throwError(() => ({ error: { message: mockErrorMessage } })));
         component.joinLobby();
-        expect(component['dialog'].open).toHaveBeenCalled();
+        expect(dialogSpy.open).toHaveBeenCalled();
     });
     it('should clear every data and attribute on leave', () => {
         component.leaveLobby();
