@@ -25,7 +25,6 @@ export class InGameService {
     private router = inject(Router);
 
     constructor() {
-    constructor() {
         this.handleUpdateGame();
         this.handleDebugUpdates();
         this.handleGuestLeftGame();
@@ -134,15 +133,13 @@ export class InGameService {
         });
     }
 
-    private handleDebugUpdates() {
-        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
+   
+        private handleDebugUpdates() {
+            this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
+                this.isDebugMode = data.isDebugMode;
+                alert(data.message);
+            });
+        }
 
-    private handleDebugUpdates() {
-        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
-            this.isDebugMode = data.isDebugMode;
-            alert(data.message);
-        });
-            alert(data.message);
-        });
-    }
+    
 }
