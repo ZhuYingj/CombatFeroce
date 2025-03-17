@@ -2,17 +2,19 @@ import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/cor
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-dialog.component';
-import { PlayMapComponent } from '@app/components/play-map/play-map.component';
-import { InGameService } from '@app/services/in-game-services/in-game.service';
-import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { FormPlayer, Stats } from '@common/interfaces/form-player';
-import { Lobby } from '@common/interfaces/lobby';
-import { Subscription } from 'rxjs';
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
 import { InventoryComponent } from '@app/components/inventory/inventory.component';
+import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { TURN_TIME } from '@common/constants/constants';
+import { FormPlayer } from '@common/interfaces/form-player';
+import { Lobby } from '@common/interfaces/lobby';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-play-game-component',
@@ -22,14 +24,13 @@ import { PlayerListComponent } from '@app/components/player-list/player-list.com
 })
 export class PlayGamePageComponent implements OnInit, OnDestroy {
     socketClientService = inject(SocketClientService);
-    gameInfo: unknown; // add interface and subscription/socket
-    playerInfo: FormPlayer; // add interface and subscription/socket
-    currentPlayerName: string;
     timeLeft: number;
     playerListSubscription: Subscription;
     readonly dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
-    tempPlayer: FormPlayer = { name: 'smolder', imageAvatarUrl: '../assets/avatar1.jpg', stats: {} as Stats, dice4Value: '', dice6Value: '' };
+    private snackBar = inject(MatSnackBar);
+
+
     constructor(private matIconReg: MatIconRegistry) {}
 
     @HostListener('document:keydown.d', ['$event'])
@@ -41,25 +42,27 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMouvement();
-        this.socketClientService.on('updateCurrentPlayer', (playerName: string) => {
-            this.currentPlayerName = playerName;
-        });
         this.socketClientService.on('updateCountdown', (time: number) => {
             this.timeLeft = time;
         });
         
         this.socketClientService.on('changeTurn', (player:FormPlayer)=>{
             this.inGameService.currentActivePlayer = player;
+            this.openSnackBarPlayerTurn(player.name);
         });
         this.socketClientService.on('initializePlayerOrder', (lobby:Lobby)=>{
             this.inGameService.lobby = lobby;
             this.inGameService.initializeTurnOrder();
+            this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
         });
 
     }
-
+    get isWithinTurnTime(): boolean{
+        
+        return this.timeLeft <= TURN_TIME && !(this.timeLeft === 0);
+    }
     confirmAction(): void {}
-
+    
     endTurn(): void {
         this.socketClientService.send('endTurnEarly', this.inGameService.lobby?.code);
     }
@@ -83,5 +86,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             return this.inGameService.currentActivePlayer.name;
         }
         return '';
+    }
+    openSnackBarPlayerTurn(playerName: string){
+        this.snackBar.open(`Le tour est à: ${playerName}`, 'Fermer');
+            setTimeout(()=>{
+                this.snackBar.dismiss();
+            }, 4000);
     }
 }

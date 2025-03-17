@@ -1,10 +1,11 @@
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
+import { PREP_TIME, TURN_TIME } from '@common/constants/constants';
 import { AVATARS } from '@common/constants/form-player-constants';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { InGameLobby, Lobby } from '@common/interfaces/lobby';
 import * as http from 'http';
 import * as io from 'socket.io';
-const INITIAL_TIME = 5;
+
 export class SocketManager {
     private sio: io.Server;
     private lobbiesService: LobbiesService;
@@ -100,15 +101,14 @@ export class SocketManager {
             });
             socket.on('countdownStart', (lobbyCode: string)=>{
                 this.countdowns[lobbyCode] = {timeout: undefined, timeLeft: undefined};
-                this.countdowns[lobbyCode].timeLeft = INITIAL_TIME;
-                //let timeLeft = INITIAL_TIME;
+                this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
                 const ONE_SECOND = 1000;
                 this.countdowns[lobbyCode].timeout = setInterval(()=>{
                     if(this.countdowns[lobbyCode].timeLeft >= 0){
                         this.sio.to(lobbyCode).emit('updateCountdown', this.countdowns[lobbyCode].timeLeft--);
                     }
                     else{
-                        this.countdowns[lobbyCode].timeLeft = INITIAL_TIME;
+                        this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
                         if (++this.gameLobbies[lobbyCode].currentPlayerIndex >= this.gameLobbies[lobbyCode].lobby.players.length){
                             this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
                         }
