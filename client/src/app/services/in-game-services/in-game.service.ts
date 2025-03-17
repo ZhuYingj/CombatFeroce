@@ -80,6 +80,44 @@ export class InGameService {
                !tile.player;
     }
 
+    findShortestPath(player: FormPlayer, destination: Tile, map: Tile[]): Tile[] {
+        const startTile = map.find((tile) => tile.player?.name === player.name);
+        if (!startTile) return [];
+    
+        const cameFrom = new Map<string, Tile>();
+        const costSoFar = new Map<string, number>();
+        const priorityQueue: { tile: Tile; cost: number }[] = [];
+    
+        priorityQueue.push({ tile: startTile, cost: 0 });
+        costSoFar.set(startTile.id, 0);
+    
+        while (priorityQueue.length > 0) {
+            priorityQueue.sort((a, b) => a.cost - b.cost);
+            const { tile } = priorityQueue.shift()!;
+    
+            if (tile.id === destination.id) break;
+            for (const neighbor of this.getAdjacentTiles(tile, map)) {
+                if (!this.canMoveToTile(neighbor)) continue;
+    
+                const newCost = (costSoFar.get(tile.id) ?? Infinity) + getCostTile(neighbor);
+    
+                if (newCost < (costSoFar.get(neighbor.id) ?? Infinity)) {
+                    costSoFar.set(neighbor.id, newCost);
+                    cameFrom.set(neighbor.id, tile);
+                    priorityQueue.push({ tile: neighbor, cost: newCost });
+                }
+            }
+        }
+    
+        const path: Tile[] = [];
+        let current: Tile | undefined = destination;
+        while (current && current.id !== startTile.id) {
+            path.unshift(current);
+            current = cameFrom.get(current.id);
+        }
+        return path;
+    }
+
     toggleDebugMode(): void {
         if (this.lobby?.host !== this.selfPlayer?.name) return;
         this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode: !this.isDebugMode });
@@ -141,14 +179,11 @@ export class InGameService {
             });
         });
     }
-
    
-        private handleDebugUpdates() {
-            this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
-                this.isDebugMode = data.isDebugMode;
-                alert(data.message);
-            });
-        }
-
-    
+    private handleDebugUpdates() {
+        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
+            this.isDebugMode = data.isDebugMode;
+            alert(data.message);
+        });
+    }
 }

@@ -56,7 +56,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.initializeTurnOrder();
         });
 
-        console.log(this.inGameService.getReachableTiles());
     }
 
     confirmAction(): void {}

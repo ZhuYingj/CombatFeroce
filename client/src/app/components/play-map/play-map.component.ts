@@ -5,7 +5,6 @@ import { Tile } from '@common/interfaces/tile';
 // import { Subscription } from 'rxjs';
 import { ViewOnlyTileComponent } from '../view-only-tile/view-only-tile.component';
 import { Lobby } from '@common/interfaces/lobby';
-import { GameService } from '@app/services/game-services/game.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 
 @Component({
@@ -20,10 +19,8 @@ export class PlayMapComponent implements OnInit, OnDestroy {
 
     @Input() validTiles: Tile[];
     @Input() isMyTurn: boolean;
-    gameService: GameService = inject(GameService);
     private inGameService:InGameService = inject(InGameService);
-    
-
+        
     ngOnInit() {
         this.map = this.lobby.game.map;
     }
