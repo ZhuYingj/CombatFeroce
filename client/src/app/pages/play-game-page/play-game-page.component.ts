@@ -53,9 +53,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         });
         this.socketClientService.on('initializePlayerOrder', (lobby:Lobby)=>{
             this.inGameService.lobby = lobby;
-            this.inGameService.selectedGame=lobby.game;
             this.inGameService.initializeTurnOrder();
         });
+
+        console.log(this.inGameService.getReachableTiles());
     }
 
     confirmAction(): void {}

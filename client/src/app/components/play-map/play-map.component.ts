@@ -24,7 +24,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.map = this.lobby.game.map;
     }
     onTileClick(tile: Tile): void {
-        this.inGameService.movePlayer(tile);
+        this.inGameService;
     }
 
     ngOnDestroy() {}

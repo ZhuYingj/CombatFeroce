@@ -2,8 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
+import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
-import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
 import { getCostTile, Tile } from '@common/interfaces/tile';
 
@@ -12,7 +12,6 @@ import { getCostTile, Tile } from '@common/interfaces/tile';
 })
 export class InGameService {
     isDebugMode = false;
-    selectedGame: Game | null = null;
     selfPlayer: FormPlayer | null;
     lobby: Lobby | null;
     selectedAvatarIndex: number | null;
@@ -33,41 +32,45 @@ export class InGameService {
         }
     }
 
-    isMovementPossible(currentTile:Tile,targetTile: Tile): boolean {
-        if (!currentTile || !targetTile) return false;
-    
-        const isAdjacent =
-            (Math.abs(currentTile.position.x - targetTile.position.x) === 1 && currentTile.position.y === targetTile.position.y) ||
-            (Math.abs(currentTile.position.y - targetTile.position.y) === 1 && currentTile.position.x === targetTile.position.x);
-    
-        if (!isAdjacent) return false;
-    
-        const movementCost = getCostTile(targetTile);
-        return this.selfPlayer?.stats.movement! >= movementCost;
-    }
-    
-    movePlayer(targetTile: Tile): void {
-        if (!this.selectedGame?.map || !this.lobby) return;
-    
-        const map = this.selectedGame.map;
-        const currentTile = map.find((t) => t.player?.name === this.selfPlayer?.name);
-    
-        if (!currentTile || !this.isMovementPossible(currentTile,targetTile)) return;
-    
-        currentTile.player=undefined;
-        if (this.selfPlayer) {
-            targetTile.player = this.selfPlayer;
-        }
-        console.log(this.selfPlayer?.stats.movement);
-        const cost = getCostTile(targetTile);
-        if (this.selfPlayer?.stats.movement !== undefined) {
-            console.log(this.selfPlayer.stats.movement);
-            console.log("HERE",cost);
-            this.selfPlayer.stats.movement = this.selfPlayer.stats.movement - cost;
-        }
-        console.log(this.selfPlayer?.stats.movement);
+    getReachableTiles(): Tile[] {
+        const reachableTiles: Tile[] = [];
+        const queue: { tile: Tile; movementLeft: number }[] = [];
+        const visited = new Set<string>();
 
-        this.socketClientService.send('updateGame', this.lobby);
+        const startTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer!.name);
+        if (!startTile) return [];
+
+        queue.push({ tile: startTile, movementLeft: this.selfPlayer!.stats.movement! });
+
+        while (queue.length > 0) {
+            const { tile, movementLeft } = queue.shift()!;
+            if (visited.has(tile.id)) continue;
+            visited.add(tile.id);
+            reachableTiles.push(tile);
+
+            for (const neighbor of this.getAdjacentTiles(tile, this.lobby!.game.map)) {
+                if (!this.canMoveToTile(neighbor)) continue;
+                const cost = getCostTile(neighbor);
+                if (movementLeft >= cost) {
+                    queue.push({ tile: neighbor, movementLeft: movementLeft - cost });
+                }
+            }
+        }
+        return reachableTiles;
+    }
+
+    private getAdjacentTiles(tile: Tile, map: Tile[]): Tile[] {
+        const { x, y } = tile.position;
+        return map.filter((t) =>
+            (t.position.x === x && Math.abs(t.position.y - y) === 1) ||
+            (t.position.y === y && Math.abs(t.position.x - x) === 1)
+        );
+    }
+
+    private canMoveToTile(tile: Tile): boolean {
+        return tile.type !== TileTypes.WALL &&
+               tile.type !== TileTypes.DOOR_CLOSED &&
+               !tile.player;
     }
 
     toggleDebugMode(): void {
@@ -88,7 +91,6 @@ export class InGameService {
     }
 
     clearData() {
-        this.selectedGame = null;
         this.selfPlayer = null;
         this.lobby = null;
         this.selectedAvatarIndex = null;
