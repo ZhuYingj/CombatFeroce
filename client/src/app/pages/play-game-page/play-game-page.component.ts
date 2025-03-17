@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router } from '@angular/router';
 import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-dialog.component';
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
 import { InventoryComponent } from '@app/components/inventory/inventory.component';
@@ -29,7 +30,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     readonly dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
     private snackBar = inject(MatSnackBar);
-
+    private router = inject(Router);
 
     constructor(private matIconReg: MatIconRegistry) {}
 
@@ -45,7 +46,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.on('updateCountdown', (time: number) => {
             this.timeLeft = time;
         });
-        
         this.socketClientService.on('changeTurn', (player:FormPlayer)=>{
             this.inGameService.currentActivePlayer = player;
             this.openSnackBarPlayerTurn(player.name);
@@ -55,10 +55,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.initializeTurnOrder();
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
         });
-
     }
     get isWithinTurnTime(): boolean{
-        
         return this.timeLeft <= TURN_TIME && !(this.timeLeft === 0);
     }
     confirmAction(): void {}
@@ -70,7 +68,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     FF(): void {
         const dialogRef = this.dialog.open(AbandonDialogComponent);
         const subscription = dialogRef.componentInstance.abandonEvent.subscribe(() => {
-            location.reload();
+            this.socketClientService.send('guestLeaveLobby', {player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code});
+            this.socketClientService.off('updateCountDown');
+            this.socketClientService.off('changeTurn');
+            this.socketClientService.off('initializePlayerOrder');
+            this.router.navigate(['/home']);
         });
         dialogRef.afterClosed().subscribe(() => {
             subscription.unsubscribe();

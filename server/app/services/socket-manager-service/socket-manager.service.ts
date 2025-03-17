@@ -17,7 +17,6 @@ export class SocketManager {
     private gameLobbies: {[code: string]: InGameLobby};
     private countdowns: {[code: string]: {timeout: NodeJS.Timeout, timeLeft: number}};
 
-
     constructor(server: http.Server, lobbiesService: LobbiesService) {
         this.sio = new io.Server(server, {
             cors: { origin: '*', methods: ['GET', 'POST'] },
@@ -30,7 +29,6 @@ export class SocketManager {
         this.gameLobbies = {};
         this.countdowns = {};
     }
-    
 
     handleSockets(): void {
         this.sio.on('connection', (socket) => {
@@ -86,7 +84,6 @@ export class SocketManager {
 
             socket.on('hostStartsGame', (lobby: Lobby) => {
                 this.sio.to(lobby.code).emit('navigateToPlayScreen', { message: "L'organisateur a commencé la partie !" });
-                
             });
 
             // in game
@@ -108,10 +105,10 @@ export class SocketManager {
                         this.sio.to(lobbyCode).emit('updateCountdown', this.countdowns[lobbyCode].timeLeft--);
                     }
                     else{
-                        this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
                         if (++this.gameLobbies[lobbyCode].currentPlayerIndex >= this.gameLobbies[lobbyCode].lobby.players.length){
                             this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
                         }
+                        this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
                         const nextTurnIndex = this.gameLobbies[lobbyCode].currentPlayerIndex;
                         this.sio.to(lobbyCode).emit('changeTurn', this.gameLobbies[lobbyCode].lobby.players[nextTurnIndex]);
                     }
@@ -172,9 +169,14 @@ export class SocketManager {
     private handleDisconnect(socket: io.Socket) {
         console.log(`Deconnexion de l'utilisateur avec id : ${socket.id}`);
         const lobbyCode = this.socketAssociatedLobby[socket.id];
-        if (!lobbyCode) return;
+        if (!lobbyCode ) return;
         const players = this.lobbies[lobbyCode];
         const hostPlayer = players[0];
+
+        if(this.gameLobbies[lobbyCode]) {
+            this.handleGuestQuit(hostPlayer, lobbyCode);
+            return;
+        }
 
         if (this.playerSocketList[lobbyCode][hostPlayer.name] === socket.id) {
             this.handleHostQuit(lobbyCode);
@@ -213,9 +215,10 @@ export class SocketManager {
     }
 
     private handleHostQuit(lobbyCode: string): void {
+        if (this.gameLobbies[lobbyCode]) return;
         this.sio.to(lobbyCode).emit('hostQuit', { message: "L'organisateur a quitté le lobby" });
-        const players = this.lobbies[lobbyCode];
-        for (const player of players) {
+        const PLAYERS = this.lobbies[lobbyCode];
+        for (const player of PLAYERS) {
             if (!player.name.startsWith('AI')) {
                 const socketToKick = this.playerSocketList[lobbyCode][player.name];
                 this.sio.sockets.sockets.get(socketToKick)?.leave(lobbyCode);
@@ -228,21 +231,26 @@ export class SocketManager {
         delete this.lobbies[lobbyCode];
         delete this.playerSocketList[lobbyCode];
         delete this.usedAvatarsByLobby[lobbyCode];
-
-        delete this.gameLobbies[lobbyCode];
-        clearInterval(this.countdowns[lobbyCode].timeout);
-        delete this.countdowns[lobbyCode];
     }
 
     private handleGuestQuit(player: FormPlayer, lobbyCode: string) {
         if (this.gameLobbies[lobbyCode]){
-            if (this.gameLobbies[lobbyCode].lobby.players[this.gameLobbies[lobbyCode].currentPlayerIndex].name === player.name) 
-                this.countdowns[lobbyCode].timeLeft = 0;
+           // const ONE_SECOND = 1;
+            const CURRENT_PLAYER = this.gameLobbies[lobbyCode].lobby.players[this.gameLobbies[lobbyCode].currentPlayerIndex].name;
             this.gameLobbies[lobbyCode].lobby.players = this.gameLobbies[lobbyCode].lobby.players.filter(
                 (p) => p.name !== player.name
             );
             if (this.gameLobbies[lobbyCode].currentPlayerIndex !== this.gameLobbies[lobbyCode].lobby.players.length-1) 
                 this.gameLobbies[lobbyCode].currentPlayerIndex--;
+            if (CURRENT_PLAYER === player.name) 
+                this.countdowns[lobbyCode].timeLeft = 3;
+            const onlyAiPlayers = this.gameLobbies[lobbyCode].lobby.players.every((p) => p.name.startsWith('AI'));
+            if(onlyAiPlayers || this.gameLobbies[lobbyCode].lobby.players.length <= 1) {
+                delete this.gameLobbies[lobbyCode];
+                clearInterval(this.countdowns[lobbyCode].timeout);
+                delete this.countdowns[lobbyCode];
+                this.lobbiesService.deleteLobby(lobbyCode);
+            }
         }
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter((p) => p.name !== player.name);
         const socketToKick = this.playerSocketList[lobbyCode][player.name];
