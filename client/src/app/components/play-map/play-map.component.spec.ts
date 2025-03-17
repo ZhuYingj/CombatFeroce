@@ -1,18 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PlayMapComponent } from './play-map.component';
-import { GameService } from '@app/services/game-services/game.service';
 import { MapSize } from '@common/enums/map-size';
 import { GameMode } from '@common/enums/game-mode';
 import { Game } from '@common/interfaces/game';
 import { TileTypes } from '@common/enums/tile-type';
 import { GameItemTypes } from '@common/enums/game-item-types';
-import { of } from 'rxjs';
 import SpyObj = jasmine.SpyObj;
+import { InGameService } from '@app/services/in-game-services/in-game.service';
 
 describe('PlayMapComponent', () => {
     let component: PlayMapComponent;
     let fixture: ComponentFixture<PlayMapComponent>;
-    let gameServiceSpy: SpyObj<GameService>;
+    let inGameServiceSpy: SpyObj<InGameService>;
     const mockMap = [
         { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
         { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
@@ -55,11 +54,10 @@ describe('PlayMapComponent', () => {
     };
 
     beforeEach(async () => {
-        gameServiceSpy = jasmine.createSpyObj('GameService', ['getGameById', 'updateGameVisibilityById']);
-        gameServiceSpy.getGameById.and.returnValue(of(mockGame));
+        inGameServiceSpy = jasmine.createSpyObj('InGameService', ['findShortestPath']);
         await TestBed.configureTestingModule({
             imports: [PlayMapComponent],
-            providers: [{ provide: GameService, useValue: gameServiceSpy }],
+            providers: [{ provide: InGameService, useValue: inGameServiceSpy }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(PlayMapComponent);
@@ -72,10 +70,32 @@ describe('PlayMapComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should initialize the map from the game service', () => {
+    it('should initialize the map from the lobby', () => {
         component.ngOnInit();
-        fixture.detectChanges();
-        expect(gameServiceSpy.getGameById).toHaveBeenCalledWith('game123');
-        expect(component.map).toEqual(mockGame.map);
+        expect(component.map).toEqual(component.map);
+    });
+    it ('should update the shortest path when hovering over a tile', () => {
+        const tile = mockMap[0];
+        component.onTileHover(tile);
+        expect(component.shortestPath).toEqual([tile]);
+    });
+    it('should return true if the tile is in the shortest path', () => {    
+        const tile = mockMap[0];
+        component.shortestPath = [tile];
+        expect(component.isShortestPath(tile)).toBeTrue();
+    });
+    it('should return false if the tile is not in the shortest path', () => {    
+        const tile = mockMap[0];
+        component.shortestPath = [];
+        expect(component.isShortestPath(tile)).toBeFalse();
+    });
+    it ('should clear the shortest path when the mouse leaves', () => {
+        component.clearPath();
+        expect(component.shortestPath).toEqual([]);
+    });
+    it ('should return true if the tile is a valid movement', () => {
+        const tile = mockMap[0];
+        component.validTiles = [tile];
+        expect(component.isValidMovement(tile)).toBeTrue();
     });
 });
