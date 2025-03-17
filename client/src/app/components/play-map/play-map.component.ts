@@ -32,7 +32,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             if (toTile && fromTile?.player){
                 toTile.player = fromTile.player;
                 fromTile.player = undefined;
-                if(this.inGameService.selfPlayer && this.inGameService.selfPlayer.stats.movement){
+                if(this.inGameService.selfPlayer?.name === this.inGameService.currentActivePlayer.name && this.inGameService.selfPlayer.stats.movement){
                     this.inGameService.selfPlayer.stats.movement -= getCostTile(toTile);
                 }
                 
