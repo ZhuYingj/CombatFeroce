@@ -118,11 +118,7 @@ export class LobbiesService {
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
         this.lobbyValidation(lobby);
 
-        const availableStartTiles = lobby.game.map.filter(tile => 
-            tile.object?.type === GameItemTypes.STARTPOINT && !tile.player
-        );
-        let randomIndex = Math.floor(Math.random() * availableStartTiles.length);
-        availableStartTiles[randomIndex].player = newPlayer;
+        this.assignPlayerToStartTile(lobby, newPlayer);
         
         let uniqueName = newPlayer.name.split("-")[0];
         let usedIndex = [];
@@ -192,16 +188,28 @@ export class LobbiesService {
             dice4Value,
             dice6Value,
         };
-
+        
         const newLobbyPlayers = [...lobby.players, virtualPlayer];
         const shouldLock = newLobbyPlayers.length === lobby.maxPlayers;
+
+        this.assignPlayerToStartTile(lobby, virtualPlayer);
+
         const updatedGame = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
-                $set: { players: newLobbyPlayers, isLocked: shouldLock },
+                $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game},
             },
             { returnDocument: 'after' },
         );
         return Boolean(updatedGame);
     }
+
+    private assignPlayerToStartTile(lobby: Lobby, player: FormPlayer) {
+        const availableStartTiles = lobby.game.map.filter(tile => 
+            tile.object?.type === GameItemTypes.STARTPOINT && !tile.player
+        );
+        let randomIndex = Math.floor(Math.random() * availableStartTiles.length);
+        availableStartTiles[randomIndex].player = player;
+    }
+    
 }
