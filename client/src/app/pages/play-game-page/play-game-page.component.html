@@ -20,7 +20,7 @@
     
     <div class="map-container">
         <app-play-map [lobby]="this.inGameService.lobby!"
-        [isMyTurn]="this.activePlayerName === inGameService.selfPlayer?.name"
+        [isMyTurn]="this.activePlayerName === inGameService.selfPlayer?.name && isWithinTurnTime"
         [validTiles]="inGameService.getReachableTiles()"></app-play-map>
     </div>
     
