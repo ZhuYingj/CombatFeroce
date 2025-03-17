@@ -35,8 +35,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     tempPlayer: FormPlayer = { name: 'smolder', imageAvatarUrl: '../assets/avatar1.jpg', stats: {} as Stats, dice4Value: '', dice6Value: '' };
     constructor(private matIconReg: MatIconRegistry) {}
     
-    
-
     @HostListener('document:keydown.d', ['$event'])
         onToggleDebugMode(event: KeyboardEvent) { 
           this.inGameService.toggleDebugMode();
@@ -46,7 +44,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMouvement();
-        
         this.socketClientService.on('updateCurrentPlayer', (playerName: string)=>{
             this.currentPlayerName = playerName;
         });

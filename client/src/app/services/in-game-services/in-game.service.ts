@@ -24,6 +24,7 @@ export class InGameService {
     constructor(){
         this.handleUpdateGame();
         this.handleDebugUpdates();
+        this.handleGuestLeftGame();
     }
 
     toggleDebugMode(): void {
@@ -61,6 +62,17 @@ export class InGameService {
         
     }
 
+    private handleGuestLeftGame() {
+        this.socketClientService.on('guestLeftGame', (player: FormPlayer) => {
+            this.lobby?.game.map.forEach((tile) => {
+                if (tile.player?.name === player.name) {
+                    delete tile.player;
+                    delete tile.object;
+                }
+            });
+        });
+    }
+
     private handleUpdateGame() {
         this.socketClientService.on('updateGame', (updatedGame: Lobby) => {
             this.lobby = updatedGame;
@@ -77,4 +89,5 @@ export class InGameService {
             this.isDebugMode = data.isDebugMode;
             alert(data.message)});  
     }
+
 }

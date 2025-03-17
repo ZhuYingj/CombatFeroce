@@ -120,12 +120,9 @@ export class SocketManager {
                         const nextTurnIndex = this.gameLobbies[lobbyCode].currentPlayerIndex;
                         this.sio.to(lobbyCode).emit('changeTurn', this.gameLobbies[lobbyCode].lobby.players[nextTurnIndex]);
                     }
-                    
                 }, ONE_SECOND);
             });
-             
-        });
-             
+        });    
     }
 
     private async handleGameUpdate(lobbyCode: string) {
@@ -250,6 +247,7 @@ export class SocketManager {
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]);
         this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
         this.sio.to(lobbyCode).emit('guestLeftLobby', { message: `${player.name} a quitté le lobby.` });
+        this.sio.to(lobbyCode).emit('guestLeftGame', player)
 
         delete this.socketAssociatedLobby[socketToKick];
         delete this.playerSocketList[lobbyCode][player.name];

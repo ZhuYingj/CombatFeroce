@@ -40,7 +40,6 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
             }
         });
 
-
         this.socketService.on('guestLeftLobby', (data: { message: string }) => {
             this.dialog.open(PopupDialogComponent, { data: data.message });
         });
