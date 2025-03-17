@@ -33,24 +33,33 @@
         chat
     </div>
 
-    <div class="actions">
-        <button mat-fab extended
-        [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
-            <mat-icon>swords</mat-icon>
-            Attaquer
-        </button>
-        <button mat-fab extended
-        [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
-            <mat-icon>sprint</mat-icon>
-            Évader
-        </button>
-    </div>
     
+    @if(this.activePlayerName === inGameService.selfPlayer?.name && isWithinTurnTime){
+        <div class="dices">
+            <ul>
+                <li>Attaque: </li>
+                <li>Défense: </li>
+            </ul>
+        </div>
+        <div class="actions">
+            <button mat-fab extended
+            [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
+                <mat-icon>swords</mat-icon>
+                Attaquer
+            </button>
+            <button mat-fab extended
+            [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
+                <mat-icon>sprint</mat-icon>
+                Évader
+            </button>
+        </div>
+        
+    }
     <div class="controls">
         <button mat-fab extended (click)="confirmAction()"
         [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
             <mat-icon>check</mat-icon>
-            Confirmer
+            Action
         </button>
         <button mat-fab extended (click)="endTurn()"
         [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
