@@ -28,7 +28,6 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.socketService.on('movePlayerFromTileToTile', (fromTo:{from: Tile, to: Tile})=>{
             const toTile = this.map.find((e)=>e.id === fromTo.to.id);
             const fromTile = this.map.find((e)=>e.id === fromTo.from.id);
-            console.log('from ', fromTile?.id, 'to ', toTile?.id);
             if (toTile && fromTile?.player){
                 toTile.player = fromTile.player;
                 fromTile.player = undefined;
