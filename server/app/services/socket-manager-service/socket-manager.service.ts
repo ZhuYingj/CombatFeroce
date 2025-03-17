@@ -238,10 +238,8 @@ export class SocketManager {
             this.gameLobbies[lobbyCode].lobby.players = this.gameLobbies[lobbyCode].lobby.players.filter(
                 (p) => p.name !== player.name
             );
-            if(this.gameLobbies[lobbyCode].currentPlayerIndex === 0 ||
-                this.gameLobbies[lobbyCode].currentPlayerIndex === (this.gameLobbies[lobbyCode].lobby.players.length-1)
-            ){
-                this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
+            if (this.gameLobbies[lobbyCode].currentPlayerIndex !== this.gameLobbies[lobbyCode].lobby.players.length-1) {
+                this.gameLobbies[lobbyCode].currentPlayerIndex--;
             }
         }
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter((p) => p.name !== player.name);
