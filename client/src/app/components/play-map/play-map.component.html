@@ -5,6 +5,7 @@
             <app-view-only-tile
                 id="{{ case.id }}"
                 [tile]="case"
+                [class.validMovement]="isMyTurn && isValidMovement(case)"
             ></app-view-only-tile>
         </mat-grid-tile>
         }

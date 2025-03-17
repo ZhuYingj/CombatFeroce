@@ -17,14 +17,22 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 export class PlayMapComponent implements OnInit, OnDestroy {
     @Input() lobby: Lobby;
     @Input() map: Tile[];
+
+    @Input() validTiles: Tile[];
+    @Input() isMyTurn: boolean;
     gameService: GameService = inject(GameService);
     private inGameService:InGameService = inject(InGameService);
+    
 
     ngOnInit() {
         this.map = this.lobby.game.map;
     }
     onTileClick(tile: Tile): void {
         this.inGameService;
+    }
+
+    isValidMovement(tile:Tile):boolean{
+        return this.validTiles.some((e) => e.id === tile.id);
     }
 
     ngOnDestroy() {}

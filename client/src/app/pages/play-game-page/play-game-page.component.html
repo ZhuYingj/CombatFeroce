@@ -19,7 +19,9 @@
     </div>
     
     <div class="map-container">
-        <app-play-map [lobby]="this.inGameService.lobby!" ></app-play-map>
+        <app-play-map [lobby]="this.inGameService.lobby!"
+        [isMyTurn]="inGameService.currentActivePlayer.name === inGameService.selfPlayer?.name"
+        [validTiles]="inGameService.getReachableTiles()"></app-play-map>
     </div>
     
     <div class="player-list">
