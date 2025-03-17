@@ -32,9 +32,23 @@
     <div class="chat">
         chat
     </div>
+    
+    <div class="controls">
+        <button mat-fab extended (click)="confirmAction()"
+        [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
+            <mat-icon>check</mat-icon>
+            Action
+        </button>
+        <button mat-fab extended (click)="endTurn()"
+        [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
+            <mat-icon>done_all</mat-icon>
+            Finir le tour
+        </button>
+    </div>
 
     
     @if(this.activePlayerName === inGameService.selfPlayer?.name && isWithinTurnTime){
+    <div class="battle">
         <div class="dices">
             <ul>
                 <li>Attaque: </li>
@@ -53,20 +67,8 @@
                 Évader
             </button>
         </div>
-        
-    }
-    <div class="controls">
-        <button mat-fab extended (click)="confirmAction()"
-        [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
-            <mat-icon>check</mat-icon>
-            Action
-        </button>
-        <button mat-fab extended (click)="endTurn()"
-        [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
-            <mat-icon>done_all</mat-icon>
-            Finir le tour
-        </button>
     </div>
+    }
     
     <div class="ff">
         <button mat-fab extended (click)="FF()">
