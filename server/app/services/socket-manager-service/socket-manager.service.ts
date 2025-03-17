@@ -160,8 +160,6 @@ export class SocketManager {
         await this.handleGameUpdate(lobbyCode);
     }
 
-
-    
     private handleDisconnect(socket: io.Socket) {
         console.log(`Deconnexion de l'utilisateur avec id : ${socket.id}`);
         const lobbyCode = this.socketAssociatedLobby[socket.id];
@@ -226,6 +224,7 @@ export class SocketManager {
         clearInterval(this.countdowns[lobbyCode]);
         delete this.countdowns[lobbyCode];
     }
+
     private handleGuestQuit(player: FormPlayer, lobbyCode: string) {
         if (this.gameLobbies[lobbyCode]){
             this.gameLobbies[lobbyCode].lobby.players = this.gameLobbies[lobbyCode].lobby.players.filter(
