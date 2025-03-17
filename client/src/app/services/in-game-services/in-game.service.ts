@@ -129,7 +129,7 @@ export class InGameService {
         });
     }
 
-    calculateRemainingMouvement() {
+    calculateRemainingMovement() {
         if (this.selfPlayer) {
             this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;
         }

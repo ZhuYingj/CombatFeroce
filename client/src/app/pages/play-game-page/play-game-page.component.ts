@@ -41,7 +41,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
-        this.inGameService.calculateRemainingMouvement();
+        this.inGameService.calculateRemainingMovement();
         this.socketClientService.on('updateCountdown', (time: number) => {
             this.timeLeft = time;
         });
@@ -49,6 +49,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.on('changeTurn', (player:FormPlayer)=>{
             this.inGameService.currentActivePlayer = player;
             this.openSnackBarPlayerTurn(player.name);
+            this.inGameService.calculateRemainingMovement();
         });
         this.socketClientService.on('initializePlayerOrder', (lobby:Lobby)=>{
             this.inGameService.lobby = lobby;

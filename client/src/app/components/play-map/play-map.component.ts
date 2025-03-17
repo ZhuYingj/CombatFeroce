@@ -4,7 +4,7 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { Lobby } from '@common/interfaces/lobby';
-import { Tile } from '@common/interfaces/tile';
+import { getCostTile, Tile } from '@common/interfaces/tile';
 import { ViewOnlyTileComponent } from '../view-only-tile/view-only-tile.component';
 
 @Component({
@@ -32,6 +32,10 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             if (toTile && fromTile?.player){
                 toTile.player = fromTile.player;
                 fromTile.player = undefined;
+                if(this.inGameService.selfPlayer && this.inGameService.selfPlayer.stats.movement){
+                    this.inGameService.selfPlayer.stats.movement -= getCostTile(toTile);
+                }
+                
             }
             if (this.inGameService.lobby){
                 this.inGameService.lobby.game.map = this.map;
