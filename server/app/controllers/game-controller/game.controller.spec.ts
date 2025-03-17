@@ -21,7 +21,7 @@ describe('GameController', () => {
         lastModified: string;
         isVisible: boolean;
         nStartPoints: number;
-        map: unknown[];
+        map: any[];
     }
 
     const baseGames: WithId<GameDocument>[] = [
@@ -36,7 +36,7 @@ describe('GameController', () => {
             lastModified: new Date().toISOString(),
             isVisible: true,
             nStartPoints: 2,
-            map: [] as unknown[],
+            map: [] as any[],
         },
         {
             _id: new ObjectId('5f9d88f3c1b0e3b3b8b3b8b2'),
@@ -49,7 +49,7 @@ describe('GameController', () => {
             lastModified: new Date().toISOString(),
             isVisible: false,
             nStartPoints: 5,
-            map: [] as unknown[],
+            map: [] as any[],
         },
     ];
     let gamesService: SinonStubbedInstance<GamesService>;

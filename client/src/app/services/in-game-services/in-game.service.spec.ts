@@ -18,13 +18,11 @@ describe('InGameService', () => {
 
     it('all attributes should reset after clearData', () => {
         service.lobby = MOCK_LOBBY;
-        service.selectedGame = MOCK_LOBBY.game;
         service.selfPlayer = FORM_PLAYER_MOCK;
         service.selectedAvatarIndex = 5;
         service.usedAvatars = [1, 2, 3];
         service.isJoinLobbyPage = true;
         service.clearData();
-        expect(service.selectedGame).toBeNull();
         expect(service.selfPlayer).toBeNull();
         expect(service.lobby).toBeNull();
         expect(service.selectedAvatarIndex).toBeNull();

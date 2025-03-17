@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { SocketTestHelper } from '@app/classes/socket-test-helper';
 import { Socket } from 'socket.io-client';
 import { SocketClientService } from './socket-client.service';
-import { Router } from '@angular/router';
 import SpyObj = jasmine.SpyObj;
 
 describe('SocketClientService', () => {
@@ -48,7 +48,7 @@ describe('SocketClientService', () => {
     });
 
     it('isSocketAlive should return false if the socket is not defined', () => {
-        (service.socket as unknown) = undefined;
+        (service.socket as any) = undefined;
         const isAlive = service.isSocketAlive();
         expect(isAlive).toBeFalsy();
     });
