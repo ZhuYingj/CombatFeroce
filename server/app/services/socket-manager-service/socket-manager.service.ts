@@ -14,7 +14,7 @@ export class SocketManager {
     private playerSocketList: { [lobby: string]: { [playerName: string]: string } };
 
     private gameLobbies: {[code: string]: InGameLobby};
-    private countdowns: {[code: string]: NodeJS.Timeout};
+    private countdowns: {[code: string]: {timeout: NodeJS.Timeout, timeLeft: number}};
 
 
     constructor(server: http.Server, lobbiesService: LobbiesService) {
@@ -98,6 +98,30 @@ export class SocketManager {
             socket.on('updateGame', (lobbyCode: string) => {
                 this.handleGameUpdate(lobbyCode);
             });
+            socket.on('countdownStart', (lobbyCode: string)=>{
+                this.countdowns[lobbyCode] = {timeout: undefined, timeLeft: undefined};
+                this.countdowns[lobbyCode].timeLeft = INITIAL_TIME;
+                //let timeLeft = INITIAL_TIME;
+                const ONE_SECOND = 1000;
+                this.countdowns[lobbyCode].timeout = setInterval(()=>{
+                    if(this.countdowns[lobbyCode].timeLeft >= 0){
+                        this.sio.to(lobbyCode).emit('updateCountdown', this.countdowns[lobbyCode].timeLeft--);
+                    }
+                    else{
+                        this.countdowns[lobbyCode].timeLeft = INITIAL_TIME;
+                        if (++this.gameLobbies[lobbyCode].currentPlayerIndex >= this.gameLobbies[lobbyCode].lobby.players.length){
+                            this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
+                        }
+                        const nextTurnIndex = this.gameLobbies[lobbyCode].currentPlayerIndex;
+                        this.sio.to(lobbyCode).emit('changeTurn', this.gameLobbies[lobbyCode].lobby.players[nextTurnIndex]);
+                    }
+                }, ONE_SECOND);
+            });
+
+            socket.on('endTurnEarly', (lobbyCode: string)=>{
+                this.countdowns[lobbyCode].timeLeft = 0;
+            });
+
             // in debug mode 
             socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {  
                 this.sio.to(lobbyCode).emit('debugModeToggled', { 
@@ -105,27 +129,8 @@ export class SocketManager {
                     message: isDebugMode ? "Debug mode has started" : "Debug mode has ended"
                 });
             });
-            socket.on('countdownStart', (lobbyCode: string)=>{
-                let timeLeft = INITIAL_TIME;
-                const ONE_SECOND = 1000;
-                this.countdowns[lobbyCode] = setInterval(()=>{
-                    if(timeLeft >= 0){
-                        this.sio.to(lobbyCode).emit('updateCountdown', timeLeft--);
-                    }
-                    else{
-                        timeLeft = INITIAL_TIME;
-                        if (++this.gameLobbies[lobbyCode].currentPlayerIndex >= this.gameLobbies[lobbyCode].lobby.players.length){
-                            this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
-                        }
-                        const nextTurnIndex = this.gameLobbies[lobbyCode].currentPlayerIndex;
-                        this.sio.to(lobbyCode).emit('changeTurn', this.gameLobbies[lobbyCode].lobby.players[nextTurnIndex]);
-                    }
-                    
-                }, ONE_SECOND);
-            });
-             
-        });
-             
+            
+        });    
     }
 
     private async handleGameUpdate(lobbyCode: string) {
@@ -163,8 +168,6 @@ export class SocketManager {
         await this.handleGameUpdate(lobbyCode);
     }
 
-
-    
     private handleDisconnect(socket: io.Socket) {
         console.log(`Deconnexion de l'utilisateur avec id : ${socket.id}`);
         const lobbyCode = this.socketAssociatedLobby[socket.id];
@@ -226,18 +229,17 @@ export class SocketManager {
         delete this.usedAvatarsByLobby[lobbyCode];
 
         delete this.gameLobbies[lobbyCode];
-        clearInterval(this.countdowns[lobbyCode]);
+        clearInterval(this.countdowns[lobbyCode].timeout);
         delete this.countdowns[lobbyCode];
     }
+
     private handleGuestQuit(player: FormPlayer, lobbyCode: string) {
         if (this.gameLobbies[lobbyCode]){
             this.gameLobbies[lobbyCode].lobby.players = this.gameLobbies[lobbyCode].lobby.players.filter(
                 (p) => p.name !== player.name
             );
-            if(this.gameLobbies[lobbyCode].currentPlayerIndex === 0 ||
-                this.gameLobbies[lobbyCode].currentPlayerIndex === (this.gameLobbies[lobbyCode].lobby.players.length-1)
-            ){
-                this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
+            if (this.gameLobbies[lobbyCode].currentPlayerIndex !== this.gameLobbies[lobbyCode].lobby.players.length-1) {
+                this.gameLobbies[lobbyCode].currentPlayerIndex--;
             }
         }
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter((p) => p.name !== player.name);
@@ -250,6 +252,7 @@ export class SocketManager {
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]);
         this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
         this.sio.to(lobbyCode).emit('guestLeftLobby', { message: `${player.name} a quitté le lobby.` });
+        this.sio.to(lobbyCode).emit('guestLeftGame', player)
 
         delete this.socketAssociatedLobby[socketToKick];
         delete this.playerSocketList[lobbyCode][player.name];

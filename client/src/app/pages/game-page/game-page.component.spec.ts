@@ -67,7 +67,6 @@ describe('GamePageComponent', () => {
                 { provide: Router, useValue: routerSpy },
                 { provide: LobbyService, useValue: lobbyServiceSpy },
                 { provide: SocketClientService, useValue: socketServiceSpy },
-
                 provideHttpClient(),
                 provideRouter(routes),
             ],
@@ -161,7 +160,8 @@ describe('GamePageComponent', () => {
     });
 
     it('should call checkGameAvailability() when a tab is changed', () => {
-        spyOn<unknown>(component, 'checkGameAvailability');
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */ // Pour les methodes privées
+        spyOn<any>(component, 'checkGameAvailability');
         const nextButton = fixture.debugElement.query(By.css('.next'));
         nextButton.triggerEventHandler('click', null);
         expect(component['checkGameAvailability']).toHaveBeenCalled();

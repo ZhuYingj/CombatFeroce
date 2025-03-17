@@ -1,15 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
+import { MapObjectManagerService } from '@app/services/map-object-manager-services/map-object-manager.service';
 import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
-import { of, BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { ObjectToolbarComponent } from './object-toolbar.component';
 import SpyObj = jasmine.SpyObj;
-import { MapObjectManagerService } from '@app/services/map-object-manager-services/map-object-manager.service';
 
 const MAP_SIZE_LARGE = 15;
 const NB_STARTING_POINT = 0;
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */ // pour le mock
 describe('ObjectToolbarComponent', () => {
     let component: ObjectToolbarComponent;
     let fixture: ComponentFixture<ObjectToolbarComponent>;

@@ -8,8 +8,9 @@ import { getCostTile, Tile } from '@common/interfaces/tile';
     styleUrls: ['./tile-info-dialog.component.scss'],
 })
 export class TileInfoDialogComponent {
-    tileCost: number;
+    tileCost: number | undefined;
     constructor(@Inject(MAT_DIALOG_DATA) public tile: Tile) {
-        this.tileCost = getCostTile(tile);
+      this.tileCost = getCostTile(tile);
+      if(this.tileCost === -1) this.tileCost = undefined;
     }
 }

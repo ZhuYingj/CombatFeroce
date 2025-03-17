@@ -55,7 +55,7 @@ describe('GamesService', () => {
     beforeEach(async () => {
         dbService = new DatabaseServiceMock();
         await dbService.start();
-        /* eslint-disable @typescript-eslint/no-explicit-any */
+        /* eslint-disable @typescript-eslint/no-explicit-any */ //pour avoir un dbService mock
         gamesService = new GamesService(dbService as any);
         testGames = [
             {

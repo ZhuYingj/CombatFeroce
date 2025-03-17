@@ -59,7 +59,8 @@ describe('GameComponent', () => {
     });
 
     it('should updateMapPreview when game is loaded', () => {
-        spyOn<unknown>(component, 'updateMapPreview');
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */ // Pour les methodes privées
+        spyOn<any>(component, 'updateMapPreview');
         component.ngOnInit();
         expect(component['updateMapPreview']).toHaveBeenCalled();
     });

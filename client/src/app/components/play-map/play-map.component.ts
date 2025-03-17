@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
 
 import { Tile } from '@common/interfaces/tile';
@@ -14,10 +14,9 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
     templateUrl: './play-map.component.html',
     styleUrl: './play-map.component.scss',
 })
-export class PlayMapComponent implements OnInit, OnDestroy {
+export class PlayMapComponent implements OnInit, OnDestroy, OnChanges {
     @Input() lobby: Lobby;
     @Input() map: Tile[];
-
     gameService: GameService = inject(GameService);
     private inGameService:InGameService = inject(InGameService);
 
@@ -27,6 +26,8 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     onTileClick(tile: Tile): void {
         this.inGameService.movePlayer(tile);
     }
+
+    ngOnDestroy() {}
 
     ngOnDestroy() {}
 }

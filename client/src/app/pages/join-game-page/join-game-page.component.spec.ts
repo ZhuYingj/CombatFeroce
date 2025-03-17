@@ -17,6 +17,7 @@ import { NgOtpInputComponent } from 'ng-otp-input';
 import { of, throwError } from 'rxjs';
 import { JoinGamePageComponent } from './join-game-page.component';
 import SpyObj = jasmine.SpyObj;
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 const routes: Routes = [];
 @Component({
@@ -94,7 +95,7 @@ describe('JoinGamePageComponent', () => {
     it('should listen to hostQuit event on event', () => {
         const mockData = { message: 'Host has quit the lobby' };
         expect(inGameServiceSpy.isJoinLobbyPage).toBe(true);
-        socketServiceSpy.on.and.callFake((event: string, action: (data: unknown) => void) => {
+        socketServiceSpy.on.and.callFake((event: string, action: (data: any) => void) => {
             if (event === 'hostQuit') action(mockData);
         });
         component.ngOnInit();
@@ -123,7 +124,7 @@ describe('JoinGamePageComponent', () => {
         const mockErrorMessage = 'Lobby not found';
         lobbyServiceSpy.getLobbyByCode.and.returnValue(throwError(() => ({ error: { message: mockErrorMessage } })));
         component.validateLobby();
-        expect(component['dialog'].open).toHaveBeenCalled();
+        expect(dialogSpy.open).toHaveBeenCalled();
     });
     it('should do nothing if lobby is not valid on joinLobby', () => {
         gameDataFormSpy.formInfo = null;
@@ -145,7 +146,7 @@ describe('JoinGamePageComponent', () => {
         gameDataFormSpy.formInfo = FORM_PLAYER_MOCK;
         lobbyServiceSpy.joinLobby.and.returnValue(throwError(() => ({ error: { message: mockErrorMessage } })));
         component.joinLobby();
-        expect(component['dialog'].open).toHaveBeenCalled();
+        expect(dialogSpy.open).toHaveBeenCalled();
     });
     it('should clear every data and attribute on leave', () => {
         component.leaveLobby();

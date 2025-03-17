@@ -9,6 +9,7 @@ import { Game } from '@common/interfaces/game';
 import { of, throwError } from 'rxjs';
 import { GameListComponent } from './game-list.component';
 import SpyObj = jasmine.SpyObj;
+/* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les methodes privées
 
 @Component({
     selector: 'app-game',

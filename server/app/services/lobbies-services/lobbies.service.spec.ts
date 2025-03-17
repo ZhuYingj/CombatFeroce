@@ -19,6 +19,7 @@ describe('lobbies service tests', () => {
     beforeEach(async () => {
         dbServiceMock = new DatabaseServiceMock();
         await dbServiceMock.start();
+        /* eslint-disable @typescript-eslint/no-explicit-any */ //pour avoir un dbService mock
         service = new LobbiesService(dbServiceMock as any);
         testLobbies = [
             MOCK_LOBBY,

@@ -8,5 +8,6 @@ import { Lobby } from '@common/interfaces/lobby';
     styleUrl: './game-info.component.scss',
 })
 export class GameInfoComponent {
+    @Input() currentActivePlayer: string;
     @Input() lobby: Lobby;
 }
