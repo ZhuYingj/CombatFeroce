@@ -106,10 +106,10 @@ export class SocketManager {
                         this.sio.to(lobbyCode).emit('updateCountdown', this.countdowns[lobbyCode].timeLeft--);
                     }
                     else{
+                        this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
                         if (++this.gameLobbies[lobbyCode].currentPlayerIndex >= this.gameLobbies[lobbyCode].lobby.players.length){
                             this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
                         }
-                        this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
                         const nextTurnIndex = this.gameLobbies[lobbyCode].currentPlayerIndex;
                         this.sio.to(lobbyCode).emit('changeTurn', this.gameLobbies[lobbyCode].lobby.players[nextTurnIndex]);
                     }
@@ -248,17 +248,19 @@ export class SocketManager {
 
     private handleGuestQuit(player: FormPlayer, lobbyCode: string) {
         if (this.gameLobbies[lobbyCode]){
-           // const ONE_SECOND = 1;
             const CURRENT_PLAYER = this.gameLobbies[lobbyCode].lobby.players[this.gameLobbies[lobbyCode].currentPlayerIndex].name;
+            const PLAYER_INDEX = this.gameLobbies[lobbyCode].lobby.players.findIndex((p) => p.name === player.name);
+            if ((this.gameLobbies[lobbyCode].currentPlayerIndex !== this.gameLobbies[lobbyCode].lobby.players.length-1) &&
+            (PLAYER_INDEX < this.gameLobbies[lobbyCode].currentPlayerIndex)) {
+                this.gameLobbies[lobbyCode].currentPlayerIndex--;
+            } 
+            if (CURRENT_PLAYER === player.name) 
+                this.countdowns[lobbyCode].timeLeft = 0;
             this.gameLobbies[lobbyCode].lobby.players = this.gameLobbies[lobbyCode].lobby.players.filter(
                 (p) => p.name !== player.name
             );
-            if (this.gameLobbies[lobbyCode].currentPlayerIndex !== this.gameLobbies[lobbyCode].lobby.players.length-1) 
-                this.gameLobbies[lobbyCode].currentPlayerIndex--;
-            if (CURRENT_PLAYER === player.name) 
-                this.countdowns[lobbyCode].timeLeft = 3;
-            const onlyAiPlayers = this.gameLobbies[lobbyCode].lobby.players.every((p) => p.name.startsWith('AI'));
-            if(onlyAiPlayers || this.gameLobbies[lobbyCode].lobby.players.length <= 1) {
+            const ONLY_AI_PLAYERS = this.gameLobbies[lobbyCode].lobby.players.every((p) => p.name.startsWith('AI'));
+            if(ONLY_AI_PLAYERS || this.gameLobbies[lobbyCode].lobby.players.length <= 1) {
                 delete this.gameLobbies[lobbyCode];
                 clearInterval(this.countdowns[lobbyCode].timeout);
                 delete this.countdowns[lobbyCode];
