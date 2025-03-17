@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */ //pour avoir un mock d'interface vide
 import { Application } from '@app/app';
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';

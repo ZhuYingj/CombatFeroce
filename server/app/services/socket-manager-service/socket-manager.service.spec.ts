@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */ //pour avoir des mock de SocketInstance
 import { Application } from '@app/app';
 import { SocketManager } from '@app/services/socket-manager-service/socket-manager.service';
 import { AVATARS, FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';

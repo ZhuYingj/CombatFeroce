@@ -18,6 +18,7 @@ import { NgOtpInputComponent } from 'ng-otp-input';
 import { of, throwError } from 'rxjs';
 import { JoinGamePageComponent } from './join-game-page.component';
 import SpyObj = jasmine.SpyObj;
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 const routes: Routes = [];
 @Component({

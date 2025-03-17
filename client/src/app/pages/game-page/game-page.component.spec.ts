@@ -160,6 +160,7 @@ describe('GamePageComponent', () => {
     });
 
     it('should call checkGameAvailability() when a tab is changed', () => {
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */ // Pour les methodes privées
         spyOn<any>(component, 'checkGameAvailability');
         const nextButton = fixture.debugElement.query(By.css('.next'));
         nextButton.triggerEventHandler('click', null);
