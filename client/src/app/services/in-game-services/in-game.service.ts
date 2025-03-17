@@ -120,7 +120,8 @@ export class InGameService {
 
     toggleDebugMode(): void {
         if (this.lobby?.host !== this.selfPlayer?.name) return;
-        this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode: !this.isDebugMode });
+        this.isDebugMode=false;
+        this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode: this.isDebugMode });
     }
 
     setBattlesWon(): void {

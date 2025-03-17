@@ -1,8 +1,10 @@
 
 import { MIN_PLAYERS } from "@common/constants/constants";
 import { FORM_PLAYER_MOCK } from "@common/constants/form-player-constants";
+import { GameItemTypes } from "@common/enums/game-item-types";
 import { GameMode } from "@common/enums/game-mode";
 import { MapSize } from "@common/enums/map-size";
+import { TileTypes } from "@common/enums/tile-type";
 import { Game } from "@common/interfaces/game";
 import { Lobby } from "@common/interfaces/lobby";
 
@@ -30,5 +32,25 @@ export const MOCK_LOBBY: Lobby = {
         minPlayers: MIN_PLAYERS,
         maxPlayers: MAX_PLAYERS,
 };
+
+export const MOCK_MAP = [
+        { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+        { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
+        { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+        {
+            type: TileTypes.GENERIC,
+            position: { x: 1, y: 1 },
+            hasObject: true,
+            object: {
+                type: GameItemTypes.STARTPOINT,
+                id: 0,
+                name: '',
+                description: '',
+                imagePath: '',
+            },
+            image: '',
+            id: '1;1',
+        },
+    ];
 
 
