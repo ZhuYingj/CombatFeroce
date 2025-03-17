@@ -9,10 +9,10 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
 import { Subscription } from 'rxjs';
-import { GameInfoComponent } from '../../components/game-info/game-info.component';
-import { InventoryComponent } from '../../components/inventory/inventory.component';
-import { PlayerInfoComponent } from '../../components/player-info/player-info.component';
-import { PlayerListComponent } from '../../components/player-list/player-list.component';
+import { GameInfoComponent } from '@app/components/game-info/game-info.component';
+import { InventoryComponent } from '@app/components/inventory/inventory.component';
+import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
+import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 
 @Component({
     selector: 'app-play-game-component',
@@ -22,32 +22,29 @@ import { PlayerListComponent } from '../../components/player-list/player-list.co
 })
 export class PlayGamePageComponent implements OnInit, OnDestroy {
     socketClientService = inject(SocketClientService);
-
     gameInfo: unknown; // add interface and subscription/socket
     playerInfo: FormPlayer; // add interface and subscription/socket
     currentPlayerName: string;
     timeLeft: number;
     playerListSubscription: Subscription;
-
     readonly dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
-
     tempPlayer: FormPlayer = { name: 'smolder', imageAvatarUrl: '../assets/avatar1.jpg', stats: {} as Stats, dice4Value: '', dice6Value: '' };
     constructor(private matIconReg: MatIconRegistry) {}
-    
+
     @HostListener('document:keydown.d', ['$event'])
-        onToggleDebugMode(event: KeyboardEvent) { 
-          this.inGameService.toggleDebugMode();
-        }
-    
+    onToggleDebugMode(event: KeyboardEvent) {
+        this.inGameService.toggleDebugMode();
+    }
+
     ngOnInit(): void {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMouvement();
-        this.socketClientService.on('updateCurrentPlayer', (playerName: string)=>{
+        this.socketClientService.on('updateCurrentPlayer', (playerName: string) => {
             this.currentPlayerName = playerName;
         });
-        this.socketClientService.on('updateCountdown', (time: number)=>{
+        this.socketClientService.on('updateCountdown', (time: number) => {
             this.timeLeft = time;
         });
         

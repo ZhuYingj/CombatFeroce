@@ -19,20 +19,20 @@ import { Subscription } from 'rxjs';
     styleUrl: './join-game-page.component.scss',
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class JoinGamePageComponent implements OnInit, OnDestroy{
-    lobbyCode: string = "";
-    lobbyMessageError = "";
+export class JoinGamePageComponent implements OnInit, OnDestroy {
+    lobbyCode: string = '';
+    lobbyMessageError = '';
     lobbyValid = false;
     lobbyForm = new FormGroup({
-        codeLobby : new FormControl('', [Validators.required]),
+        codeLobby: new FormControl('', [Validators.required]),
     });
     inGameService = inject(InGameService);
     gameDataFormService = inject(GameDataFormService);
     private codeLobbySubscription: Subscription;
-    private  socketService = inject(SocketClientService);
-    private  dialog = inject(MatDialog);
-    private  lobbyService = inject(LobbyService);
-    private  router = inject(Router);
+    private socketService = inject(SocketClientService);
+    private dialog = inject(MatDialog);
+    private lobbyService = inject(LobbyService);
+    private router = inject(Router);
 
     ngOnInit(): void {
         this.inGameService.isJoinLobbyPage = true;
@@ -43,7 +43,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy{
         });
         this.codeLobbySubscription = this.lobbyForm.controls['codeLobby'].statusChanges.subscribe(() => {
             const codeLobbyValue = this.lobbyForm.get('codeLobby')?.value;
-            this.lobbyCode = (this.lobbyForm.controls['codeLobby'].valid && codeLobbyValue) ? codeLobbyValue : ''; 
+            this.lobbyCode = this.lobbyForm.controls['codeLobby'].valid && codeLobbyValue ? codeLobbyValue : '';
         });
     }
 

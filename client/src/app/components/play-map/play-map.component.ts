@@ -26,6 +26,5 @@ export class PlayMapComponent implements OnInit, OnDestroy, OnChanges {
         this.map = this.lobby.game.map;
     }
 
-    ngOnDestroy() {
-    }
+    ngOnDestroy() {}
 }
