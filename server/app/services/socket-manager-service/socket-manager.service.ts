@@ -138,7 +138,7 @@ export class SocketManager {
         this.sio.to(lobbyCode).emit('updateGame', lobby);
     }
 
-    private handleVirtualPlayerAdded(socket: io.Socket, lobbyCode: string, players: FormPlayer[]) {
+    private async handleVirtualPlayerAdded(socket: io.Socket, lobbyCode: string, players: FormPlayer[]) {
         players.forEach((player: FormPlayer) => {
             if (player.name.startsWith('AI')) {
                 const avatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
@@ -150,6 +150,7 @@ export class SocketManager {
         });
         socket.to(lobbyCode).emit('virtualPlayerAdded', this.usedAvatarsByLobby[lobbyCode]);
         socket.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]);
+        await this.handleGameUpdate(lobbyCode);
     }
 
     private handleLobbyCreation(socket: io.Socket, organisator: FormPlayer, lobbyCode: string) {
