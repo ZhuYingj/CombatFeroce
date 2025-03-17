@@ -2,6 +2,7 @@
 import { Application } from '@app/app';
 import { GameValidityService } from '@app/services/game-validity-services/game-validity.service';
 import { GamesService } from '@app/services/games-services/games.service';
+import { Game } from '@common/interfaces/game';
 import { expect } from 'chai';
 import { StatusCodes } from 'http-status-codes';
 import { ObjectId, WithId } from 'mongodb';
@@ -65,7 +66,7 @@ describe('GameController', () => {
         gamesService.deleteGame.resolves();
 
         gameValidityService = createStubInstance(GameValidityService);
-        gameValidityService.validateGame.resolves([]); // No errors
+        gameValidityService.validateGame.resolves([]);
 
         const app = Container.get(Application);
         // eslint-disable-next-line dot-notation
@@ -79,7 +80,7 @@ describe('GameController', () => {
             .get('/api/games/?role=admin')
             .expect(StatusCodes.OK)
             .then((response) => {
-                response.body.forEach((game: any, index: number) => {
+                response.body.forEach((game: Game, index: number) => {
                     expect({ ...game, _id: undefined }).to.deep.equal({ ...baseGames[index], _id: undefined });
                 });
             });
@@ -90,7 +91,7 @@ describe('GameController', () => {
             .get('/api/games/?role=user')
             .expect(StatusCodes.OK)
             .then((response) => {
-                response.body.forEach((game: any, index: number) => {
+                response.body.forEach((game: Game, index: number) => {
                     expect({ ...game, _id: undefined }).to.deep.equal({ ...baseGames[index], _id: undefined });
                 });
             });

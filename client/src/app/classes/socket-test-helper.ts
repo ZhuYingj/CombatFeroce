@@ -1,4 +1,4 @@
-type CallbackSignature = (params: unknown) => {};
+type CallbackSignature = (params: unknown) => void;
 
 export class SocketTestHelper {
     private callbacks = new Map<string, CallbackSignature[]>();
@@ -7,11 +7,10 @@ export class SocketTestHelper {
         if (!this.callbacks.has(event)) {
             this.callbacks.set(event, []);
         }
-
-        this.callbacks.get(event)!.push(callback);
+        this.callbacks.get(event)?.push(callback);
     }
 
-    emit(event: string, ...params: unknown[]): void {
+    emit(): void {
         return;
     }
 
@@ -24,7 +23,7 @@ export class SocketTestHelper {
             return;
         }
 
-        for (const callback of this.callbacks.get(event)!) {
+        for (const callback of this.callbacks.get(event) ?? []) {
             callback(params);
         }
     }

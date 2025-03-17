@@ -5,7 +5,7 @@ import { getCostTile, Tile } from '@common/interfaces/tile';
 @Component({
     selector: 'app-tile-info-dialog',
     templateUrl: './tile-info-dialog.component.html',
-    styleUrls: ['./tile-info-dialog.component.scss']
+    styleUrls: ['./tile-info-dialog.component.scss'],
 })
 export class TileInfoDialogComponent {
     tileCost: number | undefined;

@@ -12,7 +12,7 @@ import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { of, throwError } from 'rxjs';
 import { GameLobbyPageComponent } from './game-lobby-page.component';
 import SpyObj = jasmine.SpyObj;
-
+/* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les callback des sockets.send
 const routes: Routes = [];
 
 @Component({

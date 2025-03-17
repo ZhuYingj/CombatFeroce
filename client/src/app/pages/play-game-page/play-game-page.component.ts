@@ -6,13 +6,13 @@ import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-d
 import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { Subscription } from 'rxjs';
-import { GameInfoComponent } from '../../components/game-info/game-info.component';
-import { InventoryComponent } from '../../components/inventory/inventory.component';
-import { PlayerInfoComponent } from '../../components/player-info/player-info.component';
-import { PlayerListComponent } from '../../components/player-list/player-list.component';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
+import { Subscription } from 'rxjs';
+import { GameInfoComponent } from '@app/components/game-info/game-info.component';
+import { InventoryComponent } from '@app/components/inventory/inventory.component';
+import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
+import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 
 @Component({
     selector: 'app-play-game-component',
@@ -22,35 +22,35 @@ import { Lobby } from '@common/interfaces/lobby';
 })
 export class PlayGamePageComponent implements OnInit, OnDestroy {
     socketClientService = inject(SocketClientService);
-
     gameInfo: unknown; // add interface and subscription/socket
     playerInfo: FormPlayer; // add interface and subscription/socket
     currentPlayerName: string;
     timeLeft: number;
     playerListSubscription: Subscription;
-
     readonly dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
-
     tempPlayer: FormPlayer = { name: 'smolder', imageAvatarUrl: '../assets/avatar1.jpg', stats: {} as Stats, dice4Value: '', dice6Value: '' };
     constructor(private matIconReg: MatIconRegistry) {}
-    
+
     @HostListener('document:keydown.d', ['$event'])
-        onToggleDebugMode(event: KeyboardEvent) { 
-          this.inGameService.toggleDebugMode();
-        }
-    
+    onToggleDebugMode(event: KeyboardEvent) {
+        this.inGameService.toggleDebugMode();
+    }
+
     ngOnInit(): void {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMouvement();
-        this.socketClientService.on('updateCurrentPlayer', (playerName: string)=>{
+        this.socketClientService.on('updateCurrentPlayer', (playerName: string) => {
             this.currentPlayerName = playerName;
         });
-        this.socketClientService.on('updateCountdown', (time: number)=>{
+        this.socketClientService.on('updateCountdown', (time: number) => {
             this.timeLeft = time;
         });
         
+        this.socketClientService.on('changeTurn', (player:FormPlayer)=>{
+            this.inGameService.currentActivePlayer = player;
+        });
         this.socketClientService.on('initializePlayerOrder', (lobby:Lobby)=>{
             this.inGameService.lobby = lobby;
             this.inGameService.initializeTurnOrder();
@@ -58,7 +58,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     confirmAction(): void {}
-    endTurn(): void {}
+
+    endTurn(): void {
+        this.socketClientService.send('endTurnEarly', this.inGameService.lobby?.code);
+    }
+    
     FF(): void {
         const dialogRef = this.dialog.open(AbandonDialogComponent);
         const subscription = dialogRef.componentInstance.abandonEvent.subscribe(() => {

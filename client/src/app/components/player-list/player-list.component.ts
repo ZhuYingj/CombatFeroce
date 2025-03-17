@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnInit} from '@angular/core';
+import { Component, inject, Input, OnInit, OnDestroy } from '@angular/core';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FormPlayer } from '@common/interfaces/form-player';
@@ -10,30 +10,29 @@ import { Lobby } from '@common/interfaces/lobby';
     templateUrl: './player-list.component.html',
     styleUrl: './player-list.component.scss',
 })
-export class PlayerListComponent implements OnInit{
-  @Input() lobby: Lobby;
-  @Input() currentTurnPlayer: FormPlayer;
-  player: FormPlayer;
-  readonly inGameService = inject(InGameService);
-  private readonly socketService = inject(SocketClientService);
+export class PlayerListComponent implements OnInit, OnDestroy {
+    @Input() lobby: Lobby;
+    @Input() currentTurnPlayer: FormPlayer;
+    player: FormPlayer;
+    readonly inGameService = inject(InGameService);
+    private readonly socketService = inject(SocketClientService);
 
-  ngOnInit(): void {
-    this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
-      if (this.inGameService.lobby) {
-          this.inGameService.lobby.players = playerList;
-      }
-    });
-  }
-
-  getPlayerbattlesWon(playerName: string) : number {
-    for (const player of this.inGameService.lobby!.players) {
-      if (player.name === playerName) {
-          return player.stats.battlesWon!;
-      }
+    ngOnInit(): void {
+        this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
+            if (this.inGameService.lobby) {
+                this.inGameService.lobby.players = playerList;
+            }
+        });
     }
-    return 0;
-  }
-  
+
+    getPlayerbattlesWon(playerName: string): number {
+        for (const player of this.inGameService.lobby!.players) {
+            if (player.name === playerName) {
+                return player.stats.battlesWon!;
+            }
+        }
+        return 0;
+    }
 
     isOrganizer(player: FormPlayer): boolean {
         return this.lobby.host === player.name;

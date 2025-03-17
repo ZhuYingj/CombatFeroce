@@ -1,14 +1,12 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { TestBed } from '@angular/core/testing';
 import { GameItem } from '@app/interfaces/game-item';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
+import { TileTypes } from '@common/enums/tile-type';
+import { Tile } from '@common/interfaces/tile';
 import { ObjectToolbarService } from './object-toolbar.service';
 import SpyObj = jasmine.SpyObj;
-import { Tile } from '@common/interfaces/tile';
-import { TileTypes } from '@common/enums/tile-type';
 
 const NB_ITEMS_AFTER_FLAG = 9;
 
