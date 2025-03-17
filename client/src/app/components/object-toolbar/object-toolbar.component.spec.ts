@@ -81,10 +81,7 @@ describe('ObjectToolbarComponent', () => {
         expect(objectToolbarServiceSpy.mapSize).toEqual(0);
         expect(objectToolbarServiceSpy.gameMode).toEqual('');
     });
-    // it('should call calculateNumberOfRandomItems', () => {
-    //     component.ngOnInit();
-    //     expect( mapObjectManagerSpy.calculateNumberOfRandomItems).toHaveBeenCalled();
-    // });
+
     it('should call generateFlag only when in ctf mode ', () => {
         objectToolbarServiceSpy.isCaptureTheFlagMode.and.returnValue(true);
         component.ngOnInit();
