@@ -34,25 +34,32 @@ export class InGameService {
 
     getReachableTiles(): Tile[] {
         const reachableTiles: Tile[] = [];
-        const queue: { tile: Tile; movementLeft: number }[] = [];
-        const visited = new Set<string>();
+        const priorityQueue: { tile: Tile; movementLeft: number }[] = [];
+        const visited = new Map<string, number>();
 
         const startTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer!.name);
         if (!startTile) return [];
 
-        queue.push({ tile: startTile, movementLeft: this.selfPlayer!.stats.movement! });
-
-        while (queue.length > 0) {
-            const { tile, movementLeft } = queue.shift()!;
-            if (visited.has(tile.id)) continue;
-            visited.add(tile.id);
+        priorityQueue.push({ tile: startTile, movementLeft: this.selfPlayer?.stats.movement! });
+        visited.set(startTile.id, 0);
+    
+        while (priorityQueue.length > 0) {
+            priorityQueue.sort((a, b) => b.movementLeft - a.movementLeft);
+            const { tile, movementLeft } = priorityQueue.pop()!;
+            
+            if (movementLeft < (visited.get(tile.id) ?? Infinity)) continue;
+    
             reachableTiles.push(tile);
-
-            for (const neighbor of this.getAdjacentTiles(tile, this.lobby!.game.map)) {
+    
+            for (const neighbor of this.getAdjacentTiles(tile, this.lobby?.game.map!)) {
                 if (!this.canMoveToTile(neighbor)) continue;
+                
                 const cost = getCostTile(neighbor);
-                if (movementLeft >= cost) {
-                    queue.push({ tile: neighbor, movementLeft: movementLeft - cost });
+                const remainingMovement = movementLeft - cost;
+    
+                if (remainingMovement >= 0 && remainingMovement > (visited.get(neighbor.id) ?? -Infinity)) {
+                    priorityQueue.push({ tile: neighbor, movementLeft: remainingMovement });
+                    visited.set(neighbor.id, remainingMovement);
                 }
             }
         }
