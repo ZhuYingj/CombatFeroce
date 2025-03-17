@@ -5,7 +5,9 @@ import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { SocketClientService } from '../socket-client-service/socket-client.service';
 import { InGameService } from './in-game.service';
+import { MOCK_MAP } from '@common/constants/mock-constants';
 import SpyObj = jasmine.SpyObj;
+import { TileTypes } from '@common/enums/tile-type';
 const routes: Routes = [];
 describe('InGameService', () => {
     let service: InGameService;
@@ -29,7 +31,75 @@ describe('InGameService', () => {
 
     it('should be created', () => {
         expect(service).toBeTruthy();
+        expect(socketServiceSpy.on).toHaveBeenCalled();
     });
+    describe('Valid movements and shortest path', () => {
+        const genericMockTile= { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
+
+        it ('should return adjacentTiles', () => {
+            const map = MOCK_MAP;
+            const adjacentTiles = (service as any).getAdjacentTiles(genericMockTile, map);
+            expect(adjacentTiles).toEqual([
+                map[1],
+                map[2],
+            ]);
+        });
+        it ('should return true if you can move to tile',()=>{
+            const map = MOCK_MAP;
+            const canMove = (service as any).canMoveToTile(genericMockTile, map[1]);
+            expect(canMove).toBeTrue();
+        });
+        it ('should return false if you can not move to WALL tile',()=>{
+            const map = MOCK_MAP;
+            const mockTile= { type: TileTypes.WALL, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
+            const canMove = (service as any).canMoveToTile(mockTile, map[3]);
+            expect(canMove).toBeFalse();
+        });
+        it ('should return false if you can not move to CLOSED_DOOR',()=>{
+            const map = MOCK_MAP;
+            const mockTile= { type: TileTypes.DOOR_CLOSED, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
+            const canMove = (service as any).canMoveToTile(mockTile, map[3]);
+            expect(canMove).toBeFalse();
+        });
+        it ('should return false if you can not move to a tile with a player',()=>{
+            const map = MOCK_MAP;
+            const mockTile= { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' ,player:FORM_PLAYER_MOCK};
+            const canMove = (service as any).canMoveToTile(mockTile, map[3]);
+            expect(canMove).toBeFalse();
+        });
+    });
+    describe('Debug mode', () => {
+        it ('should toggle debug mode if selfPlayer is HOST', () => {
+            const mockPlayer={name:'test',imageAvatarUrl:'', stats:{health:6, speed:4, attack:4, defense:4}, dice4Value:'4', dice6Value:'6'};
+            service.selfPlayer =mockPlayer;
+            service.lobby = MOCK_LOBBY;
+            service.isDebugMode = false;
+            service.toggleDebugMode();
+            expect(service.isDebugMode).toBeTrue();
+        });
+
+        it ('should not toggle debug mode if the player is not the host', () => {
+            service.isDebugMode = false;
+            service.lobby = MOCK_LOBBY;
+            service.lobby.host = 'another';
+            service.toggleDebugMode();
+            expect(service.isDebugMode).toBeFalse();
+        });
+
+    });
+    it ('should set battlesWon to 0 of every player in the lobby', () => {
+        service.lobby = MOCK_LOBBY;
+        service.setBattlesWon();
+        
+    });
+
+    
+    // it ('should set the correct number of movement points to the player', () => {
+    //     service = new InGameService();
+    //     service.selfPlayer = FORM_PLAYER_MOCK;
+    //     service.selfPlayer.stats.movement = service.selfPlayer.stats.speed;
+    //     expect(service.selfPlayer.stats.movement).toEqual(5);    
+    // });
 
     it('all attributes should reset after clearData', () => {
         service.lobby = MOCK_LOBBY;
