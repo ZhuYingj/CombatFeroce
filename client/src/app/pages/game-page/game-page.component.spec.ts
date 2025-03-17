@@ -161,7 +161,7 @@ describe('GamePageComponent', () => {
     });
 
     it('should call checkGameAvailability() when a tab is changed', () => {
-        spyOn<any>(component, 'checkGameAvailability');
+        spyOn<unknown>(component, 'checkGameAvailability');
         const nextButton = fixture.debugElement.query(By.css('.next'));
         nextButton.triggerEventHandler('click', null);
         expect(component['checkGameAvailability']).toHaveBeenCalled();

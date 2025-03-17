@@ -34,28 +34,27 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     tempPlayer: FormPlayer = { name: 'smolder', imageAvatarUrl: '../assets/avatar1.jpg', stats: {} as Stats, dice4Value: '', dice6Value: '' };
     constructor(private matIconReg: MatIconRegistry) {}
-    
-    
 
     @HostListener('document:keydown.d', ['$event'])
-        onToggleDebugMode(event: KeyboardEvent) { 
-          this.inGameService.toggleDebugMode();
-        }
-    
+    onToggleDebugMode(event: KeyboardEvent) {
+        this.inGameService.toggleDebugMode();
+    }
+
     ngOnInit(): void {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMouvement();
-        
-        this.socketClientService.on('updateCurrentPlayer', (playerName: string)=>{
+
+        this.socketClientService.on('updateCurrentPlayer', (playerName: string) => {
             this.currentPlayerName = playerName;
         });
-        this.socketClientService.on('updateCountdown', (time: number)=>{
+        this.socketClientService.on('updateCountdown', (time: number) => {
             this.timeLeft = time;
         });
-        
-        this.socketClientService.on('initializePlayerOrder', (lobby:Lobby)=>{
+
+        this.socketClientService.on('initializePlayerOrder', (lobby: Lobby) => {
             this.inGameService.lobby = lobby;
+            this.inGameService.selectedGame=lobby.game;
             this.inGameService.initializeTurnOrder();
         });
     }

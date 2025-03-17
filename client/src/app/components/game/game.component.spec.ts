@@ -59,7 +59,7 @@ describe('GameComponent', () => {
     });
 
     it('should updateMapPreview when game is loaded', () => {
-        spyOn<any>(component, 'updateMapPreview');
+        spyOn<unknown>(component, 'updateMapPreview');
         component.ngOnInit();
         expect(component['updateMapPreview']).toHaveBeenCalled();
     });

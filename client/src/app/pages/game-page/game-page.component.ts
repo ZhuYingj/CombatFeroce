@@ -26,13 +26,12 @@ export class GamePageComponent {
     reloadEvent = new EventEmitter<void>();
     currentTabIndex = FIRST_TAB_INDEX;
     gameDataForm = inject(GameDataFormService);
-    private  dialog = inject(MatDialog);
-    private  lobbyService = inject(LobbyService);
-    private  router = inject(Router);
-    private  inGameService = inject(InGameService);
-    private  socketService = inject(SocketClientService);
+    private dialog = inject(MatDialog);
+    private lobbyService = inject(LobbyService);
+    private router = inject(Router);
+    private inGameService = inject(InGameService);
+    private socketService = inject(SocketClientService);
 
-    
     isCurrentTabInit() {
         return this.currentTabIndex === FIRST_TAB_INDEX;
     }

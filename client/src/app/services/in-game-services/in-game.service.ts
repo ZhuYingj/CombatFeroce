@@ -4,7 +4,7 @@ import { GameItemTypes } from '@common/enums/game-item-types';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
-
+import { getCostTile, Tile } from '@common/interfaces/tile';
 
 @Injectable({
     providedIn: 'root',
@@ -21,9 +21,49 @@ export class InGameService {
     currentActivePlayer: FormPlayer;
     socketClientService = inject(SocketClientService);
 
-    constructor(){
+    constructor() {
         this.handleUpdateGame();
         this.handleDebugUpdates();
+        if (this.selfPlayer) {
+            this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;
+        }
+    }
+
+    isMovementPossible(currentTile:Tile,targetTile: Tile): boolean {
+        if (!currentTile || !targetTile) return false;
+    
+        const isAdjacent =
+            (Math.abs(currentTile.position.x - targetTile.position.x) === 1 && currentTile.position.y === targetTile.position.y) ||
+            (Math.abs(currentTile.position.y - targetTile.position.y) === 1 && currentTile.position.x === targetTile.position.x);
+    
+        if (!isAdjacent) return false;
+    
+        const movementCost = getCostTile(targetTile);
+        return this.selfPlayer?.stats.movement! >= movementCost;
+    }
+    
+    movePlayer(targetTile: Tile): void {
+        if (!this.selectedGame?.map || !this.lobby) return;
+    
+        const map = this.selectedGame.map;
+        const currentTile = map.find((t) => t.player?.name === this.selfPlayer?.name);
+    
+        if (!currentTile || !this.isMovementPossible(currentTile,targetTile)) return;
+    
+        currentTile.player=undefined;
+        if (this.selfPlayer) {
+            targetTile.player = this.selfPlayer;
+        }
+        console.log(this.selfPlayer?.stats.movement);
+        const cost = getCostTile(targetTile);
+        if (this.selfPlayer?.stats.movement !== undefined) {
+            console.log(this.selfPlayer.stats.movement);
+            console.log("HERE",cost);
+            this.selfPlayer.stats.movement = this.selfPlayer.stats.movement - cost;
+        }
+        console.log(this.selfPlayer?.stats.movement);
+
+        this.socketClientService.send('updateGame', this.lobby);
     }
 
     toggleDebugMode(): void {
@@ -58,7 +98,6 @@ export class InGameService {
             this.playerOrder = [...this.lobby.players];
             this.currentActivePlayer = this.playerOrder[0];
         }
-        
     }
 
     private handleUpdateGame() {
@@ -71,10 +110,11 @@ export class InGameService {
             });
         });
     }
-    
-    private handleDebugUpdates(){
-        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string, isDebugMode: boolean,message:string }) => {
+
+    private handleDebugUpdates() {
+        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
             this.isDebugMode = data.isDebugMode;
-            alert(data.message)});  
+            alert(data.message);
+        });
     }
 }

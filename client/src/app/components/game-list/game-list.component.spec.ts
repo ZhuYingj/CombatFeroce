@@ -80,13 +80,13 @@ describe('GameListComponent', () => {
     });
 
     it('should reload game list when reloadEvent is emitted', () => {
-        spyOn<any>(component, 'loadGameList');
+        spyOn<unknown>(component, 'loadGameList');
         gameDataFormServiceSpy.reloadEvent.emit();
         expect(component['loadGameList']).toHaveBeenCalled();
     });
 
     it('should reload game list when gameSaved event is emitted', () => {
-        spyOn<any>(component, 'loadGameList');
+        spyOn<unknown>(component, 'loadGameList');
         editGameServiceSpy.gameSaved.emit();
         expect(component['loadGameList']).toHaveBeenCalled();
     });
