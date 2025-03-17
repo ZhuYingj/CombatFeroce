@@ -32,9 +32,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
                 this.inGameService.lobby.players = playerList;
                 this.lobbyService.getLobbyAccesibility(this.inGameService.lobby.code).subscribe({
                     next: (response) => {
-                        if (this.inGameService.lobby) {
-                            this.inGameService.lobby.isLocked = response;
-                        }
+                        if (this.inGameService.lobby) this.inGameService.lobby.isLocked = response;
                     },
                 });
             }

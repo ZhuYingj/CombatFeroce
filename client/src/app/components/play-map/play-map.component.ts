@@ -43,14 +43,16 @@ export class PlayMapComponent implements OnInit, OnDestroy {
 
     }
     onTileClick(tile: Tile): void {
-        if (this.inGameService.getReachableTiles().some((e)=>e.id === tile.id)){
-            const shortestPath = this.inGameService.findShortestPath(this.inGameService.selfPlayer!, tile, this.map);
-            const initialTile = this.map.find((mapTile)=>mapTile.player?.name === this.inGameService.selfPlayer?.name);
-            if (initialTile){
-                shortestPath.unshift(initialTile);
+        if (this.isMyTurn){
+            if (this.inGameService.getReachableTiles().some((e)=>e.id === tile.id)){
+                const shortestPath = this.inGameService.findShortestPath(this.inGameService.selfPlayer!, tile, this.map);
+                const initialTile = this.map.find((mapTile)=>mapTile.player?.name === this.inGameService.selfPlayer?.name);
+                if (initialTile){
+                    shortestPath.unshift(initialTile);
+                }
+    
+                this.socketService.send('validMovement', {path: shortestPath, lobbyCode: this.lobby.code});
             }
-
-            this.socketService.send('validMovement', {path: shortestPath, lobbyCode: this.lobby.code});
         }
     }
     onTileHover(tile: Tile): void {

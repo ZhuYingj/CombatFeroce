@@ -186,7 +186,15 @@ export class SocketManager {
         const hostPlayer = players[0];
 
         if(this.gameLobbies[lobbyCode]) {
-            this.handleGuestQuit(hostPlayer, lobbyCode);
+          let DISCONNECTED_PLAYER = "";
+            for(const player in this.playerSocketList[lobbyCode]) {
+               if(this.playerSocketList[lobbyCode][player] === socket.id) {
+                    DISCONNECTED_PLAYER = player;
+                    break;
+               }
+            }
+            const DISCONNECTED_PLAYER_OBJECT = this.lobbies[lobbyCode].find((p) => p.name === DISCONNECTED_PLAYER);
+            this.handleGuestQuit(DISCONNECTED_PLAYER_OBJECT, lobbyCode);
             return;
         }
 
