@@ -132,11 +132,10 @@ describe('PlayerListComponent', () => {
         expect(component.isDisconnected(mockPlayers[0])).toBe(false);
         expect(component.isDisconnected(mockPlayers[1])).toBe(false);
     });
-    it ('should return the number of battles won by a player', () => {
+    it('should return the number of battles won by a player', () => {
         expect(component.getPlayerbattlesWon('host')).toBe(3);
     });
-    it ('should return 0 battles won by a player if the player doesnt exist', () => {
+    it('should return 0 battles won by a player if the player doesnt exist', () => {
         expect(component.getPlayerbattlesWon('unknown')).toBe(0);
     });
-    
 });

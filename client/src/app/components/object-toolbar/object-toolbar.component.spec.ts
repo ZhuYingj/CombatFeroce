@@ -9,7 +9,7 @@ import SpyObj = jasmine.SpyObj;
 
 const MAP_SIZE_LARGE = 15;
 const NB_STARTING_POINT = 0;
-/* eslint-disable @typescript-eslint/no-explicit-any */ //pour le mock
+/* eslint-disable @typescript-eslint/no-explicit-any */ // pour le mock
 describe('ObjectToolbarComponent', () => {
     let component: ObjectToolbarComponent;
     let fixture: ComponentFixture<ObjectToolbarComponent>;
