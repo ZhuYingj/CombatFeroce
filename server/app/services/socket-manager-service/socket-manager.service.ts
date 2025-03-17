@@ -3,6 +3,7 @@ import { PREP_TIME, TURN_TIME } from '@common/constants/constants';
 import { AVATARS } from '@common/constants/form-player-constants';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { InGameLobby, Lobby } from '@common/interfaces/lobby';
+import { Tile } from '@common/interfaces/tile';
 import * as http from 'http';
 import * as io from 'socket.io';
 
@@ -116,6 +117,18 @@ export class SocketManager {
                         this.sio.to(lobbyCode).emit('changeTurn', this.gameLobbies[lobbyCode].lobby.players[nextTurnIndex]);
                     }
                 }, ONE_SECOND);
+            });
+
+            socket.on('validMovement', (info: {path: Tile[], lobbyCode: string})=>{
+                let index = 0;
+                const timeout = setInterval(()=>{
+                    if(index > (info.path.length-2)){
+                        clearInterval(timeout);
+                        return;
+                    }
+                    this.sio.to(info.lobbyCode).emit('movePlayerFromTileToTile', {from: info.path[index], to: info.path[index+1]});
+                    index++;
+                }, 150);
             });
 
             socket.on('endTurnEarly', (lobbyCode: string)=>{
@@ -236,12 +249,13 @@ export class SocketManager {
 
     private handleGuestQuit(player: FormPlayer, lobbyCode: string) {
         if (this.gameLobbies[lobbyCode]){
+            if (this.gameLobbies[lobbyCode].lobby.players[this.gameLobbies[lobbyCode].currentPlayerIndex].name === player.name) 
+                this.countdowns[lobbyCode].timeLeft = 0;
             this.gameLobbies[lobbyCode].lobby.players = this.gameLobbies[lobbyCode].lobby.players.filter(
                 (p) => p.name !== player.name
             );
-            if (this.gameLobbies[lobbyCode].currentPlayerIndex !== this.gameLobbies[lobbyCode].lobby.players.length-1) {
+            if (this.gameLobbies[lobbyCode].currentPlayerIndex !== this.gameLobbies[lobbyCode].lobby.players.length-1) 
                 this.gameLobbies[lobbyCode].currentPlayerIndex--;
-            }
         }
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter((p) => p.name !== player.name);
         const socketToKick = this.playerSocketList[lobbyCode][player.name];
