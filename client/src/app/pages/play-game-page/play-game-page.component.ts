@@ -78,4 +78,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     ngOnDestroy(): void {
         if (this.playerListSubscription) this.playerListSubscription.unsubscribe();
     }
+
+    get activePlayerName(): string{
+        if (this.inGameService.currentActivePlayer){
+            return this.inGameService.currentActivePlayer.name;
+        }
+        return '';
+    }
 }
