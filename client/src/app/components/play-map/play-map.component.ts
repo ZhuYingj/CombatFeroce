@@ -19,6 +19,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
 
     @Input() validTiles: Tile[];
     @Input() isMyTurn: boolean;
+    shortestPath: Tile[] = [];
     private inGameService:InGameService = inject(InGameService);
         
     ngOnInit() {
@@ -27,11 +28,19 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     onTileClick(tile: Tile): void {
         this.inGameService;
     }
+    onTileHover(tile: Tile): void {
+        this.shortestPath = this.inGameService.findShortestPath(this.inGameService.selfPlayer!, tile, this.map);
+    }
 
     isValidMovement(tile:Tile):boolean{
         return this.validTiles.some((e) => e.id === tile.id);
     }
-
+    isShortestPath(tile: Tile): boolean {
+        return this.shortestPath.includes(tile);
+    }
+    clearPath(): void {
+        this.shortestPath = [];
+    }
     ngOnDestroy() {}
 
 }
