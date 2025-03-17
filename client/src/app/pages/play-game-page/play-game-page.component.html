@@ -31,22 +31,26 @@
     </div>
 
     <div class="actions">
-        <button mat-fab extended>
+        <button mat-fab extended
+        [disabled]="inGameService.currentActivePlayer.name !== inGameService.selfPlayer?.name">
             <mat-icon>swords</mat-icon>
             Attaquer
         </button>
-        <button mat-fab extended>
+        <button mat-fab extended
+        [disabled]="inGameService.currentActivePlayer.name !== inGameService.selfPlayer?.name">
             <mat-icon>sprint</mat-icon>
             Évader
         </button>
     </div>
     
     <div class="controls">
-        <button mat-fab extended (click)="confirmAction()">
+        <button mat-fab extended (click)="confirmAction()"
+        [disabled]="inGameService.currentActivePlayer.name !== inGameService.selfPlayer?.name">
             <mat-icon>check</mat-icon>
             Confirmer
         </button>
-        <button mat-fab extended (click)="endTurn()">
+        <button mat-fab extended (click)="endTurn()"
+        [disabled]="inGameService.currentActivePlayer.name !== inGameService.selfPlayer?.name">
             <mat-icon>done_all</mat-icon>
             Finir le tour
         </button>
