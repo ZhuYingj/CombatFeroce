@@ -1,14 +1,29 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { InGameService } from './in-game.service';
-
+import { provideRouter, Router, Routes } from '@angular/router';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_LOBBY } from '@common/constants/mock-constants';
-
+import { SocketClientService } from '../socket-client-service/socket-client.service';
+import { InGameService } from './in-game.service';
+import SpyObj = jasmine.SpyObj;
+const routes: Routes = [];
 describe('InGameService', () => {
     let service: InGameService;
-
+    let routerSpy: SpyObj<Router>;
+    let socketServiceSpy: SpyObj<SocketClientService>;
+    
     beforeEach(() => {
-        TestBed.configureTestingModule({});
+        socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'send', 'off']);
+        routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+        TestBed.configureTestingModule({
+            imports: [],
+            providers: [
+                { provide: SocketClientService, useValue: socketServiceSpy },
+                { provide: Router, useValue: routerSpy },
+                provideHttpClient(),
+                provideRouter(routes),
+            ],
+        }).compileComponents();
         service = TestBed.inject(InGameService);
     });
 
