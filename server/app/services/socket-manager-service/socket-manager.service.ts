@@ -98,13 +98,6 @@ export class SocketManager {
             socket.on('updateGame', (lobbyCode: string) => {
                 this.handleGameUpdate(lobbyCode);
             });
-            // in debug mode 
-            socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {  
-                this.sio.to(lobbyCode).emit('debugModeToggled', { 
-                    isDebugMode, 
-                    message: isDebugMode ? "Debug mode has started" : "Debug mode has ended"
-                });
-            });
             socket.on('countdownStart', (lobbyCode: string)=>{
                 this.countdowns[lobbyCode] = {timeout: undefined, timeLeft: undefined};
                 this.countdowns[lobbyCode].timeLeft = INITIAL_TIME;
@@ -124,6 +117,19 @@ export class SocketManager {
                     }
                 }, ONE_SECOND);
             });
+
+            socket.on('endTurnEarly', (lobbyCode: string)=>{
+                this.countdowns[lobbyCode].timeLeft = 0;
+            });
+
+            // in debug mode 
+            socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {  
+                this.sio.to(lobbyCode).emit('debugModeToggled', { 
+                    isDebugMode, 
+                    message: isDebugMode ? "Debug mode has started" : "Debug mode has ended"
+                });
+            });
+            
         });    
     }
 

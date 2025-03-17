@@ -58,7 +58,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     confirmAction(): void {}
-    endTurn(): void {}
+
+    endTurn(): void {
+        this.socketClientService.send('endTurnEarly', this.inGameService.lobby?.code);
+    }
+    
     FF(): void {
         const dialogRef = this.dialog.open(AbandonDialogComponent);
         const subscription = dialogRef.componentInstance.abandonEvent.subscribe(() => {
