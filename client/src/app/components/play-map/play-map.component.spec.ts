@@ -7,11 +7,13 @@ import { TileTypes } from '@common/enums/tile-type';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import SpyObj = jasmine.SpyObj;
 import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 
 describe('PlayMapComponent', () => {
     let component: PlayMapComponent;
     let fixture: ComponentFixture<PlayMapComponent>;
     let inGameServiceSpy: SpyObj<InGameService>;
+    let socketServiceSpy: SpyObj<SocketClientService>;
     const mockMap = [
         { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
         { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
@@ -54,10 +56,12 @@ describe('PlayMapComponent', () => {
     };
 
     beforeEach(async () => {
+        socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'send', 'off']);
         inGameServiceSpy = jasmine.createSpyObj('InGameService', ['findShortestPath']);
+
         await TestBed.configureTestingModule({
             imports: [PlayMapComponent],
-            providers: [{ provide: InGameService, useValue: inGameServiceSpy }],
+            providers: [{ provide: InGameService, useValue: inGameServiceSpy }, { provide: SocketClientService, useValue: socketServiceSpy },],
         }).compileComponents();
 
         fixture = TestBed.createComponent(PlayMapComponent);

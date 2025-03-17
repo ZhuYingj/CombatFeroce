@@ -13,10 +13,12 @@ describe('InGameService', () => {
     let service: InGameService;
     let routerSpy: SpyObj<Router>;
     let socketServiceSpy: SpyObj<SocketClientService>;
-    
+    const mockPlayer={name:'test',imageAvatarUrl:'', stats:{health:6, speed:4, attack:4, defense:4}, dice4Value:'4', dice6Value:'6'};
+
     beforeEach(() => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'send', 'off']);
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+        socketServiceSpy.on.and.callFake(() => {});
         TestBed.configureTestingModule({
             imports: [],
             providers: [
@@ -73,7 +75,6 @@ describe('InGameService', () => {
             const mockPlayer={name:'test',imageAvatarUrl:'', stats:{health:6, speed:4, attack:4, defense:4}, dice4Value:'4', dice6Value:'6'};
             service.selfPlayer =mockPlayer;
             service.lobby = MOCK_LOBBY;
-            service.isDebugMode = false;
             service.toggleDebugMode();
             expect(service.isDebugMode).toBeTrue();
         });
@@ -90,9 +91,16 @@ describe('InGameService', () => {
     it ('should set battlesWon to 0 of every player in the lobby', () => {
         service.lobby = MOCK_LOBBY;
         service.setBattlesWon();
-        
+        service.lobby!.players.forEach(player => {
+            expect(player.stats.battlesWon).toBe(0);
+        });
     });
 
+    it('should set the players movement equal to its speed',()=>{
+        service.selfPlayer=mockPlayer;
+        service.calculateRemainingMovement();
+        expect(service.selfPlayer?.stats.movement).toEqual(service.selfPlayer.stats.speed);
+    });
     
     // it ('should set the correct number of movement points to the player', () => {
     //     service = new InGameService();
