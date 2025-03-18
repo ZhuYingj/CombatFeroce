@@ -113,7 +113,6 @@ export class LobbiesService {
     }
 
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
-        this.lobbyValidation(lobby);
         let uniqueName = newPlayer.name.split("-")[0];
         let usedIndex = [];
         for (const player of lobby.players) {
@@ -136,8 +135,8 @@ export class LobbiesService {
         }
         const newLobbyPlayers = [...lobby.players, newPlayer];
         let shouldLock;
-        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? shouldLock = true : shouldLock = lobby.isLocked;
-        this.assignPlayerToStartTile(lobby, newPlayer);
+        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? true : lobby.isLocked;
+        if(lobby.game.map.length > 0) this.assignPlayerToStartTile(lobby, newPlayer);
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
             {
                 $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game },
@@ -187,7 +186,7 @@ export class LobbiesService {
         const newLobbyPlayers = [...lobby.players, virtualPlayer];
         const shouldLock = newLobbyPlayers.length === lobby.maxPlayers;
 
-        this.assignPlayerToStartTile(lobby, virtualPlayer);
+        if(lobby.game.map.length > 0) this.assignPlayerToStartTile(lobby, virtualPlayer);
 
         const updatedGame = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },

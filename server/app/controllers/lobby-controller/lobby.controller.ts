@@ -83,7 +83,8 @@ export class LobbyController {
                 const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
                 if (!lobby) {
                     return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
-                }
+                } 
+                this.lobbiesService.lobbyValidation(lobby);
                 const isSucessful = await this.lobbiesService.updateLobbyPlayers(lobby, newPlayer);
                 const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
                 if (isSucessful) {
