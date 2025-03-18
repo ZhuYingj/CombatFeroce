@@ -4,6 +4,7 @@ export interface FormPlayer {
     stats: Stats;
     dice4Value: string;
     dice6Value: string;
+    isAffectedByIce?: boolean;
 }
 
 export interface Stats {

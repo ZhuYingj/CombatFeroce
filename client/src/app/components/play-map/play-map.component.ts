@@ -51,7 +51,6 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 if(this.inGameService.selfPlayer?.name === this.inGameService.currentActivePlayer.name && this.inGameService.selfPlayer.stats.movement){
                     this.inGameService.selfPlayer.stats.movement -= getCostTile(toTile);
                 }
-                
             }
             if (this.inGameService.lobby){
                 this.inGameService.lobby.game.map = this.map;
@@ -89,6 +88,19 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                     if (initialTile){
                         shortestPath.unshift(initialTile);
                     }
+
+                    if (tile.type === TileTypes.ICE && !this.inGameService.selfPlayer?.isAffectedByIce && this.inGameService.selfPlayer) {
+                        this.inGameService.selfPlayer.stats.attack -= 2;
+                        this.inGameService.selfPlayer.stats.defense -= 2;
+                        this.inGameService.selfPlayer.isAffectedByIce = true;
+                    }
+                    
+                    if (initialTile?.type === TileTypes.ICE && tile.type !== TileTypes.ICE && this.inGameService.selfPlayer) {
+                        this.inGameService.selfPlayer.isAffectedByIce = false;
+                        this.inGameService.selfPlayer.stats.attack += 2;
+                        this.inGameService.selfPlayer.stats.defense += 2;
+                    }
+
                     this.socketService.send('validMovement', {path: shortestPath, lobbyCode: this.lobby.code});
                 }
             }
