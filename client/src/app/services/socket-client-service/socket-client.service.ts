@@ -30,6 +30,7 @@ export class SocketClientService {
         this.socket.on(event, callback);
     }
 
+    /* eslint-disable-next-line @typescript-eslint/ban-types */ // Provient du cours
     send<T>(event: string, data?: T, callback?: Function): void {
         this.socket.emit(event, ...[data, callback].filter((x) => x));
     }

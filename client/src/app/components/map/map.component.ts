@@ -30,6 +30,15 @@ export class MapComponent implements OnInit, OnDestroy {
     ngOnInit() {
         this.loadOrDefaultMap();
     }
+    syncMap() {
+        this.map = this.mapEditService.map;
+    }
+    handleTileDelete(object: GameItem) {
+        this.mapEditService.unMarkAsPlaced(object);
+    }
+    ngOnDestroy() {
+        this.loadOrDefaultMapSubscription?.unsubscribe();
+    }
     private loadOrDefaultMap() {
         if (this.mapId) {
             this.loadOrDefaultMapSubscription = this.gameService.getGameById(this.mapId).subscribe((game) => {
@@ -40,15 +49,5 @@ export class MapComponent implements OnInit, OnDestroy {
             this.mapEditService.generateDefaultMap(this.mapSize);
             this.syncMap();
         }
-    }
-    syncMap() {
-        this.map = this.mapEditService.map;
-    }
-
-    handleTileDelete(object: GameItem) {
-        this.mapEditService.unMarkAsPlaced(object);
-    }
-    ngOnDestroy() {
-        this.loadOrDefaultMapSubscription?.unsubscribe();
     }
 }

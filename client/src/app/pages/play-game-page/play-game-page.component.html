@@ -49,22 +49,23 @@
     </div>
 
     
-    @if(this.activePlayerName === inGameService.selfPlayer?.name && isWithinTurnTime){
+    @if(isInBattle){
         <div class="battle">
             <div class="dices">
                 <ul>
+                    <li>Temps restant du combat: {{battleTimeLeft}}</li>
                     <li>Attaque: </li>
                     <li>Défense: </li>
                 </ul>
             </div>
             <div class="actions">
                 <button mat-fab extended
-                [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
+                [disabled]="inGameService.activeCombatPlayer.name === inGameService.selfPlayer?.name">
                     <mat-icon>swords</mat-icon>
                     Attaquer
                 </button>
                 <button mat-fab extended
-                [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
+                [disabled]="inGameService.activeCombatPlayer.name === inGameService.selfPlayer?.name">
                     <mat-icon>sprint</mat-icon>
                     Évader
                 </button>

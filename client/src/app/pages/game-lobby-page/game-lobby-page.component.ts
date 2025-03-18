@@ -89,11 +89,12 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     deleteLobby() {
         if (this.isHost) {
             this.socketService.send('hostQuit', this.inGameService.lobby?.code);
-            this.lobbyService.deleteLobby(this.inGameService.lobby?.code!).subscribe({
-                error: (err) => {
-                    this.dialog.open(PopupDialogComponent, { data: err.error.message });
-                },
-            });
+            if (this.inGameService.lobby)
+                this.lobbyService.deleteLobby(this.inGameService.lobby?.code).subscribe({
+                    error: (err) => {
+                        this.dialog.open(PopupDialogComponent, { data: err.error.message });
+                    },
+                });
         } else {
             this.socketService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
             if (this.inGameService.selfPlayer && this.inGameService.lobby?.code)

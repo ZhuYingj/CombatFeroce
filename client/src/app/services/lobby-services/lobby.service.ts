@@ -45,7 +45,7 @@ export class LobbyService {
         return this.http.patch<Lobby>(this.API_URL + 'kick/' + lobbyCode, player);
     }
 
-    updateLobbyAccesibility(lobbyCode: string, accesibility: Partial<{ [key: string]: any }>): Observable<Lobby> {
+    updateLobbyAccesibility(lobbyCode: string, accesibility: Partial<{ [key: string]: boolean }>): Observable<Lobby> {
         return this.http.patch<Lobby>(this.API_URL + 'lock/' + lobbyCode, accesibility);
     }
 }

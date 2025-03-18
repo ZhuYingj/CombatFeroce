@@ -2,11 +2,11 @@ import { Injectable, inject } from '@angular/core';
 import { PathTileImage } from '@app/enums/tile-type-path-enum';
 import { GameItem } from '@app/interfaces/game-item';
 import { GameService } from '@app/services/game-services/game.service';
+import { MapObjectManagerService } from '@app/services/map-object-manager-services/map-object-manager.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { MapSize } from '@common/enums/map-size';
 import { TileTypes } from '@common/enums/tile-type';
 import { Tile } from '@common/interfaces/tile';
-import { MapObjectManagerService } from '../map-object-manager-services/map-object-manager.service';
 
 @Injectable({
     providedIn: 'root',

@@ -14,14 +14,12 @@ import { Router } from '@angular/router';
     styleUrl: './game-create-form.component.scss',
 })
 export class GameCreateFormComponent {
-    private gameModeSelected: string;
-    private gameSizeSelected: string;
-
     createForm = new FormGroup({
         gamemode: new FormControl('', [Validators.required]),
         mapsize: new FormControl('', [Validators.required]),
     });
-
+    private gameModeSelected: string;
+    private gameSizeSelected: string;
     private router = inject(Router);
 
     submitMap() {

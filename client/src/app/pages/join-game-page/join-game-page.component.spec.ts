@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable max-classes-per-file */ // Pour les mocks des components
 import { provideHttpClient } from '@angular/common/http';
 import { Component, forwardRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -17,7 +19,6 @@ import { NgOtpInputComponent } from 'ng-otp-input';
 import { of, throwError } from 'rxjs';
 import { JoinGamePageComponent } from './join-game-page.component';
 import SpyObj = jasmine.SpyObj;
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 const routes: Routes = [];
 @Component({
@@ -33,6 +34,7 @@ export class MockCharacterFormComponent {}
 })
 export class MockHomeButtonComponent {}
 @Component({
+    /* eslint-disable-next-line @angular-eslint/component-selector */ // Component importé
     selector: 'ng-otp-input',
     template: '',
     standalone: true,
@@ -45,10 +47,11 @@ export class MockHomeButtonComponent {}
     ],
 })
 export class MockOtpInputComponent {
-    writeValue(value: unknown): void {}
-    registerOnChange(fn: unknown): void {}
-    registerOnTouched(fn: unknown): void {}
-    setDisabledState?(isDisabled: boolean): void {}
+    /* eslint-disable @typescript-eslint/no-empty-function */ // Afin de bien mock ce component importé
+    writeValue(): void {}
+    registerOnChange(): void {}
+    registerOnTouched(): void {}
+    setDisabledState?(): void {}
 }
 describe('JoinGamePageComponent', () => {
     let component: JoinGamePageComponent;

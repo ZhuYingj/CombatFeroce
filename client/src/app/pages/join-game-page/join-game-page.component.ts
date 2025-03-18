@@ -64,7 +64,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy {
 
     joinLobby() {
         if (!this.gameDataFormService.formInfo) return;
-        this.lobbyService.joinLobby(this.inGameService.lobby?.code || '', this.gameDataFormService.formInfo!).subscribe({
+        this.lobbyService.joinLobby(this.inGameService.lobby?.code || '', this.gameDataFormService.formInfo).subscribe({
             next: (response) => {
                 this.inGameService.lobby = response;
                 const updatedPlayer = response.players[response.players.length - 1];

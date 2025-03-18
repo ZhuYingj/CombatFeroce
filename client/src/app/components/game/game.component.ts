@@ -2,12 +2,12 @@ import { DatePipe, NgClass } from '@angular/common';
 import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MapPreviewComponent } from '@app/components/map-preview/map-preview.component';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { AppMaterialModule } from '@app/modules/material.module';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { Game } from '@common/interfaces/game';
 import { Subscription } from 'rxjs';
-import { PopupDialogComponent } from '../popup-dialog/popup-dialog.component';
 
 @Component({
     selector: 'app-game',
@@ -26,22 +26,9 @@ export class GameComponent implements OnInit, OnDestroy {
     ngOnInit() {
         this.updateMapPreview();
     }
-
-    private updateMapPreview() {
-        this.updateGameSubscription = this.gameService.getGameById(this.game.id).subscribe({
-            next: (game) => {
-                this.game.map = game.map;
-            },
-            error: (err) => {
-                this.dialog.open(PopupDialogComponent, { data: err.error.message });
-            },
-        });
-    }
-
     updateSelectedGame() {
         this.gameDataForm.selectedGame = this.game;
     }
-
     toggleVisibility() {
         this.toggleVisibilitySubscription = this.gameService.updateGameVisibilityById(this.game.id, { isVisible: !this.game.isVisible }).subscribe({
             next: () => {
@@ -52,8 +39,20 @@ export class GameComponent implements OnInit, OnDestroy {
             },
         });
     }
+
     ngOnDestroy() {
         this.updateGameSubscription?.unsubscribe();
         this.toggleVisibilitySubscription?.unsubscribe();
+    }
+
+    private updateMapPreview() {
+        this.updateGameSubscription = this.gameService.getGameById(this.game.id).subscribe({
+            next: (game) => {
+                this.game.map = game.map;
+            },
+            error: (err) => {
+                this.dialog.open(PopupDialogComponent, { data: err.error.message });
+            },
+        });
     }
 }

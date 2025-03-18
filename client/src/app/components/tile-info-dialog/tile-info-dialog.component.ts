@@ -10,7 +10,7 @@ import { getCostTile, Tile } from '@common/interfaces/tile';
 export class TileInfoDialogComponent {
     tileCost: number | undefined;
     constructor(@Inject(MAT_DIALOG_DATA) public tile: Tile) {
-      this.tileCost = getCostTile(tile);
-      if(this.tileCost === -1) this.tileCost = undefined;
+        this.tileCost = getCostTile(tile);
+        if (this.tileCost === -1) this.tileCost = undefined;
     }
 }

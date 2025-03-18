@@ -58,6 +58,7 @@ describe('GamePageComponent', () => {
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['createLobby']);
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['emit', 'send', 'on']);
+        /* eslint-disable-next-line @typescript-eslint/no-empty-function */
         socketServiceSpy.send.and.callFake(() => {});
 
         await TestBed.configureTestingModule({

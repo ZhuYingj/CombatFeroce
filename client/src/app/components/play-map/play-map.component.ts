@@ -130,7 +130,8 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         console.log(actionValidTiles);
         if (actionValidTiles.some((e)=>e.id === targetTile.id)){
             if (targetTile.player){
-
+                this.socketService.send('startBattle', 
+                    {lobbyCode: this.lobby.code, initialPlayer: initialTile.player, targetPlayer: targetTile.player});
             }
             else{
                 const tileToChange = this.map.find((mapTile)=>mapTile.id === targetTile.id);

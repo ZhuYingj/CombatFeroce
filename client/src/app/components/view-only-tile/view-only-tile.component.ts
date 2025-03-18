@@ -1,7 +1,7 @@
 import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-info-dialog.component';
 import { Tile } from '@common/interfaces/tile';
-import { TileInfoDialogComponent } from '../tile-info-dialog/tile-info-dialog.component';
 
 @Component({
     selector: 'app-view-only-tile',
@@ -11,16 +11,15 @@ import { TileInfoDialogComponent } from '../tile-info-dialog/tile-info-dialog.co
     styleUrl: './view-only-tile.component.scss',
 })
 export class ViewOnlyTileComponent {
-    @Input() tile: Tile;
-
-    private dialog = inject(MatDialog);
     @Output() rightClick = new EventEmitter<Tile>();
+    @Input() tile: Tile;
+    private dialog = inject(MatDialog);
 
     onRightClick(event: MouseEvent) {
         event.preventDefault();
-        this.rightClick.emit(this.tile); 
+        this.rightClick.emit(this.tile);
     }
-    openInfoDialog(){
+    openInfoDialog() {
         this.dialog.open(TileInfoDialogComponent, {
             data: this.tile,
         });
