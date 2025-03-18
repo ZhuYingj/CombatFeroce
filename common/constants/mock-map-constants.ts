@@ -101,7 +101,7 @@ export const MOCK_VALID_MAP_3: Tile[] = [
     ...MOCK_VALID_MAP_1,
     {
         type: TileTypes.GENERIC,
-        position: { x: 0, y: 0 },
+        position: { x: 2, y: 0 },
         hasObject: true,
         object: {
             type: GameItemTypes.STARTPOINT,
@@ -111,7 +111,7 @@ export const MOCK_VALID_MAP_3: Tile[] = [
             imagePath: '',
         },
         image: '',
-        id: '0;0',
+        id: '2;0',
     },
 ]
 
