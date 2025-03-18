@@ -6,9 +6,9 @@ import { GENERIC_TILE_MOCK, MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_LOBBY_PLA
 import { TileTypes } from '@common/enums/tile-type';
 import { SocketClientService } from '../socket-client-service/socket-client.service';
 import { InGameService } from './in-game.service';
-import SpyObj = jasmine.SpyObj;
 import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT } from '@common/constants/mock-map-constants';
 import { Tile } from '@common/interfaces/tile';
+import SpyObj = jasmine.SpyObj;
 
 const routes: Routes = [];
 describe('InGameService', () => {
@@ -101,13 +101,6 @@ describe('InGameService', () => {
         service.calculateRemainingMovement();
         expect(service.selfPlayer?.stats.movement).toEqual(service.selfPlayer.stats.speed);
     });
-    
-    // it ('should set the correct number of movement points to the player', () => {
-    //     service = new InGameService();
-    //     service.selfPlayer = FORM_PLAYER_MOCK;
-    //     service.selfPlayer.stats.movement = service.selfPlayer.stats.speed;
-    //     expect(service.selfPlayer.stats.movement).toEqual(5);    
-    // });
 
     it('all attributes should reset after clearData', () => {
         service.lobby = MOCK_LOBBY;
