@@ -24,7 +24,7 @@ export function getCostTile(tile:Tile):number{
         case TileTypes.WATER:
             return 2;
         case TileTypes.WALL:
-            return -1
+            return -1;
         case TileTypes.NONE:
             return -1;
         case TileTypes.DOOR_CLOSED:

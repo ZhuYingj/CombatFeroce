@@ -13,6 +13,7 @@ import { getCostTile, Tile } from '@common/interfaces/tile';
 export class InGameService {
     isDebugMode = false;
     selfPlayer: FormPlayer | null;
+    maxHealth: number;
     lobby: Lobby | null;
     selectedAvatarIndex: number | null;
     usedAvatars: number[] = [];
@@ -35,9 +36,6 @@ export class InGameService {
         this.handleUpdateGame();
         this.handleDebugUpdates();
         this.handleGuestLeftGame();
-        if (this.selfPlayer) {
-            this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;
-        }
     }
 
     getReachableTiles(): Tile[] {
@@ -142,10 +140,27 @@ export class InGameService {
             this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;
         }
     }
+
+    setIceEffect(){
+        if (!this.selfPlayer || !this.lobby) return;
+        const currentTile = this.lobby.game.map.find((tile) => tile.player?.name === this.selfPlayer!.name);
+        if (!currentTile) return;
+        if (currentTile.type === TileTypes.ICE && !this.selfPlayer.isAffectedByIce) {
+            this.selfPlayer.stats.attack -= 2;
+            this.selfPlayer.stats.defense -= 2;
+            this.selfPlayer.isAffectedByIce = true;
+        }
+    
+        if (currentTile.type !== TileTypes.ICE) {
+            this.selfPlayer.isAffectedByIce = false;
+        }
+    }
+
     teleportation(targetTile:Tile){
 
 
     }
+
     clearData() {
         this.selfPlayer = null;
         this.lobby = null;

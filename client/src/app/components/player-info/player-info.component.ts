@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { FormPlayer } from '@common/interfaces/form-player';
 
 @Component({
@@ -7,12 +7,8 @@ import { FormPlayer } from '@common/interfaces/form-player';
     templateUrl: './player-info.component.html',
     styleUrl: './player-info.component.scss',
 })
-export class PlayerInfoComponent implements OnInit {
+export class PlayerInfoComponent{
     @Input() player: FormPlayer;
     @Input() remainingActions: number;
-    maxHealth: number;
-
-    ngOnInit(): void {
-        this.maxHealth = this.player.stats.health;
-    }
+    @Input() maxHealth: number;
 }

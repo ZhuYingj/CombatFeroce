@@ -2,7 +2,9 @@
     <div class="player-info">
         Infos joueur
         <app-player-info [player]="this.inGameService.selfPlayer!"
-        [remainingActions]="this.inGameService.remainingActions"></app-player-info>
+        [remainingActions]="this.inGameService.remainingActions"
+        [maxHealth]="this.inGameService.maxHealth">
+        </app-player-info>
     </div>
 
     <div class="inventory">
@@ -55,7 +57,9 @@
                 <ul>
                     <li>Temps restant du combat: {{battleTimeLeft}}s</li>
                     <li>Tentatives d'évasion restantes: </li>
-                    <li>Résultat: </li>
+                    <li>Résultat de l'évasion:</li>
+                    <li>Résultat dé attaque: {{attackerDiceRoll}}</li>
+                    <li>Résultat dé défense: {{defenderDiceRoll}}</li>
                 </ul>
             </div>
             <div class="actions">

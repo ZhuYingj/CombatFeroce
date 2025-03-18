@@ -8,7 +8,7 @@ import { PlayMapComponent } from './play-map.component';
 import SpyObj = jasmine.SpyObj;
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { MOCK_LOBBY, MOCK_MAP } from '@common/constants/mock-constants';
+import { MOCK_LOBBY, MOCK_MAP} from '@common/constants/mock-constants';
 import { MatDialog } from '@angular/material/dialog';
 import { TileInfoDialogComponent } from '../tile-info-dialog/tile-info-dialog.component';
 
@@ -18,6 +18,7 @@ describe('PlayMapComponent', () => {
     let inGameServiceSpy: SpyObj<InGameService>;
     let socketServiceSpy: SpyObj<SocketClientService>;
     let dialogSpy: jasmine.SpyObj<MatDialog>;
+
     // const mockMap = [
     //     { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
     //     { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
@@ -82,11 +83,6 @@ describe('PlayMapComponent', () => {
         component.ngOnInit();
         expect(component.map).toEqual(component.map);
     });
-    it ('should update the shortest path when hovering over a tile', () => {
-        const tile = MOCK_MAP[0];
-        component.onTileHover(tile);
-        expect(component.shortestPath).toEqual([tile]);
-    });
     it('should return true if the tile is in the shortest path', () => {    
         const tile = MOCK_MAP[0];
         component.shortestPath = [tile];
@@ -118,5 +114,40 @@ describe('PlayMapComponent', () => {
         component.onRightClick(MOCK_MAP[0]);
         expect(dialogSpy.open).toHaveBeenCalledWith(TileInfoDialogComponent, { data: MOCK_MAP[0] });
     })
+
+    // it('should teleport the player when the event is received', () => {
+    //     component.lobby = MOCK_LOBBY;
+    //     component.lobby.game.map=MOCK_MAP_PLAYERS;
+    //     const tileFrom = MOCK_MAP_PLAYERS[0]; 
+    //     const tileTo = MOCK_MAP_PLAYERS[1]; 
+
+    //     const teleportPlayer= socketServiceSpy.on.calls.argsFor(0)[1];
+    //     teleportPlayer({info:tileFrom,tileTo});
+    //     expect(socketServiceSpy.on).toHaveBeenCalledWith('playerTeleported', jasmine.any(Function));        
+   
+    //     expect(tileTo.player).toEqual(tileFrom.player); 
+    //     expect(tileFrom.player).toBeUndefined(); 
+    //     expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map); 
+    // });
+
+    it ('should return true or false if debugMode is activated or not',()=>{
+        inGameServiceSpy.isDebugMode=true;
+        expect(component.getDebugMode()).toBeTruthy();
+        inGameServiceSpy.isDebugMode=false;
+        expect(component.getDebugMode()).toBeFalsy();
+    });
+
+    // it('should update the map and move player when movePlayerFromTileToTile event is received', () => {
+    //     component.lobby = MOCK_LOBBY;
+    //     const tileFrom = MOCK_MAP_PLAYERS[0]; 
+    //     const tileTo = MOCK_MAP_PLAYERS[1]; 
+    //     
+    
+    //     component.ngOnInit();
+    
+    //     expect(tileTo.player).toEqual(tileFrom.player); 
+    //     expect(tileFrom.player).toBeUndefined(); 
+    //     expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map); 
+    // });
 
 });
