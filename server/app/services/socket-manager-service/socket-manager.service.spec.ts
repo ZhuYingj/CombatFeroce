@@ -35,6 +35,7 @@ describe('SocketManager service tests', () => {
         service['playerSocketList'][lobbyCode] = {};
         service['socketAssociatedLobby'] = {};
         service['usedAvatarsByLobby'][lobbyCode] = [];
+        service['countdowns'] = {};
     });
 
     afterEach(() => {
@@ -120,7 +121,7 @@ describe('SocketManager service tests', () => {
             done();
         }, RESPONSE_DELAY);
     });
-    
+
     it('should select avatar and update avatar list correctly', (done) => {
         const oldAvatarIndex = AVATARS.indexOf(AVATARS[0]);
         const selectedAvatarIndex = AVATARS.indexOf(AVATARS[1]);
@@ -142,7 +143,7 @@ describe('SocketManager service tests', () => {
             done();
         }, RESPONSE_DELAY);
     });
-    
+
     it('should handle host quitting the lobby', (done) => {
         sinon.stub(service['sio'].sockets.sockets, 'get').returns(mockSocketInstance as any);
         service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK]; 
@@ -158,7 +159,7 @@ describe('SocketManager service tests', () => {
             done();
         }, RESPONSE_DELAY);
     });
-    
+
     it('should handle guest leaving the lobby', (done) => {
         service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK];
         service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: clientSocket.id };
@@ -198,4 +199,49 @@ describe('SocketManager service tests', () => {
             done();
         }, RESPONSE_DELAY);
     });
+
+    it('should emit initialize player order when get player order is received', (done) => {
+        service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK];
+        service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: clientSocket.id };
+        service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
+        service['usedAvatarsByLobby'][lobbyCode] = [AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl)];
+        clientSocket.emit('getPlayerOrder', lobbyCode);
+        setTimeout(() => {
+            expect(emitSpy.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should handle Game update', (done) => {
+        clientSocket.emit('updateGame', { lobbyCode, gameUpdate: {} });
+        setTimeout(() => {
+            expect(emitSpy.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should end turn early', (done) => {
+        service['countdowns'][lobbyCode] = { timeout: null as unknown as NodeJS.Timeout, timeLeft: 10 };
+        clientSocket.emit('endTurnEarly', lobbyCode);
+        setTimeout(() => {
+            expect(emitSpy.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should toggleDebugMode', (done) => {
+        clientSocket.emit('toggleDebugMode', lobbyCode);
+        setTimeout(() => {
+            expect(emitSpy.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    // it('should emit movePlayerFromTileToTile when validMovenent is received', (done) => {
+    //     clientSocket.emit('validMovement', { info: { path: [], lobbyCode: lobbyCode }});
+    //     setTimeout(() => {
+    //         expect(emitSpy.called).to.be.true;
+    //         done();
+    //     }, RESPONSE_DELAY);
+    // });
 });
