@@ -46,6 +46,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.inGameService.maxHealth = this.inGameService.selfPlayer?.stats.health!;
+        if (this.inGameService.selfPlayer)
+            this.inGameService.selfPlayer.stats.battlesWon = 0;
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMovement();
@@ -109,11 +111,13 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             else{
                 if (this.inGameService.selfPlayer?.name === winnerName){
                     this.snackBar.open('Vous avez remporté le combat',  'Fermer');
-                    if (this.inGameService.selfPlayer?.stats.battlesWon){
+                    if (this.inGameService.selfPlayer?.stats.battlesWon !== undefined){
                         this.inGameService.selfPlayer.stats.battlesWon++;
+                        console.log(this.inGameService.selfPlayer.stats.battlesWon);
                         
                         if (this.inGameService.selfPlayer.stats.battlesWon >= 3){
                             // partie finie
+                            this.socketClientService.send('gameOverWin', {lobbyCode: this.inGameService.lobby?.code, winnerName: winnerName });
                         }
                     }
                     setTimeout(()=>{ this.snackBar.dismiss(); }, 3000);
@@ -137,6 +141,12 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             if (result && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name){
                 this.socketClientService.send('endCombat', {lobbyCode: this.inGameService.lobby?.code});
             }
+        });
+        this.socketClientService.on('gameWinner', (winnerName: string)=>{
+            this.snackBar.open(`Le gagnant est: ${winnerName}`, 'Fermer');
+            setTimeout(()=>{
+                this.router.navigate(['/home']);
+            }, 3000);
         });
     }
     get isWithinTurnTime(): boolean{
