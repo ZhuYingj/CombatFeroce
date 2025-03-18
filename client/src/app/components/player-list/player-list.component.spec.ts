@@ -5,11 +5,12 @@ import { GameItemTypes } from '@common/enums/game-item-types';
 import { GameMode } from '@common/enums/game-mode';
 import { MapSize } from '@common/enums/map-size';
 import { TileTypes } from '@common/enums/tile-type';
-import { FormPlayer, Stats } from '@common/interfaces/form-player';
+import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { PlayerListComponent } from './player-list.component';
 
 import SpyObj = jasmine.SpyObj;
+import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
 
 describe('PlayerListComponent', () => {
     let component: PlayerListComponent;
@@ -17,30 +18,8 @@ describe('PlayerListComponent', () => {
     let socketServiceSpy: SpyObj<SocketClientService>;
     let inGameServiceSpy: SpyObj<InGameService>;
 
-    const mockStats: Stats = {
-        health: 2,
-        speed: 3,
-        attack: 3,
-        defense: 3,
-        battlesWon: 3,
-    };
-
-    const mockPlayers: FormPlayer[] = [
-        {
-            name: 'host',
-            imageAvatarUrl: '',
-            stats: mockStats,
-            dice4Value: '',
-            dice6Value: '',
-        },
-        {
-            name: 'AI',
-            imageAvatarUrl: '',
-            stats: mockStats,
-            dice4Value: '',
-            dice6Value: '',
-        },
-    ];
+    const playerStats = {...FORM_PLAYER_MOCK.stats, battlesWon: 1};
+    const mockPlayers: FormPlayer[] = [{...FORM_PLAYER_MOCK, stats: playerStats}, FORM_PLAYER_AI_MOCK];
     const mockMap = [
         { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
         { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
@@ -106,14 +85,7 @@ describe('PlayerListComponent', () => {
 
     it('should update player list', () => {
         const updatedPlayers: FormPlayer[] = [
-            ...mockPlayers,
-            {
-                name: 'otherPlayer',
-                imageAvatarUrl: '',
-                stats: mockStats,
-                dice4Value: '',
-                dice6Value: '',
-            },
+            ...mockPlayers, FORM_PLAYER_MOCK_2,
         ];
         const updatePlayerListCallback = socketServiceSpy.on.calls.argsFor(0)[1];
         updatePlayerListCallback(updatedPlayers);
@@ -132,9 +104,13 @@ describe('PlayerListComponent', () => {
         expect(component.isDisconnected(mockPlayers[0])).toBe(false);
         expect(component.isDisconnected(mockPlayers[1])).toBe(false);
     });
+    it('should return false if no player on disconnected', () => {
+        Object.defineProperty(component.inGameService, 'lobby', { value: null });
+        expect(component.isDisconnected(mockPlayers[0])).toBeFalse();
+    });
     it('should return the number of battles won by a player', () => {
         /* eslint-disable-next-line @typescript-eslint/no-magic-numbers */
-        expect(component.getPlayerbattlesWon('host')).toBe(3);
+        expect(component.getPlayerbattlesWon('test')).toBe(1);
     });
     it('should return 0 battles won by a player if the player doesnt exist', () => {
         expect(component.getPlayerbattlesWon('unknown')).toBe(0);
