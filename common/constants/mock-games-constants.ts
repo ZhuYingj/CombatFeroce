@@ -3,6 +3,33 @@ import { GameMode } from '../enums/game-mode';
 import { MapSize } from '../enums/map-size';
 import { Game } from '../interfaces/game';
 
+export const TEST_GAMES: Game[] = [
+    {
+        id: '1234',
+        name: 'Test Game',
+        isVisible: true,
+        mode: GameMode.CLASSIC,
+        map: [],
+        size: MapSize.SMALL,
+        description: 'Test Description',
+        imageUrl: 'http://example.com/image.png',
+        lastModified: new Date(),
+        nStartPoints: 0,
+    },
+    {
+        id: '5678',
+        name: 'New Game',
+        isVisible: false,
+        mode: GameMode.CLASSIC,
+        map: [],
+        size: MapSize.SMALL,
+        description: 'New Description',
+        imageUrl: 'http://example.com/image.png',
+        lastModified: new Date(),
+        nStartPoints: 0,
+    },
+];
+
 export const UPDATED_GAME: Game = {
             id: TEST_GAMES[0].id,
             name: 'Updated Game',
