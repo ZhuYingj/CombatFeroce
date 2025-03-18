@@ -35,7 +35,7 @@ describe('LobbyService', () => {
             expect(lobbies[0].code).toBe(MOCK_LOBBY.code);
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}`);
         expect(req.request.method).toBe('GET');
         req.flush([MOCK_LOBBY]);
     });
@@ -45,7 +45,7 @@ describe('LobbyService', () => {
             expect(lobby).toEqual(MOCK_LOBBY);
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}${MOCK_LOBBY.code}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}${MOCK_LOBBY.code}`);
         expect(req.request.method).toBe('GET');
         req.flush(MOCK_LOBBY);
     });
@@ -55,7 +55,7 @@ describe('LobbyService', () => {
             expect(accesibility).toBe(false);
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}accesibility/${MOCK_LOBBY.code}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}accesibility/${MOCK_LOBBY.code}`);
         expect(req.request.method).toBe('GET');
         req.flush(false);
     });
@@ -68,7 +68,7 @@ describe('LobbyService', () => {
             expect(lobby.game).toEqual(MOCK_GAME);
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}`);
         expect(req.request.method).toBe('POST');
 
         const mockResponseLobby: Lobby = {
@@ -87,7 +87,7 @@ describe('LobbyService', () => {
         service.deleteLobby(MOCK_LOBBY.code).subscribe((response) => {
             expect(response).toBeNull();
         });
-        const req = httpMock.expectOne(`${service['API_URL']}${MOCK_LOBBY.code}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}${MOCK_LOBBY.code}`);
         expect(req.request.method).toBe('DELETE');
         req.flush(null);
     });
@@ -96,7 +96,7 @@ describe('LobbyService', () => {
         service.addVirtualPlayer(MOCK_LOBBY.code).subscribe((lobby) => {
             expect(lobby).toBeTruthy();
         });
-        const req = httpMock.expectOne(`${service['API_URL']}addVirtualPlayer`);
+        const req = httpMock.expectOne(`${service['apiUrl']}addVirtualPlayer`);
         expect(req.request.method).toBe('PATCH');
         req.flush(mockResponse);
     });
@@ -105,7 +105,7 @@ describe('LobbyService', () => {
         service.joinLobby(MOCK_LOBBY.code, FORM_PLAYER_MOCK).subscribe((lobby) => {
             expect(lobby).toBeTruthy();
         });
-        const req = httpMock.expectOne(`${service['API_URL']}join/${MOCK_LOBBY.code}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}join/${MOCK_LOBBY.code}`);
         expect(req.request.method).toBe('PATCH');
         req.flush(mockResponse);
     });
@@ -115,7 +115,7 @@ describe('LobbyService', () => {
         service.kickPlayer(MOCK_LOBBY.code, FORM_PLAYER_MOCK).subscribe((lobby) => {
             expect(lobby).toBeTruthy();
         });
-        const req = httpMock.expectOne(`${service['API_URL']}kick/${MOCK_LOBBY.code}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}kick/${MOCK_LOBBY.code}`);
         expect(req.request.method).toBe('PATCH');
         req.flush(mockResponseLobby);
     });
@@ -127,7 +127,7 @@ describe('LobbyService', () => {
             expect(lobby).toBeTruthy();
             expect(lobby.isLocked).toBe(true);
         });
-        const req = httpMock.expectOne(`${service['API_URL']}lock/${MOCK_LOBBY.code}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}lock/${MOCK_LOBBY.code}`);
         expect(req.request.method).toBe('PATCH');
         req.flush(mockResponseLobby);
     });
