@@ -21,8 +21,8 @@ describe('GameComponent', () => {
     const testGame: Game = {
         id: '1',
         name: 'testGame',
-        size: MapSize.SMALL,
-        mode: GameMode.CLASSIC,
+        size: MapSize.Small,
+        mode: GameMode.Classic,
         description: 'test',
         imageUrl: '',
         lastModified: new Date(),

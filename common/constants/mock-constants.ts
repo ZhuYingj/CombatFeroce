@@ -12,7 +12,7 @@ import { GET_REACHABLE_MAP, GET_SHORTEST_PATH_MAP, MOCK_STARTPOINT_MAP, MOCK_VAL
 const MAX_PLAYERS = 6;
 
 export const GENERIC_TILE_MOCK = { 
-    type: TileTypes.GENERIC,
+    type: TileTypes.Generic,
     position: { x: 0, y: 0 },
     hasObject: false,
     image: '',
@@ -22,8 +22,8 @@ export const GENERIC_TILE_MOCK = {
 export const MOCK_GAME: Game = {
         id: '1',
         name: 'testGame',
-        size: MapSize.SMALL,
-        mode: GameMode.CLASSIC,
+        size: MapSize.Small,
+        mode: GameMode.Classic,
         description: 'test',
         imageUrl: '',
         lastModified: new Date(),
@@ -43,7 +43,7 @@ export const MOCK_LOBBY: Lobby = {
 };
 
 export const MOCK_GAME_2: Game = {
-    ...MOCK_GAME, id: '2', size: MapSize.LARGE, map: MOCK_VALID_MAP_4
+    ...MOCK_GAME, id: '2', size: MapSize.Large, map: MOCK_VALID_MAP_4
 };
 
 export const MOCK_LOBBY_2: Lobby = {
@@ -51,15 +51,15 @@ export const MOCK_LOBBY_2: Lobby = {
 };
 
 export const MOCK_MAP = [
-        { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-        { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-        { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+        { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+        { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
+        { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
         {
-            type: TileTypes.GENERIC,
+            type: TileTypes.Generic,
             position: { x: 1, y: 1 },
             hasObject: true,
             object: {
-                type: GameItemTypes.STARTPOINT,
+                type: GameItemTypes.StartPoint,
                 id: 0,
                 name: '',
                 description: '',
@@ -100,23 +100,23 @@ export const MOCK_PLAYER= { name: 'smolder', imageAvatarUrl: '../assets/avatar1.
         defense: 4,
         movement: 5,
         battlesWon : 0} , dice4Value: '', dice6Value: '' };
-export const  MOCK_TILE_ICE={ type: TileTypes.ICE, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0'};
-export const  MOCK_TILE_ICE_WITH_PLAYER={ type: TileTypes.ICE, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0',player:MOCK_PLAYER};
+export const  MOCK_TILE_ICE={ type: TileTypes.Ice, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0'};
+export const  MOCK_TILE_ICE_WITH_PLAYER={ type: TileTypes.Ice, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0',player:MOCK_PLAYER};
 
-export const MOCK_TILE_PLAYER = { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0', player: MOCK_PLAYER };
-export const MOCK_TILE_NO_PLAYER = { type: TileTypes.ICE, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1', player: undefined as any};
+export const MOCK_TILE_PLAYER = { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0', player: MOCK_PLAYER };
+export const MOCK_TILE_NO_PLAYER = { type: TileTypes.Ice, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1', player: undefined as any};
 
 export const MOCK_MAP_PLAYERS = [
-    { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0', player: MOCK_PLAYER },
-    { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1', player: undefined as any },
-    { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-    {type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: true,object: {type: GameItemTypes.STARTPOINT,id: 0, name: '', description: '', imagePath: ''},image: '', id: '1;1',},
+    { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0', player: MOCK_PLAYER },
+    { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1', player: undefined as any },
+    { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+    {type: TileTypes.Generic, position: { x: 1, y: 1 }, hasObject: true,object: {type: GameItemTypes.StartPoint,id: 0, name: '', description: '', imagePath: ''},image: '', id: '1;1',},
 ];
 export const MOCK_GAME_PLAYERS: Game = {
     id: '1',
     name: 'testGame',
-    size: MapSize.SMALL,
-    mode: GameMode.CLASSIC,
+    size: MapSize.Small,
+    mode: GameMode.Classic,
     description: 'test',
     imageUrl: '',
     lastModified: new Date(),

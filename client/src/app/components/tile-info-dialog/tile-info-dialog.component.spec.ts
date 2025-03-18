@@ -10,7 +10,7 @@ describe('TileInfoDialogComponent', () => {
 
     const mockTile: Tile = {
         id: '1',
-        type: TileTypes.DOOR_CLOSED,
+        type: TileTypes.DoorClosed,
         position: { x: 1, y: 1 },
         hasObject: false,
         image: 'nothing',

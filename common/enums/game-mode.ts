@@ -1,4 +1,4 @@
 export enum GameMode {
-    CTF = 'ctf',
-    CLASSIC = 'classique',
+    Ctf = 'ctf',
+    Classic = 'classique',
 }

@@ -75,7 +75,7 @@ describe('lobbies service tests', () => {
         const MEDIUM_GAME: Game = {
             id:'',
             name:'',
-            size: MapSize.MEDIUM,
+            size: MapSize.Medium,
             mode: '',
             description: '',
             imageUrl: '',
@@ -86,14 +86,14 @@ describe('lobbies service tests', () => {
         };
         const LARGE_GAME: Game = {
             ...MEDIUM_GAME,
-            size: MapSize.LARGE,
+            size: MapSize.Large,
         };
         let lobby = await service.createLobby(FORM_PLAYER_MOCK, MOCK_GAME);
-        expect(lobby.game.size).to.be.equal(MapSize.SMALL);
+        expect(lobby.game.size).to.be.equal(MapSize.Small);
         lobby = await service.createLobby(FORM_PLAYER_MOCK, MEDIUM_GAME);
-        expect(lobby.game.size).to.be.equal(MapSize.MEDIUM);
+        expect(lobby.game.size).to.be.equal(MapSize.Medium);
         lobby = await service.createLobby(FORM_PLAYER_MOCK, LARGE_GAME);
-        expect(lobby.game.size).to.be.equal(MapSize.LARGE);
+        expect(lobby.game.size).to.be.equal(MapSize.Large);
     });
     it('should successfully delete lobby', async ()=>{
         await service.deleteLobby(LOBBY_CODE);
@@ -107,8 +107,8 @@ describe('lobbies service tests', () => {
         lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
         const virtualPlayer = lobby.players.find(player => VIRTUAL_PLAYERS_NAMES.includes(player.name));
         expect(virtualPlayer).to.exist;
-        expect(virtualPlayer.dice4Value).to.equal(DiceValue.DEFENSE);
-        expect(virtualPlayer.dice6Value).to.equal(DiceValue.ATTACK);
+        expect(virtualPlayer.dice4Value).to.equal(DiceValue.Defense);
+        expect(virtualPlayer.dice6Value).to.equal(DiceValue.Attack);
         mathStub.restore();
     });
     it('should set dice4Value to attack and dice6Value to defense when randomStat is attack when adding virtual', async () => {
@@ -119,8 +119,8 @@ describe('lobbies service tests', () => {
         lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
         const virtualPlayer = lobby.players.find(player => VIRTUAL_PLAYERS_NAMES.includes(player.name));
         expect(virtualPlayer).to.exist;
-        expect(virtualPlayer.dice4Value).to.equal(DiceValue.ATTACK);
-        expect(virtualPlayer.dice6Value).to.equal(DiceValue.DEFENSE);
+        expect(virtualPlayer.dice4Value).to.equal(DiceValue.Attack);
+        expect(virtualPlayer.dice6Value).to.equal(DiceValue.Defense);
         mathStub.restore();
         sinon.restore();
     });

@@ -22,22 +22,22 @@ export class ToolboxComponent {
         let tileType: TileTypes;
         switch (this.selectedComponent) {
             case 'generic':
-                tileType = TileTypes.GENERIC;
+                tileType = TileTypes.Generic;
                 break;
             case 'water':
-                tileType = TileTypes.WATER;
+                tileType = TileTypes.Water;
                 break;
             case 'door':
-                tileType = TileTypes.DOOR_CLOSED;
+                tileType = TileTypes.DoorClosed;
                 break;
             case 'ice':
-                tileType = TileTypes.ICE;
+                tileType = TileTypes.Ice;
                 break;
             case 'wall':
-                tileType = TileTypes.WALL;
+                tileType = TileTypes.Wall;
                 break;
             default:
-                tileType = TileTypes.NONE;
+                tileType = TileTypes.None;
                 break;
         }
         this.selectedComponentEvent.emit(tileType);

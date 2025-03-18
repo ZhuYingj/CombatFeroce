@@ -198,7 +198,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         const enemy = this.inGameService.inCombatPlayers.find((player)=>player.name !== this.inGameService.selfPlayer?.name);
         if (enemy){
             const enemyTileType = this.inGameService.lobby?.game.map.find((tile)=>tile.player?.name === enemy.name)?.type;
-            if (enemyTileType === TileTypes.ICE){
+            if (enemyTileType === TileTypes.Ice){
                 const enemyClone = {...enemy};
                 enemyClone.stats.attack -= 2;
                 enemyClone.stats.defense -= 2;

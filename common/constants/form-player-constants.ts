@@ -28,8 +28,8 @@ export const FORM_PLAYER_MOCK: FormPlayer = {
         attack: DEFAULT_VALUE,
         defense: DEFAULT_VALUE,
     },
-    dice4Value: DiceValue.DEFENSE,
-    dice6Value: DiceValue.ATTACK,
+    dice4Value: DiceValue.Defense,
+    dice6Value: DiceValue.Attack,
 };
 
 export const FORM_PLAYER_MOCK_2: FormPlayer = {
@@ -41,8 +41,8 @@ export const FORM_PLAYER_MOCK_2: FormPlayer = {
         attack: DEFAULT_VALUE,
         defense: DEFAULT_VALUE,
     },
-    dice4Value: DiceValue.DEFENSE,
-    dice6Value: DiceValue.ATTACK,
+    dice4Value: DiceValue.Defense,
+    dice6Value: DiceValue.Attack,
 };
 
 export const FORM_PLAYER_AI_MOCK: FormPlayer = {

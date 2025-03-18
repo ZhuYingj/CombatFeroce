@@ -21,11 +21,11 @@
           {{ objectToolbarService.currentDescription }}
         </div>
       }
-      @if (item.type === objectToolbarService.gameItemTypes.RANDOM) {
+      @if (item.type === objectToolbarService.gameItemTypes.Random) {
 
         <span class="object-counter"> Objets aléatoires restants: {{mapObjectManager.getRemainingRandomObjects() }}</span>
       }
-      @if (item.type === objectToolbarService.gameItemTypes.STARTPOINT) {
+      @if (item.type === objectToolbarService.gameItemTypes.StartPoint) {
         <span class="object-counter"> Points de départs restants:  {{ mapObjectManager.getRemainingStartPoints() }}</span>
       }
 

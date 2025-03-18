@@ -22,7 +22,7 @@ describe('MapPreviewComponent', () => {
     });
 
     it('should render the grid with the correct size', () => {
-        component.mapSize = MapSize.SMALL;
+        component.mapSize = MapSize.Small;
         fixture.detectChanges();
         const gridElement = fixture.debugElement.query(By.css('mat-grid-list'));
         expect(gridElement.attributes['cols']).toBe('10');

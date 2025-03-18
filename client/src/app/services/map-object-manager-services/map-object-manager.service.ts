@@ -32,11 +32,11 @@ export class MapObjectManagerService {
     }
 
     calculateNumberOfRandomItems(size: number): number {
-        if (size === MapSize.SMALL) {
+        if (size === MapSize.Small) {
             return NB_ITEMS_SMALL_MAP;
-        } else if (size === MapSize.MEDIUM) {
+        } else if (size === MapSize.Medium) {
             return NB_ITEMS_MEDIUM_MAP;
-        } else if (size === MapSize.LARGE) {
+        } else if (size === MapSize.Large) {
             return NB_ITEMS_LARGE_MAP;
         }
         return 0;
