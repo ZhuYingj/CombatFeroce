@@ -98,7 +98,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         });
         this.socketClientService.on('combatResult',(winnerName: string)=>{
             if (winnerName === ''){
-
+                this.snackBar.open('Évasion réussie', 'Fermer');
+                setTimeout(()=>{ this.snackBar.dismiss(); }, 3000);
             }
             else{
                 if (this.inGameService.selfPlayer?.name === winnerName){
@@ -114,6 +115,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.inGameService.selfPlayer.stats.health = this.inGameService.maxHealth;
             }
             this.inGameService.inCombatPlayers = [];
+        });
+        this.socketClientService.on('evadeResult', (result: boolean)=>{
+            if (result && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name){
+                this.socketClientService.send('endCombat', {lobbyCode: this.inGameService.lobby?.code});
+            }
         });
     }
     get isWithinTurnTime(): boolean{
@@ -189,6 +195,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
 
     evade(){
-
+        this.socketClientService.send('evade', this.inGameService.lobby?.code);
+        this.socketClientService.send('endCombatTurn', this.inGameService.lobby?.code);
     }
 }

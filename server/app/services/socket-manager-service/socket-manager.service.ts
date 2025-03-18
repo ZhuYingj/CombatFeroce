@@ -175,13 +175,16 @@ export class SocketManager {
                     this.sio.to(infos.lobbyCode).emit('combatResult', infos.winner.name);
                 }
                 else{
-
+                    this.sio.to(infos.lobbyCode).emit('combatResult', '');
                 }
                 clearInterval(this.battleTimeouts[infos.lobbyCode].timeout);
                 delete this.battleTimeouts[infos.lobbyCode];
                 delete this.battles[infos.lobbyCode];
             });
-
+            socket.on('evade', (lobbyCode: string)=>{
+                const roll = Math.random() < 0.3;
+                this.sio.to(lobbyCode).emit('evadeResult', roll);
+            });
 
 
             // in debug mode 
