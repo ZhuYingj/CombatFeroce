@@ -143,6 +143,21 @@ describe('PlayMapComponent', () => {
         component.onRightClick(MOCK_MAP[0]);
         expect(teleportSpy).toHaveBeenCalledWith(MOCK_MAP[0]);
     })
+
+    it('should teleport player to target tile and send event', () => {
+        const initialTile = { id: '1', player: { name: 'Player1' } } as Tile;
+        const targetTile = { id: '2', player: undefined, hasObject: false } as Tile;
+        component.map = [initialTile, targetTile];
+    
+        component['teleportPlayer'](targetTile);
+        expect(targetTile.player).toBeDefined();
+        expect(initialTile.player).toBeUndefined();
+        expect(socketServiceSpy.send).toHaveBeenCalledWith('teleportPlayer', {
+            path: [initialTile, targetTile],
+            lobbyCode: component.lobby.code,
+        });
+    });
+
     it ('should open info dialog if you right click on the tile and not in debug mode',()=>{
         inGameServiceSpy.isDebugMode = false;
         component.onRightClick(MOCK_MAP[0]);
@@ -248,9 +263,18 @@ describe('PlayMapComponent', () => {
     });
     
     it('should call toggleDoor if the target tile is a door', () => {
-        const targetTile = {type: TileTypes.DoorClosed, position: {x:1, y:1} } as Tile;
+        let targetTile = {type: TileTypes.DoorClosed, position: {x:1, y:1} } as Tile;
         const initialTile = {player: FORM_PLAYER_MOCK, position: {x:0, y:1} } as Tile;
         component.map = [targetTile, initialTile]
+        inGameServiceSpy.getAdjacentTiles.and.returnValue([targetTile]);
+        component['doAction'](initialTile, targetTile);
+        
+        expect(socketServiceSpy.send).toHaveBeenCalledWith('toggleDoor', {
+            lobbyCode: component.lobby.code,
+            tile: targetTile,
+        });
+
+        targetTile.type = TileTypes.DoorOpen;
         inGameServiceSpy.getAdjacentTiles.and.returnValue([targetTile]);
         component['doAction'](initialTile, targetTile);
         
@@ -271,6 +295,19 @@ describe('PlayMapComponent', () => {
         expect(component.getDebugMode()).toBeTruthy();
         inGameServiceSpy.isDebugMode=false;
         expect(component.getDebugMode()).toBeFalsy();
+    });
+
+    it('should return true when inGameService.isInAction is true', () => {
+        inGameServiceSpy.isInAction = true;
+        expect(component.isPlayerAction).toBe(true);
+        inGameServiceSpy.isInAction = false;
+        expect(component.isPlayerAction).toBe(false);
+    });
+
+    it('should call findShortestPath and update shortestPath', () => {
+        let tile = { id: '2', type: TileTypes.Generic } as Tile;
+        component.onTileHover(tile);
+        expect(inGameServiceSpy.findShortestPath).toHaveBeenCalledWith(inGameServiceSpy.selfPlayer!, tile, component.map);
     });
 
 });
