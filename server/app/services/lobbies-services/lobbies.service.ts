@@ -48,13 +48,15 @@ export class LobbiesService {
     }
 
     async kickPlayerFromLobby(lobby: Lobby, player: FormPlayer) {
+        const playerTile = lobby.game.map.find(tile => tile.player?.name === player.name);
+        if (playerTile) playerTile.player = null;
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
         let shouldLock;
         shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? (shouldLock = true) : (shouldLock = lobby.isLocked);
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
-                $set: { players: newLobbyPlayers, isLocked: shouldLock },
+                $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game},
             },
         );
         return Boolean(updatedLobby);
