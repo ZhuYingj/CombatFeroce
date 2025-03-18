@@ -432,3 +432,26 @@ export const MOCK_STARTPOINT_MAP: Tile[] = [
     { type: TileTypes.Generic, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' , player: FORM_PLAYER_MOCK_2 },
     { type: TileTypes.Ice, position: { x: 2, y: 2 }, hasObject: true, image: '', id: '2;2', object: MOCK_STARTPOINT_ITEM},
 ];
+
+
+export const PLAY_GAME_MAP : Tile[] = [
+    { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+    { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
+    { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+    {
+        type: TileTypes.Generic,
+        position: { x: 1, y: 1 },
+        hasObject: true,
+        object: {
+            type: GameItemTypes.StartPoint,
+            id: 0,
+            name: '',
+            description: '',
+            imagePath: '',
+        },
+        image: '',
+        id: '1;1',
+    },
+];
+
+

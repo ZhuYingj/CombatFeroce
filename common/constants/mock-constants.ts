@@ -67,6 +67,7 @@ export const MOCK_MAP = [
             },
             image: '',
             id: '1;1',
+            player: FORM_PLAYER_MOCK,
         },
     ];
 

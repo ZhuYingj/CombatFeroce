@@ -156,6 +156,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             this.inGameService.remainingActions--;
         }
     }
+
     onTileHover(tile: Tile): void {
         this.shortestPath = this.inGameService.findShortestPath(this.inGameService.selfPlayer!, tile, this.map);
     }
@@ -170,5 +171,10 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.shortestPath = [];
     }
 
-    ngOnDestroy() {}
+    ngOnDestroy() {
+        this.socketService.off('playerTeleported');
+        this.socketService.off('movePlayerFromTileToTile');
+        this.socketService.off('doorChange');
+
+    }
 }
