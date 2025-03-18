@@ -2,7 +2,8 @@ import { Tile } from '@common/interfaces/tile';
 import { GameItemTypes } from '../enums/game-item-types';
 import { TileTypes } from '../enums/tile-type';
 import { FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from './form-player-constants';
-import { GameItem } from '@app/interfaces/game-item';
+import { GameItem } from '../../client/src/app/interfaces/game-item';
+
 
 export const MOCK_VALID_MAP_1: Tile[] = [
         { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
