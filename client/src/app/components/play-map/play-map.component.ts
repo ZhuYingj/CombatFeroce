@@ -74,8 +74,9 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 }
             }
             else{
-                if (initialTile){
+                if (initialTile && this.inGameService.remainingActions > 0){
                     this.doAction(initialTile, tile);
+                    this.inGameService.remainingActions--;
                 }
             }
         }

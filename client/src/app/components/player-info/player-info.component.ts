@@ -9,6 +9,7 @@ import { FormPlayer } from '@common/interfaces/form-player';
 })
 export class PlayerInfoComponent implements OnInit {
     @Input() player: FormPlayer;
+    @Input() remainingActions: number;
     maxHealth: number;
 
     ngOnInit(): void {

@@ -51,6 +51,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.openSnackBarPlayerTurn(player.name);
             this.inGameService.calculateRemainingMovement();
             this.inGameService.isInAction = false;
+            this.inGameService.remainingActions = 1;
         });
         this.socketClientService.on('initializePlayerOrder', (lobby:Lobby)=>{
             this.inGameService.lobby = lobby;
