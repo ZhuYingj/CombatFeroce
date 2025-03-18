@@ -29,6 +29,12 @@ describe('SocketClientService', () => {
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
     });
 
+    it('should connect and  navigate to home if users are not on home page before server is started', () => {
+        service.connect();
+        service.socket.listeners('connect')[0]();
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
+    });
+
     it('should disconnect', () => {
         const spy = spyOn(service.socket, 'disconnect');
         service.disconnect();
@@ -48,7 +54,7 @@ describe('SocketClientService', () => {
     });
 
     it('isSocketAlive should return false if the socket is not defined', () => {
-        (service.socket as any) = undefined;
+        (service.socket as unknown) = undefined;
         const isAlive = service.isSocketAlive();
         expect(isAlive).toBeFalsy();
     });

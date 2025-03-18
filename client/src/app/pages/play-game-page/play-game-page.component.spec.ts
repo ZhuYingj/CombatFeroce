@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PlayGamePageComponent } from './play-game-page.component';
 import { Subscription } from 'rxjs';
+import { PlayGamePageComponent } from './play-game-page.component';
 
 describe('PlayGamePageComponent', () => {
     let component: PlayGamePageComponent;
@@ -20,7 +20,6 @@ describe('PlayGamePageComponent', () => {
     it('should create', () => {
         component.FF();
         component.endTurn();
-        component.confirmAction();
         component.dialog.open(PlayGamePageComponent);
         component.playerListSubscription = new Subscription();
         expect(component).toBeTruthy();
