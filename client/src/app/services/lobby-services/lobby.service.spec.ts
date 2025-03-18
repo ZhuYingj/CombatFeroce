@@ -11,7 +11,7 @@ describe('LobbyService', () => {
     let service: LobbyService;
     let httpMock: HttpTestingController;
     const MAX_PLAYERS = 6;
-
+    const mockResponse = { ...MOCK_LOBBY, players: [FORM_PLAYER_MOCK] };
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [],
@@ -87,7 +87,6 @@ describe('LobbyService', () => {
         service.deleteLobby(MOCK_LOBBY.code).subscribe((response) => {
             expect(response).toBeNull();
         });
-
         const req = httpMock.expectOne(`${service['API_URL']}${MOCK_LOBBY.code}`);
         expect(req.request.method).toBe('DELETE');
         req.flush(null);
@@ -99,7 +98,7 @@ describe('LobbyService', () => {
         });
         const req = httpMock.expectOne(`${service['API_URL']}addVirtualPlayer`);
         expect(req.request.method).toBe('PATCH');
-        req.flush(null);
+        req.flush(mockResponse);
     });
 
     it('should join lobby', () => {
@@ -108,16 +107,17 @@ describe('LobbyService', () => {
         });
         const req = httpMock.expectOne(`${service['API_URL']}join/${MOCK_LOBBY.code}`);
         expect(req.request.method).toBe('PATCH');
-        req.flush(null);
+        req.flush(mockResponse);
     });
 
     it('should kick player from lobby', () => {
+        const mockResponseLobby = { ...MOCK_LOBBY, players: [] };
         service.kickPlayer(MOCK_LOBBY.code, FORM_PLAYER_MOCK).subscribe((lobby) => {
             expect(lobby).toBeTruthy();
         });
         const req = httpMock.expectOne(`${service['API_URL']}kick/${MOCK_LOBBY.code}`);
         expect(req.request.method).toBe('PATCH');
-        req.flush(null);
+        req.flush(mockResponseLobby);
     });
 
     it('should update lobby accesibility', () => {
