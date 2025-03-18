@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { GENERIC_TILE_MOCK, MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_LOBBY_PLAYER_NOT_ON_ICE, MOCK_LOBBY_PLAYER_ON_ICE, MOCK_LOBBY_SHORTEST_PATH, MOCK_LOBBY_TWO_PLAYERS, MOCK_LOBBY_UPDATE, MOCK_MAP } from '@common/constants/mock-constants';
+import { GENERIC_TILE_MOCK, MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_LOBBY_PLAYER_NOT_ON_ICE, MOCK_LOBBY_PLAYER_ON_ICE, MOCK_LOBBY_SHORTEST_PATH,  MOCK_MAP, MOCK_LOBBY_UPDATE, MOCK_LOBBY_TWO_PLAYERS } from '@common/constants/mock-constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { SocketClientService } from '../socket-client-service/socket-client.service';
 import { InGameService } from './in-game.service';
