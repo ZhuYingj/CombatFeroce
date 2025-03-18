@@ -109,7 +109,7 @@ export class InGameService {
             if (tile.id === destination.id) break;
             for (const neighbor of this.getAdjacentTiles(tile, map)) {
                 if (!this.canMoveToTile(neighbor)) continue;
-    
+                
                 const newCost = (costSoFar.get(tile.id) ?? Infinity) + getCostTile(neighbor);
     
                 if (newCost < (costSoFar.get(neighbor.id) ?? Infinity)) {
@@ -159,11 +159,6 @@ export class InGameService {
         if (currentTile.type !== TileTypes.ICE) {
             this.selfPlayer.isAffectedByIce = false;
         }
-    }
-
-    teleportation(targetTile:Tile){
-
-
     }
 
     clearData() {

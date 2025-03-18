@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
-import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
 import { GENERIC_TILE_MOCK, MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_LOBBY_PLAYER_NOT_ON_ICE, MOCK_LOBBY_PLAYER_ON_ICE, MOCK_LOBBY_SHORTEST_PATH,  MOCK_MAP, MOCK_LOBBY_UPDATE, MOCK_LOBBY_TWO_PLAYERS } from '@common/constants/mock-constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { SocketClientService } from '../socket-client-service/socket-client.service';
@@ -145,7 +145,16 @@ describe('InGameService', () => {
             GET_SHORTEST_PATH_RESULT.forEach(tile => {
                 expect(moves).toContain(jasmine.objectContaining(tile));
             });
-        }); 
+        });
+
+        it ('should return an empty arry if the player is not in the map', () => {
+            const tileEnd: Tile = { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' };
+            service.lobby = {...MOCK_LOBBY_SHORTEST_PATH};
+            service.selfPlayer = {...FORM_PLAYER_MOCK_2};
+            service.calculateRemainingMovement();
+            const moves = service.findShortestPath(service.selfPlayer, tileEnd, service.lobby.game.map);
+            expect(moves).toEqual([]);
+        });
     });
     
     it('should set the ice effect if player is on ice', () => {
@@ -192,5 +201,14 @@ describe('InGameService', () => {
         });
         service['handleUpdateGame']();
         expect(service.lobby).toEqual(MOCK_LOBBY_UPDATE);
+    });
+
+    it('should update the debug mode', () => {
+        service.lobby = { ...MOCK_LOBBY };
+        socketServiceSpy.on.and.callFake((event: string, action: (data: any) => void) => {
+            if (event === 'debugModeToggled') action({ lobbyCode: '0000', isDebugMode: true, message: 'Debug mode toggled' });
+        });
+        service['handleDebugUpdates']();
+        expect(service.isDebugMode).toBeTrue();
     });
 });
