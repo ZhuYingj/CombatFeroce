@@ -131,6 +131,10 @@ export class SocketManager {
                 this.countdowns[lobbyCode].timeLeft = 0;
             });
 
+            socket.on('toggleDoor', (lobbyInfo: {lobbyCode:string, tile:Tile})=>{
+                this.sio.to(lobbyInfo.lobbyCode).emit('doorChange', lobbyInfo.tile);
+            });
+
             // in debug mode 
             socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {  
                 this.sio.to(lobbyCode).emit('debugModeToggled', { 

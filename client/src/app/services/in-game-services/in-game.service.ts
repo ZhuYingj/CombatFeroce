@@ -17,9 +17,14 @@ export class InGameService {
     selectedAvatarIndex: number | null;
     usedAvatars: number[] = [];
     isJoinLobbyPage = false;
+
     playerOrder: FormPlayer[] = [];
     currentActivePlayer: FormPlayer;
     socketClientService = inject(SocketClientService);
+
+    inCombatPlayers: FormPlayer[] = [];
+    isInAction: boolean = false;
+    remainingActions: number = 1;
     private numberOfPlayers: number;
     private router = inject(Router);
 
@@ -66,7 +71,7 @@ export class InGameService {
         return reachableTiles;
     }
 
-    private getAdjacentTiles(tile: Tile, map: Tile[]): Tile[] {
+    getAdjacentTiles(tile: Tile, map: Tile[]): Tile[] {
         const { x, y } = tile.position;
         return map.filter((t) =>
             (t.position.x === x && Math.abs(t.position.y - y) === 1) ||
