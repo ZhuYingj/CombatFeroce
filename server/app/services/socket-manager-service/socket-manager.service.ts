@@ -18,6 +18,7 @@ export class SocketManager {
     private gameLobbies: {[code: string]: InGameLobby};
     private countdowns: {[code: string]: {timeout: NodeJS.Timeout, timeLeft: number}};
     private battles: {[code: string]: {timeLeft: number, }};
+    private battleTimeouts: {[code:string]: {timeout: NodeJS.Timeout}};
 
     constructor(server: http.Server, lobbiesService: LobbiesService) {
         this.sio = new io.Server(server, {
@@ -31,6 +32,7 @@ export class SocketManager {
         this.gameLobbies = {};
         this.countdowns = {};
         this.battles = {};
+        this.battleTimeouts = {};
     }
 
     handleSockets(): void {
@@ -142,13 +144,14 @@ export class SocketManager {
 
             socket.on('startBattle', (infos: {lobbyCode:string, initialPlayer: FormPlayer, targetPlayer: FormPlayer})=>{
                 this.battles[infos.lobbyCode] = {timeLeft: 5};
+                this.battleTimeouts[infos.lobbyCode] = {timeout: undefined};
                 const players = [infos.initialPlayer, infos.targetPlayer];
                 if (infos.targetPlayer.stats.speed > infos.initialPlayer.stats.speed){
                     players.reverse();
                 }
                 this.sio.to(infos.lobbyCode).emit('startBattle', players);
                 const ONE_SECOND = 1000;
-                setInterval(()=>{
+                this.battleTimeouts[infos.lobbyCode].timeout = setInterval(()=>{
                     if (this.battles[infos.lobbyCode].timeLeft >= 0){
                         this.sio.to(infos.lobbyCode).emit('battleCountdown', this.battles[infos.lobbyCode].timeLeft--);
                     }
@@ -159,8 +162,24 @@ export class SocketManager {
                 }, ONE_SECOND);
 
             });
-            socket.on('rollDices', ()=>{
-                
+            socket.on('rollDices', (players:{attacker: FormPlayer, defender: FormPlayer, lobbyCode: string})=>{
+                const result = this.calculateDiceRoll(players.attacker, players.defender, players.lobbyCode);
+                this.sio.to(players.lobbyCode).emit('damageResult', {damage: result, defender: players.defender});
+            });
+            socket.on('endCombatTurn', (lobbycode: string)=>{
+                this.battles[lobbycode].timeLeft = -1;
+            });
+
+            socket.on('endCombat', (infos: {lobbyCode:string, winner?: FormPlayer})=>{
+                if (infos.winner){
+                    this.sio.to(infos.lobbyCode).emit('combatResult', infos.winner.name);
+                }
+                else{
+
+                }
+                clearInterval(this.battleTimeouts[infos.lobbyCode].timeout);
+                delete this.battleTimeouts[infos.lobbyCode];
+                delete this.battles[infos.lobbyCode];
             });
 
 
@@ -219,7 +238,7 @@ export class SocketManager {
     private handleDisconnect(socket: io.Socket) {
         console.log(`Deconnexion de l'utilisateur avec id : ${socket.id}`);
         const lobbyCode = this.socketAssociatedLobby[socket.id];
-        if (!lobbyCode ) return;
+        if (!lobbyCode ) return;
         const players = this.lobbies[lobbyCode];
         const hostPlayer = players[0];
 
@@ -309,7 +328,10 @@ export class SocketManager {
                 clearInterval(this.countdowns[lobbyCode].timeout);
                 delete this.countdowns[lobbyCode];
                 this.lobbiesService.deleteLobby(lobbyCode);
-
+                if (this.battleTimeouts[lobbyCode]){
+                    clearInterval(this.battleTimeouts[lobbyCode].timeout);
+                }
+                delete this.battleTimeouts[lobbyCode];
                 delete this.battles[lobbyCode];
             }
         }
@@ -327,5 +349,22 @@ export class SocketManager {
 
         delete this.socketAssociatedLobby[socketToKick];
         delete this.playerSocketList[lobbyCode][player.name];
+    }
+
+    private calculateDiceRoll(attacker: FormPlayer, defender: FormPlayer, lobbyCode: string): number{
+        const attackerD4 = attacker.dice4Value;
+        const defenderD4 = defender.dice4Value;
+
+        const attackerValue = attackerD4 === 'attack' ? 4 : 6;
+        const defenderValue = defenderD4 === 'attack' ? 6 : 4;
+
+        
+        const damageRoll = Math.floor(Math.random()*attackerValue)+1;
+        const defenseRoll = Math.floor(Math.random()*defenderValue)+1;
+        this.sio.to(lobbyCode).emit('diceResults', {damageRoll, defenseRoll});
+        const damage = attacker.stats.attack + damageRoll;
+        const defense = defender.stats.defense + defenseRoll;
+        
+        return damage-defense;
     }
 }

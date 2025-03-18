@@ -13,6 +13,7 @@ import { getCostTile, Tile } from '@common/interfaces/tile';
 export class InGameService {
     isDebugMode = false;
     selfPlayer: FormPlayer | null;
+    maxHealth: number;
     lobby: Lobby | null;
     selectedAvatarIndex: number | null;
     usedAvatars: number[] = [];
@@ -37,6 +38,7 @@ export class InGameService {
         this.handleGuestLeftGame();
         if (this.selfPlayer) {
             this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;
+            this.maxHealth = this.selfPlayer.stats.health;
         }
     }
 
