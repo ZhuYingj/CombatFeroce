@@ -399,3 +399,9 @@ export const GET_SHORTEST_PATH_RESULT: Tile[] = [
     { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
     { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
 ];
+
+export const ICE_MAP: Tile[] = [
+    { type: TileTypes.ICE, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
+    { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
+    { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
+];

@@ -11,6 +11,15 @@ import { GET_REACHABLE_MAP, GET_SHORTEST_PATH_MAP, MOCK_VALID_MAP_3, MOCK_VALID_
 
 const MAX_PLAYERS = 6;
 
+export const GENERIC_TILE_MOCK = { 
+    type: TileTypes.GENERIC,
+    position: { x: 0, y: 0 },
+    hasObject: false,
+    image: '',
+    id: '0;0',
+};
+
+
 export const MOCK_GAME: Game = {
         id: '1',
         name: 'testGame',

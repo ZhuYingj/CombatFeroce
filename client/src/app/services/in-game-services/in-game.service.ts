@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { ADDED_STAT_VALUE } from '@common/constants/form-player-constants';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
@@ -146,16 +147,16 @@ export class InGameService {
 
     setIceEffect(){
         if (!this.selfPlayer || !this.lobby) return;
-        const currentTile = this.lobby.game.map.find((tile) => tile.player?.name === this.selfPlayer!.name);
+        const currentTile = this.lobby.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name);
         if (!currentTile) return;
-        if (currentTile.type === TileTypes.ICE && !this.selfPlayer.isAffectedByIce) {
-            this.selfPlayer.stats.attack -= 2;
-            this.selfPlayer.stats.defense -= 2;
-            this.selfPlayer.isAffectedByIce = true;
-        }
-    
         if (currentTile.type !== TileTypes.ICE) {
             this.selfPlayer.isAffectedByIce = false;
+            return;
+        }
+        if (!this.selfPlayer.isAffectedByIce) {
+            this.selfPlayer.stats.attack -= ADDED_STAT_VALUE;
+            this.selfPlayer.stats.defense -= ADDED_STAT_VALUE;
+            this.selfPlayer.isAffectedByIce = true;
         }
     }
 
