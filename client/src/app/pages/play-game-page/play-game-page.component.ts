@@ -49,6 +49,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMovement();
+        this.inGameService.maxHealth = this.inGameService.selfPlayer!.stats.health;
+        this.inGameService.setIceEffect();
         this.socketClientService.on('updateCountdown', (time: number) => {
             this.timeLeft = time;
         });
@@ -191,8 +193,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
             this.socketClientService.send('endCombatTurn', this.inGameService.lobby?.code);
         }
-    }
-
+    }   
 
     evade(){
         this.socketClientService.send('evade', this.inGameService.lobby?.code);
