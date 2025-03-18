@@ -75,7 +75,6 @@
             </div>
         </div>
     }
-    
     <div class="ff">
         <button mat-fab extended (click)="FF()">
             
@@ -83,5 +82,9 @@
             Abandonner
         </button>
     </div>
-    
+    <div class="debugMode">
+       @if(this.inGameService.isDebugMode){
+            <p> DEBUG MODE</p>
+       }
+    </div>
 </div>

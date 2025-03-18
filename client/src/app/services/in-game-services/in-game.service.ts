@@ -135,6 +135,7 @@ export class InGameService {
         this.lobby?.players.forEach((player) => {
             player.stats.battlesWon = 0;
         });
+
     }
 
     calculateRemainingMovement() {

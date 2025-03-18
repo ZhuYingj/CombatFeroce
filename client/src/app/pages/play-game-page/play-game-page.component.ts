@@ -33,7 +33,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     private snackBar = inject(MatSnackBar);
     private router = inject(Router);
     battleTimeLeft: number;
-
+    
     attackerDiceRoll: number;
     defenderDiceRoll: number;
 
@@ -46,10 +46,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.inGameService.maxHealth = this.inGameService.selfPlayer?.stats.health!;
+        if (this.inGameService.selfPlayer)
+            this.inGameService.selfPlayer.stats.battlesWon = 0;
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMovement();
-        this.inGameService.maxHealth = this.inGameService.selfPlayer!.stats.health;
         this.inGameService.setIceEffect();
         this.socketClientService.on('updateCountdown', (time: number) => {
             this.timeLeft = time;
@@ -109,11 +110,13 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             else{
                 if (this.inGameService.selfPlayer?.name === winnerName){
                     this.snackBar.open('Vous avez remporté le combat',  'Fermer');
-                    if (this.inGameService.selfPlayer?.stats.battlesWon){
+                    if (this.inGameService.selfPlayer?.stats.battlesWon !== undefined){
                         this.inGameService.selfPlayer.stats.battlesWon++;
+                        console.log(this.inGameService.selfPlayer.stats.battlesWon);
                         
                         if (this.inGameService.selfPlayer.stats.battlesWon >= 3){
                             // partie finie
+                            this.socketClientService.send('gameOverWin', {lobbyCode: this.inGameService.lobby?.code, winnerName: winnerName });
                         }
                     }
                     setTimeout(()=>{ this.snackBar.dismiss(); }, 3000);
@@ -138,6 +141,12 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.socketClientService.send('endCombat', {lobbyCode: this.inGameService.lobby?.code});
             }
         });
+        this.socketClientService.on('gameWinner', (winnerName: string)=>{
+            this.snackBar.open(`Le gagnant est: ${winnerName}`, 'Fermer');
+            setTimeout(()=>{
+                this.router.navigate(['/home']);
+            }, 3000);
+        });
     }
     get isWithinTurnTime(): boolean{
         return this.timeLeft <= TURN_TIME && !(this.timeLeft === 0);
@@ -157,6 +166,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     FF(): void {
         const dialogRef = this.dialog.open(AbandonDialogComponent);
         const subscription = dialogRef.componentInstance.abandonEvent.subscribe(() => {
+
             this.socketClientService.send('guestLeaveLobby', {player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code});
             this.socketClientService.off('updateCountDown');
             this.socketClientService.off('changeTurn');

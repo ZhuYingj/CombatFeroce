@@ -3,7 +3,7 @@
     grid-template-columns: 1fr 2fr 1fr;
     grid-template-rows: auto 1fr auto;
     gap: 10px;
-    width: 90%;
+    width: 90vw;
     height: 90vh;
 }
 
@@ -56,8 +56,8 @@ app-play-map {
 }
 
 .player-info, .game-info, .player-list, .chat, .map-container, .inventory {
-    border: 2px solid black;
-    padding: 10px;
+    border: 0.2rem solid black;
+    padding: 1rem;
     background: white;
 }
 .ff{
@@ -70,4 +70,7 @@ app-play-map {
 }
 .inActionMode{
     background-color: red;
+}
+.debugMode {
+    color:red
 }
