@@ -8,6 +8,7 @@ import { TileTypes } from "@common/enums/tile-type";
 import { Game } from "@common/interfaces/game";
 import { Lobby } from "@common/interfaces/lobby";
 import { MOCK_VALID_MAP_3, MOCK_VALID_MAP_4 } from "./mock-map-constants";
+// import { Stats } from "@common/interfaces/form-player";
 
 const MAX_PLAYERS = 6;
 
@@ -61,3 +62,44 @@ export const MOCK_MAP = [
             id: '1;1',
         },
     ];
+export const MOCK_PLAYER= { name: 'smolder', imageAvatarUrl: '../assets/avatar1.jpg', stats: {health: 4,
+        speed: 5,
+        attack: 4,
+        defense: 4,
+        movement: 5,
+        battlesWon : 0} , dice4Value: '', dice6Value: '' };
+export const  MOCK_TILE_ICE={ type: TileTypes.ICE, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0'};
+export const  MOCK_TILE_ICE_WITH_PLAYER={ type: TileTypes.ICE, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0',player:MOCK_PLAYER};
+
+export const MOCK_TILE_PLAYER = { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0', player: MOCK_PLAYER };
+export const MOCK_TILE_NO_PLAYER={ type: TileTypes.ICE, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1', player: undefined as any};
+
+export const MOCK_MAP_PLAYERS = [
+            { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0', player: MOCK_PLAYER },
+            { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1', player: undefined as any },
+            { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+            {type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: true,object: {type: GameItemTypes.STARTPOINT,id: 0, name: '', description: '', imagePath: ''},image: '', id: '1;1',},
+        ];
+export const MOCK_GAME_PLAYERS: Game = {
+                id: '1',
+                name: 'testGame',
+                size: MapSize.SMALL,
+                mode: GameMode.CLASSIC,
+                description: 'test',
+                imageUrl: '',
+                lastModified: new Date(),
+                isVisible: true,
+                nStartPoints: 4,
+                map: MOCK_MAP_PLAYERS,
+        };
+        
+export const MOCK_LOBBY_PLAYERS: Lobby = {
+                code: '0000',
+                players: [FORM_PLAYER_MOCK],
+                isLocked: false,
+                host: FORM_PLAYER_MOCK.name,
+                game: MOCK_GAME_PLAYERS,
+                minPlayers: MIN_PLAYERS,
+                maxPlayers: MAX_PLAYERS,
+        };
+        

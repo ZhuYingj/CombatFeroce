@@ -30,6 +30,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.map = this.lobby.game.map;
         this.socketService.on('playerTeleported', (fromTo: { from: Tile; to: Tile }) => {
             const toTile = this.map.find((e)=>e.id === fromTo.to.id);
+
             const fromTile = this.map.find((e)=>e.id === fromTo.from.id);
     
             if (toTile && fromTile?.player) {
