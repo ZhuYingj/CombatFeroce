@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
@@ -13,7 +14,6 @@ import { ADDED_STAT_VALUE, AVATARS, DEFAULT_VALUE } from '@common/constants/form
 import { BonusValue, DiceValue, TypeDiceValue } from '@common/enums/form-player-enum';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Subscription } from 'rxjs';
-import { PopupDialogComponent } from '../popup-dialog/popup-dialog.component';
 
 @Component({
     selector: 'app-character-form',

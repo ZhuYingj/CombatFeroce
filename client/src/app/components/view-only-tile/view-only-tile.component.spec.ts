@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
+import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-info-dialog.component';
 import { Tile } from '@common/interfaces/tile';
 import { ViewOnlyTileComponent } from './view-only-tile.component';
-import { TileInfoDialogComponent } from '../tile-info-dialog/tile-info-dialog.component';
 
 describe('ViewOnlyTileComponent', () => {
     let component: ViewOnlyTileComponent;

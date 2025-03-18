@@ -7,7 +7,7 @@ import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK, NB_AVATAR } from '@c
 import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
 import { CharacterFormComponent } from './character-form.component';
 /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les methodes privées
-
+/* eslint-disable @typescript-eslint/no-magic-numbers */ // Pour les index et tests
 describe('CharacterFormComponent', () => {
     let component: CharacterFormComponent;
     let fixture: ComponentFixture<CharacterFormComponent>;
@@ -135,9 +135,8 @@ describe('CharacterFormComponent', () => {
     it('should synchronize gameDataFormService with form data when form is valid', fakeAsync(() => {
         setValidFormValues();
         tick();
-        if(gameDataFormServiceSpy.formInfo)
-            gameDataFormServiceSpy.formInfo.stats.battlesWon = 0;
-        const updatedMock = {...FORM_PLAYER_MOCK,stats: {...FORM_PLAYER_MOCK.stats,battlesWon: 0,},};
+        if (gameDataFormServiceSpy.formInfo) gameDataFormServiceSpy.formInfo.stats.battlesWon = 0;
+        const updatedMock = { ...FORM_PLAYER_MOCK, stats: { ...FORM_PLAYER_MOCK.stats, battlesWon: 0 } };
         expect(gameDataFormServiceSpy.formInfo).toEqual(updatedMock);
     }));
 

@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PlayerListComponent } from './player-list.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { GameMode } from '@common/enums/game-mode';
-import { Game } from '@common/interfaces/game';
-import { MapSize } from '@common/enums/map-size';
 import { GameItemTypes } from '@common/enums/game-item-types';
+import { GameMode } from '@common/enums/game-mode';
+import { MapSize } from '@common/enums/map-size';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
+import { Game } from '@common/interfaces/game';
+import { PlayerListComponent } from './player-list.component';
 
 import SpyObj = jasmine.SpyObj;
 
@@ -133,6 +133,7 @@ describe('PlayerListComponent', () => {
         expect(component.isDisconnected(mockPlayers[1])).toBe(false);
     });
     it('should return the number of battles won by a player', () => {
+        /* eslint-disable-next-line @typescript-eslint/no-magic-numbers */
         expect(component.getPlayerbattlesWon('host')).toBe(3);
     });
     it('should return 0 battles won by a player if the player doesnt exist', () => {

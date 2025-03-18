@@ -95,7 +95,7 @@ describe('LobbyService', () => {
 
     it('should add virtual player to lobby', () => {
         service.addVirtualPlayer(MOCK_LOBBY.code).subscribe((lobby) => {
-            expect(lobby).toBeTruthy;
+            expect(lobby).toBeTruthy();
         });
         const req = httpMock.expectOne(`${service['API_URL']}addVirtualPlayer`);
         expect(req.request.method).toBe('PATCH');
@@ -104,7 +104,7 @@ describe('LobbyService', () => {
 
     it('should join lobby', () => {
         service.joinLobby(MOCK_LOBBY.code, FORM_PLAYER_MOCK).subscribe((lobby) => {
-            expect(lobby).toBeTruthy;
+            expect(lobby).toBeTruthy();
         });
         const req = httpMock.expectOne(`${service['API_URL']}join/${MOCK_LOBBY.code}`);
         expect(req.request.method).toBe('PATCH');
@@ -113,7 +113,7 @@ describe('LobbyService', () => {
 
     it('should kick player from lobby', () => {
         service.kickPlayer(MOCK_LOBBY.code, FORM_PLAYER_MOCK).subscribe((lobby) => {
-            expect(lobby).toBeTruthy;
+            expect(lobby).toBeTruthy();
         });
         const req = httpMock.expectOne(`${service['API_URL']}kick/${MOCK_LOBBY.code}`);
         expect(req.request.method).toBe('PATCH');
@@ -124,7 +124,7 @@ describe('LobbyService', () => {
         const mockAccessibility = { isLocked: true };
         const mockResponse: Lobby = { ...MOCK_LOBBY, isLocked: true };
         service.updateLobbyAccesibility(MOCK_LOBBY.code, mockAccessibility).subscribe((lobby) => {
-            expect(lobby).toBeTruthy;
+            expect(lobby).toBeTruthy();
             expect(lobby.isLocked).toBe(true);
         });
         const req = httpMock.expectOne(`${service['API_URL']}lock/${MOCK_LOBBY.code}`);

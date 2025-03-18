@@ -1,8 +1,8 @@
 import { Component, Input } from '@angular/core';
 import { MatGridListModule, MatGridTile } from '@angular/material/grid-list';
+import { ViewOnlyTileComponent } from '@app/components/view-only-tile/view-only-tile.component';
 import { MapSize } from '@common/enums/map-size';
 import { Tile } from '@common/interfaces/tile';
-import { ViewOnlyTileComponent } from '../view-only-tile/view-only-tile.component';
 
 @Component({
     selector: 'app-map-preview',

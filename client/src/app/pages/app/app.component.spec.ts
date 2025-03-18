@@ -40,6 +40,7 @@ describe('AppComponent', () => {
     });
 
     it('should handle connect event', () => {
+        /* eslint-disable-next-line @typescript-eslint/no-empty-function */
         socketServiceMock.connect.and.callFake(() => {});
         socketServiceMock.isSocketAlive.and.returnValue(true);
         component.connect();

@@ -1,12 +1,12 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { GameComponent } from '@app/components/game/game.component';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { Game } from '@common/interfaces/game';
 import { Subscription } from 'rxjs';
-import { PopupDialogComponent } from '../popup-dialog/popup-dialog.component';
 
 @Component({
     selector: 'app-game-list',
@@ -34,6 +34,12 @@ export class GameListComponent implements OnInit, OnDestroy {
         this.loadGameList();
     }
 
+    ngOnDestroy() {
+        this.reloadEventSubscription?.unsubscribe();
+        this.gameSavedSubscription?.unsubscribe();
+        this.loadGameSubscription?.unsubscribe();
+    }
+
     private loadGameList() {
         this.loadGameSubscription = this.gameService.getGames(this.gameDataForm.isAdmin).subscribe({
             next: (game) => {
@@ -43,11 +49,5 @@ export class GameListComponent implements OnInit, OnDestroy {
                 this.dialog.open(PopupDialogComponent, { data: err.error.message });
             },
         });
-    }
-
-    ngOnDestroy() {
-        this.reloadEventSubscription?.unsubscribe();
-        this.gameSavedSubscription?.unsubscribe();
-        this.loadGameSubscription?.unsubscribe();
     }
 }

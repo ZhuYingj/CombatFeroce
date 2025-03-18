@@ -108,6 +108,7 @@ describe('GameLobbyPageComponent', () => {
         component.isHost = false;
         component.ngOnInit();
         fixture.detectChanges();
+        /* eslint-disable-next-line @typescript-eslint/no-magic-numbers */ // Pour l'argument
         const hostQuitCallback = socketServiceSpy.on.calls.argsFor(3)[1];
         hostQuitCallback({ message: 'host left the lobby' });
         expect(socketServiceSpy.on).toHaveBeenCalledWith('hostQuit', jasmine.any(Function));
