@@ -101,7 +101,6 @@ describe('lobbies service tests', () => {
         expect(lobby).to.be.null;
     });
     it('should set dice4Value to defense and dice6Value to attack when randomStat is defense when adding virtual', async () => {
-        sinon.restore();
         const mathStub = sinon.stub(Math, 'floor').returns(1);
         let lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
         await service.addVirtualPlayer(lobby);
@@ -111,7 +110,6 @@ describe('lobbies service tests', () => {
         expect(virtualPlayer.dice4Value).to.equal(DiceValue.DEFENSE);
         expect(virtualPlayer.dice6Value).to.equal(DiceValue.ATTACK);
         mathStub.restore();
-        sinon.restore();
     });
     it('should set dice4Value to attack and dice6Value to defense when randomStat is attack when adding virtual', async () => {
         sinon.restore();
