@@ -64,6 +64,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.on('initializePlayerOrder', (lobby:Lobby)=>{
             this.inGameService.lobby = lobby;
             this.inGameService.initializeTurnOrder();
+            for (const player of this.inGameService.playerOrder){
+                player.stats.battlesWon = 0;
+            }
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
         });
         this.socketClientService.on('startBattle', (players: FormPlayer[])=>{
@@ -79,7 +82,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
         });
         this.socketClientService.on('battleCountdown', (timeLeft: number)=>{
-            this.battleTimeLeft = timeLeft;
+            this.battleTimeLeft = this.inGameService.evadeAttemptsRemaining > 0 ? timeLeft : timeLeft-2;
             if (this.battleTimeLeft === 0 
             && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name){
                 this.attack();
@@ -106,16 +109,28 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             else{
                 if (this.inGameService.selfPlayer?.name === winnerName){
                     this.snackBar.open('Vous avez remporté le combat',  'Fermer');
+                    if (this.inGameService.selfPlayer?.stats.battlesWon){
+                        this.inGameService.selfPlayer.stats.battlesWon++;
+                        
+                        if (this.inGameService.selfPlayer.stats.battlesWon >= 3){
+                            // partie finie
+                        }
+                    }
                     setTimeout(()=>{ this.snackBar.dismiss(); }, 3000);
                 }
                 else if (this.inGameService.inCombatPlayers.some((player)=>player.name === this.inGameService.selfPlayer?.name)){
                     this.snackBar.open('Vous avez perdu le combat',  'Fermer');
                     setTimeout(()=>{ this.snackBar.dismiss(); }, 3000);
                 }
+                const playerToUpdate = this.inGameService.playerOrder.find((player)=>player.name === winnerName);
+                if (playerToUpdate?.stats.battlesWon !== undefined){
+                    playerToUpdate.stats.battlesWon++;
+                }
             }
-            if  (this.inGameService.selfPlayer){
+            if (this.inGameService.selfPlayer){
                 this.inGameService.selfPlayer.stats.health = this.inGameService.maxHealth;
             }
+            this.inGameService.evadeAttemptsRemaining = 2;
             this.inGameService.inCombatPlayers = [];
         });
         this.socketClientService.on('evadeResult', (result: boolean)=>{
@@ -196,7 +211,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }   
 
     evade(){
-        this.socketClientService.send('evade', this.inGameService.lobby?.code);
-        this.socketClientService.send('endCombatTurn', this.inGameService.lobby?.code);
+        if (this.inGameService.evadeAttemptsRemaining > 0){
+            this.inGameService.evadeAttemptsRemaining--;
+            this.socketClientService.send('evade', this.inGameService.lobby?.code);
+            this.socketClientService.send('endCombatTurn', this.inGameService.lobby?.code);
+        }
     }
 }

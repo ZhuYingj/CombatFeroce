@@ -56,8 +56,7 @@
             <div class="dices">
                 <ul>
                     <li>Temps restant du combat: {{battleTimeLeft}}s</li>
-                    <li>Tentatives d'évasion restantes: </li>
-                    <li>Résultat de l'évasion:</li>
+                    <li>Tentatives d'évasion restantes: {{inGameService.evadeAttemptsRemaining}}</li>
                     <li>Résultat dé attaque: {{attackerDiceRoll}}</li>
                     <li>Résultat dé défense: {{defenderDiceRoll}}</li>
                 </ul>
@@ -69,7 +68,7 @@
                     Attaquer
                 </button>
                 <button mat-fab extended
-                [disabled]="inGameService.activeCombatPlayer.name !== inGameService.selfPlayer?.name" (click)="evade()">
+                [disabled]="inGameService.activeCombatPlayer.name !== inGameService.selfPlayer?.name || inGameService.evadeAttemptsRemaining <= 0" (click)="evade()">
                     <mat-icon>sprint</mat-icon>
                     Évader
                 </button>

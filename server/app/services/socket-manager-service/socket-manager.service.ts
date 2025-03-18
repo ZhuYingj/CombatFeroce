@@ -17,7 +17,7 @@ export class SocketManager {
 
     private gameLobbies: {[code: string]: InGameLobby};
     private countdowns: {[code: string]: {timeout: NodeJS.Timeout, timeLeft: number}};
-    private battles: {[code: string]: {timeLeft: number, }};
+    private battles: {[code: string]: {timeLeft: number}};
     private battleTimeouts: {[code:string]: {timeout: NodeJS.Timeout}};
 
     constructor(server: http.Server, lobbiesService: LobbiesService) {
@@ -361,7 +361,6 @@ export class SocketManager {
         const attackerValue = attackerD4 === 'attack' ? 4 : 6;
         const defenderValue = defenderD4 === 'attack' ? 6 : 4;
 
-        
         const damageRoll = Math.floor(Math.random()*attackerValue)+1;
         const defenseRoll = Math.floor(Math.random()*defenderValue)+1;
         this.sio.to(lobbyCode).emit('diceResults', {damageRoll, defenseRoll});

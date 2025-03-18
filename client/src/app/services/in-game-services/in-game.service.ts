@@ -28,6 +28,7 @@ export class InGameService {
     remainingActions: number = 1;
 
     activeCombatPlayer: FormPlayer;
+    evadeAttemptsRemaining: number = 2;
 
     private numberOfPlayers: number;
     private router = inject(Router);

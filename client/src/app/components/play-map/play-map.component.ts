@@ -107,7 +107,6 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             else{
                 if (initialTile && this.inGameService.remainingActions > 0){
                     this.doAction(initialTile, tile);
-                    this.inGameService.remainingActions--;
                 }
             }
         }
@@ -135,10 +134,8 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         }
     }
     private doAction(initialTile: Tile, targetTile: Tile){
-        console.log('doing action');
         const actionValidTiles = this.inGameService.getAdjacentTiles(initialTile, this.map)
         .filter((mapTile)=> (mapTile.player || mapTile.type === TileTypes.DOOR_CLOSED || mapTile.type === TileTypes.DOOR_OPEN));
-        console.log(actionValidTiles);
         if (actionValidTiles.some((e)=>e.id === targetTile.id)){
             if (targetTile.player){
                 this.socketService.send('startBattle', 
@@ -150,6 +147,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                     this.socketService.send('toggleDoor', {lobbyCode: this.lobby.code, tile: tileToChange});
                 }
             }
+            this.inGameService.remainingActions--;
         }
     }
     onTileHover(tile: Tile): void {
