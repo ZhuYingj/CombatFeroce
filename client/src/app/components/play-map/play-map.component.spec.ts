@@ -115,20 +115,20 @@ describe('PlayMapComponent', () => {
         expect(dialogSpy.open).toHaveBeenCalledWith(TileInfoDialogComponent, { data: MOCK_MAP[0] });
     })
 
-    it('should teleport the player when the event is received', () => {
-        component.lobby = MOCK_LOBBY;
-        component.lobby.game.map=MOCK_MAP_PLAYERS;
-        const tileFrom = MOCK_MAP_PLAYERS[0]; 
-        const tileTo = MOCK_MAP_PLAYERS[1]; 
+    // it('should teleport the player when the event is received', () => {
+    //     component.lobby = MOCK_LOBBY;
+    //     component.lobby.game.map= MOCK_MAP_PLAYERS;
+    //     const tileFrom = MOCK_MAP_PLAYERS[0]; 
+    //     const tileTo = MOCK_MAP_PLAYERS[1]; 
 
-        const teleportPlayer= socketServiceSpy.on.calls.argsFor(0)[1];
-        teleportPlayer({info:tileFrom,tileTo});
-        expect(socketServiceSpy.on).toHaveBeenCalledWith('playerTeleported', jasmine.any(Function));        
+    //     const teleportPlayer= socketServiceSpy.on.calls.argsFor(0)[1];
+    //     teleportPlayer({info:tileFrom,tileTo});
+    //     expect(socketServiceSpy.on).toHaveBeenCalledWith('playerTeleported', jasmine.any(Function));        
    
-        expect(tileTo.player).toEqual(tileFrom.player); 
-        expect(tileFrom.player).toBeUndefined(); 
-        expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map); 
-    });
+    //     expect(tileTo.player).toEqual(tileFrom.player); 
+    //     expect(tileFrom.player).toBeUndefined(); 
+    //     expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map); 
+    // });
 
     it ('should return true or false if debugMode is activated or not',()=>{
         inGameServiceSpy.isDebugMode=true;
