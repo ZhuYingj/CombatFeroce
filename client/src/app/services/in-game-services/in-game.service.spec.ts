@@ -2,12 +2,13 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_MAP } from '@common/constants/mock-constants';
+import { MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_LOBBY_SHORTEST_PATH, MOCK_MAP } from '@common/constants/mock-constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { SocketClientService } from '../socket-client-service/socket-client.service';
 import { InGameService } from './in-game.service';
 import SpyObj = jasmine.SpyObj;
-import { GET_REACHABLE_RESULT } from '@common/constants/mock-map-constants';
+import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT } from '@common/constants/mock-map-constants';
+import { Tile } from '@common/interfaces/tile';
 const routes: Routes = [];
 describe('InGameService', () => {
     let service: InGameService;
@@ -128,15 +129,25 @@ describe('InGameService', () => {
             service.selfPlayer = FORM_PLAYER_MOCK;
             service.calculateRemainingMovement();
             const moves = service.getReachableTiles();
-            expect(moves.length).toEqual(4);
+            expect(moves.length).toEqual(GET_REACHABLE_RESULT.length);
             GET_REACHABLE_RESULT.forEach(tile => {
                 expect(moves).toContain(jasmine.objectContaining(tile));
             });
         });
 
         it ('should return the shortest cost path', () => {
-        });
-
+            const tileEnd: Tile = { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' };
+            service.lobby = MOCK_LOBBY_SHORTEST_PATH;
+            service.selfPlayer = FORM_PLAYER_MOCK;
+            service.calculateRemainingMovement();
+            const moves = service.findShortestPath(service.selfPlayer, tileEnd, service.lobby.game.map);
+            expect(moves.length).toEqual(GET_SHORTEST_PATH_RESULT.length);
+            GET_SHORTEST_PATH_RESULT.forEach(tile => {
+                expect(moves).toContain(jasmine.objectContaining(tile));
+            });
+        }); 
     });
-
+    
+    it('should set the ice effect', () => {
+    });
 });
