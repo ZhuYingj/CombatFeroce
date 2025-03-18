@@ -10,29 +10,37 @@ import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
 import { expect } from 'chai';
 import sinon from 'sinon';
-import Container from 'typedi';
 import { LobbiesService } from './lobbies.service';
-
+import Container from 'typedi';
+import { Application } from '@app/app';
+import { LobbyController } from '@app/controllers/lobby-controller/lobby.controller';
+import supertest from 'supertest';
 describe('lobbies service tests', () => {
 
     let service: LobbiesService;
     let dbServiceMock: DatabaseServiceMock;
     let testLobbies: Lobby[];
+    let expressApp: Express.Application;
     const LOBBY_CODE = '0000';
     const SECOND_LOBBY_CODE = '0001';
+    const testPlayer = {...FORM_PLAYER_MOCK, name: 'try'};
     beforeEach(async () => {
-        Container.reset();
+        Container.reset(); 
         dbServiceMock = new DatabaseServiceMock();
         await dbServiceMock.start();
         /* eslint-disable @typescript-eslint/no-explicit-any */ //pour avoir un dbService mock
         service = new LobbiesService(dbServiceMock as any);
         testLobbies = [MOCK_LOBBY, MOCK_LOBBY_2];
+        await service.lobbiesCollection.deleteMany({});
         await service.lobbiesCollection.insertMany(testLobbies);
+        Container.set(LobbiesService, service);
+        Container.set(LobbyController, new LobbyController(service));
+        const app = Container.get(Application);
+        expressApp = app.app;
     });
     afterEach(async ()=>{
         await dbServiceMock['client'].close();
         await dbServiceMock.closeConnection();
-        sinon.restore();
     });
     it('should create a lobbies service', ()=>{
         expect(service).to.be.instanceOf(LobbiesService);
@@ -93,7 +101,6 @@ describe('lobbies service tests', () => {
         expect(lobby).to.be.null;
     });
     it('should set dice4Value to defense and dice6Value to attack when randomStat is defense when adding virtual', async () => {
-        sinon.restore();
         const mathStub = sinon.stub(Math, 'floor').returns(1);
         let lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
         await service.addVirtualPlayer(lobby);
@@ -104,7 +111,21 @@ describe('lobbies service tests', () => {
         expect(virtualPlayer.dice6Value).to.equal(DiceValue.ATTACK);
         mathStub.restore();
     });
-    it('should update lobby\'s players even if duplicate', async ()=>{
+    it('should set dice4Value to attack and dice6Value to defense when randomStat is attack when adding virtual', async () => {
+        sinon.restore();
+        const mathStub = sinon.stub(Math, 'floor').returns(0);
+        let lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
+        await service.addVirtualPlayer(lobby);
+        lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
+        const virtualPlayer = lobby.players.find(player => VIRTUAL_PLAYERS_NAMES.includes(player.name));
+        expect(virtualPlayer).to.exist;
+        expect(virtualPlayer.dice4Value).to.equal(DiceValue.ATTACK);
+        expect(virtualPlayer.dice6Value).to.equal(DiceValue.DEFENSE);
+        mathStub.restore();
+        sinon.restore();
+    });
+    it('should update lobby\'s players', async ()=>{
+        sinon.restore();
         const lobby = await service.getLobbyByCode(LOBBY_CODE);
         lobby.game.map = MOCK_VALID_MAP_4;
         lobby.players.push({name: 'test-2'} as FormPlayer);
@@ -117,10 +138,9 @@ describe('lobbies service tests', () => {
             dice6Value: '',
         };
         await service.updateLobbyPlayers(lobby, NEW_PLAYER);
-        expect
         expect((await service.getLobbyByCode(LOBBY_CODE)).players.length).to.be.equal(4);
+        sinon.restore();
     });
-
     it('should return null if create lobby throws an error', async ()=>{
         let generateStub = sinon.stub(service, 'generateUniqueLobbyCode').throws(new Error('DB error'));
         const lobby = await service.createLobby(FORM_PLAYER_MOCK, MOCK_GAME);
@@ -134,7 +154,6 @@ describe('lobbies service tests', () => {
         service.lobbiesCollection.findOneAndUpdate({code:LOBBY_CODE}, {$set: {isLocked: true}});
         lobby = await service.getLobbyByCode(LOBBY_CODE);
         expect(()=>{service.lobbyValidation(lobby)}).to.throw('Le lobby est bloqué, vous ne pouvez pas rejoindre');
-         
     });
     
     it('should throw error if lobby has max players', async ()=>{
@@ -150,11 +169,24 @@ describe('lobbies service tests', () => {
         lobby = await service.getLobbyByCode(LOBBY_CODE);
         expect(lobby.isLocked).to.be.true;
     });
-    it('should add virtual player', async ()=>{
+    it('should lock lobby if lobby player is at its maximum', async ()=>{
+        sinon.restore();
         let lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
-        lobby.game.map = MOCK_VALID_MAP_4;
-        await service.addVirtualPlayer(lobby);
-        lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
-        expect(lobby.players.length).to.be.equal(2);
+        lobby.game.map = [];
+        lobby.maxPlayers = 2;
+        await service.updateLobbyPlayers(lobby, testPlayer);
+        const response = await supertest(expressApp).get(`/api/lobbies/accesibility/${SECOND_LOBBY_CODE}`);
+        expect((response).body).to.equal(true);
+        sinon.restore();
+    }); 
+    it('should still be unlocked if lobby player is not at its maximum', async ()=>{
+        sinon.restore();
+        let lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
+        lobby.game.map = [];
+        lobby.isLocked = false;
+        await service.updateLobbyPlayers(lobby, testPlayer);
+        const response = await supertest(expressApp).get(`/api/lobbies/accesibility/${SECOND_LOBBY_CODE}`);
+        expect((response).body).to.equal(false);
+        sinon.restore();
     }); 
 });

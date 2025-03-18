@@ -3,9 +3,9 @@ import { PlayMapComponent } from './play-map.component';
 import SpyObj = jasmine.SpyObj;
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import {  MOCK_LOBBY_PLAYERS, MOCK_MAP,MOCK_PLAYER,MOCK_TILE_ICE,MOCK_TILE_NO_PLAYER, MOCK_TILE_PLAYER} from '@common/constants/mock-constants';
 import { MatDialog } from '@angular/material/dialog';
 import { TileInfoDialogComponent } from '../tile-info-dialog/tile-info-dialog.component';
+import { MOCK_LOBBY_PLAYERS, MOCK_MAP, MOCK_PLAYER, MOCK_TILE_ICE, MOCK_TILE_NO_PLAYER, MOCK_TILE_PLAYER } from '@common/constants/mock-constants';
 
 
 describe('PlayMapComponent', () => {
@@ -77,6 +77,7 @@ describe('PlayMapComponent', () => {
     })
 
    
+
     it ('should return true or false if debugMode is activated or not',()=>{
         inGameServiceSpy.isDebugMode=true;
         expect(component.getDebugMode()).toBeTruthy();

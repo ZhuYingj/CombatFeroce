@@ -1,6 +1,7 @@
 import { Tile } from '@common/interfaces/tile';
 import { GameItemTypes } from '../enums/game-item-types';
 import { TileTypes } from '../enums/tile-type';
+import { FORM_PLAYER_MOCK } from './form-player-constants';
 
 export const MOCK_VALID_MAP_1: Tile[] = [
         { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
@@ -100,7 +101,7 @@ export const MOCK_VALID_MAP_3: Tile[] = [
     ...MOCK_VALID_MAP_1,
     {
         type: TileTypes.GENERIC,
-        position: { x: 0, y: 0 },
+        position: { x: 2, y: 0 },
         hasObject: true,
         object: {
             type: GameItemTypes.STARTPOINT,
@@ -110,7 +111,7 @@ export const MOCK_VALID_MAP_3: Tile[] = [
             imagePath: '',
         },
         image: '',
-        id: '0;0',
+        id: '2;0',
     },
 ]
 
@@ -360,4 +361,47 @@ export const GENERIC_MAP_12: Tile[] = [
     { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
     { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
     { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
+];
+
+export const GET_REACHABLE_MAP: Tile[] = [
+    { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+    { type: TileTypes.DOOR_OPEN, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
+    { type: TileTypes.ICE, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
+    { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+    { type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' , player: FORM_PLAYER_MOCK},
+    { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
+    { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
+    { type: TileTypes.DOOR_CLOSED, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
+    { type: TileTypes.NONE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
+];
+
+export const GET_REACHABLE_RESULT: Tile[] = [
+    { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+    { type: TileTypes.DOOR_OPEN, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
+    { type: TileTypes.ICE, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
+    { type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' , player: FORM_PLAYER_MOCK},
+];
+
+export const GET_SHORTEST_PATH_MAP: Tile[] = [
+    { type: TileTypes.ICE, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+    { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1', player: FORM_PLAYER_MOCK },
+    { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
+    { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+    { type: TileTypes.DOOR_CLOSED, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1'},
+    { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
+    { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
+    { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
+    { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
+];
+
+export const GET_SHORTEST_PATH_RESULT: Tile[] = [
+    { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
+    { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
+    { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
+];
+
+export const ICE_MAP: Tile[] = [
+    { type: TileTypes.ICE, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
+    { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
+    { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
 ];

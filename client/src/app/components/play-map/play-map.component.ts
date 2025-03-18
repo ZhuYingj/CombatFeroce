@@ -76,6 +76,11 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             }
         });
     }
+
+    get isPlayerAction() {
+        return this.inGameService.isInAction;
+    }
+    
     getDebugMode(){
         return this.inGameService.isDebugMode;
     }
@@ -164,5 +169,6 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     clearPath(): void {
         this.shortestPath = [];
     }
+
     ngOnDestroy() {}
 }

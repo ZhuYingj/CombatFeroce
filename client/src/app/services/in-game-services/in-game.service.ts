@@ -1,5 +1,7 @@
 import { inject, Injectable } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { TileTypes } from '@common/enums/tile-type';
@@ -32,6 +34,7 @@ export class InGameService {
 
     private numberOfPlayers: number;
     private router = inject(Router);
+    private dialog = inject(MatDialog);
 
     constructor() {
         this.handleUpdateGame();
@@ -44,7 +47,7 @@ export class InGameService {
         const priorityQueue: { tile: Tile; movementLeft: number }[] = [];
         const visited = new Map<string, number>();
 
-        const startTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer!.name);
+        const startTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name);
         if (!startTile) return [];
 
         priorityQueue.push({ tile: startTile, movementLeft: this.selfPlayer?.stats.movement! });
@@ -57,16 +60,17 @@ export class InGameService {
             if (movementLeft < (visited.get(tile.id) ?? Infinity)) continue;
     
             reachableTiles.push(tile);
-    
-            for (const neighbor of this.getAdjacentTiles(tile, this.lobby?.game.map!)) {
-                if (!this.canMoveToTile(neighbor)) continue;
-                
-                const cost = getCostTile(neighbor);
-                const remainingMovement = movementLeft - cost;
-    
-                if (remainingMovement >= 0 && remainingMovement > (visited.get(neighbor.id) ?? -Infinity)) {
-                    priorityQueue.push({ tile: neighbor, movementLeft: remainingMovement });
-                    visited.set(neighbor.id, remainingMovement);
+            if(this.lobby?.game.map) {
+                for (const neighbor of this.getAdjacentTiles(tile, this.lobby?.game.map)) {
+                    if (!this.canMoveToTile(neighbor)) continue;
+                    
+                    const cost = getCostTile(neighbor);
+                    const remainingMovement = movementLeft - cost;
+        
+                    if (remainingMovement >= 0 && remainingMovement > (visited.get(neighbor.id) ?? -Infinity)) {
+                        priorityQueue.push({ tile: neighbor, movementLeft: remainingMovement });
+                        visited.set(neighbor.id, remainingMovement);
+                    }
                 }
             }
         }
@@ -189,8 +193,8 @@ export class InGameService {
 
             this.numberOfPlayers -= 1;
             if (this.numberOfPlayers === 1) {
+                this.dialog.open(PopupDialogComponent, { data: 'Vous etes le dernier joueur dans la partie'});
                 this.router.navigate(['/home']);
-                alert('Vous etes le dernier joueur dans la partie');
             }
         });
     }
