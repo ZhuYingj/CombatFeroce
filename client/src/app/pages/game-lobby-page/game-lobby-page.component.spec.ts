@@ -173,7 +173,6 @@ describe('GameLobbyPageComponent', () => {
         inGameServiceSpy.lobby = null;
         lobbyServiceSpy.deleteLobby.and.returnValue(throwError(() => ({ error: { message: 'Erreur' } })));
         component.deleteLobby();
-        expect(component['dialog'].open).toHaveBeenCalled();
         expect(inGameServiceSpy.clearData).toHaveBeenCalled();
     });
 

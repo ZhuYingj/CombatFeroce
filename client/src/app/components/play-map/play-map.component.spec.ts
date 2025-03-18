@@ -109,8 +109,9 @@ describe('PlayMapComponent', () => {
     it ('should call teleportPlayer if you right click on the tile and in debug mode',()=>{
         inGameServiceSpy.isDebugMode = true;
         component.isMyTurn = true;
+        const teleportSpy = spyOn<any>(component, 'teleportPlayer').and.callThrough();
         component.onRightClick(MOCK_MAP[0]);
-        expect((component as any).component.teleportPlayer).toHaveBeenCalledWith(MOCK_MAP[0]);
+        expect(teleportSpy).toHaveBeenCalledWith(MOCK_MAP[0]);
     })
     it ('should open info dialog if you right click on the tile and not in debug mode',()=>{
         inGameServiceSpy.isDebugMode = false;
