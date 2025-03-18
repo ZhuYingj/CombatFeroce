@@ -1,13 +1,13 @@
 
 import { MIN_PLAYERS } from "@common/constants/constants";
-import { FORM_PLAYER_MOCK } from "@common/constants/form-player-constants";
+import { FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from "@common/constants/form-player-constants";
 import { GameItemTypes } from "@common/enums/game-item-types";
 import { GameMode } from "@common/enums/game-mode";
 import { MapSize } from "@common/enums/map-size";
 import { TileTypes } from "@common/enums/tile-type";
 import { Game } from "@common/interfaces/game";
 import { Lobby } from "@common/interfaces/lobby";
-import { GET_REACHABLE_MAP, GET_SHORTEST_PATH_MAP, MOCK_VALID_MAP_3, MOCK_VALID_MAP_4 } from "./mock-map-constants";
+import { GET_REACHABLE_MAP, GET_SHORTEST_PATH_MAP, MOCK_STARTPOINT_MAP, MOCK_VALID_MAP_3, MOCK_VALID_MAP_4, TWO_PLAYER_MAP } from "./mock-map-constants";
 
 const MAX_PLAYERS = 6;
 
@@ -18,7 +18,6 @@ export const GENERIC_TILE_MOCK = {
     image: '',
     id: '0;0',
 };
-
 
 export const MOCK_GAME: Game = {
         id: '1',

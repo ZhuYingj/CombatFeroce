@@ -35,7 +35,7 @@ describe('GameService', () => {
             expect(games).toEqual(dummyGames);
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}?role=admin`);
+        const req = httpMock.expectOne(`${service['apiUrl']}?role=admin`);
         expect(req.request.method).toBe('GET');
         req.flush(dummyGames);
     });
@@ -47,7 +47,7 @@ describe('GameService', () => {
             expect(games).toEqual(dummyGames);
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}?role=user`);
+        const req = httpMock.expectOne(`${service['apiUrl']}?role=user`);
         expect(req.request.method).toBe('GET');
         req.flush(dummyGames);
     });
@@ -58,7 +58,7 @@ describe('GameService', () => {
             expect(game).toEqual(dummyGame);
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}${dummyGame.id}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}${dummyGame.id}`);
         expect(req.request.method).toBe('GET');
         req.flush(dummyGame);
     });
@@ -69,7 +69,7 @@ describe('GameService', () => {
             expect(response).toEqual(dummyResponse);
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}validateGame`);
+        const req = httpMock.expectOne(`${service['apiUrl']}validateGame`);
         expect(req.request.method).toBe('POST');
         req.flush(dummyResponse);
     });
@@ -80,7 +80,7 @@ describe('GameService', () => {
             expect(game).toEqual(newGame);
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}`);
         expect(req.request.method).toBe('POST');
         req.flush(newGame);
     });
@@ -91,7 +91,7 @@ describe('GameService', () => {
             expect(game).toEqual(updatedGame);
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}${updatedGame.id}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}${updatedGame.id}`);
         expect(req.request.method).toBe('PUT');
         req.flush(updatedGame);
     });
@@ -102,7 +102,7 @@ describe('GameService', () => {
             expect(response).toBeNull();
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}${gameId}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}${gameId}`);
         expect(req.request.method).toBe('DELETE');
         req.flush(null);
     });
@@ -113,7 +113,7 @@ describe('GameService', () => {
             expect(response).toBeNull();
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}${gameId}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}${gameId}`);
         expect(req.request.method).toBe('PATCH');
         req.flush(null);
     });
@@ -126,7 +126,7 @@ describe('GameService', () => {
             expect(req.request.headers.get('xIsAdmin')).toBe('true');
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}validity/${gameId}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}validity/${gameId}`);
         expect(req.request.method).toBe('GET');
         req.flush(true);
     });
@@ -139,7 +139,7 @@ describe('GameService', () => {
             expect(req.request.headers.get('xIsAdmin')).toBe('false');
         });
 
-        const req = httpMock.expectOne(`${service['API_URL']}validity/${gameId}`);
+        const req = httpMock.expectOne(`${service['apiUrl']}validity/${gameId}`);
         expect(req.request.method).toBe('GET');
         req.flush(true);
     });

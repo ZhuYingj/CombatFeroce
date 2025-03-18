@@ -132,15 +132,15 @@ describe('CharacterFormComponent', () => {
     }));
 
     it('should synchronize gameDataFormService with form data when form is valid', fakeAsync(() => {
-        let updatedMock = {...FORM_PLAYER_MOCK };
+        let updatedMock = { ...FORM_PLAYER_MOCK };
         setValidFormValues();
         tick();
-        if (gameDataFormServiceSpy.formInfo){
+        if (gameDataFormServiceSpy.formInfo) {
             gameDataFormServiceSpy.formInfo.stats.battlesWon = 0;
             gameDataFormServiceSpy.formInfo.stats.movement = 0;
             gameDataFormServiceSpy.formInfo.isAffectedByIce = false;
-        } 
-        updatedMock = { ...FORM_PLAYER_MOCK, stats: { ...FORM_PLAYER_MOCK.stats, battlesWon: 0, movement: 0}, isAffectedByIce: false };
+        }
+        updatedMock = { ...FORM_PLAYER_MOCK, stats: { ...FORM_PLAYER_MOCK.stats, battlesWon: 0, movement: 0 }, isAffectedByIce: false };
         expect(gameDataFormServiceSpy.formInfo).toEqual(updatedMock);
     }));
 
