@@ -185,7 +185,33 @@ export class SocketManager {
                 const roll = Math.random() < 0.3;
                 this.sio.to(lobbyCode).emit('evadeResult', roll);
             });
+            socket.on('gameOverWin', (infos:{lobbyCode: string, winnerName: string})=>{
+                this.sio.to(infos.lobbyCode).emit('gameWinner', infos.winnerName);
+                const PLAYERS = this.lobbies[infos.lobbyCode];
+                for (const player of PLAYERS) {
+                    if (!player.name.startsWith('AI')) {
+                        const socketToKick = this.playerSocketList[infos.lobbyCode][player.name];
+                        this.sio.sockets.sockets.get(socketToKick)?.leave(infos.lobbyCode);
+        
+                        delete this.socketAssociatedLobby[socketToKick];
+                        delete this.playerSocketList[infos.lobbyCode][player.name];
+                    }
+                }
+                delete this.lobbies[infos.lobbyCode];
+                delete this.playerSocketList[infos.lobbyCode];
+                delete this.usedAvatarsByLobby[infos.lobbyCode];
 
+                delete this.gameLobbies[infos.lobbyCode];
+                if (this.countdowns[infos.lobbyCode])
+                    clearInterval(this.countdowns[infos.lobbyCode].timeout);
+                delete this.countdowns[infos.lobbyCode];
+                this.lobbiesService.deleteLobby(infos.lobbyCode);
+                if (this.battleTimeouts[infos.lobbyCode]){
+                    clearInterval(this.battleTimeouts[infos.lobbyCode].timeout);
+                }
+                delete this.battleTimeouts[infos.lobbyCode];
+                delete this.battles[infos.lobbyCode];
+            });
 
             // in debug mode 
             socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {  
