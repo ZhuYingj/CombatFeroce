@@ -60,8 +60,8 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
 
         this.formStatusSubscription = this.nameForm.statusChanges.subscribe(() => {
             this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
-            this.dice6Value = this.nameForm.get(TypeDiceValue.DICE_SIX_VALUE)?.value || '';
-            this.dice4Value = this.nameForm.get(TypeDiceValue.DICE_FOUR_VALUE)?.value || '';
+            this.dice6Value = this.nameForm.get(TypeDiceValue.DiceSixValue)?.value || '';
+            this.dice4Value = this.nameForm.get(TypeDiceValue.DiceFourValue)?.value || '';
             this.selectedAvatar = this.nameForm.get('selectedAvatar')?.value ?? null;
             setTimeout(() => {
                 if (this.nameForm.valid) {
@@ -105,21 +105,21 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     }
 
     attributeChange() {
-        if (this.bonusValue === BonusValue.HP) {
+        if (this.bonusValue === BonusValue.Hp) {
             this.health += ADDED_STAT_VALUE;
             this.speed = DEFAULT_VALUE;
-        } else if (this.bonusValue === BonusValue.SPEED) {
+        } else if (this.bonusValue === BonusValue.Speed) {
             this.speed += ADDED_STAT_VALUE;
             this.health = DEFAULT_VALUE;
         }
     }
 
     syncValuesDice6() {
-        this.syncDiceValues(TypeDiceValue.DICE_SIX_VALUE, TypeDiceValue.DICE_FOUR_VALUE);
+        this.syncDiceValues(TypeDiceValue.DiceSixValue, TypeDiceValue.DiceFourValue);
     }
 
     syncValuesDice4() {
-        this.syncDiceValues(TypeDiceValue.DICE_FOUR_VALUE, TypeDiceValue.DICE_SIX_VALUE);
+        this.syncDiceValues(TypeDiceValue.DiceFourValue, TypeDiceValue.DiceSixValue);
     }
 
     ngOnDestroy() {
@@ -132,13 +132,13 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     }
 
     private syncDiceValues(
-        source: TypeDiceValue.DICE_FOUR_VALUE | TypeDiceValue.DICE_SIX_VALUE,
-        target: TypeDiceValue.DICE_SIX_VALUE | TypeDiceValue.DICE_FOUR_VALUE,
+        source: TypeDiceValue.DiceFourValue | TypeDiceValue.DiceSixValue,
+        target: TypeDiceValue.DiceSixValue | TypeDiceValue.DiceFourValue,
     ) {
-        if (this.nameForm.get(source)?.value === DiceValue.ATTACK) {
-            this.nameForm.controls[target].setValue(DiceValue.DEFENSE);
-        } else if (this.nameForm.get(source)?.value === DiceValue.DEFENSE) {
-            this.nameForm.controls[target].setValue(DiceValue.ATTACK);
+        if (this.nameForm.get(source)?.value === DiceValue.Attack) {
+            this.nameForm.controls[target].setValue(DiceValue.Defense);
+        } else if (this.nameForm.get(source)?.value === DiceValue.Defense) {
+            this.nameForm.controls[target].setValue(DiceValue.Attack);
         }
     }
 

@@ -30,7 +30,7 @@ export class DragDropService {
         if (originTile) {
             const tileToChange = this.mapEditService.map.find((t) => t.id === originTile);
             if (tileToChange && tileToChange.object) {
-                if (tile.type === TileTypes.WALL || tile.type === TileTypes.DOOR_CLOSED || tile.type === TileTypes.DOOR_OPEN || tile.object) {
+                if (tile.type === TileTypes.Wall || tile.type === TileTypes.DoorClosed || tile.type === TileTypes.DoorOpen || tile.object) {
                     this.mapEditService.unMarkAsPlaced(tileToChange.object);
                     tileToChange.hasObject = false;
                     tileToChange.object = undefined;
@@ -46,7 +46,7 @@ export class DragDropService {
                 }
             }
         } else {
-            if (tile.type === TileTypes.WALL || tile.type === TileTypes.DOOR_CLOSED || tile.type === TileTypes.DOOR_OPEN || tile.object) {
+            if (tile.type === TileTypes.Wall || tile.type === TileTypes.DoorClosed || tile.type === TileTypes.DoorOpen || tile.object) {
                 return;
             }
             const droppedItemData = event.dataTransfer?.getData('gameItem');

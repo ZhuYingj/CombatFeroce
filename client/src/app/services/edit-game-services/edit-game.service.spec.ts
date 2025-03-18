@@ -25,18 +25,18 @@ describe('EditGameService', () => {
         testGame = {
             id: '1234',
             name: 'test',
-            size: MapSize.SMALL,
-            mode: GameMode.CLASSIC,
+            size: MapSize.Small,
+            mode: GameMode.Classic,
             description: 'description',
             isVisible: false,
             lastModified: new Date(),
             imageUrl: 'http://example.com/image.png',
             nStartPoints: 0,
             map: [
-                { id: '1', type: TileTypes.GENERIC, object: undefined, position: { x: 0, y: 0 }, hasObject: false, image: '' },
-                { id: '2', type: TileTypes.WATER, object: undefined, position: { x: 0, y: 1 }, hasObject: false, image: '' },
-                { id: '3', type: TileTypes.GENERIC, object: undefined, position: { x: 1, y: 0 }, hasObject: false, image: '' },
-                { id: '4', type: TileTypes.WALL, object: undefined, position: { x: 1, y: 1 }, hasObject: false, image: '' },
+                { id: '1', type: TileTypes.Generic, object: undefined, position: { x: 0, y: 0 }, hasObject: false, image: '' },
+                { id: '2', type: TileTypes.Water, object: undefined, position: { x: 0, y: 1 }, hasObject: false, image: '' },
+                { id: '3', type: TileTypes.Generic, object: undefined, position: { x: 1, y: 0 }, hasObject: false, image: '' },
+                { id: '4', type: TileTypes.Wall, object: undefined, position: { x: 1, y: 1 }, hasObject: false, image: '' },
             ] as Tile[],
         };
         mockGameService = jasmine.createSpyObj('GameService', ['getGameById', 'addGame', 'updateGame', 'validateGame']);
@@ -51,7 +51,7 @@ describe('EditGameService', () => {
             snapshot: {
                 queryParams: {
                     gameId: '1234',
-                    gamesize: MapSize.SMALL,
+                    gamesize: MapSize.Small,
                     gamemode: 'classique',
                 },
             },
@@ -78,7 +78,7 @@ describe('EditGameService', () => {
 
     it('should set the game properties from query params', () => {
         mockActivatedRoute.snapshot.queryParams.gameId = '1234';
-        mockActivatedRoute.snapshot.queryParams.gamesize = MapSize.SMALL;
+        mockActivatedRoute.snapshot.queryParams.gamesize = MapSize.Small;
         mockActivatedRoute.snapshot.queryParams.gamemode = 'classique';
 
         editGameService.currentGame.id = mockActivatedRoute.snapshot.queryParams.gameId;
@@ -86,7 +86,7 @@ describe('EditGameService', () => {
         editGameService.currentGame.mode = mockActivatedRoute.snapshot.queryParams.gamemode;
         editGameService.setGamePropertiesFromQueryParams();
         expect(editGameService.currentGame.id).toBe('1234');
-        expect(editGameService.currentGame.size).toBe(MapSize.SMALL);
+        expect(editGameService.currentGame.size).toBe(MapSize.Small);
         expect(editGameService.currentGame.mode).toBe('classique');
     });
 
@@ -100,7 +100,7 @@ describe('EditGameService', () => {
         editGameService.initializeEditPage();
 
         expect(editGameService.currentGame.id).toBe('1234');
-        expect(editGameService.currentGame.size).toBe(MapSize.SMALL);
+        expect(editGameService.currentGame.size).toBe(MapSize.Small);
         expect(editGameService.currentGame.mode).toBe('classique');
     });
 
@@ -132,28 +132,28 @@ describe('EditGameService', () => {
     it('should set game properties from query params correctly', () => {
         mockActivatedRoute.snapshot.queryParams = {
             gameId: '5678',
-            gamesize: MapSize.LARGE,
+            gamesize: MapSize.Large,
             gamemode: 'adventure',
         };
 
         editGameService.setGamePropertiesFromQueryParams();
 
         expect(editGameService.currentGame.id).toBe('5678');
-        expect(editGameService.currentGame.size).toBe(MapSize.LARGE);
+        expect(editGameService.currentGame.size).toBe(MapSize.Large);
         expect(editGameService.currentGame.mode).toBe('adventure');
     });
 
     it('should set default values if query params are missing', () => {
         mockActivatedRoute.snapshot.queryParams = {
             gameId: '',
-            gamesize: MapSize.SMALL,
+            gamesize: MapSize.Small,
             gamemode: '',
         };
 
         editGameService.setGamePropertiesFromQueryParams();
 
         expect(editGameService.currentGame.id).toBe('');
-        expect(editGameService.currentGame.size).toBe(MapSize.SMALL);
+        expect(editGameService.currentGame.size).toBe(MapSize.Small);
         expect(editGameService.currentGame.mode).toBe('');
     });
 
@@ -198,27 +198,27 @@ describe('EditGameService', () => {
         expect(mockRouter.navigate).toHaveBeenCalledWith(['/admin']);
     });
 
-    it('should set game size to SMALL if gamesize query param is SMALL', () => {
-        mockActivatedRoute.snapshot.queryParams.gamesize = MapSize.SMALL;
+    it('should set game size to Small if gamesize query param is Small', () => {
+        mockActivatedRoute.snapshot.queryParams.gamesize = MapSize.Small;
         editGameService.setGamePropertiesFromQueryParams();
-        expect(editGameService.currentGame.size).toBe(MapSize.SMALL);
+        expect(editGameService.currentGame.size).toBe(MapSize.Small);
     });
 
-    it('should set game size to MEDIUM if gamesize query param is MEDIUM', () => {
-        mockActivatedRoute.snapshot.queryParams.gamesize = MapSize.MEDIUM;
+    it('should set game size to Medium if gamesize query param is Medium', () => {
+        mockActivatedRoute.snapshot.queryParams.gamesize = MapSize.Medium;
         editGameService.setGamePropertiesFromQueryParams();
-        expect(editGameService.currentGame.size).toBe(MapSize.MEDIUM);
+        expect(editGameService.currentGame.size).toBe(MapSize.Medium);
     });
 
-    it('should set game size to LARGE if gamesize query param is LARGE', () => {
-        mockActivatedRoute.snapshot.queryParams.gamesize = MapSize.LARGE;
+    it('should set game size to Large if gamesize query param is Large', () => {
+        mockActivatedRoute.snapshot.queryParams.gamesize = MapSize.Large;
         editGameService.setGamePropertiesFromQueryParams();
-        expect(editGameService.currentGame.size).toBe(MapSize.LARGE);
+        expect(editGameService.currentGame.size).toBe(MapSize.Large);
     });
 
-    it('should set game size to SMALL if gamesize query param is invalid', () => {
+    it('should set game size to Small if gamesize query param is invalid', () => {
         mockActivatedRoute.snapshot.queryParams.gamesize = 'invalid';
         editGameService.setGamePropertiesFromQueryParams();
-        expect(editGameService.currentGame.size).toBe(MapSize.SMALL);
+        expect(editGameService.currentGame.size).toBe(MapSize.Small);
     });
 });

@@ -84,9 +84,9 @@ describe('GamesService', () => {
                 id: '1234',
                 name: 'Test Game',
                 isVisible: true,
-                mode: GameMode.CLASSIC,
+                mode: GameMode.Classic,
                 map: [],
-                size: MapSize.SMALL,
+                size: MapSize.Small,
                 description: 'Test Description',
                 imageUrl: 'http://example.com/image.png',
                 lastModified: new Date(),
@@ -96,9 +96,9 @@ describe('GamesService', () => {
                 id: '5678',
                 name: 'New Game',
                 isVisible: false,
-                mode: GameMode.CLASSIC,
+                mode: GameMode.Classic,
                 map: [],
-                size: MapSize.SMALL,
+                size: MapSize.Small,
                 description: 'New Description',
                 imageUrl: 'http://example.com/image.png',
                 lastModified: new Date(),
@@ -198,7 +198,7 @@ describe('GamesService', () => {
             expect(game).to.be.equal(false);
         });
 
-        it('should return invalid if findInaccessibleTiles method finds inaccessible GENERIC tiles', async () => {
+        it('should return invalid if findInaccessibleTiles method finds inaccessible Generic tiles', async () => {
             gamesService['findInaccessibleTiles'] = () => [[1, 1]];
             const result = await gamesService.isValidMap(testGames[0], errors);
             expect(result).to.be.equal(false);
@@ -225,17 +225,17 @@ describe('GamesService', () => {
             expect(errors.length).to.be.equal(2);
         });
 
-        it('should set hasFlag to true if a flag is present in CTF mode', async () => {
-            testGames[0].mode = GameMode.CTF;
+        it('should set hasFlag to true if a flag is present in Ctf mode', async () => {
+            testGames[0].mode = GameMode.Ctf;
             testGames[0].map = Map_WITH_FLAGS;
             gamesService['validateMapStructure'](testGames[0], errors);
-            expect(errors).to.not.include('Vous devez placer un drapeau dans un mode CTF');
+            expect(errors).to.not.include('Vous devez placer un drapeau dans un mode Ctf');
         });
 
         it('should return false if missing flag with a validmap', async () => {
-            testGames[0].mode = GameMode.CTF;
+            testGames[0].mode = GameMode.Ctf;
             gamesService['validateMapStructure'](testGames[0], errors);
-            expect(errors).to.include('Vous devez placer un drapeau dans un mode CTF');
+            expect(errors).to.include('Vous devez placer un drapeau dans un mode Ctf');
         });
         it('should have errors if less than 50% of the map is covered with terrain', async () => {
             gamesService['validateMapStructure'](testGames[0], errors);
@@ -296,8 +296,8 @@ describe('GamesService', () => {
             testGames[0].map = INVALID_CASE_1;
             let result = gamesService['isValidVerticalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
-            INVALID_CASE_1[3].type = TileTypes.GENERIC;
-            INVALID_CASE_1[5].type = TileTypes.WALL;
+            INVALID_CASE_1[3].type = TileTypes.Generic;
+            INVALID_CASE_1[5].type = TileTypes.Wall;
             result = gamesService['isValidVerticalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
         });
@@ -307,8 +307,8 @@ describe('GamesService', () => {
             testGames[0].map = INVALID_CASE_2;
             let result = gamesService['isValidHorizontalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
-            INVALID_CASE_1[1].type = TileTypes.GENERIC;
-            INVALID_CASE_1[7].type = TileTypes.WALL;
+            INVALID_CASE_1[1].type = TileTypes.Generic;
+            INVALID_CASE_1[7].type = TileTypes.Wall;
             result = gamesService['isValidHorizontalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
         });
@@ -353,14 +353,14 @@ describe('GamesService', () => {
         });
 
         it('should return valid for correct placements on a medium map', () => {
-            testGames[0].size = MapSize.MEDIUM;
+            testGames[0].size = MapSize.Medium;
             testGames[0].nStartPoints = 4;
             gamesService['validateItemPlacement'](testGames[0], 4, errors);
             expect(errors.length).to.be.equal(0);
         });
 
         it('should return error if medium map has incorrect startpoints', () => {
-            testGames[0].size = MapSize.MEDIUM;
+            testGames[0].size = MapSize.Medium;
             testGames[0].nStartPoints = 3;
             gamesService['validateItemPlacement'](testGames[0], 4, errors);
             expect(errors).to.include('Vous devez placer quatre points de départ dans une carte 15x15');
@@ -371,7 +371,7 @@ describe('GamesService', () => {
         });
 
         it('should return error if medium map has incorrect items', () => {
-            testGames[0].size = MapSize.MEDIUM;
+            testGames[0].size = MapSize.Medium;
             testGames[0].nStartPoints = 4;
             gamesService['validateItemPlacement'](testGames[0], 3, errors);
             expect(errors).to.include('Vous devez placer quatre objets dans une carte 15x15');
@@ -380,14 +380,14 @@ describe('GamesService', () => {
         });
 
         it('should return valid for correct placements on a large map', () => {
-            testGames[0].size = MapSize.LARGE;
+            testGames[0].size = MapSize.Large;
             testGames[0].nStartPoints = 6;
             gamesService['validateItemPlacement'](testGames[0], 6, errors);
             expect(errors.length).to.be.equal(0);
         });
 
         it('should return error if large map has incorrect startpoints', () => {
-            testGames[0].size = MapSize.LARGE;
+            testGames[0].size = MapSize.Large;
             testGames[0].nStartPoints = 5;
             gamesService['validateItemPlacement'](testGames[0], 6, errors);
             expect(errors).to.include('Vous devez placer six points de départ dans une carte 20x20');
@@ -397,7 +397,7 @@ describe('GamesService', () => {
         });
 
         it('should return error if large map has incorrect items', () => {
-            testGames[0].size = MapSize.LARGE;
+            testGames[0].size = MapSize.Large;
             testGames[0].nStartPoints = 6;
             gamesService['validateItemPlacement'](testGames[0], 5, errors);
             expect(errors).to.include('Vous devez placer six objets dans une carte 20x20');
@@ -407,7 +407,7 @@ describe('GamesService', () => {
     });
 
     describe('findInaccessibleTiles', () => {
-        it('should return an empty array if all GENERIC tiles are accessible', () => {
+        it('should return an empty array if all Generic tiles are accessible', () => {
             testGames[0].map = GENERIC_MAP_1;
             testGames[0].size = 3 as MapSize;
 
@@ -415,7 +415,7 @@ describe('GamesService', () => {
             expect(result).to.deep.equal([]);
         });
 
-        it('should return an array of inaccessible GENERIC tiles', () => {
+        it('should return an array of inaccessible Generic tiles', () => {
             testGames[0].map = GENERIC_MAP_2;
             testGames[0].size = 3 as MapSize;
             let result = gamesService['findInaccessibleTiles'](testGames[0]);
@@ -426,7 +426,7 @@ describe('GamesService', () => {
             expect(result.length).to.be.above(0);
         });
 
-        it('should return an empty array if there are no GENERIC tiles', () => {
+        it('should return an empty array if there are no Generic tiles', () => {
             testGames[0].map = GENERIC_MAP_4;
             testGames[0].size = 3 as MapSize;
             const result = gamesService['findInaccessibleTiles'](testGames[0]);
@@ -459,7 +459,7 @@ describe('GamesService', () => {
             expect(result).to.be.equal(false);
         });
 
-        it('should return false if tiles above and below are not GENERIC', () => {
+        it('should return false if tiles above and below are not Generic', () => {
             const index = 4;
             testGames[0].map = GENERIC_MAP_8;
             testGames[0].size = 3 as MapSize;
@@ -494,7 +494,7 @@ describe('GamesService', () => {
             expect(result).to.be.equal(false);
         });
 
-        it('should return false if tiles to the left and right are not GENERIC', () => {
+        it('should return false if tiles to the left and right are not Generic', () => {
             const index = 4;
             testGames[0].map = GENERIC_MAP_12;
             testGames[0].size = 3 as MapSize;

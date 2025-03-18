@@ -13,7 +13,11 @@ import { FormPlayer } from '@common/interfaces/form-player';
 import { of, Subscription } from 'rxjs';
 import { MatDialog, MatDialogRef} from '@angular/material/dialog';
 import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-dialog.component';
+import { TileTypes } from '@common/enums/tile-type';
+
 const routes: Routes = [];
+const ENEMY_STATS = {health: 4, speed: 4, attack: 4, defense: 4, movement: 4, battlesWon: 0};
+const ENEMY_MOCK: FormPlayer = {name:'enemy', imageAvatarUrl: '', stats: ENEMY_STATS, dice4Value: 'attack', dice6Value: 'defense'};
 
 @Component({
     selector: 'app-play-map',
@@ -137,8 +141,30 @@ describe('PlayGamePageComponent', () => {
         });
     }));
     it('should attack enemy and send to server', ()=>{
-        
+        inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, ENEMY_MOCK];
         component.attack();
+        expect(socketServiceSpy.send).toHaveBeenCalled();
+    });
+    it('should send send stats with debuff when on ice', ()=>{
+        if (inGameServiceSpy.lobby)
+            inGameServiceSpy.lobby.game.map[0] = {
+                id: '0;0',
+                position: {x:0,y:0},
+                type: TileTypes.Ice,
+                hasObject: false,
+                image: '',
+                player: ENEMY_MOCK
+            };
+        inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, ENEMY_MOCK];
+        component.attack();
+        expect(socketServiceSpy.send).toHaveBeenCalled();
+        inGameServiceSpy.lobby = MOCK_LOBBY;
+    });
+    it('should only try to evade if evadeCount is > 0', ()=>{
+        inGameServiceSpy.evadeAttemptsRemaining = 2;
+        component.evade();
+        expect(inGameServiceSpy.evadeAttemptsRemaining).toBe(1);
+        expect(socketServiceSpy.send).toHaveBeenCalled();
     });
     it('should ', ()=>{
 

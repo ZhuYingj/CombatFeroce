@@ -19,15 +19,15 @@ describe('MapComponent', () => {
     let component: MapComponent;
     let fixture: ComponentFixture<MapComponent>;
     const mockMap = [
-        { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-        { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-        { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+        { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+        { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
+        { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
         {
-            type: TileTypes.GENERIC,
+            type: TileTypes.Generic,
             position: { x: 1, y: 1 },
             hasObject: true,
             object: {
-                type: GameItemTypes.STARTPOINT,
+                type: GameItemTypes.StartPoint,
                 id: 0,
                 name: '',
                 description: '',
@@ -40,8 +40,8 @@ describe('MapComponent', () => {
     const mockGame: Game = {
         id: 'a',
         name: 'aaa',
-        size: MapSize.SMALL,
-        mode: GameMode.CLASSIC,
+        size: MapSize.Small,
+        mode: GameMode.Classic,
         description: 'aaa',
         imageUrl: 'ddd',
         lastModified: new Date(),

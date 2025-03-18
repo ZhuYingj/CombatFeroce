@@ -1,14 +1,14 @@
 export enum DiceValue {
-    ATTACK = 'attack',
-    DEFENSE = 'defense',
+    Attack = 'attack',
+    Defense = 'defense',
 }
 
 export enum BonusValue {
-    HP = 'health',
-    SPEED = 'speed',
+    Hp = 'health',
+    Speed = 'speed',
 }
 
 export enum TypeDiceValue {
-    DICE_SIX_VALUE = 'dice6Value',
-    DICE_FOUR_VALUE = 'dice4Value',
+    DiceSixValue = 'dice6Value',
+    DiceFourValue = 'dice4Value',
 }

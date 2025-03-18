@@ -48,9 +48,9 @@ describe('MapObjectManagerService', () => {
     });
 
     it('should calculate number of random items correctly', () => {
-        expect(service.calculateNumberOfRandomItems(MapSize.SMALL)).toBe(NB_ITEMS_SMALL_MAP);
-        expect(service.calculateNumberOfRandomItems(MapSize.MEDIUM)).toBe(NB_ITEMS_MEDIUM_MAP);
-        expect(service.calculateNumberOfRandomItems(MapSize.LARGE)).toBe(NB_ITEMS_LARGE_MAP);
+        expect(service.calculateNumberOfRandomItems(MapSize.Small)).toBe(NB_ITEMS_SMALL_MAP);
+        expect(service.calculateNumberOfRandomItems(MapSize.Medium)).toBe(NB_ITEMS_MEDIUM_MAP);
+        expect(service.calculateNumberOfRandomItems(MapSize.Large)).toBe(NB_ITEMS_LARGE_MAP);
         expect(service.calculateNumberOfRandomItems(RANDOM_MAP_SIZE)).toBe(NB_ITEMS_RANDOM_MAP);
     });
 });

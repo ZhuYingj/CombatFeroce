@@ -10,7 +10,7 @@ import SpyObj = jasmine.SpyObj;
 describe('TileComponent', () => {
     const mockTile: Tile = {
         id: '0;0',
-        type: TileTypes.GENERIC,
+        type: TileTypes.Generic,
         position: { x: 0, y: 0 },
         image: '',
         hasObject: false,

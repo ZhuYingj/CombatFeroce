@@ -77,8 +77,8 @@ describe('AdminPageComponent', () => {
     it('should navigate to edit game on navigateToEditGame', () => {
         const selectedGame = {
             id: '1',
-            mode: GameMode.CLASSIC,
-            size: MapSize.SMALL,
+            mode: GameMode.Classic,
+            size: MapSize.Small,
             name: 'Test Game',
             description: 'Test Description',
             imageUrl: 'test-url',

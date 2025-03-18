@@ -41,7 +41,7 @@ export class ObjectToolbarService {
         {
             id: 1,
             name: 'Potion de vitesse',
-            type: GameItemTypes.ATTRIBUTE,
+            type: GameItemTypes.Attribute,
             description: 'Une potion permettant de te donner de la vitesse !',
             affectsAttribute: true,
             imagePath: 'assets/images/speedboost.png',
@@ -49,7 +49,7 @@ export class ObjectToolbarService {
         {
             id: 2,
             name: 'Bouclier',
-            type: GameItemTypes.ATTRIBUTE,
+            type: GameItemTypes.Attribute,
             description: 'Un bouclier permettant de te défendre contre tes ennemis !',
             affectsAttribute: true,
             imagePath: 'assets/images/bouclier.jpg',
@@ -57,42 +57,42 @@ export class ObjectToolbarService {
         {
             id: 3,
             name: 'Clé magique',
-            type: GameItemTypes.CONDITION,
+            type: GameItemTypes.Condition,
             description: 'Une clé magique pour accéder aux portes de tes ennemis !',
             imagePath: 'assets/images/key.png',
         },
         {
             id: 4,
             name: 'Épée',
-            type: GameItemTypes.CONDITION,
+            type: GameItemTypes.Condition,
             description: 'Une épee permettant de combattre tes ennemis !',
             imagePath: 'assets/images/epee.png',
         },
         {
             id: 5,
             name: 'Crystal de pouvoir',
-            type: GameItemTypes.FUNCTIONALITY,
+            type: GameItemTypes.Functionality,
             description: 'Un crystal permettant de bouster ton pouvoir !',
             imagePath: 'assets/images/crystal.jpg',
         },
         {
             id: 6,
             name: 'Piège',
-            type: GameItemTypes.FUNCTIONALITY,
+            type: GameItemTypes.Functionality,
             description: 'Un piège permettant de capturer tes ennemis !',
             imagePath: 'assets/images/trap.png',
         },
         {
             id: 7,
             name: 'Objet aléatoire',
-            type: GameItemTypes.RANDOM,
+            type: GameItemTypes.Random,
             description: 'Objet aléatoire magique.',
             imagePath: 'assets/images/random.png',
         },
         {
             id: 8,
             name: 'Point de départ',
-            type: GameItemTypes.STARTPOINT,
+            type: GameItemTypes.StartPoint,
             description: 'Point de départ',
             imagePath: 'assets/images/startpoint.png',
         },
@@ -130,7 +130,7 @@ export class ObjectToolbarService {
         this.flag = {
             id: 9,
             name: 'Drapeau',
-            type: GameItemTypes.FLAG,
+            type: GameItemTypes.Flag,
             description: 'Le drapeau pour le mode Capture the Flag.',
             imagePath: 'assets/images/drapeau.jpg',
         };
@@ -145,7 +145,7 @@ export class ObjectToolbarService {
         const startPoint: GameItem = {
             id: this.maxItemCount++,
             name: 'Start Point',
-            type: GameItemTypes.STARTPOINT,
+            type: GameItemTypes.StartPoint,
             description: 'Possible start point',
             imagePath: 'assets/images/startpoint.png',
         };

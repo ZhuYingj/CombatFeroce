@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
@@ -23,6 +23,7 @@ import { Subscription } from 'rxjs';
     imports: [PlayMapComponent, PlayerInfoComponent, InventoryComponent, GameInfoComponent, PlayerListComponent, MatButtonModule, MatIconModule],
     templateUrl: './play-game-page.component.html',
     styleUrl: './play-game-page.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class PlayGamePageComponent implements OnInit, OnDestroy {
     socketClientService = inject(SocketClientService);
@@ -197,7 +198,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         const enemy = this.inGameService.inCombatPlayers.find((player)=>player.name !== this.inGameService.selfPlayer?.name);
         if (enemy){
             const enemyTileType = this.inGameService.lobby?.game.map.find((tile)=>tile.player?.name === enemy.name)?.type;
-            if (enemyTileType === TileTypes.ICE){
+            if (enemyTileType === TileTypes.Ice){
                 const enemyClone = {...enemy};
                 enemyClone.stats.attack -= 2;
                 enemyClone.stats.defense -= 2;

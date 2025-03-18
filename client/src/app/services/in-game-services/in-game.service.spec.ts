@@ -52,18 +52,18 @@ describe('InGameService', () => {
             const canMove = (service as any).canMoveToTile(GENERIC_TILE_MOCK, map[1]);
             expect(canMove).toBeTrue();
         });
-        it ('should return false if you can not move to WALL tile',()=>{
-            const mockTile= { type: TileTypes.WALL, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
+        it ('should return false if you can not move to Wall tile',()=>{
+            const mockTile= { type: TileTypes.Wall, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
             const canMove = (service as any).canMoveToTile(mockTile, map[3]);
             expect(canMove).toBeFalse();
         });
-        it ('should return false if you can not move to CLOSED_DOOR',()=>{
-            const mockTile= { type: TileTypes.DOOR_CLOSED, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
+        it ('should return false if you can not move to ClosedDoor',()=>{
+            const mockTile= { type: TileTypes.DoorClosed, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
             const canMove = (service as any).canMoveToTile(mockTile, map[3]);
             expect(canMove).toBeFalse();
         });
         it ('should return false if you can not move to a tile with a player',()=>{
-            const mockTile= { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' ,player:FORM_PLAYER_MOCK};
+            const mockTile= { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' ,player:FORM_PLAYER_MOCK};
             const canMove = (service as any).canMoveToTile(mockTile, map[3]);
             expect(canMove).toBeFalse();
         });
@@ -129,7 +129,7 @@ describe('InGameService', () => {
         });
 
         it ('should return the shortest cost path', () => {
-            const tileEnd: Tile = { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' };
+            const tileEnd: Tile = { type: TileTypes.Ice, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' };
             service.lobby = {...MOCK_LOBBY_SHORTEST_PATH};
             service.selfPlayer = {...FORM_PLAYER_MOCK};
             service.calculateRemainingMovement();
@@ -141,7 +141,7 @@ describe('InGameService', () => {
         });
 
         it ('should return an empty arry if the player is not in the map', () => {
-            const tileEnd: Tile = { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' };
+            const tileEnd: Tile = { type: TileTypes.Ice, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' };
             service.lobby = {...MOCK_LOBBY_SHORTEST_PATH};
             service.selfPlayer = {...FORM_PLAYER_MOCK_2};
             service.calculateRemainingMovement();

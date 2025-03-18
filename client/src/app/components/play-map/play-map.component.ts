@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
@@ -14,6 +14,7 @@ import { MatDialog } from '@angular/material/dialog';
     imports: [MatGridListModule, ViewOnlyTileComponent],
     templateUrl: './play-map.component.html',
     styleUrl: './play-map.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class PlayMapComponent implements OnInit, OnDestroy {
     @Input() lobby: Lobby;
@@ -61,12 +62,12 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             const tileToChange = this.map.find((t)=>t.id === tile.id);
             if (tileToChange){
                 console.log('received doorChange');
-                if (tileToChange.type === TileTypes.DOOR_CLOSED){
-                    tileToChange.type = TileTypes.DOOR_OPEN;
+                if (tileToChange.type === TileTypes.DoorClosed){
+                    tileToChange.type = TileTypes.DoorOpen;
                     tileToChange.image = 'assets/opened-door.png';
                 }
-                else if (tileToChange.type === TileTypes.DOOR_OPEN){
-                    tileToChange.type = TileTypes.DOOR_CLOSED;
+                else if (tileToChange.type === TileTypes.DoorOpen){
+                    tileToChange.type = TileTypes.DoorClosed;
                     tileToChange.image = 'assets/door.png';
                 }
             }
@@ -83,6 +84,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     getDebugMode(){
         return this.inGameService.isDebugMode;
     }
+    
     onTileClick(tile: Tile): void {
         if (this.inGameService.isDebugMode) return;
         if (this.isMyTurn){
@@ -94,13 +96,13 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                         shortestPath.unshift(initialTile);
                     }
 
-                    if (tile.type === TileTypes.ICE && !this.inGameService.selfPlayer?.isAffectedByIce && this.inGameService.selfPlayer) {
+                    if (tile.type === TileTypes.Ice && !this.inGameService.selfPlayer?.isAffectedByIce && this.inGameService.selfPlayer) {
                         this.inGameService.selfPlayer.stats.attack -= 2;
                         this.inGameService.selfPlayer.stats.defense -= 2;
                         this.inGameService.selfPlayer.isAffectedByIce = true;
                     }
                     
-                    if (initialTile?.type === TileTypes.ICE && tile.type !== TileTypes.ICE && this.inGameService.selfPlayer) {
+                    if (initialTile?.type === TileTypes.Ice && tile.type !== TileTypes.Ice && this.inGameService.selfPlayer) {
                         this.inGameService.selfPlayer.isAffectedByIce = false;
                         this.inGameService.selfPlayer.stats.attack += 2;
                         this.inGameService.selfPlayer.stats.defense += 2;
@@ -120,7 +122,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     onRightClick(tile:Tile){
         if (this.inGameService.isDebugMode) {
             if (this.isMyTurn){
-                if (tile.type !== TileTypes.WALL && tile.type !== TileTypes.DOOR_OPEN && tile.type!==TileTypes.DOOR_CLOSED && !tile.player && !tile.hasObject) {  
+                if (tile.type !== TileTypes.Wall && tile.type !== TileTypes.DoorOpen && tile.type!==TileTypes.DoorClosed && !tile.player && !tile.hasObject) {  
                     this.teleportPlayer(tile);
                 }
             }
@@ -140,7 +142,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     }
     private doAction(initialTile: Tile, targetTile: Tile){
         const actionValidTiles = this.inGameService.getAdjacentTiles(initialTile, this.map)
-        .filter((mapTile)=> (mapTile.player || mapTile.type === TileTypes.DOOR_CLOSED || mapTile.type === TileTypes.DOOR_OPEN));
+        .filter((mapTile)=> (mapTile.player || mapTile.type === TileTypes.DoorClosed || mapTile.type === TileTypes.DoorOpen));
         if (actionValidTiles.some((e)=>e.id === targetTile.id)){
             if (targetTile.player){
                 this.socketService.send('startBattle', 
@@ -155,6 +157,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             this.inGameService.remainingActions--;
         }
     }
+
     onTileHover(tile: Tile): void {
         this.shortestPath = this.inGameService.findShortestPath(this.inGameService.selfPlayer!, tile, this.map);
     }
@@ -169,5 +172,10 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.shortestPath = [];
     }
 
-    ngOnDestroy() {}
+    ngOnDestroy() {
+        this.socketService.off('playerTeleported');
+        this.socketService.off('movePlayerFromTileToTile');
+        this.socketService.off('doorChange');
+
+    }
 }

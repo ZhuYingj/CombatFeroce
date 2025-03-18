@@ -21,15 +21,15 @@ describe('PlayerListComponent', () => {
     const playerStats = {...FORM_PLAYER_MOCK.stats, battlesWon: 1};
     const mockPlayers: FormPlayer[] = [{...FORM_PLAYER_MOCK, stats: playerStats}, FORM_PLAYER_AI_MOCK];
     const mockMap = [
-        { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-        { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-        { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+        { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+        { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
+        { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
         {
-            type: TileTypes.GENERIC,
+            type: TileTypes.Generic,
             position: { x: 1, y: 1 },
             hasObject: true,
             object: {
-                type: GameItemTypes.STARTPOINT,
+                type: GameItemTypes.StartPoint,
                 id: 0,
                 name: '',
                 description: '',
@@ -42,8 +42,8 @@ describe('PlayerListComponent', () => {
     const mockGame: Game = {
         id: 'game123',
         name: 'aaa',
-        size: MapSize.SMALL,
-        mode: GameMode.CLASSIC,
+        size: MapSize.Small,
+        mode: GameMode.Classic,
         description: 'aaa',
         imageUrl: 'ddd',
         lastModified: new Date(),

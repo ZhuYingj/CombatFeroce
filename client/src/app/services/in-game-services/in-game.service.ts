@@ -86,8 +86,8 @@ export class InGameService {
     }
 
     private canMoveToTile(tile: Tile): boolean {
-        return tile.type !== TileTypes.WALL &&
-               tile.type !== TileTypes.DOOR_CLOSED &&
+        return tile.type !== TileTypes.Wall &&
+               tile.type !== TileTypes.DoorClosed &&
                !tile.player;
     }
 
@@ -150,13 +150,13 @@ export class InGameService {
         if (!this.selfPlayer || !this.lobby) return;
         const currentTile = this.lobby.game.map.find((tile) => tile.player?.name === this.selfPlayer!.name);
         if (!currentTile) return;
-        if (currentTile.type === TileTypes.ICE && !this.selfPlayer.isAffectedByIce) {
+        if (currentTile.type === TileTypes.Ice && !this.selfPlayer.isAffectedByIce) {
             this.selfPlayer.stats.attack -= 2;
             this.selfPlayer.stats.defense -= 2;
             this.selfPlayer.isAffectedByIce = true;
         }
     
-        if (currentTile.type !== TileTypes.ICE) {
+        if (currentTile.type !== TileTypes.Ice) {
             this.selfPlayer.isAffectedByIce = false;
         }
     }
@@ -200,7 +200,7 @@ export class InGameService {
             this.lobby = updatedGame;
             this.numberOfPlayers = updatedGame.players.length;
             this.lobby.game.map.forEach((tile) => {
-                if (tile.object?.type === GameItemTypes.STARTPOINT && !tile.player) {
+                if (tile.object?.type === GameItemTypes.StartPoint && !tile.player) {
                     delete tile.object;
                 }
             });

@@ -49,13 +49,15 @@ export class LobbiesService {
     }
 
     async kickPlayerFromLobby(lobby: Lobby, player: FormPlayer) {
+        const playerTile = lobby.game.map.find(tile => tile.player?.name === player.name);
+        if (playerTile) playerTile.player = null;
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
         let shouldLock;
         shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? (shouldLock = true) : (shouldLock = lobby.isLocked);
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
-                $set: { players: newLobbyPlayers, isLocked: shouldLock },
+                $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game},
             },
         );
         return Boolean(updatedLobby);
@@ -77,19 +79,19 @@ export class LobbiesService {
             const code = await this.generateUniqueLobbyCode();
             let maxPlayers: number;
 
-            const startPointTiles = game.map.filter((tile) => tile.object?.type === GameItemTypes.STARTPOINT);
+            const startPointTiles = game.map.filter(tile => tile.object?.type === GameItemTypes.StartPoint);
             const randomIndex = Math.floor(Math.random() * startPointTiles.length);
             startPointTiles[randomIndex].player = player;
 
             switch (game.size) {
-                case MapSize.SMALL:
+                case MapSize.Small:
                     maxPlayers = 2;
                     break;
-                case MapSize.MEDIUM:
-                    maxPlayers = MAX_PLAYER_MEDIUM_MAP;
+                case MapSize.Medium:
+                    maxPlayers = 4;
                     break;
-                case MapSize.LARGE:
-                    maxPlayers = MAX_PLAYER_LARGE_MAP;
+                case MapSize.Large:
+                    maxPlayers = 6;
                     break;
             }
             const newLobby: Lobby = {
@@ -169,11 +171,11 @@ export class LobbiesService {
             defense: DEFAULT_VALUE,
         };
 
-        const statNames = [DiceValue.ATTACK, DiceValue.DEFENSE, BonusValue.HP, BonusValue.SPEED] as const;
+        const statNames = [DiceValue.Attack, DiceValue.Defense, BonusValue.Hp, BonusValue.Speed] as const;
         const randomStat = statNames[Math.floor(Math.random() * statNames.length)];
         stats[randomStat] += 2;
         const [dice4Value, dice6Value] =
-            randomStat === DiceValue.ATTACK ? [DiceValue.ATTACK, DiceValue.DEFENSE] : [DiceValue.DEFENSE, DiceValue.ATTACK];
+            randomStat === DiceValue.Attack ? [DiceValue.Attack, DiceValue.Defense] : [DiceValue.Defense, DiceValue.Attack];
 
         const virtualPlayer: FormPlayer = {
             name: randomName,
@@ -199,8 +201,10 @@ export class LobbiesService {
     }
 
     private assignPlayerToStartTile(lobby: Lobby, player: FormPlayer) {
-        const availableStartTiles = lobby.game.map.filter((tile) => tile.object?.type === GameItemTypes.STARTPOINT && !tile.player);
-        const randomIndex = Math.floor(Math.random() * availableStartTiles.length);
+        const availableStartTiles = lobby.game.map.filter(tile => 
+            tile.object?.type === GameItemTypes.StartPoint && !tile.player
+        );
+        let randomIndex = Math.floor(Math.random() * availableStartTiles.length);
         availableStartTiles[randomIndex].player = player;
     }
 }

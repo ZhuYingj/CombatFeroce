@@ -1,9 +1,9 @@
 export enum GameItemTypes {
-    ATTRIBUTE = 'attribute',
-    CONDITION = 'condition',
-    FUNCTIONALITY = 'functionality',
-    FLAG = 'flag',
-    RANDOM = 'random',
-    STARTPOINT = 'startpoint',
-    NONE = 'none',
+    Attribute = 'attribute',
+    Condition = 'condition',
+    Functionality = 'functionality',
+    Flag = 'flag',
+    Random = 'random',
+    StartPoint = 'startpoint',
+    None = 'none',
 }
