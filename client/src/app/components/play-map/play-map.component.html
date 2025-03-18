@@ -1,12 +1,13 @@
 <div class="container">
     <mat-grid-list cols="{{ lobby.game.size }}" rowHeight="1:1">
         @for (case of map; track case.id){
-        <mat-grid-tile (click)="onTileClick(case)"
+        <mat-grid-tile (click)="onTileClick(case)" 
             (mouseenter)="onTileHover(case)" 
             (mouseleave)="clearPath()">
             <app-view-only-tile
                 id="{{ case.id }}"
                 [tile]="case"
+                (rightClick)="onRightClick(case)"
                 [class.validMovement]="isMyTurn && isValidMovement(case)"
                 [class.isShortestPath]="isMyTurn && isValidMovement(case) && isShortestPath(case)"
             ></app-view-only-tile>

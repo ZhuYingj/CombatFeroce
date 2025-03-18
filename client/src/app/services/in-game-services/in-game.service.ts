@@ -120,8 +120,7 @@ export class InGameService {
 
     toggleDebugMode(): void {
         if (this.lobby?.host !== this.selfPlayer?.name) return;
-        this.isDebugMode=false;
-        this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode: this.isDebugMode });
+        this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode: !this.isDebugMode });
     }
 
     setBattlesWon(): void {
@@ -135,7 +134,10 @@ export class InGameService {
             this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;
         }
     }
+    teleportation(targetTile:Tile){
 
+
+    }
     clearData() {
         this.selfPlayer = null;
         this.lobby = null;

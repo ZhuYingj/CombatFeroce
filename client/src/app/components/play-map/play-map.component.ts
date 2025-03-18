@@ -6,6 +6,9 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 import { Lobby } from '@common/interfaces/lobby';
 import { getCostTile, Tile } from '@common/interfaces/tile';
 import { ViewOnlyTileComponent } from '../view-only-tile/view-only-tile.component';
+import { TileTypes } from '@common/enums/tile-type';
+import { TileInfoDialogComponent } from '../tile-info-dialog/tile-info-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
     selector: 'app-play-map',
@@ -22,9 +25,24 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     shortestPath: Tile[] = [];
     private inGameService: InGameService = inject(InGameService);
     private socketService: SocketClientService = inject(SocketClientService);
-        
+    private dialog: MatDialog = inject(MatDialog);
+    
     ngOnInit() {
         this.map = this.lobby.game.map;
+        this.socketService.on('playerTeleported', (fromTo: { from: Tile; to: Tile }) => {
+            const toTile = this.map.find((e)=>e.id === fromTo.to.id);
+            const fromTile = this.map.find((e)=>e.id === fromTo.from.id);
+    
+            if (toTile && fromTile?.player) {
+                toTile.player = fromTile.player;
+                fromTile.player = undefined;
+            }
+    
+            if (this.inGameService.lobby) {
+                this.inGameService.lobby.game.map = this.map;
+            }
+        });
+       
         this.socketService.on('movePlayerFromTileToTile', (fromTo:{from: Tile, to: Tile})=>{
             const toTile = this.map.find((e)=>e.id === fromTo.to.id);
             const fromTile = this.map.find((e)=>e.id === fromTo.from.id);
@@ -43,7 +61,33 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         });
 
     }
+
+    private teleportPlayer(targetTile:Tile){
+        const initialTile = this.map.find((mapTile)=>mapTile.player?.name === this.inGameService.selfPlayer?.name);
+    
+        if (initialTile && targetTile && !targetTile.player &&!targetTile.hasObject) {
+            targetTile.player = initialTile.player;
+            initialTile.player = undefined;
+            const path=[initialTile,targetTile];
+            this.socketService.send('teleportPlayer',  {path: path, lobbyCode: this.lobby.code});
+        }
+    }
+   
+
+    onRightClick(tile:Tile){
+        if (this.inGameService.isDebugMode) {
+            if (this.isMyTurn){
+                if (tile.type === TileTypes.GENERIC && !tile.player && !tile.hasObject) {  
+                    this.teleportPlayer(tile);
+                }
+            }
+        } else {
+            this.dialog.open(TileInfoDialogComponent, { data: tile });
+        }
+    }
+  
     onTileClick(tile: Tile): void {
+    
         if (this.inGameService.getReachableTiles().some((e)=>e.id === tile.id)){
             const shortestPath = this.inGameService.findShortestPath(this.inGameService.selfPlayer!, tile, this.map);
             const initialTile = this.map.find((mapTile)=>mapTile.player?.name === this.inGameService.selfPlayer?.name);
@@ -68,5 +112,4 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.shortestPath = [];
     }
     ngOnDestroy() {}
-
 }

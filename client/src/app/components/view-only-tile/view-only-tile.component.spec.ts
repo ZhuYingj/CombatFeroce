@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { Tile } from '@common/interfaces/tile';
 import { ViewOnlyTileComponent } from './view-only-tile.component';
+import { TileInfoDialogComponent } from '../tile-info-dialog/tile-info-dialog.component';
 
 describe('ViewOnlyTileComponent', () => {
     let component: ViewOnlyTileComponent;
@@ -26,9 +27,20 @@ describe('ViewOnlyTileComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should open dialog on right click', () => {
+    it('should emit rightClick event when right-clicked', () => {
+        spyOn(component.rightClick, 'emit');
+
         const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
         component.onRightClick(event);
-        expect(dialogSpy.open).toHaveBeenCalled();
+
+        expect(component.rightClick.emit).toHaveBeenCalledWith(mockTile);
+    });
+
+    it('should open the dialog with the correct tile data when openInfoDialog is called', () => {
+        component.openInfoDialog();
+
+        expect(dialogSpy.open).toHaveBeenCalledWith(TileInfoDialogComponent, {
+            data: component.tile,
+        });
     });
 });

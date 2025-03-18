@@ -136,8 +136,12 @@ export class SocketManager {
             socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {  
                 this.sio.to(lobbyCode).emit('debugModeToggled', { 
                     isDebugMode, 
-                    message: isDebugMode ? "Debug mode has started" : "Debug mode has ended"
+                    message: isDebugMode ? "Mode debug a commencer" : "Mode debug est fini"
                 });
+            });
+            
+            socket.on('teleportPlayer', (info:{ path:Tile[], lobbyCode: string})=>{
+                this.sio.to(info.lobbyCode).emit('playerTeleported', {from: info.path[0], to: info.path[1]});
             });
             
         });    
