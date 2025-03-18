@@ -60,7 +60,6 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.socketService.on('doorChange', (tile: Tile)=>{
             const tileToChange = this.map.find((t)=>t.id === tile.id);
             if (tileToChange){
-                console.log('received doorChange');
                 if (tileToChange.type === TileTypes.DOOR_CLOSED){
                     tileToChange.type = TileTypes.DOOR_OPEN;
                     tileToChange.image = 'assets/opened-door.png';
@@ -155,6 +154,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             this.inGameService.remainingActions--;
         }
     }
+
     onTileHover(tile: Tile): void {
         this.shortestPath = this.inGameService.findShortestPath(this.inGameService.selfPlayer!, tile, this.map);
     }
@@ -169,5 +169,10 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.shortestPath = [];
     }
 
-    ngOnDestroy() {}
+    ngOnDestroy() {
+        this.socketService.off('playerTeleported');
+        this.socketService.off('movePlayerFromTileToTile');
+        this.socketService.off('doorChange');
+
+    }
 }

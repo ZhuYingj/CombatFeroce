@@ -1,7 +1,9 @@
-import { Tile } from '@common/interfaces/tile';
 import { GameMode } from '../enums/game-mode';
 import { MapSize } from '../enums/map-size';
 import { Game } from '../interfaces/game';
+import { Tile } from '../interfaces/tile';
+import { MOCK_MAP } from '@common/constants/mock-constants';
+
 
 export const TEST_GAMES: Game[] = [
     {
@@ -80,4 +82,17 @@ export const EXISTING_GAME: Game = {
     imageUrl: 'http://example.com/image.png',
     lastModified: new Date(),
     nStartPoints: 0,
+};
+
+export const PLAY_GAME_MOCK: Game = {
+    id: 'game123',
+    name: 'aaa',
+    size: MapSize.SMALL,
+    mode: GameMode.CLASSIC,
+    description: 'aaa',
+    imageUrl: 'ddd',
+    lastModified: new Date(),
+    isVisible: true,
+    nStartPoints: 2,
+    map: MOCK_MAP,
 };

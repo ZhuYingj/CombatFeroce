@@ -381,3 +381,26 @@ export const GET_REACHABLE_RESULT: Tile[] = [
     { type: TileTypes.ICE, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
     { type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' , player: FORM_PLAYER_MOCK},
 ];
+
+
+export const PLAY_GAME_MAP : Tile[] = [
+    { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+    { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
+    { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+    {
+        type: TileTypes.GENERIC,
+        position: { x: 1, y: 1 },
+        hasObject: true,
+        object: {
+            type: GameItemTypes.STARTPOINT,
+            id: 0,
+            name: '',
+            description: '',
+            imagePath: '',
+        },
+        image: '',
+        id: '1;1',
+    },
+];
+
+
