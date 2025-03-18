@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
@@ -120,7 +120,7 @@ export class InGameService {
 
     toggleDebugMode(): void {
         if (this.lobby?.host !== this.selfPlayer?.name) return;
-        this.isDebugMode=false;
+        this.isDebugMode = false;
         this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode: this.isDebugMode });
     }
 

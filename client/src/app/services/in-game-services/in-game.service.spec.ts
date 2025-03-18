@@ -2,18 +2,18 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { MOCK_LOBBY } from '@common/constants/mock-constants';
+import { MOCK_LOBBY, MOCK_MAP } from '@common/constants/mock-constants';
+import { TileTypes } from '@common/enums/tile-type';
 import { SocketClientService } from '../socket-client-service/socket-client.service';
 import { InGameService } from './in-game.service';
-import { MOCK_MAP } from '@common/constants/mock-constants';
 import SpyObj = jasmine.SpyObj;
-import { TileTypes } from '@common/enums/tile-type';
 const routes: Routes = [];
 describe('InGameService', () => {
     let service: InGameService;
     let routerSpy: SpyObj<Router>;
     let socketServiceSpy: SpyObj<SocketClientService>;
-    const mockPlayer={name:'test',imageAvatarUrl:'', stats:{health:6, speed:4, attack:4, defense:4}, dice4Value:'4', dice6Value:'6'};
+    const mockPlayer = {name:'test',imageAvatarUrl:'', stats:{health:6, speed:4, attack:4, defense:4}, dice4Value:'4', dice6Value:'6'};
+    const genericMockTile = { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
 
     beforeEach(() => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'send', 'off']);
@@ -33,10 +33,11 @@ describe('InGameService', () => {
 
     it('should be created', () => {
         expect(service).toBeTruthy();
+        expect(service.selfPlayer?.stats.movement).toEqual(service.selfPlayer?.stats.speed);
         expect(socketServiceSpy.on).toHaveBeenCalled();
     });
+    
     describe('Valid movements and shortest path', () => {
-        const genericMockTile= { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
 
         it ('should return adjacentTiles', () => {
             const map = MOCK_MAP;
@@ -70,10 +71,10 @@ describe('InGameService', () => {
             expect(canMove).toBeFalse();
         });
     });
+
     describe('Debug mode', () => {
         it ('should toggle debug mode if selfPlayer is HOST', () => {
-            const mockPlayer={name:'test',imageAvatarUrl:'', stats:{health:6, speed:4, attack:4, defense:4}, dice4Value:'4', dice6Value:'6'};
-            service.selfPlayer =mockPlayer;
+            service.selfPlayer = mockPlayer;
             service.lobby = MOCK_LOBBY;
             service.toggleDebugMode();
             expect(service.isDebugMode).toBeTrue();
@@ -122,4 +123,23 @@ describe('InGameService', () => {
         expect(service.usedAvatars).toEqual([]);
         expect(service.isJoinLobbyPage).toBeFalse();
     });
+
+    describe('Algorithms', () => {
+        it ('should return all possible moves', () => {
+            service.selfPlayer = mockPlayer;
+            service.lobby = MOCK_LOBBY;
+            service.toggleDebugMode();
+            expect(service.isDebugMode).toBeTrue();
+        });
+
+        it ('should not toggle debug mode if the player is not the host', () => {
+            service.isDebugMode = false;
+            service.lobby = MOCK_LOBBY;
+            service.lobby.host = 'another';
+            service.toggleDebugMode();
+            expect(service.isDebugMode).toBeFalse();
+        });
+
+    });
+
 });

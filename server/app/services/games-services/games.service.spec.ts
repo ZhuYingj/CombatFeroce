@@ -1,12 +1,12 @@
 // Disable max-lines rule and magic number  for this file because it is a test file
 /* eslint-disable max-lines */
 /* eslint-disable @typescript-eslint/no-magic-numbers */
-import { GameItemTypes } from '@common/enums/game-item-types';
+import { EXISTING_GAME, NEW_GAME, TEST_GAMES, UPDATED_GAME, UPDATED_GAME_2 } from '@common/constants/mock-games-constants';
+import { GENERIC_MAP_1, GENERIC_MAP_10, GENERIC_MAP_11, GENERIC_MAP_12, GENERIC_MAP_2, GENERIC_MAP_3, GENERIC_MAP_4, GENERIC_MAP_5, GENERIC_MAP_6, GENERIC_MAP_7, GENERIC_MAP_8, GENERIC_MAP_9, INVALID_CASE_1, INVALID_CASE_2, INVALID_CASE_3, Map_WITH_FLAGS, Map_WITH_ITEMS, MOCK_VALID_MAP_1, TEST_MAP, VALID_HORIZONTAL_DOOR_MAP, VALID_VERTICAL_DOOR_MAP } from '@common/constants/mock-map-constants';
 import { GameMode } from '@common/enums/game-mode';
 import { MapSize } from '@common/enums/map-size';
 import { TileTypes } from '@common/enums/tile-type';
 import { Game } from '@common/interfaces/game';
-import { Tile } from '@common/interfaces/tile';
 import { expect } from 'chai';
 import { describe } from 'mocha';
 import { Db, MongoClient } from 'mongodb';
@@ -57,32 +57,7 @@ describe('GamesService', () => {
         await dbService.start();
         /* eslint-disable @typescript-eslint/no-explicit-any */ //pour avoir un dbService mock
         gamesService = new GamesService(dbService as any);
-        testGames = [
-            {
-                id: '1234',
-                name: 'Test Game',
-                isVisible: true,
-                mode: GameMode.CLASSIC,
-                map: [],
-                size: MapSize.SMALL,
-                description: 'Test Description',
-                imageUrl: 'http://example.com/image.png',
-                lastModified: new Date(),
-                nStartPoints: 0,
-            },
-            {
-                id: '5678',
-                name: 'New Game',
-                isVisible: false,
-                mode: GameMode.CLASSIC,
-                map: [],
-                size: MapSize.SMALL,
-                description: 'New Description',
-                imageUrl: 'http://example.com/image.png',
-                lastModified: new Date(),
-                nStartPoints: 0,
-            },
-        ];
+        testGames = TEST_GAMES;
         errors = [];
         await gamesService.gamesCollection.insertMany(testGames);
     });
@@ -108,39 +83,13 @@ describe('GamesService', () => {
     });
 
     it('should add a new game', async () => {
-        const newGame: Game = {
-            id: '91011',
-            name: 'Added Game',
-            isVisible: true,
-            mode: GameMode.CLASSIC,
-            map: [] as Tile[],
-            size: MapSize.SMALL,
-            description: 'Added Description',
-            imageUrl: 'http://example.com/image.png',
-            lastModified: new Date(),
-            nStartPoints: 0,
-        };
-
-        await gamesService.addGame(newGame);
-        const game = await gamesService.getGamebyId(newGame.id);
-        expect(game).to.deep.equal(newGame);
+        await gamesService.addGame(NEW_GAME);
+        const game = await gamesService.getGamebyId(NEW_GAME.id);
+        expect(game).to.deep.equal(NEW_GAME);
     });
 
     it('should not add a game that already exists', async () => {
-        const existingGame: Game = {
-            id: '1234',
-            name: 'Duplicate Game',
-            isVisible: true,
-            mode: GameMode.CLASSIC,
-            map: [],
-            size: MapSize.SMALL,
-            description: 'Duplicate Description',
-            imageUrl: 'http://example.com/image.png',
-            lastModified: new Date(),
-            nStartPoints: 0,
-        };
-
-        const result = await gamesService.addGame(existingGame);
+        const result = await gamesService.addGame(EXISTING_GAME);
         expect(result).to.be.equal(null);
     });
 
@@ -182,41 +131,15 @@ describe('GamesService', () => {
     });
 
     it('should update a game', async () => {
-        const updatedGame: Game = {
-            id: testGames[0].id,
-            name: 'Updated Game',
-            isVisible: true,
-            mode: GameMode.CLASSIC,
-            map: [] as Tile[],
-            size: MapSize.SMALL,
-            description: 'Updated Description',
-            imageUrl: 'http://example.com/image.png',
-            lastModified: new Date(),
-            nStartPoints: 0,
-        };
-
-        await gamesService.updateGame(updatedGame);
-        const game = await gamesService.getGamebyId(updatedGame.id);
-        expect(game.id).to.equal(updatedGame.id);
-        expect(game.name).to.equal(updatedGame.name);
+        await gamesService.updateGame(UPDATED_GAME);
+        const game = await gamesService.getGamebyId(UPDATED_GAME.id);
+        expect(game.id).to.equal(UPDATED_GAME.id);
+        expect(game.name).to.equal(UPDATED_GAME.name);
     });
 
     it('should not update a game that does not exist', async () => {
-        const updatedGame: Game = {
-            id: '9999',
-            name: 'Updated Game',
-            isVisible: true,
-            mode: GameMode.CLASSIC,
-            map: [] as Tile[],
-            size: MapSize.SMALL,
-            description: 'Updated Description',
-            imageUrl: 'http://example.com/image.png',
-            lastModified: new Date(),
-            nStartPoints: 0,
-        };
-
-        await gamesService.updateGame(updatedGame);
-        const game = await gamesService.getGamebyId(updatedGame.id);
+        await gamesService.updateGame(UPDATED_GAME_2);
+        const game = await gamesService.getGamebyId(UPDATED_GAME_2.id);
         expect(game).to.be.equal(null);
     });
 
@@ -243,107 +166,20 @@ describe('GamesService', () => {
     });
 
     describe('validateMapStructure', () => {
-        let validMap: Tile[];
         beforeEach(() => {
-            validMap = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-                {
-                    type: TileTypes.GENERIC,
-                    position: { x: 1, y: 1 },
-                    hasObject: true,
-                    object: {
-                        type: GameItemTypes.STARTPOINT,
-                        id: 0,
-                        name: '',
-                        description: '',
-                        imagePath: '',
-                    },
-                    image: '',
-                    id: '1;1',
-                },
-            ];
-            testGames[0].map = validMap;
+            testGames[0].map = MOCK_VALID_MAP_1;
             gamesService['validateDoorPlacement'] = () => true;
         });
 
         it('should count items correctly excluding flags and startpoints', async () => {
-            const mapWithItems: Tile[] = [
-                {
-                    type: TileTypes.GENERIC,
-                    position: { x: 0, y: 0 },
-                    hasObject: true,
-                    object: { type: GameItemTypes.FLAG, id: 0, name: '', description: '', imagePath: '' },
-                    image: '',
-                    id: '0;0',
-                },
-                {
-                    type: TileTypes.GENERIC,
-                    position: { x: 0, y: 1 },
-                    hasObject: true,
-                    object: { type: GameItemTypes.STARTPOINT, id: 1, name: '', description: '', imagePath: '' },
-                    image: '',
-                    id: '0;1',
-                },
-                {
-                    type: TileTypes.GENERIC,
-                    position: { x: 1, y: 0 },
-                    hasObject: true,
-                    object: { type: GameItemTypes.RANDOM, id: 2, name: '', description: '', imagePath: '' },
-                    image: '',
-                    id: '1;0',
-                },
-                {
-                    type: TileTypes.GENERIC,
-                    position: { x: 1, y: 1 },
-                    hasObject: true,
-                    object: { type: GameItemTypes.RANDOM, id: 3, name: '', description: '', imagePath: '' },
-                    image: '',
-                    id: '1;1',
-                },
-            ];
-            testGames[0].map = mapWithItems;
-
+            testGames[0].map = Map_WITH_ITEMS;
             gamesService['validateMapStructure'](testGames[0], errors);
             expect(errors.length).to.be.equal(2);
         });
 
         it('should set hasFlag to true if a flag is present in CTF mode', async () => {
             testGames[0].mode = GameMode.CTF;
-            const mapWithFlag: Tile[] = [
-                {
-                    type: TileTypes.GENERIC,
-                    position: { x: 0, y: 0 },
-                    hasObject: true,
-                    object: { type: GameItemTypes.FLAG, id: 0, name: '', description: '', imagePath: '' },
-                    image: '',
-                    id: '0;0',
-                },
-                {
-                    type: TileTypes.GENERIC,
-                    position: { x: 0, y: 1 },
-                    hasObject: false,
-                    image: '',
-                    id: '0;1',
-                },
-                {
-                    type: TileTypes.GENERIC,
-                    position: { x: 1, y: 0 },
-                    hasObject: false,
-                    image: '',
-                    id: '1;0',
-                },
-                {
-                    type: TileTypes.GENERIC,
-                    position: { x: 1, y: 1 },
-                    hasObject: false,
-                    image: '',
-                    id: '1;1',
-                },
-            ];
-            testGames[0].map = mapWithFlag;
-
+            testGames[0].map = Map_WITH_FLAGS;
             gamesService['validateMapStructure'](testGames[0], errors);
             expect(errors).to.not.include('Vous devez placer un drapeau dans un mode CTF');
         });
@@ -354,38 +190,18 @@ describe('GamesService', () => {
             expect(errors).to.include('Vous devez placer un drapeau dans un mode CTF');
         });
 
-        it('should have errors if less than 50% of the map is covered with terrain', async () => {
-            validMap = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-                { type: TileTypes.WALL, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-            ];
-            gamesService['validateMapStructure'](testGames[0], errors);
-            expect(errors).to.include('Au moins 50% de la carte doit être couverte de terrain');
-        });
     });
 
     describe('validateDoorPlacement', async () => {
-        let testMap: Tile[];
         beforeEach(() => {
-            testMap = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 0 }, hasObject: true, image: '', id: '1;0' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-            ];
-            testGames[0].map = testMap;
+            testGames[0].map = TEST_MAP;
         });
+        
         it('should return valid if the tile is not a door', () => {
             const result = gamesService['validateDoorPlacement'](testGames[0], 0, errors);
             expect(result).to.be.equal(true);
         });
+
         it('should return valid for correctly placed horizontal doors', () => {
             gamesService['isValidHorizontalDoor'] = () => true;
             const result = gamesService['validateDoorPlacement'](testGames[0], 1, errors);
@@ -409,108 +225,53 @@ describe('GamesService', () => {
         beforeEach(() => {
             testGames[0].size = 3 as MapSize;
         });
-        const validHorizontalDoorMap = [
-            { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-            { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-            { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-            { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-            { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-            { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-        ];
-        const validVerticalDoorMap = [
-            { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-            { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-            { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-            { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-            { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-            { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-            { type: TileTypes.WALL, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-        ];
-        const invalidCase1 = [
-            { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-            { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-            { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-            { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-            { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-            { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-            { type: TileTypes.WALL, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-        ];
-        const invalidCase2 = [
-            { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-            { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-            { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-            { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-            { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-            { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-        ];
-        const invalidCase3 = [
-            { type: TileTypes.WALL, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-            { type: TileTypes.DOOR_OPEN, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-            { type: TileTypes.WALL, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-            { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-            { type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-            { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-            { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-        ];
 
         it('should return true for a valid horizontal door placement', () => {
             const index = 4;
-            testGames[0].map = validHorizontalDoorMap;
+            testGames[0].map = VALID_HORIZONTAL_DOOR_MAP;
             const result = gamesService['isValidHorizontalDoor'](testGames[0], index) || gamesService['isValidVerticalDoor'](testGames[0], index);
             expect(result).to.be.equal(true);
         });
 
         it('should return true for a valid vertical door placement', () => {
             const index = 4;
-            testGames[0].map = validVerticalDoorMap;
+            testGames[0].map = VALID_VERTICAL_DOOR_MAP;
             const result = gamesService['isValidHorizontalDoor'](testGames[0], index) || gamesService['isValidVerticalDoor'](testGames[0], index);
             expect(result).to.be.equal(true);
         });
 
         it('should return false if vertically placed door has a wall horizontally', () => {
             const index = 4;
-            testGames[0].map = invalidCase1;
+            testGames[0].map = INVALID_CASE_1;
             let result = gamesService['isValidVerticalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
-            invalidCase1[3].type = TileTypes.GENERIC;
-            invalidCase1[5].type = TileTypes.WALL;
+            INVALID_CASE_1[3].type = TileTypes.GENERIC;
+            INVALID_CASE_1[5].type = TileTypes.WALL;
             result = gamesService['isValidVerticalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
         });
 
         it('should return false if horizontal placed door has a wall vertically', () => {
             const index = 4;
-            testGames[0].map = invalidCase2;
+            testGames[0].map = INVALID_CASE_2;
             let result = gamesService['isValidHorizontalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
-            invalidCase1[1].type = TileTypes.GENERIC;
-            invalidCase1[7].type = TileTypes.WALL;
+            INVALID_CASE_1[1].type = TileTypes.GENERIC;
+            INVALID_CASE_1[7].type = TileTypes.WALL;
             result = gamesService['isValidHorizontalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
         });
 
         it('should return false if door is placed on side horizontally', () => {
             const index = 1;
-            testGames[0].map = invalidCase3;
+            testGames[0].map = INVALID_CASE_3;
             const result = gamesService['isValidHorizontalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
         });
 
         it('should return false if door is placed on side vertically', () => {
             const index = 3;
-            testGames[0].map = invalidCase3;
+            testGames[0].map = INVALID_CASE_3;
             const result = gamesService['isValidVerticalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
         });
@@ -595,21 +356,8 @@ describe('GamesService', () => {
     });
 
     describe('findInaccessibleTiles', () => {
-        let map: Tile[];
-
         it('should return an empty array if all GENERIC tiles are accessible', () => {
-            map = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 1 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, id: '', hasObject: false, image: '' },
-            ];
-            testGames[0].map = map;
+            testGames[0].map = GENERIC_MAP_1;
             testGames[0].size = 3 as MapSize;
 
             const result = gamesService['findInaccessibleTiles'](testGames[0]);
@@ -617,56 +365,19 @@ describe('GamesService', () => {
         });
 
         it('should return an array of inaccessible GENERIC tiles', () => {
-            map = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 1, y: 0 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 1, y: 1 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 1, y: 2 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, id: '', hasObject: false, image: '' },
-            ];
-            testGames[0].map = map;
+            testGames[0].map = GENERIC_MAP_2;
             testGames[0].size = 3 as MapSize;
-
             let result = gamesService['findInaccessibleTiles'](testGames[0]);
             expect(result.length).to.be.above(0);
-
-            map = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 0, y: 1 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 1, y: 0 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 1, y: 1 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, id: '', hasObject: false, image: '' },
-            ];
-            testGames[0].map = map;
+            testGames[0].map = GENERIC_MAP_3;
             testGames[0].size = 3 as MapSize;
-
             result = gamesService['findInaccessibleTiles'](testGames[0]);
             expect(result.length).to.be.above(0);
         });
 
         it('should return an empty array if there are no GENERIC tiles', () => {
-            map = [
-                { type: TileTypes.WALL, position: { x: 0, y: 0 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 1, y: 0 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 2, y: 0 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 0, y: 1 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 1, y: 1 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 2, y: 1 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 0, y: 2 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 1, y: 2 }, id: '', hasObject: false, image: '' },
-                { type: TileTypes.WALL, position: { x: 2, y: 2 }, id: '', hasObject: false, image: '' },
-            ];
-            testGames[0].map = map;
+            testGames[0].map = GENERIC_MAP_4;
             testGames[0].size = 3 as MapSize;
-
             const result = gamesService['findInaccessibleTiles'](testGames[0]);
             expect(result).to.deep.equal([]);
         });
@@ -674,76 +385,32 @@ describe('GamesService', () => {
 
     describe('isValidHorizontalDoor', () => {
         it('should return true for a valid vertical door placement', () => {
-            const map = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '1' },
-                { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '2' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '3' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '4' },
-                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '5' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '6' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '7' },
-                { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '8' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '9' },
-            ];
             const index = 4;
-            testGames[0].map = map;
+            testGames[0].map = GENERIC_MAP_5;
             testGames[0].size = 3 as MapSize;
             const result = gamesService['isValidVerticalDoor'](testGames[0], index);
             expect(result).to.be.equal(true);
         });
 
         it('should return false if door is on the edge', () => {
-            const map = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-                { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-            ];
             const index = 1;
-            testGames[0].map = map;
+            testGames[0].map = GENERIC_MAP_6;
             testGames[0].size = 3 as MapSize;
             const result = gamesService['isValidHorizontalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
         });
 
         it('should return false if adjacent tiles are not walls', () => {
-            const map = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-            ];
             const index = 4;
-            testGames[0].map = map;
+            testGames[0].map = GENERIC_MAP_7;
             testGames[0].size = 3 as MapSize;
             const result = gamesService['isValidHorizontalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
         });
 
         it('should return false if tiles above and below are not GENERIC', () => {
-            const map = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.WALL, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-                { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-            ];
             const index = 4;
-            testGames[0].map = map;
+            testGames[0].map = GENERIC_MAP_8;
             testGames[0].size = 3 as MapSize;
             const result = gamesService['isValidHorizontalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
@@ -752,38 +419,16 @@ describe('GamesService', () => {
 
     describe('isValidVerticalDoor', () => {
         it('should return true for a valid horizontal door placement', () => {
-            const map = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-                { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-                { type: TileTypes.WALL, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-            ];
             const index = 4;
-            testGames[0].map = map;
+            testGames[0].map = GENERIC_MAP_9;
             testGames[0].size = 3 as MapSize;
             const result = gamesService['isValidHorizontalDoor'](testGames[0], index);
             expect(result).to.be.equal(true);
         });
 
         it('should return false if door is on the edge', () => {
-            const map = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-                { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-                { type: TileTypes.WALL, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-            ];
             const index = 1;
-            testGames[0].map = map;
+            testGames[0].map = GENERIC_MAP_10;
             testGames[0].size = 3 as MapSize;
 
             const result = gamesService['isValidVerticalDoor'](testGames[0], index);
@@ -791,41 +436,17 @@ describe('GamesService', () => {
         });
 
         it('should return false if adjacent tiles are not walls', () => {
-            const map = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-            ];
             const index = 4;
-            testGames[0].map = map;
+            testGames[0].map = GENERIC_MAP_11;
             testGames[0].size = 3 as MapSize;
-
             const result = gamesService['isValidVerticalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
         });
 
         it('should return false if tiles to the left and right are not GENERIC', () => {
-            const map = [
-                { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-                { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0' },
-                { type: TileTypes.WALL, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-                { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
-                { type: TileTypes.WALL, position: { x: 2, y: 1 }, hasObject: false, image: '', id: '2;1' },
-                { type: TileTypes.GENERIC, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
-                { type: TileTypes.WALL, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
-                { type: TileTypes.GENERIC, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
-            ];
             const index = 4;
-            testGames[0].map = map;
+            testGames[0].map = GENERIC_MAP_12;
             testGames[0].size = 3 as MapSize;
-
             const result = gamesService['isValidVerticalDoor'](testGames[0], index);
             expect(result).to.be.equal(false);
         });

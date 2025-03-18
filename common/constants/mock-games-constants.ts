@@ -1,0 +1,83 @@
+import { Tile } from '@common/interfaces/tile';
+import { GameMode } from '../enums/game-mode';
+import { MapSize } from '../enums/map-size';
+import { Game } from '../interfaces/game';
+
+export const TEST_GAMES: Game[] = [
+    {
+        id: '1234',
+        name: 'Test Game',
+        isVisible: true,
+        mode: GameMode.CLASSIC,
+        map: [],
+        size: MapSize.SMALL,
+        description: 'Test Description',
+        imageUrl: 'http://example.com/image.png',
+        lastModified: new Date(),
+        nStartPoints: 0,
+    },
+    {
+        id: '5678',
+        name: 'New Game',
+        isVisible: false,
+        mode: GameMode.CLASSIC,
+        map: [],
+        size: MapSize.SMALL,
+        description: 'New Description',
+        imageUrl: 'http://example.com/image.png',
+        lastModified: new Date(),
+        nStartPoints: 0,
+    },
+];
+
+export const UPDATED_GAME: Game = {
+            id: TEST_GAMES[0].id,
+            name: 'Updated Game',
+            isVisible: true,
+            mode: GameMode.CLASSIC,
+            map: [] as Tile[],
+            size: MapSize.SMALL,
+            description: 'Updated Description',
+            imageUrl: 'http://example.com/image.png',
+            lastModified: new Date(),
+            nStartPoints: 0,
+};
+
+export const UPDATED_GAME_2: Game = {
+    id: '9999',
+    name: 'Updated Game',
+    isVisible: true,
+    mode: GameMode.CLASSIC,
+    map: [] as Tile[],
+    size: MapSize.SMALL,
+    description: 'Updated Description',
+    imageUrl: 'http://example.com/image.png',
+    lastModified: new Date(),
+    nStartPoints: 0,
+};
+
+export const NEW_GAME: Game = {
+    id: '91011',
+    name: 'Added Game',
+    isVisible: true,
+    mode: GameMode.CLASSIC,
+    map: [] as Tile[],
+    size: MapSize.SMALL,
+    description: 'Added Description',
+    imageUrl: 'http://example.com/image.png',
+    lastModified: new Date(),
+    nStartPoints: 0,
+};
+
+export const EXISTING_GAME: Game = {
+    id: '1234',
+    name: 'Duplicate Game',
+    isVisible: true,
+    mode: GameMode.CLASSIC,
+    map: [],
+    size: MapSize.SMALL,
+    description: 'Duplicate Description',
+    imageUrl: 'http://example.com/image.png',
+    lastModified: new Date(),
+    nStartPoints: 0,
+};
