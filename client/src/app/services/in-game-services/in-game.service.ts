@@ -25,6 +25,9 @@ export class InGameService {
     inCombatPlayers: FormPlayer[] = [];
     isInAction: boolean = false;
     remainingActions: number = 1;
+
+    activeCombatPlayer: FormPlayer;
+
     private numberOfPlayers: number;
     private router = inject(Router);
 

@@ -17,6 +17,7 @@ export class SocketManager {
 
     private gameLobbies: {[code: string]: InGameLobby};
     private countdowns: {[code: string]: {timeout: NodeJS.Timeout, timeLeft: number}};
+    private battles: {[code: string]: {timeLeft: number, }};
 
     constructor(server: http.Server, lobbiesService: LobbiesService) {
         this.sio = new io.Server(server, {
@@ -29,6 +30,7 @@ export class SocketManager {
         this.lobbiesService = lobbiesService;
         this.gameLobbies = {};
         this.countdowns = {};
+        this.battles = {};
     }
 
     handleSockets(): void {
@@ -103,7 +105,9 @@ export class SocketManager {
                 const ONE_SECOND = 1000;
                 this.countdowns[lobbyCode].timeout = setInterval(()=>{
                     if(this.countdowns[lobbyCode].timeLeft >= 0){
-                        this.sio.to(lobbyCode).emit('updateCountdown', this.countdowns[lobbyCode].timeLeft--);
+                        if (!this.battles[lobbyCode]){
+                            this.sio.to(lobbyCode).emit('updateCountdown', this.countdowns[lobbyCode].timeLeft--);
+                        }
                     } 
                     else{
                         this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
@@ -117,6 +121,7 @@ export class SocketManager {
 
             socket.on('validMovement', (info: {path: Tile[], lobbyCode: string})=>{
                 let index = 0;
+                const MOVE_DELAY = 150;
                 const timeout = setInterval(()=>{
                     if(index > (info.path.length-2)){
                         clearInterval(timeout);
@@ -124,7 +129,7 @@ export class SocketManager {
                     }
                     this.sio.to(info.lobbyCode).emit('movePlayerFromTileToTile', {from: info.path[index], to: info.path[index+1]});
                     index++;
-                }, 150);
+                }, MOVE_DELAY);
             });
 
             socket.on('endTurnEarly', (lobbyCode: string)=>{
@@ -133,6 +138,26 @@ export class SocketManager {
 
             socket.on('toggleDoor', (lobbyInfo: {lobbyCode:string, tile:Tile})=>{
                 this.sio.to(lobbyInfo.lobbyCode).emit('doorChange', lobbyInfo.tile);
+            });
+
+            socket.on('startBattle', (infos: {lobbyCode:string, initialPlayer: FormPlayer, targetPlayer: FormPlayer})=>{
+                this.battles[infos.lobbyCode] = {timeLeft: 5};
+                const players = [infos.initialPlayer, infos.targetPlayer];
+                if (infos.targetPlayer.stats.speed > infos.initialPlayer.stats.speed){
+                    players.reverse();
+                }
+                this.sio.to(infos.lobbyCode).emit('startBattle', players);
+                const ONE_SECOND = 1000;
+                setInterval(()=>{
+                    if (this.battles[infos.lobbyCode].timeLeft >= 0){
+                        this.sio.to(infos.lobbyCode).emit('battleCountdown', this.battles[infos.lobbyCode].timeLeft--);
+                    }
+                    else{
+                        this.sio.to(infos.lobbyCode).emit('changeCombatTurn');
+                        this.battles[infos.lobbyCode].timeLeft = 5;
+                    }
+                }, ONE_SECOND);
+
             });
 
             // in debug mode 
@@ -275,6 +300,8 @@ export class SocketManager {
                 clearInterval(this.countdowns[lobbyCode].timeout);
                 delete this.countdowns[lobbyCode];
                 this.lobbiesService.deleteLobby(lobbyCode);
+
+                delete this.battles[lobbyCode];
             }
         }
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter((p) => p.name !== player.name);

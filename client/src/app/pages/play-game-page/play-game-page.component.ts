@@ -31,6 +31,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     inGameService = inject(InGameService);
     private snackBar = inject(MatSnackBar);
     private router = inject(Router);
+    battleTimeLeft: number;
 
     constructor(private matIconReg: MatIconRegistry) {}
 
@@ -58,9 +59,28 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.initializeTurnOrder();
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
         });
+        this.socketClientService.on('startBattle', (players: FormPlayer[])=>{
+            this.inGameService.inCombatPlayers = players;
+            this.inGameService.activeCombatPlayer = players[0];
+        });
+        this.socketClientService.on('changeCombatTurn', ()=>{ // do in server
+            if (this.inGameService.activeCombatPlayer.name === this.inGameService.inCombatPlayers[0].name){
+                this.inGameService.activeCombatPlayer = this.inGameService.inCombatPlayers[1];
+            }
+            else if(this.inGameService.activeCombatPlayer.name === this.inGameService.inCombatPlayers[1].name){
+                this.inGameService.activeCombatPlayer = this.inGameService.inCombatPlayers[0];
+            }
+        });
+        this.socketClientService.on('battleCountdown', (timeLeft: number)=>{
+            this.battleTimeLeft = timeLeft;
+        });
     }
     get isWithinTurnTime(): boolean{
         return this.timeLeft <= TURN_TIME && !(this.timeLeft === 0);
+    }
+    get isInBattle(): boolean{
+        return this.inGameService.inCombatPlayers
+        .some((player)=>player.name === this.inGameService.selfPlayer?.name);
     }
     startAction(): void {
         this.inGameService.isInAction = !this.inGameService.isInAction;
