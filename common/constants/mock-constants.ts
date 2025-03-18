@@ -7,7 +7,7 @@ import { MapSize } from "@common/enums/map-size";
 import { TileTypes } from "@common/enums/tile-type";
 import { Game } from "@common/interfaces/game";
 import { Lobby } from "@common/interfaces/lobby";
-import { GET_REACHABLE_MAP, MOCK_VALID_MAP_3, MOCK_VALID_MAP_4 } from "./mock-map-constants";
+import { GET_REACHABLE_MAP, GET_SHORTEST_PATH_MAP, MOCK_VALID_MAP_3, MOCK_VALID_MAP_4 } from "./mock-map-constants";
 
 const MAX_PLAYERS = 6;
 
@@ -61,8 +61,11 @@ export const MOCK_MAP = [
             id: '1;1',
         },
     ];
-    
+
 export const MOCK_LOBBY_GET_REACHABLE: Lobby = {
     ...MOCK_LOBBY, game: { ...MOCK_GAME, map: GET_REACHABLE_MAP }
 }
 
+export const MOCK_LOBBY_SHORTEST_PATH: Lobby = {
+    ...MOCK_LOBBY, game: { ...MOCK_GAME, map: GET_SHORTEST_PATH_MAP }
+}

@@ -192,7 +192,7 @@ export class InGameService {
             this.numberOfPlayers -= 1;
             if (this.numberOfPlayers === 1) {
                 this.router.navigate(['/home']);
-                alert('Vous etes le dernier joueur dans la partie');
+                //alert('Vous etes le dernier joueur dans la partie');
             }
         });
     }
