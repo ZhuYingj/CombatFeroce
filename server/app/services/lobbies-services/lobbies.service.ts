@@ -12,7 +12,8 @@ import { Service } from 'typedi';
 
 const CODE_LENGTH = 4;
 const BASE_DECIMAL = 10;
-
+const MAX_PLAYER_MEDIUM_MAP = 4;
+const MAX_PLAYER_LARGE_MAP = 6;
 @Service()
 export class LobbiesService {
     private lobbiesListName = 'LOBBIES';
@@ -70,35 +71,35 @@ export class LobbiesService {
             },
         );
     }
-   
-    async createLobby(player : FormPlayer, game: Game) {
+
+    async createLobby(player: FormPlayer, game: Game) {
         try {
             const code = await this.generateUniqueLobbyCode();
             let maxPlayers: number;
 
-            const startPointTiles = game.map.filter(tile => tile.object?.type === GameItemTypes.STARTPOINT);
+            const startPointTiles = game.map.filter((tile) => tile.object?.type === GameItemTypes.STARTPOINT);
             const randomIndex = Math.floor(Math.random() * startPointTiles.length);
             startPointTiles[randomIndex].player = player;
-            
+
             switch (game.size) {
                 case MapSize.SMALL:
                     maxPlayers = 2;
                     break;
                 case MapSize.MEDIUM:
-                    maxPlayers = 4;
+                    maxPlayers = MAX_PLAYER_MEDIUM_MAP;
                     break;
                 case MapSize.LARGE:
-                    maxPlayers = 6;
+                    maxPlayers = MAX_PLAYER_LARGE_MAP;
                     break;
             }
             const newLobby: Lobby = {
-                code,  
+                code,
                 players: [player],
                 isLocked: false,
                 host: player.name,
-                game: game,
+                game,
                 minPlayers: MIN_PLAYERS,
-                maxPlayers: maxPlayers,
+                maxPlayers,
             };
             await this.lobbiesCollection.insertOne(newLobby);
             return newLobby;
@@ -113,13 +114,12 @@ export class LobbiesService {
     }
 
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
-        let uniqueName = newPlayer.name.split("-")[0];
-        let usedIndex = [];
+        const uniqueName = newPlayer.name.split('-')[0];
+        const usedIndex = [];
         for (const player of lobby.players) {
             if (player.name.startsWith(uniqueName)) {
-                let indexValue = parseInt(player.name.split("-")[1]);
-                if (!isNaN(indexValue)) 
-                    usedIndex.push(indexValue);
+                const indexValue = parseInt(player.name.split('-')[1], 10);
+                if (!isNaN(indexValue)) usedIndex.push(indexValue);
             }
         }
         let availableIndex = 2;
@@ -129,18 +129,18 @@ export class LobbiesService {
                 if (usedIndex[i] !== availableIndex) break;
                 availableIndex++;
             }
-        } 
-        if (lobby.players.some(player => player.name.split("-")[0] === uniqueName)) {
+        }
+        if (lobby.players.some((player) => player.name.split('-')[0] === uniqueName)) {
             newPlayer.name = `${uniqueName}-${availableIndex}`;
         }
         const newLobbyPlayers = [...lobby.players, newPlayer];
-        let shouldLock;
-        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? true : lobby.isLocked;
-        if(lobby.game.map.length > 0) this.assignPlayerToStartTile(lobby, newPlayer);
-        const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
+        const shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? true : lobby.isLocked;
+        if (lobby.game.map.length > 0) this.assignPlayerToStartTile(lobby, newPlayer);
+        const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
+            { code: lobby.code },
             {
                 $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game },
-            }
+            },
         );
         return Boolean(updatedLobby);
     }
@@ -182,16 +182,16 @@ export class LobbiesService {
             dice4Value,
             dice6Value,
         };
-        
+
         const newLobbyPlayers = [...lobby.players, virtualPlayer];
         const shouldLock = newLobbyPlayers.length === lobby.maxPlayers;
 
-        if(lobby.game.map.length > 0) this.assignPlayerToStartTile(lobby, virtualPlayer);
+        if (lobby.game.map.length > 0) this.assignPlayerToStartTile(lobby, virtualPlayer);
 
         const updatedGame = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
-                $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game},
+                $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game },
             },
             { returnDocument: 'after' },
         );
@@ -199,11 +199,8 @@ export class LobbiesService {
     }
 
     private assignPlayerToStartTile(lobby: Lobby, player: FormPlayer) {
-        const availableStartTiles = lobby.game.map.filter(tile => 
-            tile.object?.type === GameItemTypes.STARTPOINT && !tile.player
-        );
-        let randomIndex = Math.floor(Math.random() * availableStartTiles.length);
+        const availableStartTiles = lobby.game.map.filter((tile) => tile.object?.type === GameItemTypes.STARTPOINT && !tile.player);
+        const randomIndex = Math.floor(Math.random() * availableStartTiles.length);
         availableStartTiles[randomIndex].player = player;
     }
-    
 }

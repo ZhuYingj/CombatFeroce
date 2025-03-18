@@ -9,9 +9,7 @@ import { Service } from 'typedi';
 export class LobbyController {
     router: Router;
 
-    constructor(
-        private readonly lobbiesService: LobbiesService,
-    ) {
+    constructor(private readonly lobbiesService: LobbiesService) {
         this.configureRouter();
     }
 
@@ -58,8 +56,7 @@ export class LobbyController {
                 const game: Game = req.body.selectedGame;
                 const addedLobby = await this.lobbiesService.createLobby(players, game);
                 return res.status(StatusCodes.CREATED).json(addedLobby);
-            }
-            catch (error) {
+            } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
             }
         });
@@ -83,7 +80,7 @@ export class LobbyController {
                 const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
                 if (!lobby) {
                     return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
-                } 
+                }
                 this.lobbiesService.lobbyValidation(lobby);
                 const isSucessful = await this.lobbiesService.updateLobbyPlayers(lobby, newPlayer);
                 const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
@@ -114,7 +111,7 @@ export class LobbyController {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
             }
         });
-        
+
         this.router.patch('/lock/:code', async (req: Request, res: Response) => {
             try {
                 const lobbyCode = req.params.code;

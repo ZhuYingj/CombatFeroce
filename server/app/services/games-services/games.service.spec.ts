@@ -2,7 +2,29 @@
 /* eslint-disable max-lines */
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 import { EXISTING_GAME, NEW_GAME, UPDATED_GAME, UPDATED_GAME_2 } from '@common/constants/mock-games-constants';
-import { GENERIC_MAP_1, GENERIC_MAP_10, GENERIC_MAP_11, GENERIC_MAP_12, GENERIC_MAP_2, GENERIC_MAP_3, GENERIC_MAP_4, GENERIC_MAP_5, GENERIC_MAP_6, GENERIC_MAP_7, GENERIC_MAP_8, GENERIC_MAP_9, INVALID_CASE_1, INVALID_CASE_2, INVALID_CASE_3, Map_WITH_FLAGS, Map_WITH_ITEMS, MOCK_VALID_MAP_1, TEST_MAP, VALID_HORIZONTAL_DOOR_MAP, VALID_VERTICAL_DOOR_MAP } from '@common/constants/mock-map-constants';
+import {
+    GENERIC_MAP_1,
+    GENERIC_MAP_10,
+    GENERIC_MAP_11,
+    GENERIC_MAP_12,
+    GENERIC_MAP_2,
+    GENERIC_MAP_3,
+    GENERIC_MAP_4,
+    GENERIC_MAP_5,
+    GENERIC_MAP_6,
+    GENERIC_MAP_7,
+    GENERIC_MAP_8,
+    GENERIC_MAP_9,
+    INVALID_CASE_1,
+    INVALID_CASE_2,
+    INVALID_CASE_3,
+    Map_WITH_FLAGS,
+    Map_WITH_ITEMS,
+    MOCK_VALID_MAP_1,
+    TEST_MAP,
+    VALID_HORIZONTAL_DOOR_MAP,
+    VALID_VERTICAL_DOOR_MAP,
+} from '@common/constants/mock-map-constants';
 import { GameMode } from '@common/enums/game-mode';
 import { MapSize } from '@common/enums/map-size';
 import { TileTypes } from '@common/enums/tile-type';
@@ -55,7 +77,7 @@ describe('GamesService', () => {
     beforeEach(async () => {
         dbService = new DatabaseServiceMock();
         await dbService.start();
-        /* eslint-disable @typescript-eslint/no-explicit-any */ //pour avoir un dbService mock
+        /* eslint-disable @typescript-eslint/no-explicit-any */ // pour avoir un dbService mock
         gamesService = new GamesService(dbService as any);
         testGames = [
             {
@@ -225,7 +247,7 @@ describe('GamesService', () => {
         beforeEach(() => {
             testGames[0].map = TEST_MAP;
         });
-        
+
         it('should return valid if the tile is not a door', () => {
             const result = gamesService['validateDoorPlacement'](testGames[0], 0, errors);
             expect(result).to.be.equal(true);
