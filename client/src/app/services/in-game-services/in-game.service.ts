@@ -36,10 +36,7 @@ export class InGameService {
         this.handleUpdateGame();
         this.handleDebugUpdates();
         this.handleGuestLeftGame();
-        if (this.selfPlayer) {
-            this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;
-            this.maxHealth = this.selfPlayer.stats.health;
-        }
+
     }
 
     getReachableTiles(): Tile[] {
