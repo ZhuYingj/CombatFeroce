@@ -45,6 +45,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
+        this.inGameService.maxHealth = this.inGameService.selfPlayer?.stats.health!;
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMovement();
@@ -111,7 +112,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     setTimeout(()=>{ this.snackBar.dismiss(); }, 3000);
                 }
             }
-            this.inGameService.selfPlayer?.stats.health
+            if  (this.inGameService.selfPlayer){
+                this.inGameService.selfPlayer.stats.health = this.inGameService.maxHealth;
+            }
             this.inGameService.inCombatPlayers = [];
         });
     }
