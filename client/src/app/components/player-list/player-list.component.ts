@@ -26,9 +26,11 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     }
 
     getPlayerbattlesWon(playerName: string): number {
-        for (const player of this.inGameService.lobby!.players) {
-            if (player.name === playerName) {
-                return player.stats.battlesWon!;
+        if (this.inGameService.lobby) {
+            for (const player of this.inGameService.lobby.players) {
+                if (player.name === playerName && player.stats.battlesWon) {
+                    return player.stats.battlesWon;
+                }
             }
         }
         return 0;
@@ -43,7 +45,8 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     }
 
     isDisconnected(player: FormPlayer): boolean {
-        return !this.inGameService.lobby!.players.some((p) => p.name === player.name);
+        if (this.inGameService.lobby) return !this.inGameService.lobby.players.some((p) => p.name === player.name);
+        return false;
     }
 
     ngOnDestroy() {

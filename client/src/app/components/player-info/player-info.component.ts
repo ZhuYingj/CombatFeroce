@@ -7,7 +7,7 @@ import { FormPlayer } from '@common/interfaces/form-player';
     templateUrl: './player-info.component.html',
     styleUrl: './player-info.component.scss',
 })
-export class PlayerInfoComponent{
+export class PlayerInfoComponent {
     @Input() player: FormPlayer;
     @Input() remainingActions: number;
     @Input() maxHealth: number;
