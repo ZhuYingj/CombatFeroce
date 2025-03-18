@@ -49,7 +49,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMovement();
-        this.inGameService.maxHealth = this.inGameService.selfPlayer!.stats.health;
         this.inGameService.setIceEffect();
         this.socketClientService.on('updateCountdown', (time: number) => {
             this.timeLeft = time;
@@ -157,6 +156,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     FF(): void {
         const dialogRef = this.dialog.open(AbandonDialogComponent);
         const subscription = dialogRef.componentInstance.abandonEvent.subscribe(() => {
+
             this.socketClientService.send('guestLeaveLobby', {player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code});
             this.socketClientService.off('updateCountDown');
             this.socketClientService.off('changeTurn');

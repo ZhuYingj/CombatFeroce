@@ -8,8 +8,8 @@
                 id="{{ case.id }}"
                 [tile]="case"
                 (rightClick)="onRightClick(case)"
-                [class.validMovement]="!getDebugMode() && isMyTurn && isValidMovement(case)"
-                [class.isShortestPath]="!getDebugMode() && isMyTurn && isValidMovement(case) && isShortestPath(case)"
+                [class.validMovement]="!getDebugMode() && isMyTurn && isValidMovement(case) && !isPlayerAction"
+                [class.isShortestPath]="!getDebugMode() && isMyTurn && isValidMovement(case) && isShortestPath(case) && !isPlayerAction"
             ></app-view-only-tile>
         </mat-grid-tile>
         }
