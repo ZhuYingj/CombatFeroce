@@ -33,7 +33,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     private snackBar = inject(MatSnackBar);
     private router = inject(Router);
     battleTimeLeft: number;
-
+    
     attackerDiceRoll: number;
     defenderDiceRoll: number;
 
