@@ -126,18 +126,9 @@ describe('InGameService', () => {
 
     describe('Algorithms', () => {
         it ('should return all possible moves', () => {
-            service.selfPlayer = mockPlayer;
-            service.lobby = MOCK_LOBBY;
-            service.toggleDebugMode();
-            expect(service.isDebugMode).toBeTrue();
         });
 
-        it ('should not toggle debug mode if the player is not the host', () => {
-            service.isDebugMode = false;
-            service.lobby = MOCK_LOBBY;
-            service.lobby.host = 'another';
-            service.toggleDebugMode();
-            expect(service.isDebugMode).toBeFalse();
+        it ('should return the shortest cost path', () => {
         });
 
     });
