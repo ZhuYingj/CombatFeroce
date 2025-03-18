@@ -120,7 +120,7 @@ export class LobbiesService {
             if (player.name.startsWith(uniqueName)) {
                 let indexValue = parseInt(player.name.split("-")[1]);
                 if (!isNaN(indexValue)) 
-                    usedIndex.push(indexValue);         
+                    usedIndex.push(indexValue);
             }
         }
         let availableIndex = 2;
@@ -137,7 +137,7 @@ export class LobbiesService {
         const newLobbyPlayers = [...lobby.players, newPlayer];
         let shouldLock;
         shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? shouldLock = true : shouldLock = lobby.isLocked;
-        if(lobby.game.map.length !== 0) this.assignPlayerToStartTile(lobby, newPlayer);
+        this.assignPlayerToStartTile(lobby, newPlayer);
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
             {
                 $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game },
@@ -187,8 +187,7 @@ export class LobbiesService {
         const newLobbyPlayers = [...lobby.players, virtualPlayer];
         const shouldLock = newLobbyPlayers.length === lobby.maxPlayers;
 
-
-        if(lobby.game.map.length !==0) this.assignPlayerToStartTile(lobby, virtualPlayer);
+        this.assignPlayerToStartTile(lobby, virtualPlayer);
 
         const updatedGame = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
