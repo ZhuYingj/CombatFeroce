@@ -55,7 +55,7 @@ describe('PlayerListComponent', () => {
         code: '123',
         players: mockPlayers,
         isLocked: false,
-        host: 'host',
+        host: FORM_PLAYER_MOCK.name,
         game: mockGame,
         minPlayers: 1,
         maxPlayers: 2,

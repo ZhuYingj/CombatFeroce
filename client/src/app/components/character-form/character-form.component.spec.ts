@@ -39,6 +39,10 @@ describe('CharacterFormComponent', () => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['isSocketAlive', 'connect', 'disconnect', 'on', 'send', 'getSocket', 'off']);
         inGameServiceSpy = jasmine.createSpyObj('InGameService', ['']);
         inGameServiceSpy.usedAvatars = [];
+        gameDataFormServiceSpy.formInfo = {
+            ...FORM_PLAYER_MOCK,
+            stats: { ...FORM_PLAYER_MOCK.stats },
+        };
         await TestBed.configureTestingModule({
             imports: [CharacterFormComponent, BrowserAnimationsModule],
             providers: [
