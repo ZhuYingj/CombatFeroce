@@ -50,6 +50,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.currentActivePlayer = player;
             this.openSnackBarPlayerTurn(player.name);
             this.inGameService.calculateRemainingMovement();
+            this.inGameService.isInAction = false;
         });
         this.socketClientService.on('initializePlayerOrder', (lobby:Lobby)=>{
             this.inGameService.lobby = lobby;
@@ -60,7 +61,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     get isWithinTurnTime(): boolean{
         return this.timeLeft <= TURN_TIME && !(this.timeLeft === 0);
     }
-    confirmAction(): void {}
+    startAction(): void {
+        this.inGameService.isInAction = !this.inGameService.isInAction;
+    }
     
     endTurn(): void {
         this.socketClientService.send('endTurnEarly', this.inGameService.lobby?.code);

@@ -34,8 +34,9 @@
     </div>
     
     <div class="controls">
-        <button mat-fab extended (click)="confirmAction()"
-        [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
+        <button mat-fab extended (click)="startAction()"
+        [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime"
+        [class.inActionMode]="this.inGameService.isInAction">
             <mat-icon>check</mat-icon>
             Action
         </button>
@@ -48,26 +49,26 @@
 
     
     @if(this.activePlayerName === inGameService.selfPlayer?.name && isWithinTurnTime){
-    <div class="battle">
-        <div class="dices">
-            <ul>
-                <li>Attaque: </li>
-                <li>Défense: </li>
-            </ul>
+        <div class="battle">
+            <div class="dices">
+                <ul>
+                    <li>Attaque: </li>
+                    <li>Défense: </li>
+                </ul>
+            </div>
+            <div class="actions">
+                <button mat-fab extended
+                [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
+                    <mat-icon>swords</mat-icon>
+                    Attaquer
+                </button>
+                <button mat-fab extended
+                [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
+                    <mat-icon>sprint</mat-icon>
+                    Évader
+                </button>
+            </div>
         </div>
-        <div class="actions">
-            <button mat-fab extended
-            [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
-                <mat-icon>swords</mat-icon>
-                Attaquer
-            </button>
-            <button mat-fab extended
-            [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
-                <mat-icon>sprint</mat-icon>
-                Évader
-            </button>
-        </div>
-    </div>
     }
     
     <div class="ff">
