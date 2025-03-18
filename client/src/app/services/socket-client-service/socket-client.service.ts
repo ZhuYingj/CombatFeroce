@@ -17,6 +17,9 @@ export class SocketClientService {
     connect(): void {
         this.socket = io(environment.serverUrl, { transports: ['websocket'], upgrade: false, reconnection: true });
         this.router.navigate(['/home']);
+        this.socket.on('connect', () => {
+            this.router.navigate(['/home']);
+        });
     }
 
     disconnect(): void {

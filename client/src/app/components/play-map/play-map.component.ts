@@ -3,6 +3,7 @@ import { MatGridListModule } from '@angular/material/grid-list';
 
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { TileTypes } from '@common/enums/tile-type';
 import { Lobby } from '@common/interfaces/lobby';
 import { getCostTile, Tile } from '@common/interfaces/tile';
 import { ViewOnlyTileComponent } from '../view-only-tile/view-only-tile.component';
@@ -18,7 +19,7 @@ import { MatDialog } from '@angular/material/dialog';
 })
 export class PlayMapComponent implements OnInit, OnDestroy {
     @Input() lobby: Lobby;
-    @Input() map: Tile[];
+    map: Tile[];
 
     @Input() validTiles: Tile[];
     @Input() isMyTurn: boolean;
@@ -46,7 +47,6 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.socketService.on('movePlayerFromTileToTile', (fromTo:{from: Tile, to: Tile})=>{
             const toTile = this.map.find((e)=>e.id === fromTo.to.id);
             const fromTile = this.map.find((e)=>e.id === fromTo.from.id);
-            console.log('from ', fromTile?.id, 'to ', toTile?.id);
             if (toTile && fromTile?.player){
                 toTile.player = fromTile.player;
                 fromTile.player = undefined;
@@ -58,44 +58,63 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             if (this.inGameService.lobby){
                 this.inGameService.lobby.game.map = this.map;
             }
+        
+        });
+        this.socketService.on('doorChange', (tile: Tile)=>{
+            const tileToChange = this.map.find((t)=>t.id === tile.id);
+            if (tileToChange){
+                console.log('received doorChange');
+                if (tileToChange.type === TileTypes.DOOR_CLOSED){
+                    tileToChange.type = TileTypes.DOOR_OPEN;
+                    tileToChange.image = 'assets/opened-door.png';
+                }
+                else if (tileToChange.type === TileTypes.DOOR_OPEN){
+                    tileToChange.type = TileTypes.DOOR_CLOSED;
+                    tileToChange.image = 'assets/door.png';
+                }
+            }
+            if (this.inGameService.lobby){
+                this.inGameService.lobby.game.map = this.map;
+            }
         });
 
     }
-
-    private teleportPlayer(targetTile:Tile){
-        const initialTile = this.map.find((mapTile)=>mapTile.player?.name === this.inGameService.selfPlayer?.name);
-    
-        if (initialTile && targetTile && !targetTile.player &&!targetTile.hasObject) {
-            targetTile.player = initialTile.player;
-            initialTile.player = undefined;
-            const path=[initialTile,targetTile];
-            this.socketService.send('teleportPlayer',  {path: path, lobbyCode: this.lobby.code});
-        }
-    }
-   
-
-    onRightClick(tile:Tile){
-        if (this.inGameService.isDebugMode) {
-            if (this.isMyTurn){
-                if (tile.type === TileTypes.GENERIC && !tile.player && !tile.hasObject) {  
-                    this.teleportPlayer(tile);
+    onTileClick(tile: Tile): void {
+        if (this.isMyTurn){
+            const initialTile = this.map.find((mapTile)=>mapTile.player?.name === this.inGameService.selfPlayer?.name);
+            if (!this.inGameService.isInAction){
+                if (this.inGameService.getReachableTiles().some((e)=>e.id === tile.id)){
+                    const shortestPath = this.inGameService.findShortestPath(this.inGameService.selfPlayer!, tile, this.map);
+                    if (initialTile){
+                        shortestPath.unshift(initialTile);
+                    }
+                    this.socketService.send('validMovement', {path: shortestPath, lobbyCode: this.lobby.code});
                 }
             }
-        } else {
-            this.dialog.open(TileInfoDialogComponent, { data: tile });
+            else{
+                if (initialTile && this.inGameService.remainingActions > 0){
+                    this.doAction(initialTile, tile);
+                    this.inGameService.remainingActions--;
+                }
+            }
         }
     }
-  
-    onTileClick(tile: Tile): void {
-    
-        if (this.inGameService.getReachableTiles().some((e)=>e.id === tile.id)){
-            const shortestPath = this.inGameService.findShortestPath(this.inGameService.selfPlayer!, tile, this.map);
-            const initialTile = this.map.find((mapTile)=>mapTile.player?.name === this.inGameService.selfPlayer?.name);
-            if (initialTile){
-                shortestPath.unshift(initialTile);
-            }
 
-            this.socketService.send('validMovement', {path: shortestPath, lobbyCode: this.lobby.code});
+    private doAction(initialTile: Tile, targetTile: Tile){
+        console.log('doing action');
+        const actionValidTiles = this.inGameService.getAdjacentTiles(initialTile, this.map)
+        .filter((mapTile)=> (mapTile.player || mapTile.type === TileTypes.DOOR_CLOSED || mapTile.type === TileTypes.DOOR_OPEN));
+        console.log(actionValidTiles);
+        if (actionValidTiles.some((e)=>e.id === targetTile.id)){
+            if (targetTile.player){
+
+            }
+            else{
+                const tileToChange = this.map.find((mapTile)=>mapTile.id === targetTile.id);
+                if (tileToChange){
+                    this.socketService.send('toggleDoor', {lobbyCode: this.lobby.code, tile: tileToChange});
+                }
+            }
         }
     }
     onTileHover(tile: Tile): void {

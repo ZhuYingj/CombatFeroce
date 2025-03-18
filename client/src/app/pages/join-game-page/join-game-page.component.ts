@@ -39,6 +39,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy {
         this.socketService.on('hostQuit', (data: { message: string }) => {
             this.dialog.open(PopupDialogComponent, { data: data.message });
             this.inGameService.clearData();
+            this.gameDataFormService.clearStoredData();
             this.router.navigate(['/home']);
         });
         this.codeLobbySubscription = this.lobbyForm.controls['codeLobby'].statusChanges.subscribe(() => {
@@ -70,6 +71,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy {
                 this.inGameService.selfPlayer = updatedPlayer;
                 this.socketService.send('joinLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby.code });
                 this.socketService.off('hostQuit');
+                this.gameDataFormService.clearStoredData();
                 this.router.navigate(['/lobby']);
             },
             error: (err) => {

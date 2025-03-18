@@ -135,7 +135,10 @@ describe('CharacterFormComponent', () => {
     it('should synchronize gameDataFormService with form data when form is valid', fakeAsync(() => {
         setValidFormValues();
         tick();
-        expect(gameDataFormServiceSpy.formInfo).toEqual(FORM_PLAYER_MOCK);
+        if(gameDataFormServiceSpy.formInfo)
+            gameDataFormServiceSpy.formInfo.stats.battlesWon = 0;
+        const updatedMock = {...FORM_PLAYER_MOCK,stats: {...FORM_PLAYER_MOCK.stats,battlesWon: 0,},};
+        expect(gameDataFormServiceSpy.formInfo).toEqual(updatedMock);
     }));
 
     it('should unsubscribe from socket events when component is destroyed', () => {

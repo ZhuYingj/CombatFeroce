@@ -22,6 +22,11 @@
     grid-row: 3;
 }
 
+.controls{
+    grid-column: 1;
+    grid-row: 4;
+}
+
 .player-list {
     grid-column: 3;
     grid-row: 1;
@@ -30,6 +35,11 @@
 .chat {
     grid-column: 3;
     grid-row: 2;
+}
+
+.battle{
+    grid-column: 3;
+    grid-row: 3;
 }
 
 .map-container {
@@ -54,4 +64,10 @@ app-play-map {
     position:absolute;
     top:0;
     right:0;
+}
+.dices {
+    border: 2px solid black;
+}
+.inActionMode{
+    background-color: red;
 }
