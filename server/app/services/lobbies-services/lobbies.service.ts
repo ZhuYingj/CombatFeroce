@@ -63,17 +63,14 @@ export class LobbiesService {
     async disconnectGuest(lobbyCode: string, player: FormPlayer) {
         const lobby = await this.getLobbyByCode(lobbyCode);
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
-        let shouldLock;
-        shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? (shouldLock = true) : (shouldLock = lobby.isLocked);
         await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
-                $set: { players: newLobbyPlayers, isLocked: shouldLock },
+                $set: { players: newLobbyPlayers },
             },
         );
     }
    
-
     async createLobby(player : FormPlayer, game: Game) {
         try {
             const code = await this.generateUniqueLobbyCode();
@@ -82,7 +79,7 @@ export class LobbiesService {
             const startPointTiles = game.map.filter(tile => tile.object?.type === GameItemTypes.STARTPOINT);
             const randomIndex = Math.floor(Math.random() * startPointTiles.length);
             startPointTiles[randomIndex].player = player;
-
+            
             switch (game.size) {
                 case MapSize.SMALL:
                     maxPlayers = 2;
@@ -117,9 +114,6 @@ export class LobbiesService {
 
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
         this.lobbyValidation(lobby);
-
-        this.assignPlayerToStartTile(lobby, newPlayer);
-        
         let uniqueName = newPlayer.name.split("-")[0];
         let usedIndex = [];
         for (const player of lobby.players) {
@@ -143,6 +137,7 @@ export class LobbiesService {
         const newLobbyPlayers = [...lobby.players, newPlayer];
         let shouldLock;
         shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? shouldLock = true : shouldLock = lobby.isLocked;
+        if(lobby.game.map.length !== 0) this.assignPlayerToStartTile(lobby, newPlayer);
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate({ code: lobby.code },
             {
                 $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game },
@@ -192,7 +187,8 @@ export class LobbiesService {
         const newLobbyPlayers = [...lobby.players, virtualPlayer];
         const shouldLock = newLobbyPlayers.length === lobby.maxPlayers;
 
-        this.assignPlayerToStartTile(lobby, virtualPlayer);
+
+        if(lobby.game.map.length !==0) this.assignPlayerToStartTile(lobby, virtualPlayer);
 
         const updatedGame = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },

@@ -1,14 +1,17 @@
+import { VIRTUAL_PLAYERS_NAMES } from '@app/constants/virtual-player';
 import { DatabaseServiceMock } from '@app/services/games-services/games.service.spec';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { MOCK_GAME, MOCK_LOBBY } from '@common/constants/mock-constants';
+import { MOCK_GAME, MOCK_LOBBY, MOCK_LOBBY_2 } from '@common/constants/mock-constants';
+import { MOCK_VALID_MAP_4 } from '@common/constants/mock-map-constants';
+import { DiceValue } from '@common/enums/form-player-enum';
 import { MapSize } from '@common/enums/map-size';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
 import { expect } from 'chai';
 import sinon from 'sinon';
+import Container from 'typedi';
 import { LobbiesService } from './lobbies.service';
-
 
 describe('lobbies service tests', () => {
 
@@ -16,20 +19,20 @@ describe('lobbies service tests', () => {
     let dbServiceMock: DatabaseServiceMock;
     let testLobbies: Lobby[];
     const LOBBY_CODE = '0000';
+    const SECOND_LOBBY_CODE = '0001';
     beforeEach(async () => {
+        Container.reset();
         dbServiceMock = new DatabaseServiceMock();
         await dbServiceMock.start();
         /* eslint-disable @typescript-eslint/no-explicit-any */ //pour avoir un dbService mock
         service = new LobbiesService(dbServiceMock as any);
-        testLobbies = [
-            MOCK_LOBBY,
-
-        ];
+        testLobbies = [MOCK_LOBBY, MOCK_LOBBY_2];
         await service.lobbiesCollection.insertMany(testLobbies);
     });
     afterEach(async ()=>{
         await dbServiceMock['client'].close();
         await dbServiceMock.closeConnection();
+        sinon.restore();
     });
     it('should create a lobbies service', ()=>{
         expect(service).to.be.instanceOf(LobbiesService);
@@ -71,26 +74,16 @@ describe('lobbies service tests', () => {
             lastModified: new Date(),
             isVisible: true,
             nStartPoints: 4,
-            map: [],
+            map: MOCK_VALID_MAP_4,
         };
-        const LARGE_GAME : Game = {
-            id:'',
-            name:'',
+        const LARGE_GAME: Game = {
+            ...MEDIUM_GAME,
             size: MapSize.LARGE,
-            mode: '',
-            description: '',
-            imageUrl: '',
-            lastModified: new Date(),
-            isVisible: true,
-            nStartPoints: 4,
-            map: [],
-        }; 
+        };
         let lobby = await service.createLobby(FORM_PLAYER_MOCK, MOCK_GAME);
         expect(lobby.game.size).to.be.equal(MapSize.SMALL);
-
         lobby = await service.createLobby(FORM_PLAYER_MOCK, MEDIUM_GAME);
         expect(lobby.game.size).to.be.equal(MapSize.MEDIUM);
-        
         lobby = await service.createLobby(FORM_PLAYER_MOCK, LARGE_GAME);
         expect(lobby.game.size).to.be.equal(MapSize.LARGE);
     });
@@ -99,9 +92,21 @@ describe('lobbies service tests', () => {
         const lobby = await service.getLobbyByCode(LOBBY_CODE);
         expect(lobby).to.be.null;
     });
-
+    it('should set dice4Value to defense and dice6Value to attack when randomStat is defense when adding virtual', async () => {
+        sinon.restore();
+        const mathStub = sinon.stub(Math, 'floor').returns(1);
+        let lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
+        await service.addVirtualPlayer(lobby);
+        lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
+        const virtualPlayer = lobby.players.find(player => VIRTUAL_PLAYERS_NAMES.includes(player.name));
+        expect(virtualPlayer).to.exist;
+        expect(virtualPlayer.dice4Value).to.equal(DiceValue.DEFENSE);
+        expect(virtualPlayer.dice6Value).to.equal(DiceValue.ATTACK);
+        mathStub.restore();
+    });
     it('should update lobby\'s players even if duplicate', async ()=>{
         const lobby = await service.getLobbyByCode(LOBBY_CODE);
+        lobby.game.map = MOCK_VALID_MAP_4;
         lobby.players.push({name: 'test-2'} as FormPlayer);
         lobby.players.push({name: 'test-2'} as FormPlayer);
         const NEW_PLAYER: FormPlayer = {
@@ -112,6 +117,7 @@ describe('lobbies service tests', () => {
             dice6Value: '',
         };
         await service.updateLobbyPlayers(lobby, NEW_PLAYER);
+        expect
         expect((await service.getLobbyByCode(LOBBY_CODE)).players.length).to.be.equal(4);
     });
 
@@ -125,12 +131,12 @@ describe('lobbies service tests', () => {
     it('should not throw error unless lobby is locked', async ()=>{
         let lobby = await service.getLobbyByCode(LOBBY_CODE);
         expect(service.lobbyValidation.bind(service, lobby)).to.not.throw();
-
         service.lobbiesCollection.findOneAndUpdate({code:LOBBY_CODE}, {$set: {isLocked: true}});
         lobby = await service.getLobbyByCode(LOBBY_CODE);
         expect(()=>{service.lobbyValidation(lobby)}).to.throw('Le lobby est bloqué, vous ne pouvez pas rejoindre');
          
     });
+    
     it('should throw error if lobby has max players', async ()=>{
         const newPlayers: FormPlayer[] = [{} as FormPlayer, {} as FormPlayer,{} as FormPlayer,{} as FormPlayer,{} as FormPlayer,{} as FormPlayer,{} as FormPlayer,];
         service.lobbiesCollection.findOneAndUpdate({code:LOBBY_CODE}, {$set: {players: newPlayers, isLocked: false}});
@@ -145,10 +151,10 @@ describe('lobbies service tests', () => {
         expect(lobby.isLocked).to.be.true;
     });
     it('should add virtual player', async ()=>{
-        let lobby = await service.getLobbyByCode(LOBBY_CODE);
-        service.addVirtualPlayer(lobby);
-        lobby = await service.getLobbyByCode(LOBBY_CODE);
+        let lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
+        lobby.game.map = MOCK_VALID_MAP_4;
+        await service.addVirtualPlayer(lobby);
+        lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
         expect(lobby.players.length).to.be.equal(2);
-    });
-    
+    }); 
 });

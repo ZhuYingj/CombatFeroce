@@ -96,6 +96,56 @@ export const MOCK_VALID_MAP_2: Tile[] = [
     { type: TileTypes.WALL, position: { x: 1, y: 1 }, hasObject: false, image: '', id: '1;1' },
 ];
 
+export const MOCK_VALID_MAP_3: Tile[] = [
+    ...MOCK_VALID_MAP_1,
+    {
+        type: TileTypes.GENERIC,
+        position: { x: 0, y: 0 },
+        hasObject: true,
+        object: {
+            type: GameItemTypes.STARTPOINT,
+            id: 1,
+            name: '',
+            description: '',
+            imagePath: '',
+        },
+        image: '',
+        id: '0;0',
+    },
+]
+
+export const MOCK_VALID_MAP_4: Tile[] = [
+    ...MOCK_VALID_MAP_3,
+    {
+        type: TileTypes.GENERIC,
+        position: { x: 0, y: 1 },
+        hasObject: true,
+        object: {
+            type: GameItemTypes.STARTPOINT,
+            id: 2,
+            name: '',
+            description: '',
+            imagePath: '',
+        },
+        image: '',
+        id: '0;1',
+    },
+    {
+        type: TileTypes.GENERIC,
+        position: { x: 1, y: 0 },
+        hasObject: true,
+        object: {
+            type: GameItemTypes.STARTPOINT,
+            id: 3,
+            name: '',
+            description: '',
+            imagePath: '',
+        },
+        image: '',
+        id: '1;0',
+    },
+]
+
 export const TEST_MAP: Tile[] = [
     { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
     { type: TileTypes.DOOR_OPEN, position: { x: 1, y: 0 }, hasObject: true, image: '', id: '1;0' },

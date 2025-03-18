@@ -7,6 +7,7 @@ import { MapSize } from "@common/enums/map-size";
 import { TileTypes } from "@common/enums/tile-type";
 import { Game } from "@common/interfaces/game";
 import { Lobby } from "@common/interfaces/lobby";
+import { MOCK_VALID_MAP_3, MOCK_VALID_MAP_4 } from "./mock-map-constants";
 
 const MAX_PLAYERS = 6;
 
@@ -19,8 +20,8 @@ export const MOCK_GAME: Game = {
         imageUrl: '',
         lastModified: new Date(),
         isVisible: true,
-        nStartPoints: 0,
-        map: [],
+        nStartPoints: 4,
+        map: MOCK_VALID_MAP_3,
 };
 
 export const MOCK_LOBBY: Lobby = {
@@ -31,6 +32,14 @@ export const MOCK_LOBBY: Lobby = {
         game: MOCK_GAME,
         minPlayers: MIN_PLAYERS,
         maxPlayers: MAX_PLAYERS,
+};
+
+export const MOCK_GAME_2: Game = {
+    ...MOCK_GAME, id: '2', size: MapSize.LARGE, map: MOCK_VALID_MAP_4
+};
+
+export const MOCK_LOBBY_2: Lobby = {
+    ...MOCK_LOBBY, code: '0001', game: MOCK_GAME_2
 };
 
 export const MOCK_MAP = [
@@ -52,5 +61,3 @@ export const MOCK_MAP = [
             id: '1;1',
         },
     ];
-
-
