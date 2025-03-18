@@ -2,11 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { MOCK_LOBBY, MOCK_MAP } from '@common/constants/mock-constants';
+import { MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_MAP } from '@common/constants/mock-constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { SocketClientService } from '../socket-client-service/socket-client.service';
 import { InGameService } from './in-game.service';
 import SpyObj = jasmine.SpyObj;
+import { GET_REACHABLE_RESULT } from '@common/constants/mock-map-constants';
 const routes: Routes = [];
 describe('InGameService', () => {
     let service: InGameService;
@@ -14,6 +15,7 @@ describe('InGameService', () => {
     let socketServiceSpy: SpyObj<SocketClientService>;
     const mockPlayer = {name:'test',imageAvatarUrl:'', stats:{health:6, speed:4, attack:4, defense:4}, dice4Value:'4', dice6Value:'6'};
     const genericMockTile = { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
+    let map: any;
 
     beforeEach(() => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'send', 'off']);
@@ -29,6 +31,7 @@ describe('InGameService', () => {
             ],
         }).compileComponents();
         service = TestBed.inject(InGameService);
+        map = MOCK_MAP;
     });
 
     it('should be created', () => {
@@ -37,10 +40,9 @@ describe('InGameService', () => {
         expect(socketServiceSpy.on).toHaveBeenCalled();
     });
     
-    describe('Valid movements and shortest path', () => {
+    describe('Valid movements', () => {
 
         it ('should return adjacentTiles', () => {
-            const map = MOCK_MAP;
             const adjacentTiles = (service as any).getAdjacentTiles(genericMockTile, map);
             expect(adjacentTiles).toEqual([
                 map[1],
@@ -48,24 +50,20 @@ describe('InGameService', () => {
             ]);
         });
         it ('should return true if you can move to tile',()=>{
-            const map = MOCK_MAP;
             const canMove = (service as any).canMoveToTile(genericMockTile, map[1]);
             expect(canMove).toBeTrue();
         });
         it ('should return false if you can not move to WALL tile',()=>{
-            const map = MOCK_MAP;
             const mockTile= { type: TileTypes.WALL, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
             const canMove = (service as any).canMoveToTile(mockTile, map[3]);
             expect(canMove).toBeFalse();
         });
         it ('should return false if you can not move to CLOSED_DOOR',()=>{
-            const map = MOCK_MAP;
             const mockTile= { type: TileTypes.DOOR_CLOSED, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
             const canMove = (service as any).canMoveToTile(mockTile, map[3]);
             expect(canMove).toBeFalse();
         });
         it ('should return false if you can not move to a tile with a player',()=>{
-            const map = MOCK_MAP;
             const mockTile= { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' ,player:FORM_PLAYER_MOCK};
             const canMove = (service as any).canMoveToTile(mockTile, map[3]);
             expect(canMove).toBeFalse();
@@ -98,7 +96,7 @@ describe('InGameService', () => {
     });
 
     it('should set the players movement equal to its speed',()=>{
-        service.selfPlayer=mockPlayer;
+        service.selfPlayer = mockPlayer;
         service.calculateRemainingMovement();
         expect(service.selfPlayer?.stats.movement).toEqual(service.selfPlayer.stats.speed);
     });
@@ -126,6 +124,14 @@ describe('InGameService', () => {
 
     describe('Algorithms', () => {
         it ('should return all possible moves', () => {
+            service.lobby = MOCK_LOBBY_GET_REACHABLE;
+            service.selfPlayer = FORM_PLAYER_MOCK;
+            service.calculateRemainingMovement();
+            const moves = service.getReachableTiles();
+            expect(moves.length).toEqual(4);
+            GET_REACHABLE_RESULT.forEach(tile => {
+                expect(moves).toContain(jasmine.objectContaining(tile));
+            });
         });
 
         it ('should return the shortest cost path', () => {
