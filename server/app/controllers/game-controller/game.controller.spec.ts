@@ -76,15 +76,13 @@ describe('GameController', () => {
     });
 
     it('should get all games as admin', async () => {
-        return supertest(expressApp)
+        const response = await supertest(expressApp)
             .get('/api/games/?role=admin')
-            .expect(StatusCodes.OK)
-            .then((response) => {
-                response.body.forEach((game: Game, index: number) => {
-                    expect({ ...game, _id: undefined }).to.deep.equal({ ...baseGames[index], _id: undefined });
-                });
-            });
-    });
+            .expect(StatusCodes.OK);
+        response.body.forEach((game: Game, index: number) => {
+            expect({ ...game, _id: undefined }).to.deep.equal({ ...baseGames[index], _id: undefined });
+        });
+   });
 
     it('should get all public games', async () => {
         return supertest(expressApp)
