@@ -32,6 +32,19 @@ export const FORM_PLAYER_MOCK: FormPlayer = {
     dice6Value: DiceValue.ATTACK,
 };
 
+export const FORM_PLAYER_MOCK_2: FormPlayer = {
+    name: 'test2',
+    imageAvatarUrl: 'assets/avatar1.jpg',
+    stats: {
+        health: DEFAULT_VALUE + ADDED_STAT_VALUE,
+        speed: DEFAULT_VALUE,
+        attack: DEFAULT_VALUE,
+        defense: DEFAULT_VALUE,
+    },
+    dice4Value: DiceValue.DEFENSE,
+    dice6Value: DiceValue.ATTACK,
+};
+
 export const FORM_PLAYER_AI_MOCK: FormPlayer = {
     ...FORM_PLAYER_MOCK,
     name: 'AI-TEST',

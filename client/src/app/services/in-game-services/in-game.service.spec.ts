@@ -2,13 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { GENERIC_TILE_MOCK, MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_LOBBY_SHORTEST_PATH, MOCK_MAP } from '@common/constants/mock-constants';
+import { GENERIC_TILE_MOCK, MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_LOBBY_SHORTEST_PATH, MOCK_LOBBY_TWO_PLAYERS, MOCK_LOBBY_UPDATE, MOCK_MAP } from '@common/constants/mock-constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { SocketClientService } from '../socket-client-service/socket-client.service';
 import { InGameService } from './in-game.service';
 import SpyObj = jasmine.SpyObj;
 import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, ICE_MAP } from '@common/constants/mock-map-constants';
 import { Tile } from '@common/interfaces/tile';
+
 const routes: Routes = [];
 describe('InGameService', () => {
     let service: InGameService;
@@ -178,10 +179,21 @@ describe('InGameService', () => {
     });
 
     it('should pop dialog for the last guest in the game and redirect to home', () => {
-        service.lobby = {...MOCK_LOBBY};
+        service.lobby = {...MOCK_LOBBY_TWO_PLAYERS};
+        service['numberOfPlayers'] = 2;
+        socketServiceSpy.on.and.callFake((event: string, action: (player: any) => void) => {
+            if (event === 'guestLeftGame') action(FORM_PLAYER_MOCK);
+        });
+        service['handleGuestLeftGame']();
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
     });
 
     it('should update the game on updateGame socket event', () => {
         service.lobby = {...MOCK_LOBBY};
+        socketServiceSpy.on.and.callFake((event: string, action: (updatedGame: any) => void) => {
+            if (event === 'updateGame') action(MOCK_LOBBY_UPDATE);
+        });
+        service['handleUpdateGame']();
+        expect(service.lobby).toEqual(MOCK_LOBBY_UPDATE);
     });
 });

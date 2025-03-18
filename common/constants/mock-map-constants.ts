@@ -1,7 +1,8 @@
 import { Tile } from '@common/interfaces/tile';
 import { GameItemTypes } from '../enums/game-item-types';
 import { TileTypes } from '../enums/tile-type';
-import { FORM_PLAYER_MOCK } from './form-player-constants';
+import { FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from './form-player-constants';
+import { GameItem } from '@app/interfaces/game-item';
 
 export const MOCK_VALID_MAP_1: Tile[] = [
         { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
@@ -404,4 +405,23 @@ export const ICE_MAP: Tile[] = [
     { type: TileTypes.ICE, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
     { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
     { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
+];
+
+export const TWO_PLAYER_MAP: Tile[] = [
+    { type: TileTypes.ICE, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' , player: FORM_PLAYER_MOCK },
+    { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' , player: FORM_PLAYER_MOCK_2 },
+];
+
+const MOCK_STARTPOINT_ITEM: GameItem = {
+    id: 2,
+    name: 'startPoint',
+    type: GameItemTypes.STARTPOINT,
+    description: '',
+    imagePath: '',
+}
+
+export const MOCK_STARTPOINT_MAP: Tile[] = [
+    { type: TileTypes.ICE, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' , player: FORM_PLAYER_MOCK },
+    { type: TileTypes.GENERIC, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' , player: FORM_PLAYER_MOCK_2 },
+    { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: true, image: '', id: '2;2', object: MOCK_STARTPOINT_ITEM},
 ];
