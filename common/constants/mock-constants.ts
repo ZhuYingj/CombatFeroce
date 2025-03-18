@@ -7,7 +7,7 @@ import { MapSize } from "@common/enums/map-size";
 import { TileTypes } from "@common/enums/tile-type";
 import { Game } from "@common/interfaces/game";
 import { Lobby } from "@common/interfaces/lobby";
-import { GET_REACHABLE_MAP, GET_SHORTEST_PATH_MAP, MOCK_STARTPOINT_MAP, MOCK_VALID_MAP_3, MOCK_VALID_MAP_4, TWO_PLAYER_MAP } from "./mock-map-constants";
+import { GET_REACHABLE_MAP, GET_SHORTEST_PATH_MAP, MOCK_STARTPOINT_MAP, MOCK_VALID_MAP_3, MOCK_VALID_MAP_4, PLAYER_NOT_ON_ICE, PLAYER_ON_ICE, TWO_PLAYER_MAP } from "./mock-map-constants";
 
 const MAX_PLAYERS = 6;
 
@@ -80,6 +80,14 @@ export const MOCK_LOBBY_SHORTEST_PATH: Lobby = {
 
 export const MOCK_LOBBY_TWO_PLAYERS: Lobby = {
     ...MOCK_LOBBY, players: [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2], game: { ...MOCK_GAME, map: TWO_PLAYER_MAP }
+}
+
+export const MOCK_LOBBY_PLAYER_ON_ICE: Lobby = {
+    ...MOCK_LOBBY, game: { ...MOCK_GAME, map: PLAYER_ON_ICE }
+}
+
+export const MOCK_LOBBY_PLAYER_NOT_ON_ICE: Lobby = {
+    ...MOCK_LOBBY, game: { ...MOCK_GAME, map: PLAYER_NOT_ON_ICE }
 }
 
 export const MOCK_LOBBY_UPDATE: Lobby = {

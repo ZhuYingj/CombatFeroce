@@ -2,12 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { GENERIC_TILE_MOCK, MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_LOBBY_SHORTEST_PATH, MOCK_LOBBY_TWO_PLAYERS, MOCK_LOBBY_UPDATE, MOCK_MAP } from '@common/constants/mock-constants';
+import { GENERIC_TILE_MOCK, MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_LOBBY_PLAYER_NOT_ON_ICE, MOCK_LOBBY_PLAYER_ON_ICE, MOCK_LOBBY_SHORTEST_PATH, MOCK_LOBBY_TWO_PLAYERS, MOCK_LOBBY_UPDATE, MOCK_MAP } from '@common/constants/mock-constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { SocketClientService } from '../socket-client-service/socket-client.service';
 import { InGameService } from './in-game.service';
 import SpyObj = jasmine.SpyObj;
-import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, ICE_MAP } from '@common/constants/mock-map-constants';
+import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT } from '@common/constants/mock-map-constants';
 import { Tile } from '@common/interfaces/tile';
 
 const routes: Routes = [];
@@ -138,7 +138,7 @@ describe('InGameService', () => {
         it ('should return the shortest cost path', () => {
             const tileEnd: Tile = { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' };
             service.lobby = {...MOCK_LOBBY_SHORTEST_PATH};
-            service.selfPlayer = FORM_PLAYER_MOCK;
+            service.selfPlayer = {...FORM_PLAYER_MOCK};
             service.calculateRemainingMovement();
             const moves = service.findShortestPath(service.selfPlayer, tileEnd, service.lobby.game.map);
             expect(moves.length).toEqual(GET_SHORTEST_PATH_RESULT.length);
@@ -151,21 +151,18 @@ describe('InGameService', () => {
     it('should set the ice effect if player is on ice', () => {
         service.selfPlayer = {...FORM_PLAYER_MOCK};
         service.selfPlayer.isAffectedByIce = false;
-        service.lobby = {...MOCK_LOBBY};
-        service.lobby.game.map = ICE_MAP;
-        service.lobby.game.map[0].player = service.selfPlayer;
+        service.lobby = {...MOCK_LOBBY_PLAYER_ON_ICE};
         service.setIceEffect();
         expect(service.selfPlayer.stats.attack).toEqual(DEFAULT_VALUE - ADDED_STAT_VALUE);
         expect(service.selfPlayer.stats.defense).toEqual(DEFAULT_VALUE - ADDED_STAT_VALUE);
         expect(service.selfPlayer.isAffectedByIce).toBeTrue();
     });
 
-    it('should not set the ice effect', () => {
+    it('should not set the ice effect if payer not on ice', () => {
         service.selfPlayer = {...FORM_PLAYER_MOCK};
+        service.selfPlayer.stats = {...FORM_PLAYER_MOCK.stats, attack: DEFAULT_VALUE, defense: DEFAULT_VALUE};
         service.selfPlayer.isAffectedByIce = false;
-        service.lobby = {...MOCK_LOBBY};
-        service.lobby.game.map = ICE_MAP;
-        service.lobby.game.map[1].player = service.selfPlayer;
+        service.lobby = {...MOCK_LOBBY_PLAYER_NOT_ON_ICE};
         service.setIceEffect();
         expect(service.selfPlayer.stats.attack).toEqual(DEFAULT_VALUE);
         expect(service.selfPlayer.stats.defense).toEqual(DEFAULT_VALUE);
