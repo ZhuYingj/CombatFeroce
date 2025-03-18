@@ -132,7 +132,7 @@ describe('CharacterFormComponent', () => {
     }));
 
     it('should synchronize gameDataFormService with form data when form is valid', fakeAsync(() => {
-        let updatedMock = JSON.parse(JSON.stringify(FORM_PLAYER_MOCK));
+        let updatedMock = {...FORM_PLAYER_MOCK};
         setValidFormValues();
         tick();
         if (gameDataFormServiceSpy.formInfo){
