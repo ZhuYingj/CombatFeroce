@@ -1,7 +1,7 @@
 // Disable max-lines rule and magic number  for this file because it is a test file
 /* eslint-disable max-lines */
 /* eslint-disable @typescript-eslint/no-magic-numbers */
-import { EXISTING_GAME, NEW_GAME, TEST_GAMES, UPDATED_GAME, UPDATED_GAME_2 } from '@common/constants/mock-games-constants';
+import { EXISTING_GAME, NEW_GAME, UPDATED_GAME, UPDATED_GAME_2 } from '@common/constants/mock-games-constants';
 import { GENERIC_MAP_1, GENERIC_MAP_10, GENERIC_MAP_11, GENERIC_MAP_12, GENERIC_MAP_2, GENERIC_MAP_3, GENERIC_MAP_4, GENERIC_MAP_5, GENERIC_MAP_6, GENERIC_MAP_7, GENERIC_MAP_8, GENERIC_MAP_9, INVALID_CASE_1, INVALID_CASE_2, INVALID_CASE_3, Map_WITH_FLAGS, Map_WITH_ITEMS, MOCK_VALID_MAP_1, TEST_MAP, VALID_HORIZONTAL_DOOR_MAP, VALID_VERTICAL_DOOR_MAP } from '@common/constants/mock-map-constants';
 import { GameMode } from '@common/enums/game-mode';
 import { MapSize } from '@common/enums/map-size';
@@ -57,7 +57,33 @@ describe('GamesService', () => {
         await dbService.start();
         /* eslint-disable @typescript-eslint/no-explicit-any */ //pour avoir un dbService mock
         gamesService = new GamesService(dbService as any);
-        testGames = TEST_GAMES;
+        testGames = [
+            {
+                id: '1234',
+                name: 'Test Game',
+                isVisible: true,
+                mode: GameMode.CLASSIC,
+                map: [],
+                size: MapSize.SMALL,
+                description: 'Test Description',
+                imageUrl: 'http://example.com/image.png',
+                lastModified: new Date(),
+                nStartPoints: 0,
+            },
+            {
+                id: '5678',
+                name: 'New Game',
+                isVisible: false,
+                mode: GameMode.CLASSIC,
+                map: [],
+                size: MapSize.SMALL,
+                description: 'New Description',
+                imageUrl: 'http://example.com/image.png',
+                lastModified: new Date(),
+                nStartPoints: 0,
+            },
+        ];
+;
         errors = [];
         await gamesService.gamesCollection.insertMany(testGames);
     });
@@ -189,7 +215,10 @@ describe('GamesService', () => {
             gamesService['validateMapStructure'](testGames[0], errors);
             expect(errors).to.include('Vous devez placer un drapeau dans un mode CTF');
         });
-
+        it('should have errors if less than 50% of the map is covered with terrain', async () => {
+            gamesService['validateMapStructure'](testGames[0], errors);
+            expect(errors).to.include('Au moins 50% de la carte doit être couverte de terrain');
+        });
     });
 
     describe('validateDoorPlacement', async () => {
