@@ -72,6 +72,7 @@ describe('InGameService', () => {
         it ('should toggle debug mode if selfPlayer is HOST', () => {
             service.selfPlayer = FORM_PLAYER_MOCK;
             service.lobby = MOCK_LOBBY;
+            service.isDebugMode = false;
             service.toggleDebugMode();
             expect(service.selfPlayer.name).toEqual(service.lobby.host);
             expect(socketServiceSpy.send).toHaveBeenCalledWith('toggleDebugMode', { lobbyCode: '0000', isDebugMode: true });
@@ -79,7 +80,7 @@ describe('InGameService', () => {
 
         it ('should not toggle debug mode if the player is not the host', () => {
             service.lobby = MOCK_LOBBY;
-            service.selfPlayer = FORM_PLAYER_MOCK;
+            service.selfPlayer = {...FORM_PLAYER_MOCK};
             service.selfPlayer.name = 'notHost';
             service.toggleDebugMode();
             expect(socketServiceSpy.send).not.toHaveBeenCalled();
@@ -89,7 +90,7 @@ describe('InGameService', () => {
     it ('should set battlesWon to 0 of every player in the lobby', () => {
         service.lobby = MOCK_LOBBY;
         service.setBattlesWon();
-        service.lobby!.players.forEach(player => {
+        service.lobby?.players.forEach(player => {
             expect(player.stats.battlesWon).toBe(0);
         });
     });
@@ -123,7 +124,7 @@ describe('InGameService', () => {
 
     describe('Algorithms', () => {
         it ('should return all possible moves', () => {
-            service.lobby = MOCK_LOBBY_GET_REACHABLE;
+            service.lobby = {...MOCK_LOBBY_GET_REACHABLE};
             service.selfPlayer = FORM_PLAYER_MOCK;
             service.calculateRemainingMovement();
             const moves = service.getReachableTiles();
@@ -135,7 +136,7 @@ describe('InGameService', () => {
 
         it ('should return the shortest cost path', () => {
             const tileEnd: Tile = { type: TileTypes.ICE, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' };
-            service.lobby = MOCK_LOBBY_SHORTEST_PATH;
+            service.lobby = {...MOCK_LOBBY_SHORTEST_PATH};
             service.selfPlayer = FORM_PLAYER_MOCK;
             service.calculateRemainingMovement();
             const moves = service.findShortestPath(service.selfPlayer, tileEnd, service.lobby.game.map);
@@ -147,11 +148,11 @@ describe('InGameService', () => {
     });
     
     it('should set the ice effect if player is on ice', () => {
-        service.selfPlayer = FORM_PLAYER_MOCK;
-        service.lobby = MOCK_LOBBY;
+        service.selfPlayer = {...FORM_PLAYER_MOCK};
+        service.selfPlayer.isAffectedByIce = false;
+        service.lobby = {...MOCK_LOBBY};
         service.lobby.game.map = ICE_MAP;
         service.lobby.game.map[0].player = service.selfPlayer;
-        service.selfPlayer.isAffectedByIce = false;
         service.setIceEffect();
         expect(service.selfPlayer.stats.attack).toEqual(DEFAULT_VALUE - ADDED_STAT_VALUE);
         expect(service.selfPlayer.stats.defense).toEqual(DEFAULT_VALUE - ADDED_STAT_VALUE);
@@ -159,14 +160,28 @@ describe('InGameService', () => {
     });
 
     it('should not set the ice effect', () => {
-        service.selfPlayer = FORM_PLAYER_MOCK;
-        service.lobby = MOCK_LOBBY;
+        service.selfPlayer = {...FORM_PLAYER_MOCK};
+        service.selfPlayer.isAffectedByIce = false;
+        service.lobby = {...MOCK_LOBBY};
         service.lobby.game.map = ICE_MAP;
         service.lobby.game.map[1].player = service.selfPlayer;
-        service.selfPlayer.isAffectedByIce = false;
         service.setIceEffect();
         expect(service.selfPlayer.stats.attack).toEqual(DEFAULT_VALUE);
         expect(service.selfPlayer.stats.defense).toEqual(DEFAULT_VALUE);
         expect(service.selfPlayer.isAffectedByIce).toBeFalse();
+    });
+
+    it('should initialize the turn to the first player in the lobby', () => {
+        service.lobby = {...MOCK_LOBBY};
+        service.initializeTurnOrder();
+        expect(service.currentActivePlayer).toEqual(service.lobby.players[0]);
+    });
+
+    it('should pop dialog for the last guest in the game and redirect to home', () => {
+        service.lobby = {...MOCK_LOBBY};
+    });
+
+    it('should update the game on updateGame socket event', () => {
+        service.lobby = {...MOCK_LOBBY};
     });
 });
