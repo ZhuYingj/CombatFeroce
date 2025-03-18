@@ -77,7 +77,11 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         });
 
     }
+    getDebugMode(){
+        return this.inGameService.isDebugMode;
+    }
     onTileClick(tile: Tile): void {
+        if (this.inGameService.isDebugMode) return;
         if (this.isMyTurn){
             const initialTile = this.map.find((mapTile)=>mapTile.player?.name === this.inGameService.selfPlayer?.name);
             if (!this.inGameService.isInAction){
@@ -97,10 +101,11 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             }
         }
     }
+
     onRightClick(tile:Tile){
         if (this.inGameService.isDebugMode) {
             if (this.isMyTurn){
-                if (tile.type === TileTypes.GENERIC && !tile.player && !tile.hasObject) {  
+                if (tile.type !== TileTypes.WALL && tile.type !== TileTypes.DOOR_OPEN && tile.type!==TileTypes.DOOR_CLOSED && !tile.player && !tile.hasObject) {  
                     this.teleportPlayer(tile);
                 }
             }
