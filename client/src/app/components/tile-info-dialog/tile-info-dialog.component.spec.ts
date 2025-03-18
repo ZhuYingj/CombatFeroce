@@ -10,7 +10,7 @@ describe('TileInfoDialogComponent', () => {
 
     const MOCK_WALL_TILE: Tile = {
         id: '1',
-        type: TileTypes.WALL,
+        type: TileTypes.Wall,
         position: { x: 1, y: 1 },
         hasObject: false,
         image: 'nothing',

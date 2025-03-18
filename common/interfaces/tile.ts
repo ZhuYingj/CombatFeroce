@@ -15,19 +15,19 @@ export interface Tile {
 
 export function getCostTile(tile:Tile):number{
     switch(tile.type){
-        case TileTypes.GENERIC:
+        case TileTypes.Generic:
             return 1;
-        case TileTypes.DOOR_OPEN:
+        case TileTypes.DoorOpen:
             return 1;
-        case TileTypes.ICE:
+        case TileTypes.Ice:
             return 0;
-        case TileTypes.WATER:
+        case TileTypes.Water:
             return 2;
-        case TileTypes.WALL:
+        case TileTypes.Wall:
             return -1;
-        case TileTypes.NONE:
+        case TileTypes.None:
             return -1;
-        case TileTypes.DOOR_CLOSED:
+        case TileTypes.DoorClosed:
             return -1;
     }
 }

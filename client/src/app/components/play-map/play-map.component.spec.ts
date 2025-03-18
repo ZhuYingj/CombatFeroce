@@ -10,7 +10,6 @@ import { TileInfoDialogComponent } from '../tile-info-dialog/tile-info-dialog.co
 import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { Tile } from '@common/interfaces/tile';
-import { FormPlayer } from '@common/interfaces/form-player';
 
 describe('PlayMapComponent', () => {
     let component: PlayMapComponent;
@@ -98,8 +97,8 @@ describe('PlayMapComponent', () => {
 
     it('should update the door state when doorChange event is received', () => {
         component.map = [
-            { id: '1', type: TileTypes.DOOR_CLOSED, image: 'assets/door.png' } as Tile,
-            { id: '2', type: TileTypes.DOOR_OPEN, image: 'assets/opened-door.png' } as Tile,
+            { id: '1', type: TileTypes.DoorClosed, image: 'assets/door.png' } as Tile,
+            { id: '2', type: TileTypes.DoorOpen, image: 'assets/opened-door.png' } as Tile,
         ];
         const closedDoorTile = component.map[0];
         const openDoorTile = component.map[1];
@@ -107,12 +106,12 @@ describe('PlayMapComponent', () => {
         const doorChangeCallback = socketServiceSpy.on.calls.argsFor(2)[1];
         doorChangeCallback(closedDoorTile);
     
-        expect(closedDoorTile.type).toBe(TileTypes.DOOR_OPEN);
+        expect(closedDoorTile.type).toBe(TileTypes.DoorOpen);
         expect(closedDoorTile.image).toBe('assets/opened-door.png');
     
         doorChangeCallback(openDoorTile);
     
-        expect(openDoorTile.type).toBe(TileTypes.DOOR_CLOSED);
+        expect(openDoorTile.type).toBe(TileTypes.DoorClosed);
         expect(openDoorTile.image).toBe('assets/door.png');
     
         expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map);
@@ -159,9 +158,9 @@ describe('PlayMapComponent', () => {
     it('should send validMovement if the tile is reachable', () => {
         component.isMyTurn = true;
         component.map = [
-            { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.GENERIC } as Tile,
-            { id: '2', type: TileTypes.ICE } as Tile,
-            { id: '3', type: TileTypes.GENERIC } as Tile
+            { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.Generic } as Tile,
+            { id: '2', type: TileTypes.Ice } as Tile,
+            { id: '3', type: TileTypes.Generic } as Tile
         ];
         inGameServiceSpy.getReachableTiles.and.returnValue([component.map[1]]);
         inGameServiceSpy.findShortestPath.and.returnValue([component.map[1]]);
@@ -177,9 +176,9 @@ describe('PlayMapComponent', () => {
     it('should apply ice effects when moving onto an ice tile', () => {
         component.isMyTurn = true;
         component.map = [
-            { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.GENERIC } as Tile,
-            { id: '2', type: TileTypes.ICE } as Tile,
-            { id: '3', type: TileTypes.GENERIC } as Tile
+            { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.Generic } as Tile,
+            { id: '2', type: TileTypes.Ice } as Tile,
+            { id: '3', type: TileTypes.Generic } as Tile
         ];
         inGameServiceSpy.getReachableTiles.and.returnValue([component.map[1]]);
         inGameServiceSpy.findShortestPath.and.returnValue([component.map[1]]);
@@ -194,13 +193,13 @@ describe('PlayMapComponent', () => {
     it('should remove ice effects when moving off an ice tile', () => {
         component.isMyTurn = true;
         component.map = [
-            { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.GENERIC } as Tile,
-            { id: '2', type: TileTypes.ICE } as Tile,
-            { id: '3', type: TileTypes.GENERIC } as Tile
+            { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.Generic } as Tile,
+            { id: '2', type: TileTypes.Ice } as Tile,
+            { id: '3', type: TileTypes.Generic } as Tile
         ];
         inGameServiceSpy.getReachableTiles.and.returnValue([component.map[2]]);
         inGameServiceSpy.findShortestPath.and.returnValue([component.map[2]]);
-        component.map[0].type = TileTypes.ICE;
+        component.map[0].type = TileTypes.Ice;
     
         component.onTileClick(component.map[2]);
     
@@ -212,9 +211,9 @@ describe('PlayMapComponent', () => {
     it('should call doAction if in action mode and actions are available', () => {
         component.isMyTurn = true;
         component.map = [
-            { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.GENERIC } as Tile,
-            { id: '2', type: TileTypes.ICE } as Tile,
-            { id: '3', type: TileTypes.GENERIC } as Tile
+            { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.Generic } as Tile,
+            { id: '2', type: TileTypes.Ice } as Tile,
+            { id: '3', type: TileTypes.Generic } as Tile
         ];
         inGameServiceSpy.isInAction = true;
         spyOn<any>(component, 'doAction');
@@ -249,7 +248,7 @@ describe('PlayMapComponent', () => {
     });
     
     it('should call toggleDoor if the target tile is a door', () => {
-        const targetTile = {type: TileTypes.DOOR_CLOSED, position: {x:1, y:1} } as Tile;
+        const targetTile = {type: TileTypes.DoorClosed, position: {x:1, y:1} } as Tile;
         const initialTile = {player: FORM_PLAYER_MOCK, position: {x:0, y:1} } as Tile;
         component.map = [targetTile, initialTile]
         inGameServiceSpy.getAdjacentTiles.and.returnValue([targetTile]);

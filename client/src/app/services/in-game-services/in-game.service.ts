@@ -1,5 +1,7 @@
 import { inject, Injectable } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { TileTypes } from '@common/enums/tile-type';
@@ -32,6 +34,7 @@ export class InGameService {
 
     private numberOfPlayers: number;
     private router = inject(Router);
+    private dialog = inject(MatDialog);
 
     constructor() {
         this.handleUpdateGame();
@@ -83,8 +86,8 @@ export class InGameService {
     }
 
     private canMoveToTile(tile: Tile): boolean {
-        return tile.type !== TileTypes.WALL &&
-               tile.type !== TileTypes.DOOR_CLOSED &&
+        return tile.type !== TileTypes.Wall &&
+               tile.type !== TileTypes.DoorClosed &&
                !tile.player;
     }
 
@@ -106,7 +109,7 @@ export class InGameService {
             if (tile.id === destination.id) break;
             for (const neighbor of this.getAdjacentTiles(tile, map)) {
                 if (!this.canMoveToTile(neighbor)) continue;
-    
+                
                 const newCost = (costSoFar.get(tile.id) ?? Infinity) + getCostTile(neighbor);
     
                 if (newCost < (costSoFar.get(neighbor.id) ?? Infinity)) {
@@ -135,7 +138,6 @@ export class InGameService {
         this.lobby?.players.forEach((player) => {
             player.stats.battlesWon = 0;
         });
-
     }
 
     calculateRemainingMovement() {
@@ -148,20 +150,15 @@ export class InGameService {
         if (!this.selfPlayer || !this.lobby) return;
         const currentTile = this.lobby.game.map.find((tile) => tile.player?.name === this.selfPlayer!.name);
         if (!currentTile) return;
-        if (currentTile.type === TileTypes.ICE && !this.selfPlayer.isAffectedByIce) {
+        if (currentTile.type === TileTypes.Ice && !this.selfPlayer.isAffectedByIce) {
             this.selfPlayer.stats.attack -= 2;
             this.selfPlayer.stats.defense -= 2;
             this.selfPlayer.isAffectedByIce = true;
         }
     
-        if (currentTile.type !== TileTypes.ICE) {
+        if (currentTile.type !== TileTypes.Ice) {
             this.selfPlayer.isAffectedByIce = false;
         }
-    }
-
-    teleportation(targetTile:Tile){
-
-
     }
 
     clearData() {
@@ -191,8 +188,8 @@ export class InGameService {
 
             this.numberOfPlayers -= 1;
             if (this.numberOfPlayers === 1) {
+                this.dialog.open(PopupDialogComponent, { data: 'Vous etes le dernier joueur dans la partie'});
                 this.router.navigate(['/home']);
-                alert('Vous etes le dernier joueur dans la partie');
             }
         });
     }
@@ -202,7 +199,7 @@ export class InGameService {
             this.lobby = updatedGame;
             this.numberOfPlayers = updatedGame.players.length;
             this.lobby.game.map.forEach((tile) => {
-                if (tile.object?.type === GameItemTypes.STARTPOINT && !tile.player) {
+                if (tile.object?.type === GameItemTypes.StartPoint && !tile.player) {
                     delete tile.object;
                 }
             });
@@ -212,7 +209,6 @@ export class InGameService {
     private handleDebugUpdates() {
         this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
             this.isDebugMode = data.isDebugMode;
-            alert(data.message);
         });
     }
 }

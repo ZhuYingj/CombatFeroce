@@ -25,7 +25,7 @@ export class MapEditService {
     private placedObjects = new Set<number>();
 
     generateDefaultMap(size: number) {
-        if (![MapSize.SMALL, MapSize.MEDIUM, MapSize.LARGE].includes(size)) {
+        if (![MapSize.Small, MapSize.Medium, MapSize.Large].includes(size)) {
             return;
         }
         this.mapSize = size;
@@ -33,7 +33,7 @@ export class MapEditService {
         for (let row = 0; row < this.mapSize; row++) {
             for (let col = 0; col < this.mapSize; col++) {
                 const tile: Tile = {
-                    type: TileTypes.GENERIC,
+                    type: TileTypes.Generic,
                     position: { x: row, y: col },
                     hasObject: false,
                     image: 'assets/tuile-base.png',
@@ -66,10 +66,10 @@ export class MapEditService {
             if (tile.hasObject && tile.object) {
                 this.placedObjects.add(tile.object.id);
 
-                if (tile.object.type === GameItemTypes.RANDOM) {
+                if (tile.object.type === GameItemTypes.Random) {
                     this.mapObjectManager.placedRandomObjects++;
                 }
-                if (tile.object.type === GameItemTypes.STARTPOINT) {
+                if (tile.object.type === GameItemTypes.StartPoint) {
                     this.mapObjectManager.placedStartPoints++;
                 }
             }
@@ -111,13 +111,13 @@ export class MapEditService {
         object.isPlaced = true;
         this.placedObjects.add(object.id);
 
-        if (object.type === GameItemTypes.RANDOM) {
+        if (object.type === GameItemTypes.Random) {
             if (this.mapObjectManager.placedRandomObjects < this.mapObjectManager.maxRandomObjects) {
                 this.mapObjectManager.placedRandomObjects++;
                 this.mapObjectManager.placedRandomObjects$.next(this.mapObjectManager.placedRandomObjects);
             }
         }
-        if (object.type === GameItemTypes.STARTPOINT) {
+        if (object.type === GameItemTypes.StartPoint) {
             if (this.mapObjectManager.placedStartPoints < this.mapObjectManager.maxStartPoints) {
                 this.mapObjectManager.placedStartPoints++;
                 this.mapObjectManager.placedStartPoints$.next(this.mapObjectManager.placedStartPoints);
@@ -129,28 +129,28 @@ export class MapEditService {
         object.isPlaced = false;
         this.placedObjects.delete(object.id);
 
-        if (object.type === GameItemTypes.RANDOM) {
+        if (object.type === GameItemTypes.Random) {
             this.mapObjectManager.placedRandomObjects--;
             this.mapObjectManager.placedRandomObjects$.next(this.mapObjectManager.getRemainingRandomObjects());
         }
 
-        if (object.type === GameItemTypes.STARTPOINT) {
+        if (object.type === GameItemTypes.StartPoint) {
             this.mapObjectManager.placedStartPoints--;
             this.mapObjectManager.placedRandomObjects$.next(this.mapObjectManager.getRemainingStartPoints());
         }
     }
 
     isMaxObjectPlaced(object: GameItem): boolean {
-        if (object.type === GameItemTypes.RANDOM) {
+        if (object.type === GameItemTypes.Random) {
             return this.mapObjectManager.placedRandomObjects >= this.mapObjectManager.maxRandomObjects;
         }
-        if (object.type === GameItemTypes.STARTPOINT) {
+        if (object.type === GameItemTypes.StartPoint) {
             return this.mapObjectManager.placedStartPoints >= this.mapObjectManager.maxStartPoints;
         }
         return this.placedObjects.has(object.id);
     }
     private deleteTile(tileToDelete: Tile) {
-        tileToDelete.type = TileTypes.GENERIC;
+        tileToDelete.type = TileTypes.Generic;
         tileToDelete.image = 'assets/tuile-base.png';
     }
 
@@ -163,31 +163,31 @@ export class MapEditService {
     }
 
     private changeTileAttributes(tileToChange: Tile) {
-        const NEEDS_DOOR_CLOSED: boolean = this.currentSelectedType === TileTypes.DOOR_OPEN && tileToChange.type === TileTypes.DOOR_OPEN;
-        const NEEDS_DOOR_OPEN: boolean = this.currentSelectedType === TileTypes.DOOR_CLOSED && tileToChange.type === TileTypes.DOOR_CLOSED;
-        if (NEEDS_DOOR_CLOSED) tileToChange.type = TileTypes.DOOR_CLOSED;
-        else if (NEEDS_DOOR_OPEN) tileToChange.type = TileTypes.DOOR_OPEN;
+        const NEEDS_DOOR_CLOSED: boolean = this.currentSelectedType === TileTypes.DoorOpen && tileToChange.type === TileTypes.DoorOpen;
+        const NEEDS_DOOR_OPEN: boolean = this.currentSelectedType === TileTypes.DoorClosed && tileToChange.type === TileTypes.DoorClosed;
+        if (NEEDS_DOOR_CLOSED) tileToChange.type = TileTypes.DoorClosed;
+        else if (NEEDS_DOOR_OPEN) tileToChange.type = TileTypes.DoorOpen;
         else if (this.currentSelectedType) tileToChange.type = this.currentSelectedType;
         switch (tileToChange.type) {
-            case TileTypes.GENERIC:
-                tileToChange.image = PathTileImage.BASE;
+            case TileTypes.Generic:
+                tileToChange.image = PathTileImage.Base;
                 break;
-            case TileTypes.WATER:
-                tileToChange.image = PathTileImage.WATER;
+            case TileTypes.Water:
+                tileToChange.image = PathTileImage.Water;
                 break;
-            case TileTypes.DOOR_OPEN:
-                tileToChange.image = PathTileImage.OPENED_DOOR;
+            case TileTypes.DoorOpen:
+                tileToChange.image = PathTileImage.OpenedDoor;
                 this.placeItemBack(tileToChange);
                 break;
-            case TileTypes.DOOR_CLOSED:
-                tileToChange.image = PathTileImage.CLOSED_DOOR;
+            case TileTypes.DoorClosed:
+                tileToChange.image = PathTileImage.ClosedDoor;
                 this.placeItemBack(tileToChange);
                 break;
-            case TileTypes.ICE:
-                tileToChange.image = PathTileImage.ICE;
+            case TileTypes.Ice:
+                tileToChange.image = PathTileImage.Ice;
                 break;
-            case TileTypes.WALL:
-                tileToChange.image = PathTileImage.WALL;
+            case TileTypes.Wall:
+                tileToChange.image = PathTileImage.Wall;
                 this.placeItemBack(tileToChange);
                 break;
             default:

@@ -19,7 +19,7 @@ export class EditGameService implements OnDestroy {
 
     currentGame: Game = {
         name: '',
-        size: MapSize.SMALL,
+        size: MapSize.Small,
         mode: '',
         description: '',
         isVisible: false,
@@ -39,7 +39,7 @@ export class EditGameService implements OnDestroy {
     initializeEditPage() {
         this.resetCurrentGameInfo();
         this.setGamePropertiesFromQueryParams();
-        this.mapEditService.currentSelectedType = TileTypes.NONE;
+        this.mapEditService.currentSelectedType = TileTypes.None;
         if (!(this.currentGame.id === '')) {
             const sub = this.gameService.getGameById(this.currentGame.id).subscribe((game) => {
                 this.currentGame = game;
@@ -52,13 +52,13 @@ export class EditGameService implements OnDestroy {
         this.currentGame.id = this.getQueryParam('gameId') ? this.getQueryParam('gameId') : '';
         const gameSizeParam = parseInt(this.getQueryParam('gamesize'), 10);
         this.currentGame.size =
-            gameSizeParam === MapSize.SMALL
-                ? MapSize.SMALL
-                : gameSizeParam === MapSize.MEDIUM
-                ? MapSize.MEDIUM
-                : gameSizeParam === MapSize.LARGE
-                ? MapSize.LARGE
-                : MapSize.SMALL;
+            gameSizeParam === MapSize.Small
+                ? MapSize.Small
+                : gameSizeParam === MapSize.Medium
+                ? MapSize.Medium
+                : gameSizeParam === MapSize.Large
+                ? MapSize.Large
+                : MapSize.Small;
         this.currentGame.mode = (this.getQueryParam('gamemode') as GameMode) || '';
     }
 

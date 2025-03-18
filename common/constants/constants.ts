@@ -2,6 +2,6 @@ export const MAX_GAME_NAME_LENGTH = 20;
 export const MAX_GAME_DESCRIPTION_LENGTH = 150;
 export const MIN_PLAYERS = 2;
 
-export const TURN_TIME = 5;
+export const TURN_TIME = 30;
 export const PREP_TIME = 3;
 

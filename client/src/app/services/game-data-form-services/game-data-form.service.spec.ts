@@ -29,8 +29,8 @@ describe('GameDataFormService', () => {
         game = {
             id: '123',
             name: 'test',
-            size: MapSize.SMALL,
-            mode: GameMode.CTF,
+            size: MapSize.Small,
+            mode: GameMode.Ctf,
             description: '',
             imageUrl: '',
             lastModified: new Date(),

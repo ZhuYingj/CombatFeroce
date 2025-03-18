@@ -113,10 +113,10 @@ export class GamesService {
         for (let i = 0; i < game.map.length; i++) {
             const tile = game.map[i];
 
-            if (tile.type === TileTypes.GENERIC) terrainCount++;
-            if (tile.object && tile.object.type !== GameItemTypes.FLAG && tile.object.type !== GameItemTypes.STARTPOINT) itemCount++;
-            if (game.mode === 'ctf' && tile.object?.type === GameItemTypes.FLAG) hasFlag = true;
-            if (tile.object?.type === GameItemTypes.STARTPOINT) game.nStartPoints++;
+            if (tile.type === TileTypes.Generic) terrainCount++;
+            if (tile.object && tile.object.type !== GameItemTypes.Flag && tile.object.type !== GameItemTypes.StartPoint) itemCount++;
+            if (game.mode === 'ctf' && tile.object?.type === GameItemTypes.Flag) hasFlag = true;
+            if (tile.object?.type === GameItemTypes.StartPoint) game.nStartPoints++;
 
             this.validateDoorPlacement(game, i, errors);
         }
@@ -126,7 +126,7 @@ export class GamesService {
         }
 
         if (!hasFlag && game.mode === 'ctf') {
-            errors.push('Vous devez placer un drapeau dans un mode CTF');
+            errors.push('Vous devez placer un drapeau dans un mode Ctf');
         }
 
         return this.validateItemPlacement(game, itemCount, errors);
@@ -134,7 +134,7 @@ export class GamesService {
 
     private validateDoorPlacement(game: Game, index: number, errors: string[]) {
         const tile = game.map[index];
-        if (tile.type !== TileTypes.DOOR_CLOSED && tile.type !== TileTypes.DOOR_OPEN) return true;
+        if (tile.type !== TileTypes.DoorClosed && tile.type !== TileTypes.DoorOpen) return true;
 
         const x = index % game.size;
         const y = Math.floor(index / game.size);
@@ -180,22 +180,22 @@ export class GamesService {
     }
 
     private isWall(i: number, game: Game) {
-        return game.map[i].type === TileTypes.WALL;
+        return game.map[i].type === TileTypes.Wall;
     }
 
     private isGeneric(i: number, game: Game) {
-        return game.map[i].type === TileTypes.GENERIC;
+        return game.map[i].type === TileTypes.Generic;
     }
 
     private validateItemPlacement(game: Game, itemCount: number, errors: string[]) {
-        if (game.size === MapSize.SMALL) {
+        if (game.size === MapSize.Small) {
             if (game.nStartPoints !== SMALL_MAP_START_POINTS) {
                 errors.push('Vous devez placer deux points de départ dans une carte 10x10');
             }
             if (itemCount !== SMALL_MAP_ITEMS) {
                 errors.push('Vous devez placer deux objets dans une carte 10x10');
             }
-        } else if (game.size === MapSize.MEDIUM) {
+        } else if (game.size === MapSize.Medium) {
             if (game.nStartPoints !== MEDIUM_MAP_START_POINTS) {
                 errors.push('Vous devez placer quatre points de départ dans une carte 15x15');
             }
@@ -217,7 +217,7 @@ export class GamesService {
         const visited = new Set<number>();
         const inaccessibleTiles: number[][] = [];
 
-        const startTileIndex = game.map.findIndex((tile) => tile.type === TileTypes.GENERIC);
+        const startTileIndex = game.map.findIndex((tile) => tile.type === TileTypes.Generic);
         if (startTileIndex === -1) return [];
 
         const queue: number[] = [startTileIndex];
@@ -237,7 +237,7 @@ export class GamesService {
         }
 
         game.map.forEach((tile, i) => {
-            if (tile.type === TileTypes.GENERIC && !visited.has(i)) {
+            if (tile.type === TileTypes.Generic && !visited.has(i)) {
                 inaccessibleTiles.push([tile.position.y, tile.position.x]);
             }
         });
@@ -253,7 +253,7 @@ export class GamesService {
 
         if (Math.abs(x - neighborX) > 1 || Math.abs(y - neighborY) > 1) return false;
         if (neighbor < 0 || neighbor >= game.map.length || visited.has(neighbor)) return false;
-        if (game.map[neighbor].type === TileTypes.WALL) return false;
+        if (game.map[neighbor].type === TileTypes.Wall) return false;
 
         return true;
     }

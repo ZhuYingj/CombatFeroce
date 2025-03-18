@@ -17,7 +17,7 @@ describe('ObjectToolbarService', () => {
     const item: GameItem = {
         id: 1,
         name: 'Potion de vitesse',
-        type: GameItemTypes.ATTRIBUTE,
+        type: GameItemTypes.Attribute,
         description: 'Une potion permettant de te donner de la vitesse !',
         affectsAttribute: true,
         imagePath: 'assets/images/speedboost.png',
@@ -99,7 +99,7 @@ describe('ObjectToolbarService', () => {
     });
     it('should remove the object from the map when dragged in the toolbar', () => {
         const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
-        const mockOrigin: Tile = { id: 'ss', type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: item };
+        const mockOrigin: Tile = { id: 'ss', type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: item };
         mockDragEnd.dataTransfer?.setData('gameItem', JSON.stringify(item));
         mockDragEnd.dataTransfer?.setData('originTile', mockOrigin.id);
         mapEditServiceSpy.map = [mockOrigin];
@@ -109,7 +109,7 @@ describe('ObjectToolbarService', () => {
     });
     it('should not remove the object from the map if not dropped in the toolbar', () => {
         const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
-        const mockOrigin: Tile = { id: 'ss', type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: item };
+        const mockOrigin: Tile = { id: 'ss', type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: item };
         mapEditServiceSpy.map = [mockOrigin];
         service.onDropToolbar(mockDragEnd);
         expect(mockOrigin.hasObject).toBeTrue();

@@ -1,26 +1,25 @@
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
-import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
-import { MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_MAP } from '@common/constants/mock-constants';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
+import { GENERIC_TILE_MOCK, MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_LOBBY_PLAYER_NOT_ON_ICE, MOCK_LOBBY_PLAYER_ON_ICE, MOCK_LOBBY_SHORTEST_PATH,  MOCK_MAP, MOCK_LOBBY_UPDATE, MOCK_LOBBY_TWO_PLAYERS } from '@common/constants/mock-constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { SocketClientService } from '../socket-client-service/socket-client.service';
 import { InGameService } from './in-game.service';
+import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT } from '@common/constants/mock-map-constants';
+import { Tile } from '@common/interfaces/tile';
 import SpyObj = jasmine.SpyObj;
-import { GET_REACHABLE_RESULT } from '@common/constants/mock-map-constants';
+
 const routes: Routes = [];
 describe('InGameService', () => {
     let service: InGameService;
     let routerSpy: SpyObj<Router>;
     let socketServiceSpy: SpyObj<SocketClientService>;
-    const mockPlayer = {name:'test',imageAvatarUrl:'', stats:{health:6, speed:4, attack:4, defense:4}, dice4Value:'4', dice6Value:'6'};
-    const genericMockTile = { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
     let map: any;
 
     beforeEach(() => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'send', 'off']);
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-        socketServiceSpy.on.and.callFake(() => {});
         TestBed.configureTestingModule({
             imports: [],
             providers: [
@@ -43,28 +42,28 @@ describe('InGameService', () => {
     describe('Valid movements', () => {
 
         it ('should return adjacentTiles', () => {
-            const adjacentTiles = (service as any).getAdjacentTiles(genericMockTile, map);
+            const adjacentTiles = (service as any).getAdjacentTiles(GENERIC_TILE_MOCK, map);
             expect(adjacentTiles).toEqual([
                 map[1],
                 map[2],
             ]);
         });
         it ('should return true if you can move to tile',()=>{
-            const canMove = (service as any).canMoveToTile(genericMockTile, map[1]);
+            const canMove = (service as any).canMoveToTile(GENERIC_TILE_MOCK, map[1]);
             expect(canMove).toBeTrue();
         });
-        it ('should return false if you can not move to WALL tile',()=>{
-            const mockTile= { type: TileTypes.WALL, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
+        it ('should return false if you can not move to Wall tile',()=>{
+            const mockTile= { type: TileTypes.Wall, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
             const canMove = (service as any).canMoveToTile(mockTile, map[3]);
             expect(canMove).toBeFalse();
         });
-        it ('should return false if you can not move to CLOSED_DOOR',()=>{
-            const mockTile= { type: TileTypes.DOOR_CLOSED, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
+        it ('should return false if you can not move to ClosedDoor',()=>{
+            const mockTile= { type: TileTypes.DoorClosed, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' };
             const canMove = (service as any).canMoveToTile(mockTile, map[3]);
             expect(canMove).toBeFalse();
         });
         it ('should return false if you can not move to a tile with a player',()=>{
-            const mockTile= { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' ,player:FORM_PLAYER_MOCK};
+            const mockTile= { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' ,player:FORM_PLAYER_MOCK};
             const canMove = (service as any).canMoveToTile(mockTile, map[3]);
             expect(canMove).toBeFalse();
         });
@@ -72,41 +71,36 @@ describe('InGameService', () => {
 
     describe('Debug mode', () => {
         it ('should toggle debug mode if selfPlayer is HOST', () => {
-            service.selfPlayer = mockPlayer;
+            service.selfPlayer = FORM_PLAYER_MOCK;
             service.lobby = MOCK_LOBBY;
+            service.isDebugMode = false;
             service.toggleDebugMode();
-            expect(service.isDebugMode).toBeTrue();
+            expect(service.selfPlayer.name).toEqual(service.lobby.host);
+            expect(socketServiceSpy.send).toHaveBeenCalledWith('toggleDebugMode', { lobbyCode: '0000', isDebugMode: true });
         });
 
         it ('should not toggle debug mode if the player is not the host', () => {
-            service.isDebugMode = false;
             service.lobby = MOCK_LOBBY;
-            service.lobby.host = 'another';
+            service.selfPlayer = {...FORM_PLAYER_MOCK};
+            service.selfPlayer.name = 'notHost';
             service.toggleDebugMode();
-            expect(service.isDebugMode).toBeFalse();
+            expect(socketServiceSpy.send).not.toHaveBeenCalled();
         });
-
     });
+
     it ('should set battlesWon to 0 of every player in the lobby', () => {
         service.lobby = MOCK_LOBBY;
         service.setBattlesWon();
-        service.lobby!.players.forEach(player => {
+        service.lobby?.players.forEach(player => {
             expect(player.stats.battlesWon).toBe(0);
         });
     });
 
     it('should set the players movement equal to its speed',()=>{
-        service.selfPlayer = mockPlayer;
+        service.selfPlayer = FORM_PLAYER_MOCK;
         service.calculateRemainingMovement();
         expect(service.selfPlayer?.stats.movement).toEqual(service.selfPlayer.stats.speed);
     });
-    
-    // it ('should set the correct number of movement points to the player', () => {
-    //     service = new InGameService();
-    //     service.selfPlayer = FORM_PLAYER_MOCK;
-    //     service.selfPlayer.stats.movement = service.selfPlayer.stats.speed;
-    //     expect(service.selfPlayer.stats.movement).toEqual(5);    
-    // });
 
     it('all attributes should reset after clearData', () => {
         service.lobby = MOCK_LOBBY;
@@ -124,19 +118,90 @@ describe('InGameService', () => {
 
     describe('Algorithms', () => {
         it ('should return all possible moves', () => {
-            service.lobby = MOCK_LOBBY_GET_REACHABLE;
+            service.lobby = {...MOCK_LOBBY_GET_REACHABLE};
             service.selfPlayer = FORM_PLAYER_MOCK;
             service.calculateRemainingMovement();
             const moves = service.getReachableTiles();
-            expect(moves.length).toEqual(4);
+            expect(moves.length).toEqual(GET_REACHABLE_RESULT.length);
             GET_REACHABLE_RESULT.forEach(tile => {
                 expect(moves).toContain(jasmine.objectContaining(tile));
             });
         });
 
         it ('should return the shortest cost path', () => {
+            const tileEnd: Tile = { type: TileTypes.Ice, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' };
+            service.lobby = {...MOCK_LOBBY_SHORTEST_PATH};
+            service.selfPlayer = {...FORM_PLAYER_MOCK};
+            service.calculateRemainingMovement();
+            const moves = service.findShortestPath(service.selfPlayer, tileEnd, service.lobby.game.map);
+            expect(moves.length).toEqual(GET_SHORTEST_PATH_RESULT.length);
+            GET_SHORTEST_PATH_RESULT.forEach(tile => {
+                expect(moves).toContain(jasmine.objectContaining(tile));
+            });
         });
 
+        it ('should return an empty arry if the player is not in the map', () => {
+            const tileEnd: Tile = { type: TileTypes.Ice, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' };
+            service.lobby = {...MOCK_LOBBY_SHORTEST_PATH};
+            service.selfPlayer = {...FORM_PLAYER_MOCK_2};
+            service.calculateRemainingMovement();
+            const moves = service.findShortestPath(service.selfPlayer, tileEnd, service.lobby.game.map);
+            expect(moves).toEqual([]);
+        });
+    });
+    
+    it('should set the ice effect if player is on ice', () => {
+        service.selfPlayer = {...FORM_PLAYER_MOCK};
+        service.selfPlayer.isAffectedByIce = false;
+        service.lobby = {...MOCK_LOBBY_PLAYER_ON_ICE};
+        service.setIceEffect();
+        expect(service.selfPlayer.stats.attack).toEqual(DEFAULT_VALUE - ADDED_STAT_VALUE);
+        expect(service.selfPlayer.stats.defense).toEqual(DEFAULT_VALUE - ADDED_STAT_VALUE);
+        expect(service.selfPlayer.isAffectedByIce).toBeTrue();
     });
 
+    it('should not set the ice effect if payer not on ice', () => {
+        service.selfPlayer = {...FORM_PLAYER_MOCK};
+        service.selfPlayer.stats = {...FORM_PLAYER_MOCK.stats, attack: DEFAULT_VALUE, defense: DEFAULT_VALUE};
+        service.selfPlayer.isAffectedByIce = false;
+        service.lobby = {...MOCK_LOBBY_PLAYER_NOT_ON_ICE};
+        service.setIceEffect();
+        expect(service.selfPlayer.stats.attack).toEqual(DEFAULT_VALUE);
+        expect(service.selfPlayer.stats.defense).toEqual(DEFAULT_VALUE);
+        expect(service.selfPlayer.isAffectedByIce).toBeFalse();
+    });
+
+    it('should initialize the turn to the first player in the lobby', () => {
+        service.lobby = {...MOCK_LOBBY};
+        service.initializeTurnOrder();
+        expect(service.currentActivePlayer).toEqual(service.lobby.players[0]);
+    });
+
+    it('should pop dialog for the last guest in the game and redirect to home', () => {
+        service.lobby = {...MOCK_LOBBY_TWO_PLAYERS};
+        service['numberOfPlayers'] = 2;
+        socketServiceSpy.on.and.callFake((event: string, action: (player: any) => void) => {
+            if (event === 'guestLeftGame') action(FORM_PLAYER_MOCK);
+        });
+        service['handleGuestLeftGame']();
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
+    });
+
+    it('should update the game on updateGame socket event', () => {
+        service.lobby = {...MOCK_LOBBY};
+        socketServiceSpy.on.and.callFake((event: string, action: (updatedGame: any) => void) => {
+            if (event === 'updateGame') action(MOCK_LOBBY_UPDATE);
+        });
+        service['handleUpdateGame']();
+        expect(service.lobby).toEqual(MOCK_LOBBY_UPDATE);
+    });
+
+    it('should update the debug mode', () => {
+        service.lobby = { ...MOCK_LOBBY };
+        socketServiceSpy.on.and.callFake((event: string, action: (data: any) => void) => {
+            if (event === 'debugModeToggled') action({ lobbyCode: '0000', isDebugMode: true, message: 'Debug mode toggled' });
+        });
+        service['handleDebugUpdates']();
+        expect(service.isDebugMode).toBeTrue();
+    });
 });

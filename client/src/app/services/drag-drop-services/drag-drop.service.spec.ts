@@ -17,7 +17,7 @@ describe('DragDropService', () => {
         mockObject = {
             id: 1,
             name: 'aa',
-            type: GameItemTypes.ATTRIBUTE,
+            type: GameItemTypes.Attribute,
             description: 'aaa',
             imagePath: 'aaa',
         };
@@ -39,7 +39,7 @@ describe('DragDropService', () => {
         const mockObject2: GameItem = {
             id: 1,
             name: 'aa',
-            type: GameItemTypes.ATTRIBUTE,
+            type: GameItemTypes.Attribute,
             description: 'aaa',
             imagePath: 'aaa',
         };
@@ -49,11 +49,11 @@ describe('DragDropService', () => {
 
     it('should set currentDraggedItem and update dataTransfer on drag start', () => {
         const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
-        const mockTile: Tile = { id: 's', type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
+        const mockTile: Tile = { id: 's', type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
         const mockObject2: GameItem = {
             id: 1,
             name: 'aa',
-            type: GameItemTypes.ATTRIBUTE,
+            type: GameItemTypes.Attribute,
             description: 'aaa',
             imagePath: 'aaa',
         };
@@ -66,7 +66,7 @@ describe('DragDropService', () => {
         const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
 
         mockDragEnd.dataTransfer?.setData('gameItem', JSON.stringify(mockObject));
-        const mockTile: Tile = { id: 's', type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
+        const mockTile: Tile = { id: 's', type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
         service.onDrop(mockDragEnd, mockTile);
         expect(mockTile.hasObject).toBeTrue();
         expect(mockTile.object).toBeTruthy();
@@ -76,7 +76,7 @@ describe('DragDropService', () => {
         const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
 
         mockDragEnd.dataTransfer?.setData('gameItem', JSON.stringify(mockObject));
-        const mockTile: Tile = { id: 's', type: TileTypes.WALL, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
+        const mockTile: Tile = { id: 's', type: TileTypes.Wall, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
         service.onDrop(mockDragEnd, mockTile);
         expect(mockTile.hasObject).toBeFalse();
         expect(mockTile.object).toBeFalsy();
@@ -85,8 +85,8 @@ describe('DragDropService', () => {
     it('should transfer from originTile if target tile is valid', () => {
         const mockDragEnd = new DragEvent('dragend', { dataTransfer: new DataTransfer() });
 
-        const mockTile: Tile = { id: 's', type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
-        const mockOrigin: Tile = { id: 'ss', type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: mockObject };
+        const mockTile: Tile = { id: 's', type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
+        const mockOrigin: Tile = { id: 'ss', type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: mockObject };
         mockDragEnd.dataTransfer?.setData('gameItem', JSON.stringify(mockObject));
         mockDragEnd.dataTransfer?.setData('originTile', mockOrigin.id);
         mapEditServiceSpy.map = [mockOrigin];
@@ -100,8 +100,8 @@ describe('DragDropService', () => {
     it('should not transfer from originTile if target tile is invalid', () => {
         const mockDragEnd = new DragEvent('dragend', { dataTransfer: new DataTransfer() });
 
-        const mockTile: Tile = { id: 's', type: TileTypes.WALL, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
-        const mockOrigin: Tile = { id: 'ss', type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: mockObject };
+        const mockTile: Tile = { id: 's', type: TileTypes.Wall, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
+        const mockOrigin: Tile = { id: 'ss', type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: mockObject };
         mockDragEnd.dataTransfer?.setData('gameItem', JSON.stringify(mockObject));
         mockDragEnd.dataTransfer?.setData('originTile', mockOrigin.id);
         mapEditServiceSpy.map = [mockOrigin];
@@ -126,7 +126,7 @@ describe('DragDropService', () => {
 
     it('should save drag data on drag start', () => {
         const mockDrag = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
-        const mockTile: Tile = { id: 'ss', type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: mockObject };
+        const mockTile: Tile = { id: 'ss', type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: mockObject };
 
         service.onDragStart(mockDrag, mockObject, mockTile);
 

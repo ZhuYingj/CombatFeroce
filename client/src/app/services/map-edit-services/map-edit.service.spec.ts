@@ -52,31 +52,31 @@ describe('MapEditService', () => {
     });
 
     describe('generateDefaultMap', () => {
-        it('should generate new map of SMALL size', () => {
-            service.generateDefaultMap(MapSize.SMALL);
+        it('should generate new map of Small size', () => {
+            service.generateDefaultMap(MapSize.Small);
 
-            expect(service.map.length).toBe(MapSize.SMALL * MapSize.SMALL);
-            expect(service.map[0].type).toBe(TileTypes.GENERIC);
+            expect(service.map.length).toBe(MapSize.Small * MapSize.Small);
+            expect(service.map[0].type).toBe(TileTypes.Generic);
             expect(service.map[0].position).toEqual({ x: 0, y: 0 });
             expect(service.map[0].hasObject).toBeFalse();
             expect(service.map[0].id).toBe('0;0');
         });
 
-        it('should generate new map of MEDIUM size', () => {
-            service.generateDefaultMap(MapSize.MEDIUM);
+        it('should generate new map of Medium size', () => {
+            service.generateDefaultMap(MapSize.Medium);
 
-            expect(service.map.length).toBe(MapSize.MEDIUM * MapSize.MEDIUM);
-            expect(service.map[0].type).toBe(TileTypes.GENERIC);
+            expect(service.map.length).toBe(MapSize.Medium * MapSize.Medium);
+            expect(service.map[0].type).toBe(TileTypes.Generic);
             expect(service.map[0].position).toEqual({ x: 0, y: 0 });
             expect(service.map[0].hasObject).toBeFalse();
             expect(service.map[0].id).toBe('0;0');
         });
 
-        it('should generate new map of LARGE size', () => {
-            service.generateDefaultMap(MapSize.LARGE);
+        it('should generate new map of Large size', () => {
+            service.generateDefaultMap(MapSize.Large);
 
-            expect(service.map.length).toBe(MapSize.LARGE * MapSize.LARGE);
-            expect(service.map[0].type).toBe(TileTypes.GENERIC);
+            expect(service.map.length).toBe(MapSize.Large * MapSize.Large);
+            expect(service.map[0].type).toBe(TileTypes.Generic);
             expect(service.map[0].position).toEqual({ x: 0, y: 0 });
             expect(service.map[0].hasObject).toBeFalse();
             expect(service.map[0].id).toBe('0;0');
@@ -89,7 +89,7 @@ describe('MapEditService', () => {
         });
 
         it('should correctly set originalMap', () => {
-            service.generateDefaultMap(MapSize.SMALL);
+            service.generateDefaultMap(MapSize.Small);
 
             expect(service['originalMap']).toEqual(JSON.parse(JSON.stringify(service.map)));
         });
@@ -97,13 +97,13 @@ describe('MapEditService', () => {
 
     describe('resetMap', () => {
         const originalMap = [
-            { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: 'assets/tuile-base.png', id: '0;0' },
-            { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: 'assets/tuile-base.png', id: '0;1' },
+            { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: 'assets/tuile-base.png', id: '0;0' },
+            { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: 'assets/tuile-base.png', id: '0;1' },
         ];
 
         it('should reset map to a deep copy of originalMap', () => {
             service['originalMap'] = JSON.parse(JSON.stringify(originalMap));
-            service.map = [{ type: TileTypes.WALL, position: { x: 0, y: 0 }, hasObject: true, image: 'assets/tuile-wall.png', id: '0;0' }];
+            service.map = [{ type: TileTypes.Wall, position: { x: 0, y: 0 }, hasObject: true, image: 'assets/tuile-wall.png', id: '0;0' }];
             service.resetMap();
             expect(service.map).toEqual(originalMap);
         });
@@ -111,7 +111,7 @@ describe('MapEditService', () => {
         it('should call objectVerification method', () => {
             spyOn(service, 'objectVerification');
             service['originalMap'] = JSON.parse(JSON.stringify(originalMap));
-            service.map = [{ type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: true, image: 'assets/tuile-wall.png', id: '0;0' }];
+            service.map = [{ type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: true, image: 'assets/tuile-wall.png', id: '0;0' }];
             service.resetMap();
             expect(service.objectVerification).toHaveBeenCalled();
         });
@@ -119,10 +119,10 @@ describe('MapEditService', () => {
 
     describe('loadMap', () => {
         const testMap: Tile[] = [
-            { type: TileTypes.GENERIC, position: { x: 0, y: 0 }, hasObject: false, image: 'assets/tuile-base.png', id: '0;0' },
-            { type: TileTypes.GENERIC, position: { x: 0, y: 1 }, hasObject: false, image: 'assets/tuile-base.png', id: '0;1' },
-            { type: TileTypes.GENERIC, position: { x: 1, y: 0 }, hasObject: false, image: 'assets/tuile-base.png', id: '1;0' },
-            { type: TileTypes.GENERIC, position: { x: 1, y: 1 }, hasObject: false, image: 'assets/tuile-base.png', id: '1;1' },
+            { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: 'assets/tuile-base.png', id: '0;0' },
+            { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: 'assets/tuile-base.png', id: '0;1' },
+            { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: false, image: 'assets/tuile-base.png', id: '1;0' },
+            { type: TileTypes.Generic, position: { x: 1, y: 1 }, hasObject: false, image: 'assets/tuile-base.png', id: '1;1' },
         ];
 
         it('should set the map to the provided map', () => {
@@ -169,14 +169,14 @@ describe('MapEditService', () => {
 
     describe('onSelectedComponentChange', () => {
         it('should set currentSelectedType to the selected component', () => {
-            const selectedType = TileTypes.WALL;
+            const selectedType = TileTypes.Wall;
             service.onSelectedComponentChange(selectedType);
             expect(service.currentSelectedType).toBe(selectedType);
         });
 
         it('should update currentSelectedType for different TileTypes', () => {
-            const wallType = TileTypes.WALL;
-            const doorType = TileTypes.DOOR_OPEN;
+            const wallType = TileTypes.Wall;
+            const doorType = TileTypes.DoorOpen;
             service.onSelectedComponentChange(wallType);
             expect(service.currentSelectedType).toBe(wallType);
 
@@ -189,7 +189,7 @@ describe('MapEditService', () => {
         let mockTile: Tile;
         beforeEach(() => {
             mockTile = {
-                type: TileTypes.WALL,
+                type: TileTypes.Wall,
                 position: { x: 0, y: 0 },
                 hasObject: false,
                 id: '0;0',
@@ -201,16 +201,16 @@ describe('MapEditService', () => {
         it('should change the selected tile when left mouse button is clicked', () => {
             service.isMouseDown = true;
             service['currentMouseButtonDown'] = 0;
-            service.currentSelectedType = TileTypes.ICE;
+            service.currentSelectedType = TileTypes.Ice;
             service.changeTile('0;0');
-            expect(service.map[0].type).toBe(TileTypes.ICE);
+            expect(service.map[0].type).toBe(TileTypes.Ice);
         });
 
         it('should delete the tile when right mouse button is clicked and tile has no object', () => {
             service.isMouseDown = true;
             service['currentMouseButtonDown'] = 2;
             service.changeTile('0;0');
-            expect(service.map[0].type).toBe(TileTypes.GENERIC);
+            expect(service.map[0].type).toBe(TileTypes.Generic);
         });
 
         it('should not delete the tile when right mouse button is clicked and tile has an object', () => {
@@ -219,13 +219,13 @@ describe('MapEditService', () => {
             service['currentMouseButtonDown'] = 2;
             service.changeTile('0;0');
 
-            expect(service.map[0].type).toBe(TileTypes.WALL);
+            expect(service.map[0].type).toBe(TileTypes.Wall);
         });
 
         it('should not perform any action if tile is not found', () => {
             const initialMap = service.map;
             service.isMouseDown = true;
-            service.currentSelectedType = TileTypes.GENERIC;
+            service.currentSelectedType = TileTypes.Generic;
             service['currentMouseButtonDown'] = 2;
             service.changeTile('fakeTile');
 
@@ -233,9 +233,9 @@ describe('MapEditService', () => {
         });
     });
     describe('deleteTile', () => {
-        it('should reset the tile to GENERIC type and base image', () => {
+        it('should reset the tile to Generic type and base image', () => {
             const tile: Tile = {
-                type: TileTypes.WALL,
+                type: TileTypes.Wall,
                 position: { x: 1, y: 1 },
                 hasObject: true,
                 image: 'assets/tuile-wall.png',
@@ -244,7 +244,7 @@ describe('MapEditService', () => {
 
             (service as any).deleteTile(tile);
 
-            expect(tile.type).toBe(TileTypes.GENERIC);
+            expect(tile.type).toBe(TileTypes.Generic);
             expect(tile.image).toBe('assets/tuile-base.png');
         });
     });
@@ -253,13 +253,13 @@ describe('MapEditService', () => {
         const mockItem: GameItem = {
             id: 111,
             name: 'Point de départ',
-            type: GameItemTypes.ATTRIBUTE,
+            type: GameItemTypes.Attribute,
             description: 'abc',
             imagePath: 'assets/images/startpoint.png',
         };
 
         const mockTile: Tile = {
-            type: TileTypes.GENERIC,
+            type: TileTypes.Generic,
             position: { x: 0, y: 0 },
             hasObject: true,
             object: mockItem,
@@ -291,41 +291,41 @@ describe('MapEditService', () => {
     });
 
     describe('changeTileAttributes', () => {
-        it('should update tile type to DOOR_CLOSED when currentSelectedType is DOOR_OPEN and tile is DOOR_OPEN', () => {
-            service.currentSelectedType = TileTypes.DOOR_OPEN;
-            const tile: Tile = { type: TileTypes.DOOR_OPEN, image: '', position: { x: 0, y: 0 }, id: '0;0', hasObject: false };
+        it('should update tile type to DoorClosed when currentSelectedType is DoorOpen and tile is DoorOpen', () => {
+            service.currentSelectedType = TileTypes.DoorOpen;
+            const tile: Tile = { type: TileTypes.DoorOpen, image: '', position: { x: 0, y: 0 }, id: '0;0', hasObject: false };
             service['changeTileAttributes'](tile);
-            expect(tile.type).toBe(TileTypes.DOOR_CLOSED);
+            expect(tile.type).toBe(TileTypes.DoorClosed);
             expect(tile.image).toBe('assets/door.png');
         });
 
-        it('should update tile type to DOOR_OPEN when currentSelectedType is DOOR_CLOSED and tile is DOOR_CLOSED', () => {
-            service.currentSelectedType = TileTypes.DOOR_CLOSED;
-            const tile: Tile = { type: TileTypes.DOOR_CLOSED, image: '', position: { x: 0, y: 0 }, id: '0;0', hasObject: false };
+        it('should update tile type to DoorOpen when currentSelectedType is DoorClosed and tile is DoorClosed', () => {
+            service.currentSelectedType = TileTypes.DoorClosed;
+            const tile: Tile = { type: TileTypes.DoorClosed, image: '', position: { x: 0, y: 0 }, id: '0;0', hasObject: false };
             service['changeTileAttributes'](tile);
-            expect(tile.type).toBe(TileTypes.DOOR_OPEN);
+            expect(tile.type).toBe(TileTypes.DoorOpen);
             expect(tile.image).toBe('assets/opened-door.png');
         });
 
         it('should update tile type to currentSelectedType', () => {
-            service.currentSelectedType = TileTypes.WATER;
-            const tile: Tile = { type: TileTypes.GENERIC, image: '', position: { x: 1, y: 1 }, id: '1;1', hasObject: false };
+            service.currentSelectedType = TileTypes.Water;
+            const tile: Tile = { type: TileTypes.Generic, image: '', position: { x: 1, y: 1 }, id: '1;1', hasObject: false };
             service['changeTileAttributes'](tile);
-            expect(tile.type).toBe(TileTypes.WATER);
+            expect(tile.type).toBe(TileTypes.Water);
             expect(tile.image).toBe('assets/water.png');
         });
 
-        it('should call placeItemBack when tile type is DOOR_OPEN, DOOR_CLOSED, or WALL', () => {
+        it('should call placeItemBack when tile type is DoorOpen, DoorClosed, or Wall', () => {
             const mockItem: GameItem = {
                 id: 111,
                 name: 'Point de départ',
-                type: GameItemTypes.ATTRIBUTE,
+                type: GameItemTypes.Attribute,
                 description: 'abc',
                 imagePath: 'assets/images/startpoint.png',
             };
-            const tile: Tile = { type: TileTypes.GENERIC, image: '', position: { x: 1, y: 1 }, id: '1;1', hasObject: true, object: mockItem };
+            const tile: Tile = { type: TileTypes.Generic, image: '', position: { x: 1, y: 1 }, id: '1;1', hasObject: true, object: mockItem };
             spyOn(service as any, 'placeItemBack');
-            service.currentSelectedType = TileTypes.DOOR_OPEN;
+            service.currentSelectedType = TileTypes.DoorOpen;
             service['changeTileAttributes'](tile);
 
             expect(tile.image).toBe('assets/opened-door.png');
@@ -334,17 +334,17 @@ describe('MapEditService', () => {
 
         it('should set the correct image for each tile type', () => {
             const tileTypesToImages = new Map<TileTypes, string>([
-                [TileTypes.GENERIC, PathTileImage.BASE],
-                [TileTypes.WATER, PathTileImage.WATER],
-                [TileTypes.DOOR_OPEN, PathTileImage.OPENED_DOOR],
-                [TileTypes.DOOR_CLOSED, PathTileImage.CLOSED_DOOR],
-                [TileTypes.ICE, PathTileImage.ICE],
-                [TileTypes.WALL, PathTileImage.WALL],
+                [TileTypes.Generic, PathTileImage.Base],
+                [TileTypes.Water, PathTileImage.Water],
+                [TileTypes.DoorOpen, PathTileImage.OpenedDoor],
+                [TileTypes.DoorClosed, PathTileImage.ClosedDoor],
+                [TileTypes.Ice, PathTileImage.Ice],
+                [TileTypes.Wall, PathTileImage.Wall],
             ]);
 
             tileTypesToImages.forEach((expectedImage, tileType) => {
                 service.currentSelectedType = tileType;
-                const tile: Tile = { type: TileTypes.GENERIC, image: '', position: { x: 2, y: 2 }, id: '2;2', hasObject: false };
+                const tile: Tile = { type: TileTypes.Generic, image: '', position: { x: 2, y: 2 }, id: '2;2', hasObject: false };
                 service['changeTileAttributes'](tile);
                 expect(tile.type).toBe(tileType);
                 expect(tile.image).toBe(expectedImage);
@@ -353,7 +353,7 @@ describe('MapEditService', () => {
 
         it('should not change the tile image for an invalid tile type', () => {
             service.currentSelectedType = 'INVALID' as TileTypes;
-            const tile: Tile = { type: TileTypes.GENERIC, image: 'assets/tuile-base.png', position: { x: 3, y: 3 }, id: '3;3', hasObject: false };
+            const tile: Tile = { type: TileTypes.Generic, image: 'assets/tuile-base.png', position: { x: 3, y: 3 }, id: '3;3', hasObject: false };
             service['changeTileAttributes'](tile);
             expect(tile.image).toBe('assets/tuile-base.png');
             expect(tile.type).toBe(service.currentSelectedType);
@@ -364,7 +364,7 @@ describe('MapEditService', () => {
         const normalMockItem: GameItem = {
             id: 1,
             name: 'Potion de vitesse',
-            type: GameItemTypes.ATTRIBUTE,
+            type: GameItemTypes.Attribute,
             description: 'Une potion permettant de te donner de la vitesse !',
             affectsAttribute: true,
             imagePath: 'assets/images/speedboost.png',
@@ -374,7 +374,7 @@ describe('MapEditService', () => {
         const randomMockItem: GameItem = {
             id: 7,
             name: 'Objet aléatoire',
-            type: GameItemTypes.RANDOM,
+            type: GameItemTypes.Random,
             description: 'Objet aléatoire magique.',
             imagePath: 'assets/images/random.png',
             isPlaced: false,
@@ -383,14 +383,14 @@ describe('MapEditService', () => {
         const startPointMockItem: GameItem = {
             id: 8,
             name: 'Point de départ',
-            type: GameItemTypes.STARTPOINT,
+            type: GameItemTypes.StartPoint,
             description: 'Point de départ',
             imagePath: 'assets/images/startpoint.png',
             isPlaced: false,
         };
         const testMap: Tile[] = [
             {
-                type: TileTypes.GENERIC,
+                type: TileTypes.Generic,
                 position: { x: 0, y: 0 },
                 object: { ...randomMockItem, isPlaced: true },
                 hasObject: true,
@@ -398,7 +398,7 @@ describe('MapEditService', () => {
                 id: '0;0',
             },
             {
-                type: TileTypes.GENERIC,
+                type: TileTypes.Generic,
                 position: { x: 0, y: 1 },
                 object: { ...startPointMockItem, isPlaced: true },
                 hasObject: true,
@@ -406,7 +406,7 @@ describe('MapEditService', () => {
                 id: '0;1',
             },
             {
-                type: TileTypes.GENERIC,
+                type: TileTypes.Generic,
                 position: { x: 1, y: 0 },
                 object: { ...normalMockItem, isPlaced: true },
                 hasObject: true,

@@ -14,7 +14,7 @@ describe('ToolboxComponent', () => {
 
         component.selectComponent(selected);
         expect(component.selectedComponent).toBe('');
-        expect(component.selectedComponentEvent.emit).toHaveBeenCalledWith(TileTypes.NONE);
+        expect(component.selectedComponentEvent.emit).toHaveBeenCalledWith(TileTypes.None);
     }
 
     beforeEach(async () => {
@@ -32,24 +32,24 @@ describe('ToolboxComponent', () => {
         expect(component).toBeTruthy();
     });
     it('water should select water, and unselect it if re-selected', () => {
-        testTiles('water', TileTypes.WATER);
+        testTiles('water', TileTypes.Water);
     });
     it('generic should select generic, and unselect it if re-selected', () => {
         component.selectedComponent = '';
         component.selectComponent('generic');
         expect(component.selectedComponent).toBe('generic');
-        expect(component.selectedComponentEvent.emit).toHaveBeenCalledWith(TileTypes.GENERIC);
+        expect(component.selectedComponentEvent.emit).toHaveBeenCalledWith(TileTypes.Generic);
         component.selectComponent('generic');
         expect(component.selectedComponent).toBe('');
-        expect(component.selectedComponentEvent.emit).toHaveBeenCalledWith(TileTypes.NONE);
+        expect(component.selectedComponentEvent.emit).toHaveBeenCalledWith(TileTypes.None);
     });
     it('door should select door, and unselect it if re-selected', () => {
-        testTiles('door', TileTypes.DOOR_CLOSED);
+        testTiles('door', TileTypes.DoorClosed);
     });
     it('wall should select wall, and unselect it if re-selected', () => {
-        testTiles('wall', TileTypes.WALL);
+        testTiles('wall', TileTypes.Wall);
     });
     it('ice should select ice, and unselect it if re-selected', () => {
-        testTiles('ice', TileTypes.ICE);
+        testTiles('ice', TileTypes.Ice);
     });
 });
