@@ -83,7 +83,7 @@ describe('GamesService', () => {
                 nStartPoints: 0,
             },
         ];
-;
+
         errors = [];
         await gamesService.gamesCollection.insertMany(testGames);
     });
