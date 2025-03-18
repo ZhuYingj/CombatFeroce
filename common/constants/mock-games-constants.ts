@@ -87,8 +87,8 @@ export const EXISTING_GAME: Game = {
 export const PLAY_GAME_MOCK: Game = {
     id: 'game123',
     name: 'aaa',
-    size: MapSize.SMALL,
-    mode: GameMode.CLASSIC,
+    size: MapSize.Small,
+    mode: GameMode.Classic,
     description: 'aaa',
     imageUrl: 'ddd',
     lastModified: new Date(),
