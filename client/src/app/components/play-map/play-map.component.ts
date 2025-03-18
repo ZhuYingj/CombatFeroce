@@ -75,7 +75,6 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 this.inGameService.lobby.game.map = this.map;
             }
         });
-
     }
     onTileClick(tile: Tile): void {
         if (this.isMyTurn){

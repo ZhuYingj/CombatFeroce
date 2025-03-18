@@ -159,6 +159,11 @@ export class SocketManager {
                 }, ONE_SECOND);
 
             });
+            socket.on('rollDices', ()=>{
+                
+            });
+
+
 
             // in debug mode 
             socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {  

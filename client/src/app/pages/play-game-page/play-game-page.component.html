@@ -53,19 +53,19 @@
         <div class="battle">
             <div class="dices">
                 <ul>
-                    <li>Temps restant du combat: {{battleTimeLeft}}</li>
-                    <li>Attaque: </li>
-                    <li>Défense: </li>
+                    <li>Temps restant du combat: {{battleTimeLeft}}s</li>
+                    <li>Tentatives d'évasion restantes: </li>
+                    <li>Résultat: </li>
                 </ul>
             </div>
             <div class="actions">
                 <button mat-fab extended
-                [disabled]="inGameService.activeCombatPlayer.name === inGameService.selfPlayer?.name">
+                [disabled]="inGameService.activeCombatPlayer.name !== inGameService.selfPlayer?.name" (click)="attack()">
                     <mat-icon>swords</mat-icon>
                     Attaquer
                 </button>
                 <button mat-fab extended
-                [disabled]="inGameService.activeCombatPlayer.name === inGameService.selfPlayer?.name">
+                [disabled]="inGameService.activeCombatPlayer.name !== inGameService.selfPlayer?.name" (click)="evade()">
                     <mat-icon>sprint</mat-icon>
                     Évader
                 </button>

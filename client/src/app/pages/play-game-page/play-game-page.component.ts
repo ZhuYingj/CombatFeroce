@@ -120,4 +120,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.snackBar.dismiss();
             }, 4000);
     }
+    attack(){
+
+    }
+    evade(){
+        
+    }
 }
