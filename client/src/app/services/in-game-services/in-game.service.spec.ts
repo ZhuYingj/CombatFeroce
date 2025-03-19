@@ -15,7 +15,7 @@ import {
     MOCK_LOBBY_TWO_PLAYERS,
 } from '@common/constants/mock-constants';
 import { TileTypes } from '@common/enums/tile-type';
-import { SocketClientService } from '../socket-client-service/socket-client.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { InGameService } from './in-game.service';
 import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT } from '@common/constants/mock-map-constants';
 import { Tile } from '@common/interfaces/tile';
