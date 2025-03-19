@@ -9,6 +9,8 @@ import { assert } from 'console';
 import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
+import * as constants from '@common/constants/constants';
+
 
 const RESPONSE_DELAY = 200;
 describe('SocketManager service tests', () => {
@@ -483,14 +485,16 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit changeTurn when countdownStart reaches zero', (done) => {
-        service['countdowns'][lobbyCode] = { timeout: setInterval(() => {}, 200) as unknown as NodeJS.Timeout, timeLeft: 0 };
+        sinon.stub(constants, 'PREP_TIME').value(-1);
+        sinon.stub(constants, 'TURN_TIME').value(-1);
+        service['countdowns'][lobbyCode] = { timeout: undefined as unknown as NodeJS.Timeout, timeLeft: undefined };
         service['gameLobbies'][lobbyCode] = {
             lobby: MOCK_LOBBY,
-            currentPlayerIndex: 0,
+            currentPlayerIndex: 1,
         };
         clientSocket.emit('countdownStart', lobbyCode);
         setTimeout(() => {
-            expect(emitSpyEmitSio.called).to.be.false;
+            expect(emitSpyEmitSio.called).to.be.true;
             done();
         }
         , RESPONSE_DELAY + 5000);
@@ -537,5 +541,103 @@ describe('SocketManager service tests', () => {
         }
         , RESPONSE_DELAY);
     });
-});
+    
+    it('should handle disconnect when the disconnected player is the host', (done) => {
+        const mockSocket = { id: 'hostSocketId' } as unknown as Socket;
+        const deleteLobbySpy = sinon.stub(service['lobbiesService'], 'deleteLobby');
+        deleteLobbySpy.resolves(true);
 
+        const handleHostQuitStub = sinon.stub(service as any, 'handleHostQuit');
+
+        service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK];
+        service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: mockSocket.id };
+        service['socketAssociatedLobby'][mockSocket.id] = lobbyCode;
+
+        (service as any).handleDisconnect(mockSocket);
+
+        setTimeout(() => {
+            expect(handleHostQuitStub.calledOnceWith(lobbyCode)).to.be.true;
+            expect(deleteLobbySpy.calledOnceWith(lobbyCode)).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should handle disconnect when the disconnected player is a guest', (done) => {
+        const mockSocket = { id: 'guestSocketId' } as unknown as Socket;
+        const disconnectGuestSpy = sinon.spy(service['lobbiesService'], 'disconnectGuest');
+        const handleGuestQuitStub = sinon.stub(service as any, 'handleGuestQuit');
+
+        const mockGuestPlayer = { ...FORM_PLAYER_MOCK, name: 'GuestPlayer' };
+        service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK, mockGuestPlayer];
+        service['playerSocketList'][lobbyCode] = {
+            [FORM_PLAYER_MOCK.name]: 'hostSocketId',
+            [mockGuestPlayer.name]: mockSocket.id,
+        };
+        service['socketAssociatedLobby'][mockSocket.id] = lobbyCode;
+
+        (service as any).handleDisconnect(mockSocket);
+
+        setTimeout(() => {
+            expect(handleGuestQuitStub.calledOnceWith(mockGuestPlayer, lobbyCode)).to.be.true;
+            expect(disconnectGuestSpy.calledOnceWith(lobbyCode, mockGuestPlayer)).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should handle disconnect when the disconnected player is in an active game', (done) => {
+        const mockSocket = { id: 'playerSocketId' } as unknown as Socket;
+        const handleGuestQuitStub = sinon.stub(service as any, 'handleGuestQuit');
+
+        const mockPlayer = { ...FORM_PLAYER_MOCK, name: 'ActivePlayer' };
+        service['lobbies'][lobbyCode] = [mockPlayer];
+        service['playerSocketList'][lobbyCode] = { [mockPlayer.name]: mockSocket.id };
+        service['socketAssociatedLobby'][mockSocket.id] = lobbyCode;
+        service['gameLobbies'][lobbyCode] = { lobby: MOCK_LOBBY, currentPlayerIndex: 0 };
+
+        (service as any).handleDisconnect(mockSocket);
+
+        setTimeout(() => {
+            expect(handleGuestQuitStub.calledOnceWith(mockPlayer, lobbyCode)).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should do nothing if the socket is not associated with any lobby', (done) => {
+        const mockSocket = { id: 'unknownSocketId' } as unknown as Socket;
+
+        const handleHostQuitStub = sinon.stub(service as any, 'handleHostQuit');
+        const handleGuestQuitStub = sinon.stub(service as any, 'handleGuestQuit');
+
+        (service as any).handleDisconnect(mockSocket);
+
+        setTimeout(() => {
+            expect(handleHostQuitStub.called).to.be.false;
+            expect(handleGuestQuitStub.called).to.be.false;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+        it('should handle kicking a player and update the lobby state correctly', async () => {
+        const mockPlayer = { ...FORM_PLAYER_MOCK, name: 'PlayerToKick', imageAvatarUrl: AVATARS[0] };
+        const socketToKick = 'mockSocketId';
+        service['lobbies'][lobbyCode] = [mockPlayer, FORM_PLAYER_AI_MOCK];
+        service['playerSocketList'][lobbyCode] = { [mockPlayer.name]: socketToKick };
+        service['socketAssociatedLobby'][socketToKick] = lobbyCode;
+        service['usedAvatarsByLobby'][lobbyCode] = [AVATARS.indexOf(mockPlayer.imageAvatarUrl)];
+        sinon.stub(service['sio'].sockets.sockets, 'has').returns(true);
+        const mockSocketInstance = { leave: sinon.spy() };
+        sinon.stub(service['sio'].sockets.sockets, 'get').returns(mockSocketInstance as any);
+        const handleGameUpdateStub = sinon.stub(service as any, 'handleGameUpdate').resolves();
+
+        await (service as any).handleKickPlayer(mockPlayer, lobbyCode);
+
+        expect(handleGameUpdateStub.calledOnceWith(lobbyCode)).to.be.true;
+        expect(mockSocketInstance.leave.calledOnceWith(lobbyCode)).to.be.true;
+        expect(service['lobbies'][lobbyCode]).to.not.include(mockPlayer);
+        expect(service['usedAvatarsByLobby'][lobbyCode]).to.not.include(AVATARS.indexOf(mockPlayer.imageAvatarUrl));
+        expect(service['socketAssociatedLobby'][socketToKick]).to.be.undefined;
+        expect(service['playerSocketList'][lobbyCode][mockPlayer.name]).to.be.undefined;
+        expect(emitSpyEmitSio.calledWith(lobbyCode)).to.be.true;
+        handleGameUpdateStub.restore();
+    });
+});

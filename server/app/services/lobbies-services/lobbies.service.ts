@@ -49,7 +49,6 @@ export class LobbiesService {
     }
 
     async kickPlayerFromLobby(lobby: Lobby, player: FormPlayer) {
-        
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
         let shouldLock;
         shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? (shouldLock = true) : (shouldLock = lobby.isLocked);
@@ -126,6 +125,8 @@ export class LobbiesService {
         let availableIndex = 2;
         if (usedIndex.length > 0) {
             usedIndex.sort((a, b) => a - b);
+            // nous avons essayer, mais il ne recupere pas bien l'index
+            /* eslint-disable @typescript-eslint/prefer-for-of */
             for (let i = 0; i < usedIndex.length; i++) {
                 if (usedIndex[i] !== availableIndex) break;
                 availableIndex++;

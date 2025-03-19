@@ -268,7 +268,6 @@ export class SocketManager {
         if (!lobbyCode) return;
         const players = this.lobbies[lobbyCode];
         const hostPlayer = players[0];
-
         if (this.gameLobbies[lobbyCode]) {
             let disconnectedPlayer = '';
             for (const player in this.playerSocketList[lobbyCode]) {
@@ -308,10 +307,10 @@ export class SocketManager {
             this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
         }
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter((p) => p.name !== player.name);
-        
+
         const playerAvatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
         this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter((index) => index !== playerAvatarIndex);
-        
+
         this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]);
         delete this.socketAssociatedLobby[socketToKick];

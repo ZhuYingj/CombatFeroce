@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */ // pour acceder aux fonctions priver sans que le lint transforme les any en unkown
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PlayMapComponent } from './play-map.component';
 import SpyObj = jasmine.SpyObj;
@@ -11,6 +12,8 @@ import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-pl
 import { TileTypes } from '@common/enums/tile-type';
 import { Tile } from '@common/interfaces/tile';
 
+const STATS_ATTACK=3;
+const STATS_DEFENSE=3;
 describe('PlayMapComponent', () => {
     let component: PlayMapComponent;
     let fixture: ComponentFixture<PlayMapComponent>;
@@ -200,8 +203,8 @@ describe('PlayMapComponent', () => {
     
         component.onTileClick(component.map[1]);
     
-        expect(inGameServiceSpy.selfPlayer!.stats.attack).toBe(3);
-        expect(inGameServiceSpy.selfPlayer!.stats.defense).toBe(3);
+        expect(inGameServiceSpy.selfPlayer!.stats.attack).toBe(STATS_ATTACK);
+        expect(inGameServiceSpy.selfPlayer!.stats.defense).toBe(STATS_DEFENSE);
         expect(inGameServiceSpy.selfPlayer!.isAffectedByIce).toBeTrue();
     });
     
@@ -263,7 +266,7 @@ describe('PlayMapComponent', () => {
     });
     
     it('should call toggleDoor if the target tile is a door', () => {
-        let targetTile = {type: TileTypes.DoorClosed, position: {x:1, y:1} } as Tile;
+        const targetTile = {type: TileTypes.DoorClosed, position: {x:1, y:1} } as Tile;
         const initialTile = {player: FORM_PLAYER_MOCK, position: {x:0, y:1} } as Tile;
         component.map = [targetTile, initialTile]
         inGameServiceSpy.getAdjacentTiles.and.returnValue([targetTile]);
