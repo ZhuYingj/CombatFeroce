@@ -9,6 +9,8 @@ import { assert } from 'console';
 import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
+import * as constants from '@common/constants/constants';
+
 
 const RESPONSE_DELAY = 200;
 describe('SocketManager service tests', () => {
@@ -483,14 +485,16 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit changeTurn when countdownStart reaches zero', (done) => {
-        service['countdowns'][lobbyCode] = { timeout: setInterval(() => {}, 200) as unknown as NodeJS.Timeout, timeLeft: 0 };
+        sinon.stub(constants, 'PREP_TIME').value(-1);
+        sinon.stub(constants, 'TURN_TIME').value(-1);
+        service['countdowns'][lobbyCode] = { timeout: undefined as unknown as NodeJS.Timeout, timeLeft: undefined };
         service['gameLobbies'][lobbyCode] = {
             lobby: MOCK_LOBBY,
-            currentPlayerIndex: 0,
+            currentPlayerIndex: 1,
         };
         clientSocket.emit('countdownStart', lobbyCode);
         setTimeout(() => {
-            expect(emitSpyEmitSio.called).to.be.false;
+            expect(emitSpyEmitSio.calledWith('changeTurn')).to.be.true;
             done();
         }
         , RESPONSE_DELAY + 5000);
