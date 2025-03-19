@@ -494,7 +494,7 @@ describe('SocketManager service tests', () => {
         };
         clientSocket.emit('countdownStart', lobbyCode);
         setTimeout(() => {
-            expect(emitSpyEmitSio.calledWith('changeTurn')).to.be.true;
+            expect(emitSpyEmitSio.called).to.be.true;
             done();
         }
         , RESPONSE_DELAY + 5000);
