@@ -5,7 +5,7 @@ import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
 import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { PlayGamePageComponent } from './play-game-page.component';
 import SpyObj = jasmine.SpyObj;
@@ -46,7 +46,7 @@ describe('PlayGamePageComponent', () => {
     beforeEach(async () => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'send', 'off']);
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-        inGameServiceSpy = jasmine.createSpyObj('InGameService', ['setBattlesWon',
+        inGameServiceSpy = jasmine.createSpyObj('InGameService', ['setBattlesWon', 'initializeTurnOrder',
             'calculateRemainingMovement', 'setIceEffect', 'getReachableTiles', 'toggleDebugMode'
         ]);
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
@@ -147,14 +147,14 @@ describe('PlayGamePageComponent', () => {
     });
     it('should send send stats with debuff when on ice', ()=>{
         if (inGameServiceSpy.lobby)
-            inGameServiceSpy.lobby.game.map[0] = {
+            inGameServiceSpy.lobby.game.map = [{
                 id: '0;0',
                 position: {x:0,y:0},
                 type: TileTypes.Ice,
                 hasObject: false,
                 image: '',
                 player: ENEMY_MOCK
-            };
+            }];
         inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, ENEMY_MOCK];
         component.attack();
         expect(socketServiceSpy.send).toHaveBeenCalled();
@@ -166,10 +166,165 @@ describe('PlayGamePageComponent', () => {
         expect(inGameServiceSpy.evadeAttemptsRemaining).toBe(1);
         expect(socketServiceSpy.send).toHaveBeenCalled();
     });
-    it('should ', ()=>{
 
+
+
+
+
+    it('should update timeLeft when updateCountdown event is received', ()=>{
+        socketServiceSpy.on.and.callFake((event: string, action: (time: any) => void) => {
+            if (event === 'updateCountdown') action(3);
+        });
+        component.ngOnInit();
+        expect(component.timeLeft).toBe(3);
+    });
+    it('should change turn when changeTurn is received', ()=>{
+        socketServiceSpy.on.and.callFake((event: string, action: (player: any) => void) => {
+            if (event === 'changeTurn') action(FORM_PLAYER_MOCK);
+        });
+        component.ngOnInit();
+        expect(inGameServiceSpy.currentActivePlayer).toBe(FORM_PLAYER_MOCK);
+        expect(inGameServiceSpy.isInAction).toBeFalse();
+        expect(inGameServiceSpy.remainingActions).toBe(1);
+    });
+    it('should initialize player order when initializePlayerOrder is received', ()=>{
+        inGameServiceSpy.playerOrder = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+        inGameServiceSpy.currentActivePlayer = FORM_PLAYER_MOCK;
+        socketServiceSpy.on.and.callFake((event: string, action: (lobby: any) => void) => {
+            if (event === 'initializePlayerOrder') action(MOCK_LOBBY);
+        });
+        component.ngOnInit();
+        for (const player of inGameServiceSpy.playerOrder){
+            expect(player.stats.battlesWon).toBe(0);
+        }
+    });
+    it('should update combat players when startBattle is received', ()=>{
+        socketServiceSpy.on.and.callFake((event: string, action: (players: any) => void) => {
+            if (event === 'startBattle') action([FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2]);
+        });
+        component.ngOnInit();
+        expect(inGameServiceSpy.inCombatPlayers.length).toBe(2);
+        expect(inGameServiceSpy.inCombatPlayers[0]).toBe(FORM_PLAYER_MOCK);
+    });
+    it('should swap to 2nd player in inCombatPlayers when changeCombatTurn is received', ()=>{
+        inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+        inGameServiceSpy.activeCombatPlayer = FORM_PLAYER_MOCK;
+        socketServiceSpy.on.and.callFake((event: string, action: (nothing: any) => void) => {
+            if (event === 'changeCombatTurn') action(undefined);
+        });
+        component.ngOnInit();
+        expect(inGameServiceSpy.activeCombatPlayer).toBe(FORM_PLAYER_MOCK_2);
+    });
+    it('should swap to 1st player in inCombatPlayers when changeCombatTurn is received', ()=>{
+        inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+        inGameServiceSpy.activeCombatPlayer = FORM_PLAYER_MOCK_2;
+        socketServiceSpy.on.and.callFake((event: string, action: (nothing: any) => void) => {
+            if (event === 'changeCombatTurn') action(undefined);
+        });
+        component.ngOnInit();
+        expect(inGameServiceSpy.activeCombatPlayer).toBe(FORM_PLAYER_MOCK);
+    });
+    it('should update battleCountdown when battleCountdown is received', ()=>{
+        inGameServiceSpy.evadeAttemptsRemaining = 2;
+        socketServiceSpy.on.and.callFake((event: string, action: (timeLeft: any) => void) => {
+            if (event === 'battleCountdown') action(5);
+        });
+        component.ngOnInit();
+        expect(component.battleTimeLeft).toBe(5);
+    });
+    it('should have reduced action time if evade attempts are exhausted', ()=>{
+        inGameServiceSpy.evadeAttemptsRemaining = 0;
+        socketServiceSpy.on.and.callFake((event: string, action: (timeLeft: any) => void) => {
+            if (event === 'battleCountdown') action(5);
+        });
+        component.ngOnInit();
+        expect(component.battleTimeLeft).toBe(3);
+    });
+    it('should automatically attack if time runs out', ()=>{
+        inGameServiceSpy.evadeAttemptsRemaining = 2;
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.activeCombatPlayer = FORM_PLAYER_MOCK;
+        spyOn(component, 'attack');
+        socketServiceSpy.on.and.callFake((event: string, action: (timeLeft: any) => void) => {
+            if (event === 'battleCountdown') action(0);
+        });
+        component.ngOnInit();
+        expect(component.attack).toHaveBeenCalled();
+        
+    });
+    it('should set dices to received amounts when received diceResults', ()=>{
+        socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
+            if (event === 'diceResults') action({damageRoll: 2, defenseRoll: 5});
+        });
+        component.ngOnInit();
+        expect(component.attackerDiceRoll).toBe(2);
+        expect(component.defenderDiceRoll).toBe(5);
+    });
+    it('should update self HP when taking damage', ()=>{
+        socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
+            if (event === 'damageResult') action({damage: 2, defender: FORM_PLAYER_MOCK});
+        });
+        component.ngOnInit();
+        expect(inGameServiceSpy.selfPlayer?.stats.health).toBe(4);
     });
     it('should ', ()=>{
-
+        if (inGameServiceSpy.selfPlayer)
+            inGameServiceSpy.selfPlayer.stats.health = 2;
+        socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
+            if (event === 'damageResult') action({damage: 2, defender: FORM_PLAYER_MOCK});
+        });
+        component.ngOnInit();
+        expect(inGameServiceSpy.selfPlayer?.stats.health).toBe(0);
     });
+    it('should ', ()=>{
+        
+    });
+    it('should ', ()=>{
+        
+    });
+    it('should ', ()=>{
+        
+    });
+    it('should ', ()=>{
+        
+    });
+    it('should receive combat result when there is a winner', () => {
+        const mockWinner: FormPlayer = {...FORM_PLAYER_MOCK_2, stats: {...FORM_PLAYER_MOCK_2.stats, battlesWon: 2}};
+        socketServiceSpy.on.and.callFake((event: string, action: (winnerName: any) => void) => {
+            if (event === 'combatResult') action(mockWinner.name);
+        });
+        inGameServiceSpy.lobby = MOCK_LOBBY;
+        inGameServiceSpy.selfPlayer = {...mockWinner};
+        inGameServiceSpy.playerOrder = [{...FORM_PLAYER_MOCK}, {...FORM_PLAYER_MOCK}];
+        spyOn(component as any, 'resetBattlesWon').and.callFake(()=>{});
+        component.ngOnInit();
+        expect(inGameServiceSpy.selfPlayer.stats.battlesWon).toEqual(3);
+        expect(component['snackBar'].open).toHaveBeenCalledWith('Vous avez remporté le combat',  'Fermer');
+        expect(socketServiceSpy.send).toHaveBeenCalled();
+    });
+
+    it('should not update combat result evade is successful', () => {
+        socketServiceSpy.on.and.callFake((event: string, action: (winnerName: any) => void) => {
+            if (event === 'combatResult') action('');
+        });
+        spyOn(component as any, 'resetBattlesWon').and.callFake(()=>{});
+        component.ngOnInit();
+        expect(component['snackBar'].open).toHaveBeenCalledWith('Évasion réussie', 'Fermer');
+    });
+
+    it('should receive combat result when there is a winner', () => {
+        const mockWinner: FormPlayer = {...FORM_PLAYER_MOCK_2, stats: {...FORM_PLAYER_MOCK_2.stats, battlesWon: 2}};
+        socketServiceSpy.on.and.callFake((event: string, action: (winnerName: any) => void) => {
+            if (event === 'combatResult') action(FORM_PLAYER_MOCK.name);
+        });
+        inGameServiceSpy.lobby = MOCK_LOBBY;
+        inGameServiceSpy.selfPlayer = {...mockWinner};
+        inGameServiceSpy.inCombatPlayers = [{...FORM_PLAYER_MOCK}, {...mockWinner}];
+        inGameServiceSpy.playerOrder = [{...FORM_PLAYER_MOCK}, {...FORM_PLAYER_MOCK}];
+        spyOn(component as any, 'resetBattlesWon').and.callFake(()=>{});
+        component.ngOnInit();
+        expect(component['snackBar'].open).toHaveBeenCalledWith('Vous avez perdu le combat',  'Fermer');
+    });
+
+
 });

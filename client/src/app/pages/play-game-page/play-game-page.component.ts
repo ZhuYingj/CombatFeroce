@@ -47,8 +47,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.inGameService.maxHealth = this.inGameService.selfPlayer?.stats.health!;
-        if (this.inGameService.selfPlayer)
-            this.inGameService.selfPlayer.stats.battlesWon = 0;
+        this.resetBattlesWon();
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMovement();
@@ -227,5 +226,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.socketClientService.send('evade', this.inGameService.lobby?.code);
             this.socketClientService.send('endCombatTurn', this.inGameService.lobby?.code);
         }
+    }
+    private resetBattlesWon(): void {
+        if (this.inGameService.selfPlayer)
+            this.inGameService.selfPlayer.stats.battlesWon = 0;
     }
 }
