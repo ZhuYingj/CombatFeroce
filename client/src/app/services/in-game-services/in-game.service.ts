@@ -50,12 +50,14 @@ export class InGameService {
         const startTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name);
         if (!startTile) return [];
 
-        priorityQueue.push({ tile: startTile, movementLeft: this.selfPlayer?.stats.movement! });
+        priorityQueue.push({ tile: startTile, movementLeft: this.selfPlayer?.stats.movement ?? 0 });
         visited.set(startTile.id, 0);
 
         while (priorityQueue.length > 0) {
             priorityQueue.sort((a, b) => b.movementLeft - a.movementLeft);
-            const { tile, movementLeft } = priorityQueue.pop()!;
+            const popped = priorityQueue.pop();
+            if (!popped) continue;
+            const { tile, movementLeft } = popped;
 
             if (movementLeft < (visited.get(tile.id) ?? Infinity)) continue;
 
@@ -97,7 +99,9 @@ export class InGameService {
 
         while (priorityQueue.length > 0) {
             priorityQueue.sort((a, b) => a.cost - b.cost);
-            const { tile } = priorityQueue.shift()!;
+            const popped = priorityQueue.shift();
+            if (!popped) continue;
+            const { tile } = popped;
 
             if (tile.id === destination.id) break;
             for (const neighbor of this.getAdjacentTiles(tile, map)) {
@@ -141,7 +145,7 @@ export class InGameService {
 
     setIceEffect() {
         if (!this.selfPlayer || !this.lobby) return;
-        const currentTile = this.lobby.game.map.find((tile) => tile.player?.name === this.selfPlayer!.name);
+        const currentTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name);
         if (!currentTile) return;
         if (currentTile.type === TileTypes.Ice && !this.selfPlayer.isAffectedByIce) {
             this.selfPlayer.stats.attack -= 2;

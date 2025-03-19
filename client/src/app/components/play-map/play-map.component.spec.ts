@@ -1,16 +1,21 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */ // pour acceder aux fonctions priver sans que le lint transforme les any en unkown
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PlayMapComponent } from './play-map.component';
 import SpyObj = jasmine.SpyObj;
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { MOCK_LOBBY, MOCK_MAP} from '@common/constants/mock-constants';
+import { MOCK_LOBBY, MOCK_MAP } from '@common/constants/mock-constants';
 import { PLAY_GAME_MOCK } from '@common/constants/mock-games-constants';
 import { MatDialog } from '@angular/material/dialog';
-import { TileInfoDialogComponent } from '../tile-info-dialog/tile-info-dialog.component';
+import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-info-dialog.component';
 import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { Tile } from '@common/interfaces/tile';
 
+const STATS_ATTACK = 3;
+const STATS_DEFENSE = 3;
+const STATS_ATTACK_7 = 7;
+const STATS_DEFENSE_7 = 7;
 describe('PlayMapComponent', () => {
     let component: PlayMapComponent;
     let fixture: ComponentFixture<PlayMapComponent>;
@@ -20,11 +25,10 @@ describe('PlayMapComponent', () => {
 
     beforeEach(async () => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'send', 'off']);
-        inGameServiceSpy = jasmine.createSpyObj('InGameService', 
-            ['findShortestPath','teleportPlayer','getAdjacentTiles', 'getReachableTiles'],
-            { remainingActions: 2,
-            selfPlayer: { name: 'Player1', stats: { attack: 5, defense: 5, movement: 6 }, isAffectedByIce: false } }
-        );
+        inGameServiceSpy = jasmine.createSpyObj('InGameService', ['findShortestPath', 'teleportPlayer', 'getAdjacentTiles', 'getReachableTiles'], {
+            remainingActions: 2,
+            selfPlayer: { name: 'Player1', stats: { attack: 5, defense: 5, movement: 6 }, isAffectedByIce: false },
+        });
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         await TestBed.configureTestingModule({
             imports: [PlayMapComponent],
@@ -64,35 +68,38 @@ describe('PlayMapComponent', () => {
         tilePlayerTo.player = undefined;
 
         component.ngOnInit();
-    
+
         const teleportEvent = socketServiceSpy.on.calls.argsFor(0)[1];
         teleportEvent({ from: tilePlayerFrom, to: tilePlayerTo });
 
         expect(component.map[1].player).toEqual(inGameServiceSpy.lobby?.game.map[1].player);
         expect(component.map[3].player).toBeUndefined();
-    
+
         expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map);
     });
 
     it('should handle movePlayerFromTileToTile event', () => {
-        inGameServiceSpy.currentActivePlayer = inGameServiceSpy.selfPlayer!;
+        if (inGameServiceSpy.selfPlayer) {
+            inGameServiceSpy.currentActivePlayer = inGameServiceSpy.selfPlayer;
+        }
 
         const tilePlayerFrom = MOCK_MAP[3];
-        tilePlayerFrom.player = inGameServiceSpy.selfPlayer!;
+        if (inGameServiceSpy.selfPlayer) {
+            tilePlayerFrom.player = inGameServiceSpy.selfPlayer;
+        }
         expect(tilePlayerFrom.player).toBeDefined();
         const tilePlayerTo = MOCK_MAP[1];
         tilePlayerTo.player = undefined;
 
-
         component.ngOnInit();
 
-        const movePlayerEvent = socketServiceSpy.on.calls.argsFor(1)[1];  
+        const movePlayerEvent = socketServiceSpy.on.calls.argsFor(1)[1];
         movePlayerEvent({ from: tilePlayerFrom, to: tilePlayerTo });
 
         expect(component.map[1].player).toEqual(tilePlayerTo.player);
         expect(component.map[3].player).toBeUndefined();
 
-        expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map); 
+        expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map);
     });
 
     it('should update the door state when doorChange event is received', () => {
@@ -102,53 +109,53 @@ describe('PlayMapComponent', () => {
         ];
         const closedDoorTile = component.map[0];
         const openDoorTile = component.map[1];
-    
+
         const doorChangeCallback = socketServiceSpy.on.calls.argsFor(2)[1];
         doorChangeCallback(closedDoorTile);
-    
+
         expect(closedDoorTile.type).toBe(TileTypes.DoorOpen);
         expect(closedDoorTile.image).toBe('assets/opened-door.png');
-    
+
         doorChangeCallback(openDoorTile);
-    
+
         expect(openDoorTile.type).toBe(TileTypes.DoorClosed);
         expect(openDoorTile.image).toBe('assets/door.png');
-    
+
         expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map);
     });
 
-    it('should return true if the tile is in the shortest path', () => {    
+    it('should return true if the tile is in the shortest path', () => {
         const tile = MOCK_MAP[0];
         component.shortestPath = [tile];
         expect(component.isShortestPath(tile)).toBeTrue();
     });
-    it('should return false if the tile is not in the shortest path', () => {    
+    it('should return false if the tile is not in the shortest path', () => {
         const tile = MOCK_MAP[0];
         component.shortestPath = [];
         expect(component.isShortestPath(tile)).toBeFalse();
     });
-    it ('should clear the shortest path when the mouse leaves', () => {
+    it('should clear the shortest path when the mouse leaves', () => {
         component.clearPath();
         expect(component.shortestPath).toEqual([]);
     });
-    it ('should return true if the tile is a valid movement', () => {
+    it('should return true if the tile is a valid movement', () => {
         const tile = MOCK_MAP[0];
         component.validTiles = [tile];
         expect(component.isValidMovement(tile)).toBeTrue();
     });
-    it ('should call teleportPlayer if you right click on the tile and in debug mode',()=>{
+    it('should call teleportPlayer if you right click on the tile and in debug mode', () => {
         inGameServiceSpy.isDebugMode = true;
         component.isMyTurn = true;
         const teleportSpy = spyOn<any>(component, 'teleportPlayer').and.callThrough();
         component.onRightClick(MOCK_MAP[0]);
         expect(teleportSpy).toHaveBeenCalledWith(MOCK_MAP[0]);
-    })
+    });
 
     it('should teleport player to target tile and send event', () => {
         const initialTile = { id: '1', player: { name: 'Player1' } } as Tile;
         const targetTile = { id: '2', player: undefined, hasObject: false } as Tile;
         component.map = [initialTile, targetTile];
-    
+
         component['teleportPlayer'](targetTile);
         expect(targetTile.player).toBeDefined();
         expect(initialTile.player).toBeUndefined();
@@ -158,117 +165,116 @@ describe('PlayMapComponent', () => {
         });
     });
 
-    it ('should open info dialog if you right click on the tile and not in debug mode',()=>{
+    it('should open info dialog if you right click on the tile and not in debug mode', () => {
         inGameServiceSpy.isDebugMode = false;
         component.onRightClick(MOCK_MAP[0]);
         expect(dialogSpy.open).toHaveBeenCalledWith(TileInfoDialogComponent, { data: MOCK_MAP[0] });
-    })
-    
+    });
+
     it('should do nothing if debug mode is enabled', () => {
         inGameServiceSpy.isDebugMode = true;
         component.onTileClick(component.map[1]);
         expect(socketServiceSpy.send).not.toHaveBeenCalled();
     });
-    
+
     it('should send validMovement if the tile is reachable', () => {
         component.isMyTurn = true;
         component.map = [
             { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.Generic } as Tile,
             { id: '2', type: TileTypes.Ice } as Tile,
-            { id: '3', type: TileTypes.Generic } as Tile
+            { id: '3', type: TileTypes.Generic } as Tile,
         ];
         inGameServiceSpy.getReachableTiles.and.returnValue([component.map[1]]);
         inGameServiceSpy.findShortestPath.and.returnValue([component.map[1]]);
-    
+
         component.onTileClick(component.map[1]);
-    
+
         expect(socketServiceSpy.send).toHaveBeenCalledWith('validMovement', {
             path: [component.map[0], component.map[1]],
             lobbyCode: component.lobby.code,
         });
     });
-    
+
     it('should apply ice effects when moving onto an ice tile', () => {
         component.isMyTurn = true;
         component.map = [
             { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.Generic } as Tile,
             { id: '2', type: TileTypes.Ice } as Tile,
-            { id: '3', type: TileTypes.Generic } as Tile
+            { id: '3', type: TileTypes.Generic } as Tile,
         ];
         inGameServiceSpy.getReachableTiles.and.returnValue([component.map[1]]);
         inGameServiceSpy.findShortestPath.and.returnValue([component.map[1]]);
-    
+
         component.onTileClick(component.map[1]);
-    
-        expect(inGameServiceSpy.selfPlayer!.stats.attack).toBe(3);
-        expect(inGameServiceSpy.selfPlayer!.stats.defense).toBe(3);
-        expect(inGameServiceSpy.selfPlayer!.isAffectedByIce).toBeTrue();
+
+        expect(inGameServiceSpy.selfPlayer?.stats.attack).toBe(STATS_ATTACK);
+        expect(inGameServiceSpy.selfPlayer?.stats.defense).toBe(STATS_DEFENSE);
+        expect(inGameServiceSpy.selfPlayer?.isAffectedByIce).toBeTrue();
     });
-    
+
     it('should remove ice effects when moving off an ice tile', () => {
         component.isMyTurn = true;
         component.map = [
             { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.Generic } as Tile,
             { id: '2', type: TileTypes.Ice } as Tile,
-            { id: '3', type: TileTypes.Generic } as Tile
+            { id: '3', type: TileTypes.Generic } as Tile,
         ];
         inGameServiceSpy.getReachableTiles.and.returnValue([component.map[2]]);
         inGameServiceSpy.findShortestPath.and.returnValue([component.map[2]]);
         component.map[0].type = TileTypes.Ice;
-    
+
         component.onTileClick(component.map[2]);
-    
-        expect(inGameServiceSpy.selfPlayer!.stats.attack).toBe(7);
-        expect(inGameServiceSpy.selfPlayer!.stats.defense).toBe(7);
-        expect(inGameServiceSpy.selfPlayer!.isAffectedByIce).toBeFalse();
+
+        expect(inGameServiceSpy.selfPlayer?.stats.attack).toBe(STATS_ATTACK_7);
+        expect(inGameServiceSpy.selfPlayer?.stats.defense).toBe(STATS_DEFENSE_7);
+        expect(inGameServiceSpy.selfPlayer?.isAffectedByIce).toBeFalse();
     });
-    
+
     it('should call doAction if in action mode and actions are available', () => {
         component.isMyTurn = true;
         component.map = [
             { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.Generic } as Tile,
             { id: '2', type: TileTypes.Ice } as Tile,
-            { id: '3', type: TileTypes.Generic } as Tile
+            { id: '3', type: TileTypes.Generic } as Tile,
         ];
         inGameServiceSpy.isInAction = true;
         spyOn<any>(component, 'doAction');
-    
+
         component.onTileClick(component.map[1]);
-    
+
         expect(component['doAction']).toHaveBeenCalledWith(component.map[0], component.map[1]);
     });
-    
+
     it('should not perform any action if no reachable tile is found', () => {
-        
         inGameServiceSpy.getReachableTiles.and.returnValue([]);
-    
+
         component.onTileClick(component.map[1]);
-    
+
         expect(socketServiceSpy.send).not.toHaveBeenCalled();
     });
 
     it('should call startBattle if the target tile has a player', () => {
-        const targetTile = {player: FORM_PLAYER_AI_MOCK, position: {x:1, y:1} } as Tile;
-        const initialTile = {player: FORM_PLAYER_MOCK, position: {x:0, y:1} } as Tile;
-        
+        const targetTile = { player: FORM_PLAYER_AI_MOCK, position: { x: 1, y: 1 } } as Tile;
+        const initialTile = { player: FORM_PLAYER_MOCK, position: { x: 0, y: 1 } } as Tile;
+
         inGameServiceSpy.getAdjacentTiles.and.returnValue([targetTile]);
-    
+
         component['doAction'](initialTile, targetTile);
-            
+
         expect(socketServiceSpy.send).toHaveBeenCalledWith('startBattle', {
             lobbyCode: component.lobby.code,
             initialPlayer: initialTile.player,
             targetPlayer: targetTile.player,
         });
     });
-    
+
     it('should call toggleDoor if the target tile is a door', () => {
-        let targetTile = {type: TileTypes.DoorClosed, position: {x:1, y:1} } as Tile;
-        const initialTile = {player: FORM_PLAYER_MOCK, position: {x:0, y:1} } as Tile;
-        component.map = [targetTile, initialTile]
+        const targetTile = { type: TileTypes.DoorClosed, position: { x: 1, y: 1 } } as Tile;
+        const initialTile = { player: FORM_PLAYER_MOCK, position: { x: 0, y: 1 } } as Tile;
+        component.map = [targetTile, initialTile];
         inGameServiceSpy.getAdjacentTiles.and.returnValue([targetTile]);
         component['doAction'](initialTile, targetTile);
-        
+
         expect(socketServiceSpy.send).toHaveBeenCalledWith('toggleDoor', {
             lobbyCode: component.lobby.code,
             tile: targetTile,
@@ -277,37 +283,38 @@ describe('PlayMapComponent', () => {
         targetTile.type = TileTypes.DoorOpen;
         inGameServiceSpy.getAdjacentTiles.and.returnValue([targetTile]);
         component['doAction'](initialTile, targetTile);
-        
+
         expect(socketServiceSpy.send).toHaveBeenCalledWith('toggleDoor', {
             lobbyCode: component.lobby.code,
             tile: targetTile,
         });
     });
-    
+
     it('should not perform action if the target tile is not adjacent', () => {
         inGameServiceSpy.getAdjacentTiles.and.returnValue([]);
         spyOn<any>(component, 'doAction').and.callThrough();
         expect(socketServiceSpy.send).not.toHaveBeenCalled();
     });
 
-    it ('should return true or false if debugMode is activated or not',()=>{
-        inGameServiceSpy.isDebugMode=true;
+    it('should return true or false if debugMode is activated or not', () => {
+        inGameServiceSpy.isDebugMode = true;
         expect(component.getDebugMode()).toBeTruthy();
-        inGameServiceSpy.isDebugMode=false;
+        inGameServiceSpy.isDebugMode = false;
         expect(component.getDebugMode()).toBeFalsy();
     });
 
     it('should return true when inGameService.isInAction is true', () => {
         inGameServiceSpy.isInAction = true;
-        expect(component.isPlayerAction).toBe(true);
+        expect(component.getisPlayerAction()).toBe(true);
         inGameServiceSpy.isInAction = false;
-        expect(component.isPlayerAction).toBe(false);
+        expect(component.getisPlayerAction()).toBe(false);
     });
 
     it('should call findShortestPath and update shortestPath', () => {
-        let tile = { id: '2', type: TileTypes.Generic } as Tile;
+        const tile = { id: '2', type: TileTypes.Generic } as Tile;
         component.onTileHover(tile);
-        expect(inGameServiceSpy.findShortestPath).toHaveBeenCalledWith(inGameServiceSpy.selfPlayer!, tile, component.map);
+        if (inGameServiceSpy.selfPlayer) {
+            expect(inGameServiceSpy.findShortestPath).toHaveBeenCalledWith(inGameServiceSpy.selfPlayer, tile, component.map);
+        }
     });
-
 });

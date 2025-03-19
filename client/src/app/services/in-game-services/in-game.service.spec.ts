@@ -15,13 +15,14 @@ import {
     MOCK_LOBBY_TWO_PLAYERS,
 } from '@common/constants/mock-constants';
 import { TileTypes } from '@common/enums/tile-type';
-import { SocketClientService } from '../socket-client-service/socket-client.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { InGameService } from './in-game.service';
 import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT } from '@common/constants/mock-map-constants';
 import { Tile } from '@common/interfaces/tile';
 import SpyObj = jasmine.SpyObj;
 
 const routes: Routes = [];
+const THIRD_AVATAR = 3;
 describe('InGameService', () => {
     let service: InGameService;
     let routerSpy: SpyObj<Router>;
@@ -113,7 +114,7 @@ describe('InGameService', () => {
         service.lobby = MOCK_LOBBY;
         service.selfPlayer = FORM_PLAYER_MOCK;
         service.selectedAvatarIndex = 5;
-        service.usedAvatars = [1, 2, 3];
+        service.usedAvatars = [1, 2, THIRD_AVATAR];
         service.isJoinLobbyPage = true;
         service.clearData();
         expect(service.selfPlayer).toBeNull();
