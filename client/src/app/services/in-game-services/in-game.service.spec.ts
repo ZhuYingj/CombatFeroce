@@ -22,7 +22,7 @@ import { Tile } from '@common/interfaces/tile';
 import SpyObj = jasmine.SpyObj;
 
 const routes: Routes = [];
-const THIRD_AVATAR=3;
+const THIRD_AVATAR = 3;
 describe('InGameService', () => {
     let service: InGameService;
     let routerSpy: SpyObj<Router>;
