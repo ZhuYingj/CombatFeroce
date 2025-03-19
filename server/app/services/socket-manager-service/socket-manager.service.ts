@@ -304,20 +304,20 @@ export class SocketManager {
         }
     }
 
-    private handleKickPlayer(player: FormPlayer, lobbyCode: string) {
+    private async handleKickPlayer(player: FormPlayer, lobbyCode: string) {
+        await this.handleGameUpdate(lobbyCode);
         const socketToKick = this.playerSocketList[lobbyCode][player.name];
         if (this.sio.sockets.sockets.has(socketToKick)) {
             this.sio.to(socketToKick).emit('kickedFromLobby', { message: 'Vous avez été renvoyé du lobby' });
             this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
         }
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter((p) => p.name !== player.name);
-
+        
         const playerAvatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
         this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter((index) => index !== playerAvatarIndex);
-
+        
         this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]);
-
         delete this.socketAssociatedLobby[socketToKick];
         delete this.playerSocketList[lobbyCode][player.name];
     }
