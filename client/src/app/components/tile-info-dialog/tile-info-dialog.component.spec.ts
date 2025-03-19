@@ -31,7 +31,6 @@ describe('TileInfoDialogComponent', () => {
         expect(component).toBeTruthy();
     });
 
-
     it('should update tile cost to undefined tile is not reachable', () => {
         expect(component.tileCost).toEqual(undefined);
     });

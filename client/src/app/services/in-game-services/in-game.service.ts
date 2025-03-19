@@ -52,21 +52,21 @@ export class InGameService {
 
         priorityQueue.push({ tile: startTile, movementLeft: this.selfPlayer?.stats.movement! });
         visited.set(startTile.id, 0);
-    
+
         while (priorityQueue.length > 0) {
             priorityQueue.sort((a, b) => b.movementLeft - a.movementLeft);
             const { tile, movementLeft } = priorityQueue.pop()!;
-            
+
             if (movementLeft < (visited.get(tile.id) ?? Infinity)) continue;
-    
+
             reachableTiles.push(tile);
-            if(this.lobby?.game.map) {
+            if (this.lobby?.game.map) {
                 for (const neighbor of this.getAdjacentTiles(tile, this.lobby?.game.map)) {
                     if (!this.canMoveToTile(neighbor)) continue;
-                    
+
                     const cost = getCostTile(neighbor);
                     const remainingMovement = movementLeft - cost;
-        
+
                     if (remainingMovement >= 0 && remainingMovement > (visited.get(neighbor.id) ?? -Infinity)) {
                         priorityQueue.push({ tile: neighbor, movementLeft: remainingMovement });
                         visited.set(neighbor.id, remainingMovement);
@@ -79,39 +79,32 @@ export class InGameService {
 
     getAdjacentTiles(tile: Tile, map: Tile[]): Tile[] {
         const { x, y } = tile.position;
-        return map.filter((t) =>
-            (t.position.x === x && Math.abs(t.position.y - y) === 1) ||
-            (t.position.y === y && Math.abs(t.position.x - x) === 1)
+        return map.filter(
+            (t) => (t.position.x === x && Math.abs(t.position.y - y) === 1) || (t.position.y === y && Math.abs(t.position.x - x) === 1),
         );
-    }
-
-    private canMoveToTile(tile: Tile): boolean {
-        return tile.type !== TileTypes.Wall &&
-               tile.type !== TileTypes.DoorClosed &&
-               !tile.player;
     }
 
     findShortestPath(player: FormPlayer, destination: Tile, map: Tile[]): Tile[] {
         const startTile = map.find((tile) => tile.player?.name === player.name);
         if (!startTile) return [];
-    
+
         const cameFrom = new Map<string, Tile>();
         const costSoFar = new Map<string, number>();
         const priorityQueue: { tile: Tile; cost: number }[] = [];
-    
+
         priorityQueue.push({ tile: startTile, cost: 0 });
         costSoFar.set(startTile.id, 0);
-    
+
         while (priorityQueue.length > 0) {
             priorityQueue.sort((a, b) => a.cost - b.cost);
             const { tile } = priorityQueue.shift()!;
-    
+
             if (tile.id === destination.id) break;
             for (const neighbor of this.getAdjacentTiles(tile, map)) {
                 if (!this.canMoveToTile(neighbor)) continue;
-                
+
                 const newCost = (costSoFar.get(tile.id) ?? Infinity) + getCostTile(neighbor);
-    
+
                 if (newCost < (costSoFar.get(neighbor.id) ?? Infinity)) {
                     costSoFar.set(neighbor.id, newCost);
                     cameFrom.set(neighbor.id, tile);
@@ -119,7 +112,7 @@ export class InGameService {
                 }
             }
         }
-    
+
         const path: Tile[] = [];
         let current: Tile | undefined = destination;
         while (current && current.id !== startTile.id) {
@@ -146,7 +139,7 @@ export class InGameService {
         }
     }
 
-    setIceEffect(){
+    setIceEffect() {
         if (!this.selfPlayer || !this.lobby) return;
         const currentTile = this.lobby.game.map.find((tile) => tile.player?.name === this.selfPlayer!.name);
         if (!currentTile) return;
@@ -155,7 +148,7 @@ export class InGameService {
             this.selfPlayer.stats.defense -= 2;
             this.selfPlayer.isAffectedByIce = true;
         }
-    
+
         if (currentTile.type !== TileTypes.Ice) {
             this.selfPlayer.isAffectedByIce = false;
         }
@@ -179,10 +172,9 @@ export class InGameService {
 
     private handleGuestLeftGame() {
         this.socketClientService.on('guestLeftGame', (player: FormPlayer) => {
-            if (this.lobby?.host===player.name){
-                if (this.isDebugMode){
-                    this.isDebugMode=false;
-
+            if (this.lobby?.host === player.name) {
+                if (this.isDebugMode) {
+                    this.isDebugMode = false;
                 }
             }
             this.lobby?.game.map.forEach((tile) => {
@@ -191,11 +183,10 @@ export class InGameService {
                     delete tile.object;
                 }
             });
-       
 
             this.numberOfPlayers -= 1;
             if (this.numberOfPlayers === 1) {
-                this.dialog.open(PopupDialogComponent, { data: 'Vous etes le dernier joueur dans la partie'});
+                this.dialog.open(PopupDialogComponent, { data: 'Vous etes le dernier joueur dans la partie' });
                 this.router.navigate(['/home']);
             }
         });
@@ -212,10 +203,14 @@ export class InGameService {
             });
         });
     }
-   
+
     private handleDebugUpdates() {
         this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
             this.isDebugMode = data.isDebugMode;
         });
+    }
+
+    private canMoveToTile(tile: Tile): boolean {
+        return tile.type !== TileTypes.Wall && tile.type !== TileTypes.DoorClosed && !tile.player;
     }
 }
