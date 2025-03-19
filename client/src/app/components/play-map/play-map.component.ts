@@ -61,7 +61,6 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.socketService.on('doorChange', (tile: Tile)=>{
             const tileToChange = this.map.find((t)=>t.id === tile.id);
             if (tileToChange){
-                console.log('received doorChange');
                 if (tileToChange.type === TileTypes.DoorClosed){
                     tileToChange.type = TileTypes.DoorOpen;
                     tileToChange.image = 'assets/opened-door.png';
