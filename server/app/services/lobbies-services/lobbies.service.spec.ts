@@ -32,7 +32,7 @@ describe('lobbies service tests', () => {
         await dbServiceMock.start();
         /* eslint-disable @typescript-eslint/no-explicit-any */ // pour avoir un dbService mock
         service = new LobbiesService(dbServiceMock as any);
-        testLobbies = [MOCK_LOBBY, MOCK_LOBBY_2];
+        testLobbies = [{...MOCK_LOBBY}, {...MOCK_LOBBY_2}];
         await service.lobbiesCollection.deleteMany({});
         await service.lobbiesCollection.insertMany(testLobbies);
         Container.set(LobbiesService, service);
