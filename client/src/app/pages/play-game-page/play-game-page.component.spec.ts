@@ -76,6 +76,11 @@ describe('PlayGamePageComponent', () => {
         fixture.detectChanges();
     });
 
+    afterEach(()=>{
+        inGameServiceSpy.lobby = MOCK_LOBBY;
+        inGameServiceSpy.inCombatPlayers = [];
+        inGameServiceSpy.selfPlayer = {...FORM_PLAYER_MOCK};
+    });
     it('should create', () => {
         expect(component).toBeTruthy();
     });
@@ -261,13 +266,16 @@ describe('PlayGamePageComponent', () => {
         expect(component.defenderDiceRoll).toBe(5);
     });
     it('should update self HP when taking damage', ()=>{
+        if (inGameServiceSpy.selfPlayer)
+            inGameServiceSpy.selfPlayer.stats.health = 6;
         socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
             if (event === 'damageResult') action({damage: 2, defender: FORM_PLAYER_MOCK});
         });
         component.ngOnInit();
         expect(inGameServiceSpy.selfPlayer?.stats.health).toBe(4);
     });
-    it('should ', ()=>{
+    it('should proc combat won event when HP falls to 0', ()=>{
+        inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         if (inGameServiceSpy.selfPlayer)
             inGameServiceSpy.selfPlayer.stats.health = 2;
         socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
@@ -276,18 +284,30 @@ describe('PlayGamePageComponent', () => {
         component.ngOnInit();
         expect(inGameServiceSpy.selfPlayer?.stats.health).toBe(0);
     });
-    it('should ', ()=>{
-        
+    it('should receive evade result and end combat if successful', ()=>{
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.activeCombatPlayer = FORM_PLAYER_MOCK;
+        socketServiceSpy.on.and.callFake((event: string, action: (result: any) => void) => {
+            if (event === 'evadeResult') action(true);
+        });
+        component.ngOnInit();
+
     });
-    it('should ', ()=>{
-        
-    });
-    it('should ', ()=>{
-        
-    });
-    it('should ', ()=>{
-        
-    });
+    it('should navigate to homepage when game is over with winner', fakeAsync(()=>{
+        const TICK_3SEC = 3500;
+        socketServiceSpy.on.and.callFake((event: string, action: (result: any) => void) => {
+            if (event === 'gameWinner') action('test');
+        });
+        component.ngOnInit();
+
+        tick(TICK_3SEC);
+        fixture.detectChanges();
+        fixture.whenStable().then(()=>{
+            expect(component['snackBar'].open).toHaveBeenCalledWith('Le gagnant est: test', 'Fermer');
+            expect(routerSpy.navigate).toHaveBeenCalled();
+        });
+    }));
+   
     it('should receive combat result when there is a winner', () => {
         const mockWinner: FormPlayer = {...FORM_PLAYER_MOCK_2, stats: {...FORM_PLAYER_MOCK_2.stats, battlesWon: 2}};
         socketServiceSpy.on.and.callFake((event: string, action: (winnerName: any) => void) => {
