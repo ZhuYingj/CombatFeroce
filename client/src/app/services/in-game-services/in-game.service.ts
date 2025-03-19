@@ -185,6 +185,7 @@ export class InGameService {
                     delete tile.object;
                 }
             });
+        if(this.lobby?.host===this.selfPlayer?.name){this.isDebugMode=false};
 
             this.numberOfPlayers -= 1;
             if (this.numberOfPlayers === 1) {

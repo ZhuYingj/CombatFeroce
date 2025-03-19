@@ -19,7 +19,10 @@ export class Application {
     private readonly internalError: number = StatusCodes.INTERNAL_SERVER_ERROR;
     private readonly swaggerOptions: swaggerJSDoc.Options;
 
-    constructor(private readonly gamesController: GameController, private readonly lobbiesController: LobbyController) {
+    constructor(
+        private readonly gamesController: GameController,
+        private readonly lobbiesController: LobbyController,
+    ) {
         this.app = express();
         this.db = new DatabaseService();
         this.gamesDb = new GamesService(this.db);
