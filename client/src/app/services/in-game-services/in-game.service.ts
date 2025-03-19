@@ -179,13 +179,19 @@ export class InGameService {
 
     private handleGuestLeftGame() {
         this.socketClientService.on('guestLeftGame', (player: FormPlayer) => {
+            if (this.lobby?.host===player.name){
+                if (this.isDebugMode){
+                    this.isDebugMode=false;
+
+                }
+            }
             this.lobby?.game.map.forEach((tile) => {
                 if (tile.player?.name === player.name) {
                     delete tile.player;
                     delete tile.object;
                 }
             });
-        if(this.lobby?.host===this.selfPlayer?.name){this.isDebugMode=false};
+       
 
             this.numberOfPlayers -= 1;
             if (this.numberOfPlayers === 1) {
