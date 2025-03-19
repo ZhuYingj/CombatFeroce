@@ -18,8 +18,8 @@ describe('PlayerListComponent', () => {
     let socketServiceSpy: SpyObj<SocketClientService>;
     let inGameServiceSpy: SpyObj<InGameService>;
 
-    const playerStats = {...FORM_PLAYER_MOCK.stats, battlesWon: 1};
-    const mockPlayers: FormPlayer[] = [{...FORM_PLAYER_MOCK, stats: playerStats}, FORM_PLAYER_AI_MOCK];
+    const playerStats = { ...FORM_PLAYER_MOCK.stats, battlesWon: 1 };
+    const mockPlayers: FormPlayer[] = [{ ...FORM_PLAYER_MOCK, stats: playerStats }, FORM_PLAYER_AI_MOCK];
     const mockMap = [
         { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
         { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
@@ -84,9 +84,7 @@ describe('PlayerListComponent', () => {
     });
 
     it('should update player list', () => {
-        const updatedPlayers: FormPlayer[] = [
-            ...mockPlayers, FORM_PLAYER_MOCK_2,
-        ];
+        const updatedPlayers: FormPlayer[] = [...mockPlayers, FORM_PLAYER_MOCK_2];
         const updatePlayerListCallback = socketServiceSpy.on.calls.argsFor(0)[1];
         updatePlayerListCallback(updatedPlayers);
         expect(component.inGameService.lobby).toEqual(mockLobby);

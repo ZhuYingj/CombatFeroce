@@ -262,7 +262,6 @@ export class SocketManager {
     }
 
     private handleDisconnect(socket: io.Socket) {
-        // to keep track of the disconnection
         // eslint-disable-next-line no-console
         console.log(`Deconnexion de l'utilisateur avec id : ${socket.id}`);
         const lobbyCode = this.socketAssociatedLobby[socket.id];

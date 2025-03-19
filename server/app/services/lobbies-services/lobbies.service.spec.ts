@@ -113,6 +113,7 @@ describe('lobbies service tests', () => {
         expect(virtualPlayer.dice4Value).to.equal(DiceValue.Defense);
         expect(virtualPlayer.dice6Value).to.equal(DiceValue.Attack);
         mathStub.restore();
+        sinon.restore();
     });
     it('should set dice4Value to attack and dice6Value to defense when randomStat is attack when adding virtual', async () => {
         sinon.restore();
@@ -125,6 +126,7 @@ describe('lobbies service tests', () => {
         expect(virtualPlayer.dice4Value).to.equal(DiceValue.Attack);
         expect(virtualPlayer.dice6Value).to.equal(DiceValue.Defense);
         mathStub.restore();
+        sinon.restore();
     });
     it("should update lobby's players", async () => {
         sinon.restore();

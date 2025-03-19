@@ -47,8 +47,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.inGameService.maxHealth = this.inGameService.selfPlayer?.stats.health!;
-        if (this.inGameService.selfPlayer)
-            this.inGameService.selfPlayer.stats.battlesWon = 0;
+        this.resetBattlesWon();
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.calculateRemainingMovement();
@@ -113,7 +112,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     this.snackBar.open('Vous avez remporté le combat',  'Fermer');
                     if (this.inGameService.selfPlayer?.stats.battlesWon !== undefined){
                         this.inGameService.selfPlayer.stats.battlesWon++;
-                        console.log(this.inGameService.selfPlayer.stats.battlesWon);
                         
                         if (this.inGameService.selfPlayer.stats.battlesWon >= 3){
                             this.socketClientService.send('gameOverWin', {lobbyCode: this.inGameService.lobby?.code, winnerName: winnerName });
@@ -165,14 +163,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     
     FF(): void {
         const dialogRef = this.dialog.open(AbandonDialogComponent);
-        const subscription = dialogRef.componentInstance.abandonEvent.subscribe(() => {
-
-            this.socketClientService.send('guestLeaveLobby', {player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code});
-            this.socketClientService.off('updateCountDown');
-            this.socketClientService.off('changeTurn');
-            this.socketClientService.off('initializePlayerOrder');
-            this.router.navigate(['/home']);
-        });
+        const subscription = dialogRef.componentInstance.abandonEvent.subscribe(() => {this.cleanup()});
         dialogRef.afterClosed().subscribe(() => {
             subscription.unsubscribe();
         });
@@ -226,5 +217,16 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.socketClientService.send('evade', this.inGameService.lobby?.code);
             this.socketClientService.send('endCombatTurn', this.inGameService.lobby?.code);
         }
+    }
+    private resetBattlesWon(): void {
+        if (this.inGameService.selfPlayer)
+            this.inGameService.selfPlayer.stats.battlesWon = 0;
+    }
+    private cleanup(){
+        this.socketClientService.send('guestLeaveLobby', {player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code});
+        this.socketClientService.off('updateCountDown');
+        this.socketClientService.off('changeTurn');
+        this.socketClientService.off('initializePlayerOrder');
+        this.router.navigate(['/home']);
     }
 }
