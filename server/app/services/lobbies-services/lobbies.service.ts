@@ -88,10 +88,10 @@ export class LobbiesService {
                     maxPlayers = 2;
                     break;
                 case MapSize.Medium:
-                    maxPlayers = 4;
+                    maxPlayers = MAX_PLAYER_MEDIUM_MAP;
                     break;
                 case MapSize.Large:
-                    maxPlayers = 6;
+                    maxPlayers = MAX_PLAYER_LARGE_MAP;
                     break;
             }
             const newLobby: Lobby = {
