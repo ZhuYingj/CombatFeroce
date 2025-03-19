@@ -121,9 +121,7 @@ describe('PlayGamePageComponent', () => {
         dialogSpy.open.and.returnValue(dialogRefMock as MatDialogRef<AbandonDialogComponent>);
         component.FF();
         abandonEvent.emit();
-        
         expect(component.dialog.open).toHaveBeenCalled();
-        //expect(socketServiceSpy.send).toHaveBeenCalledOnceWith('guestLeaveLobby', );
     });
     it('should unsubscribe playerListSubscription on destroy', ()=>{
         component.playerListSubscription = new Subscription();
@@ -344,6 +342,16 @@ describe('PlayGamePageComponent', () => {
         spyOn(component as any, 'resetBattlesWon').and.callFake(()=>{});
         component.ngOnInit();
         expect(component['snackBar'].open).toHaveBeenCalledWith('Vous avez perdu le combat',  'Fermer');
+    });
+    it('should perform cleanup after abandonned game', ()=>{
+        (component as any).cleanup();
+        expect(socketServiceSpy.send).toHaveBeenCalled();
+        expect(socketServiceSpy.off).toHaveBeenCalledWith('updateCountDown');
+        expect(socketServiceSpy.off).toHaveBeenCalledWith('changeTurn');
+        expect(socketServiceSpy.off).toHaveBeenCalledWith('initializePlayerOrder');
+        expect(routerSpy.navigate).toHaveBeenCalledOnceWith(['/home']);
+
+
     });
 
 

@@ -164,14 +164,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     
     FF(): void {
         const dialogRef = this.dialog.open(AbandonDialogComponent);
-        const subscription = dialogRef.componentInstance.abandonEvent.subscribe(() => {
-
-            this.socketClientService.send('guestLeaveLobby', {player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code});
-            this.socketClientService.off('updateCountDown');
-            this.socketClientService.off('changeTurn');
-            this.socketClientService.off('initializePlayerOrder');
-            this.router.navigate(['/home']);
-        });
+        const subscription = dialogRef.componentInstance.abandonEvent.subscribe(() => {this.cleanup()});
         dialogRef.afterClosed().subscribe(() => {
             subscription.unsubscribe();
         });
@@ -229,5 +222,12 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     private resetBattlesWon(): void {
         if (this.inGameService.selfPlayer)
             this.inGameService.selfPlayer.stats.battlesWon = 0;
+    }
+    private cleanup(){
+        this.socketClientService.send('guestLeaveLobby', {player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code});
+        this.socketClientService.off('updateCountDown');
+        this.socketClientService.off('changeTurn');
+        this.socketClientService.off('initializePlayerOrder');
+        this.router.navigate(['/home']);
     }
 }
