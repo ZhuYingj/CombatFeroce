@@ -49,7 +49,7 @@ export class LobbiesService {
     }
 
     async kickPlayerFromLobby(lobby: Lobby, player: FormPlayer) {
-        const playerTile = lobby.game.map.find(tile => tile.player?.name === player.name);
+        const playerTile = lobby.game.map.find((tile) => tile.player?.name === player.name);
         if (playerTile) playerTile.player = null;
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
         let shouldLock;
@@ -57,7 +57,7 @@ export class LobbiesService {
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
-                $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game},
+                $set: { players: newLobbyPlayers, isLocked: shouldLock, game: lobby.game },
             },
         );
         return Boolean(updatedLobby);
@@ -79,7 +79,7 @@ export class LobbiesService {
             const code = await this.generateUniqueLobbyCode();
             let maxPlayers: number;
 
-            const startPointTiles = game.map.filter(tile => tile.object?.type === GameItemTypes.StartPoint);
+            const startPointTiles = game.map.filter((tile) => tile.object?.type === GameItemTypes.StartPoint);
             const randomIndex = Math.floor(Math.random() * startPointTiles.length);
             startPointTiles[randomIndex].player = player;
 
@@ -201,10 +201,8 @@ export class LobbiesService {
     }
 
     private assignPlayerToStartTile(lobby: Lobby, player: FormPlayer) {
-        const availableStartTiles = lobby.game.map.filter(tile => 
-            tile.object?.type === GameItemTypes.StartPoint && !tile.player
-        );
-        let randomIndex = Math.floor(Math.random() * availableStartTiles.length);
+        const availableStartTiles = lobby.game.map.filter((tile) => tile.object?.type === GameItemTypes.StartPoint && !tile.player);
+        const randomIndex = Math.floor(Math.random() * availableStartTiles.length);
         availableStartTiles[randomIndex].player = player;
     }
 }
