@@ -112,7 +112,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     this.snackBar.open('Vous avez remporté le combat',  'Fermer');
                     if (this.inGameService.selfPlayer?.stats.battlesWon !== undefined){
                         this.inGameService.selfPlayer.stats.battlesWon++;
-                        console.log(this.inGameService.selfPlayer.stats.battlesWon);
                         
                         if (this.inGameService.selfPlayer.stats.battlesWon >= 3){
                             this.socketClientService.send('gameOverWin', {lobbyCode: this.inGameService.lobby?.code, winnerName: winnerName });
