@@ -14,6 +14,7 @@ import { of, Subscription } from 'rxjs';
 import { MatDialog, MatDialogRef} from '@angular/material/dialog';
 import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-dialog.component';
 import { TileTypes } from '@common/enums/tile-type';
+import { PLAYER_ON_ICE } from '@common/constants/mock-map-constants';
 
 const routes: Routes = [];
 const ENEMY_STATS = {health: 4, speed: 4, attack: 4, defense: 4, movement: 4, battlesWon: 0};
@@ -144,6 +145,10 @@ describe('PlayGamePageComponent', () => {
         });
     }));
     it('should attack enemy and send to server', ()=>{
+        if (inGameServiceSpy.lobby){
+            inGameServiceSpy.lobby.game.map = PLAYER_ON_ICE;
+            inGameServiceSpy.lobby.game.map[1].player = ENEMY_MOCK;
+        }
         inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, ENEMY_MOCK];
         component.attack();
         expect(socketServiceSpy.send).toHaveBeenCalled();
