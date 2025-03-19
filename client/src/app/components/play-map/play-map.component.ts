@@ -84,6 +84,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     getDebugMode(){
         return this.inGameService.isDebugMode;
     }
+    
     onTileClick(tile: Tile): void {
         if (this.inGameService.isDebugMode) return;
         if (this.isMyTurn){

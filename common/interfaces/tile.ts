@@ -13,7 +13,7 @@ export interface Tile {
     player?:FormPlayer;
 }
 
-export function getCostTile(tile:Tile):number{
+export function getCostTile(tile:Tile): number {
     switch(tile.type){
         case TileTypes.Generic:
             return 1;

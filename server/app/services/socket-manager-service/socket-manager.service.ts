@@ -8,7 +8,9 @@ import * as http from 'http';
 import * as io from 'socket.io';
 
 const EVADE_CHANCE = 0.3;
-
+const MIN_ATTACK = 4;
+const MAX_ATTACK = 6;
+const RANDOM_VALUE = 0.5;
 export class SocketManager {
     private sio: io.Server;
     private lobbiesService: LobbiesService;
@@ -39,20 +41,15 @@ export class SocketManager {
 
     handleSockets(): void {
         this.sio.on('connection', (socket) => {
-            console.log(`Connexion par l'utilisateur avec id : ${socket.id}`);
-            
             socket.on('disconnect', () => {
                 this.handleDisconnect(socket);
             });
-
             socket.on('createLobby', ({ organisator, lobbyCode }) => {
                 this.handleLobbyCreation(socket, organisator, lobbyCode);
             });
-
             socket.on('virtualPlayerAdded', ({ lobbyCode, players }) => {
                 this.handleVirtualPlayerAdded(socket, lobbyCode, players);
             });
-
             socket.on('joinLobbyTemporary', (lobbyCode) => {
                 socket.join(lobbyCode);
                 this.sio.to(socket.id).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
@@ -93,9 +90,9 @@ export class SocketManager {
             socket.on('hostStartsGame', (lobby: Lobby) => {
                 this.sio.to(lobby.code).emit('navigateToPlayScreen', { message: "L'organisateur a commencé la partie !" });
             });
-            
+
             socket.on('getPlayerOrder', (lobby: Lobby) => {
-                lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - 0.5);
+                lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - RANDOM_VALUE);
                 this.sio.to(lobby.code).emit('initializePlayerOrder', lobby);
                 this.gameLobbies[lobby.code] = { lobby, currentPlayerIndex: 0 };
             });
@@ -304,20 +301,20 @@ export class SocketManager {
         }
     }
 
-    private handleKickPlayer(player: FormPlayer, lobbyCode: string) {
+    private async handleKickPlayer(player: FormPlayer, lobbyCode: string) {
+        await this.handleGameUpdate(lobbyCode);
         const socketToKick = this.playerSocketList[lobbyCode][player.name];
         if (this.sio.sockets.sockets.has(socketToKick)) {
             this.sio.to(socketToKick).emit('kickedFromLobby', { message: 'Vous avez été renvoyé du lobby' });
             this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
         }
         this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter((p) => p.name !== player.name);
-
+        
         const playerAvatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
         this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter((index) => index !== playerAvatarIndex);
-
+        
         this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]);
-
         delete this.socketAssociatedLobby[socketToKick];
         delete this.playerSocketList[lobbyCode][player.name];
     }
@@ -385,8 +382,8 @@ export class SocketManager {
         const attackerD4 = attacker.dice4Value;
         const defenderD4 = defender.dice4Value;
 
-        const attackerValue = attackerD4 === 'attack' ? 4 : 6;
-        const defenderValue = defenderD4 === 'attack' ? 6 : 4;
+        const attackerValue = attackerD4 === 'attack' ? MIN_ATTACK : MAX_ATTACK;
+        const defenderValue = defenderD4 === 'attack' ? MAX_ATTACK : MIN_ATTACK;
 
         const damageRoll = Math.floor(Math.random() * attackerValue) + 1;
         const defenseRoll = Math.floor(Math.random() * defenderValue) + 1;

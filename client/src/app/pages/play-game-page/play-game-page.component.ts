@@ -115,7 +115,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                         console.log(this.inGameService.selfPlayer.stats.battlesWon);
                         
                         if (this.inGameService.selfPlayer.stats.battlesWon >= 3){
-                            // partie finie
                             this.socketClientService.send('gameOverWin', {lobbyCode: this.inGameService.lobby?.code, winnerName: winnerName });
                         }
                     }
