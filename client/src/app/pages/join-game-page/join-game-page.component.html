@@ -1,30 +1,34 @@
-<app-home-button (homeButtonClicked)="leaveLobby()"></app-home-button>
-@if (!lobbyValid) {
-    <form [formGroup]="lobbyForm" class="rounded-border">
-        <label>Entrez le code du lobby à rejoindre : </label>
-        <ng-otp-input formControlName ="codeLobby" [config]="{ length: 4, allowNumbersOnly: true }" minlength="4"></ng-otp-input>
-        @if (lobbyForm.get('codeLobby')?.hasError('required')) {
-            <label>Le code est requis.</label>
+<div class = "background">
+    <app-home-button (homeButtonClicked)="leaveLobby()"></app-home-button>
+    @if (!lobbyValid) {
+        <div class = "first-step">      
+            <form [formGroup]="lobbyForm" class="rounded-border">
+                <label>Entrez le code du lobby à rejoindre :</label>
+                <ng-otp-input formControlName ="codeLobby" [config]="{ length: 4, allowNumbersOnly: true }" minlength="4" [autofocus]="true"></ng-otp-input>
+                @if (lobbyForm.get('codeLobby')?.hasError('required')) {
+                    <label>Le code est requis.</label>
+                }
+            </form>
+            <button (click)="validateLobby()" class = "rounded-border" [disabled]="!this.lobbyCode">Cliquez ici</button>
+            @if (lobbyMessageError) {
+                <div class = "error-label">
+                    {{this.lobbyMessageError}}
+                </div>
+            }
+        </div>
+    }
+    @else {
+        <div>
+            <label>Lobby code : {{this.inGameService.lobby?.code}}</label>
+        </div>
+        <div [hidden]="!this.lobbyValid">
+            <app-character-form></app-character-form>
+        </div>
+        @if (lobbyMessageError) {
+            <div>
+                {{this.lobbyMessageError}}
+            </div>
         }
-    </form>
-    <button (click)="validateLobby()" [disabled]="!this.lobbyCode">Cliquez ici</button>
-    @if (lobbyMessageError) {
-        <div>
-            {{this.lobbyMessageError}}
-        </div>
+        <button [disabled]="!this.gameDataFormService.formInfo" (click)="joinLobby()">Join lobby</button>
     }
-}
-@else {
-    <div>
-        <label>Lobby code : {{this.inGameService.lobby?.code}}</label>
-    </div>
-    <div [hidden]="!this.lobbyValid">
-        <app-character-form></app-character-form>
-    </div>
-    @if (lobbyMessageError) {
-        <div>
-            {{this.lobbyMessageError}}
-        </div>
-    }
-    <button [disabled]="!this.gameDataFormService.formInfo" (click)="joinLobby()">Join lobby</button>
-}
+</div>

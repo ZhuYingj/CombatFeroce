@@ -1,20 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+.background {
+    background: url("../../../assets/join-lobby-background.gif");
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+    width: 100%;
+    z-index: -1;
+}
+* {
+    font-family: 'Press Start 2P', cursive;
+}
+.first-step {
+    height: 75vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items:center;
+}
+
 button {
-    height: 50px;
-    width: 100px;
+    font-size: x-large;
+    color: white;
+    background-color: black;
+    border: none;
+    margin-top: 10px;
+    text-align: center;
 }
 
 .rounded-border {
     border-radius: 10px;
 }
 
+form label:last-of-type {
+    color: red;
+}
+
 form {
     display: flex;
+    color: white;
     flex-direction: column;
     border: solid 2px #ccc;
+    align-items: center;
+    justify-content: center;
     border-radius: 10px;
     padding: 20px;
-    gap: 20px;
-    width: 90%;
-    max-width: 600px;
+    width: 100%;
+    max-width: 700px;
     margin: auto;
+    backdrop-filter: blur(5px);
+    background: rgba(23, 20, 85, 0.6);
+    gap: 20px;
+}
+
+::ng-deep ng-otp-input input {
+    border: 2px solid white;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    transition: all 0.3s ease-in-out;
+}
+
+::ng-deep ng-otp-input input:focus {
+    border: 2px solid rgb(111, 0, 255);
+    box-shadow: 0 0 12px rgb(126, 126, 255);
+    transform: scale(1.1);
 }
