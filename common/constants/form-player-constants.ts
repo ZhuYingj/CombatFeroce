@@ -5,7 +5,7 @@ export const DEFAULT_VALUE = 4;
 export const ADDED_STAT_VALUE = 2;
 export const NB_AVATAR = 12;
 export const AVATARS = [
-    'assets/avatar1.jpg',
+    'assets/avatar1.png',
     'assets/avatar2.jpg',
     'assets/avatar3.png',
     'assets/avatar4.png',
