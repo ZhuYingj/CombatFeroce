@@ -6,12 +6,12 @@
                 <label>Entrez le code du lobby à rejoindre :</label>
                 <ng-otp-input formControlName ="codeLobby" [config]="{ length: 4, allowNumbersOnly: true }" minlength="4" [autofocus]="true"></ng-otp-input>
                 @if (lobbyForm.get('codeLobby')?.hasError('required')) {
-                    <label>Le code est requis.</label>
+                    <label class = "error-label">Le code est requis.</label>
                 }
             </form>
             <button (click)="validateLobby()" class = "rounded-border" [disabled]="!this.lobbyCode">Cliquez ici</button>
             @if (lobbyMessageError) {
-                <div class = "error-label">
+                <div>
                     {{this.lobbyMessageError}}
                 </div>
             }
