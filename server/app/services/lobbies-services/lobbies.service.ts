@@ -188,7 +188,7 @@ export class LobbiesService {
         const newLobbyPlayers = [...lobby.players, virtualPlayer];
         const shouldLock = newLobbyPlayers.length === lobby.maxPlayers;
 
-
+        if (lobby.game.map.length > 0) this.assignPlayerToStartTile(lobby, virtualPlayer);
         const updatedGame = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
