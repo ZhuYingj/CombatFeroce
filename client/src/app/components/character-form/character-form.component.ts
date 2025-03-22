@@ -23,7 +23,6 @@ import { Subscription } from 'rxjs';
 })
 export class CharacterFormComponent implements OnInit, OnDestroy {
     avatars = AVATARS;
-    // faire un get avatars au serveur
     health = DEFAULT_VALUE;
     speed = DEFAULT_VALUE;
     attack = DEFAULT_VALUE;
