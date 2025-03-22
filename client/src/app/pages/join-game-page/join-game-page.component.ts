@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -14,7 +15,7 @@ import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-join-game-page',
-    imports: [FormsModule, CharacterFormComponent, HomeButtonComponent, ReactiveFormsModule, NgOtpInputComponent],
+    imports: [FormsModule, CharacterFormComponent, HomeButtonComponent, ReactiveFormsModule, NgOtpInputComponent, CommonModule],
     templateUrl: './join-game-page.component.html',
     styleUrl: './join-game-page.component.scss',
     schemas: [CUSTOM_ELEMENTS_SCHEMA],

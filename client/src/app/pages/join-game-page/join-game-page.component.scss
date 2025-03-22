@@ -18,6 +18,10 @@
     align-items:center;
 }
 
+.lobby-code {
+    color: white;
+}
+
 button {
     font-size: x-large;
     color: white;
@@ -63,4 +67,20 @@ form {
     border: 2px solid rgb(111, 0, 255);
     box-shadow: 0 0 12px rgb(126, 126, 255);
     transform: scale(1.1);
+}
+
+.code-full {
+    animation: shrinkTitle 2s infinite;
+}
+
+@keyframes shrinkTitle {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+    }
 }

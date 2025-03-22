@@ -1,71 +1,69 @@
-<div class="form-container">
-    <h1>Création du personnage</h1>
-</div>
-
-<div id = form > 
-    <form [formGroup] = "nameForm" class = "rounded-border"> 
-
-        <mat-form-field hintLabel="Max 12 characters">
-            <mat-label>Nom de personnage : </mat-label>
-            <input matInput #input maxlength="12" formControlName= "name"/>
-            @if (nameForm.get('name')?.hasError('required')) {
-                <mat-error>Le nom est requis.</mat-error>
+<div class = "form-container  background">
+    <div class = "avatar-selection">
+        <label for = "avatar">Avatar :</label> 
+        <ul>
+            @for (avatar of avatars; track $index) {
+                <li>
+                    <div class = "img-container">
+                        <img [src]="avatar" class = "avatar-img" [id]="'avatar-' + $index"
+                        [ngClass]="{ 'selected': selectedAvatar === $index, 'disabled': this.usedAvatars.includes($index)}" (click)="selectAvatar($index)"/>
+                    </div>
+                </li>
             }
-            @if (nameForm.get('name')?.hasError('pattern')) {
-                <mat-error>Le nom ne doit pas contenir d'espaces ou commencer par AI.</mat-error>
-            }
-          </mat-form-field>
-      
-        <div>
-            <label for = "avatar">Avatar :</label> 
-            <ul>
-                @for (avatar of avatars; track $index) {
-                    <li>
-                        <div class = "img-container">
-                            <img [src]="avatar" class = "avatar-img" [id]="'avatar-' + $index"
-                            [ngClass]="{ 'selected': selectedAvatar === $index, 'disabled': this.usedAvatars.includes($index)}" (click)="selectAvatar($index)"/>
-                        </div>
-                    </li>
+        </ul>
+    </div>
+    
+    <div id = form > 
+        <form [formGroup] = "nameForm" class = "rounded-border"> 
+            <mat-form-field hintLabel="Max 12 caractères">
+                <mat-label>Nom de personnage : </mat-label>
+                <input matInput #input maxlength="12" formControlName= "name"/>
+                @if (nameForm.get('name')?.hasError('required')) {
+                    <mat-error>Le nom est requis.</mat-error>
                 }
-            </ul>
-        </div>
-        <div class="form-group stats">
-            <label class="bold-font">Attributs :  <span 
-                id="tooltip" 
-                matTooltip="Vie : Nombre de points de vie. 
-                Rapidité : Permet de déterminer l'ordre des tours et correspond aussi aux points de mouvement par tour. 
-                Attaque : Force avec laquelle une attaque est faite sur l'adversaire. 
-                Défense : Capacité à bloquer l'attaque d'un adversaire."
-                matTooltipClass="custom-tooltip">
-                ?
-            </span></label> 
-            <div class="display-stats">
-                <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'health' }">Vie : {{health}}</label>
-                <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'speed' }">Rapidité : {{speed}}</label>
-                <label>Attaque : {{attack}}</label>
-                <label>Défense : {{defense}}</label>
+                @if (nameForm.get('name')?.hasError('pattern')) {
+                    <mat-error>Le nom ne doit pas contenir d'espaces ou commencer par AI.</mat-error>
+                }
+              </mat-form-field>
+            
+            <div class="form-group stats">
+                <label class="bold-font">Attributs :  <span 
+                    id="tooltip" 
+                    matTooltip="Vie : Nombre de points de vie. 
+                    Rapidité : Permet de déterminer l'ordre des tours et correspond aussi aux points de mouvement par tour. 
+                    Attaque : Force avec laquelle une attaque est faite sur l'adversaire. 
+                    Défense : Capacité à bloquer l'attaque d'un adversaire."
+                    matTooltipClass="custom-tooltip">
+                    ?
+                </span></label> 
+                <div class="display-stats">
+                    <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'health' }">Vie : {{health}}</label>
+                    <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'speed' }">Rapidité : {{speed}}</label>
+                    <label>Attaque : {{attack}}</label>
+                    <label>Défense : {{defense}}</label>
+                </div>
             </div>
-        </div>
-        <div class = "radio-group"> 
-            <label>Quel attribut ajouter un bonus de 2 :</label>
-            <mat-radio-group class="radio-group" name = "bonus" (change) = "attributeChange()" formControlName="bonusValue">
-                <mat-radio-button value = "health">Vie</mat-radio-button>
-                <mat-radio-button value = "speed">Rapidité</mat-radio-button>
-            </mat-radio-group>
-        </div>
+            <div class = "radio-group"> 
+                <label>Quel attribut ajouter un bonus de 2 :</label>
+                <mat-radio-group class="radio-group" name = "bonus" (change) = "attributeChange()" formControlName="bonusValue">
+                    <mat-radio-button value = "health">Vie</mat-radio-button>
+                    <mat-radio-button value = "speed">Rapidité</mat-radio-button>
+                </mat-radio-group>
+            </div>
+                <div class = "radio-group">
+                    <label>Dé à 6 faces (D6) assigné à :</label>
+                    <mat-radio-group class="radio-group" (change)="syncValuesDice6()" name = "dice6" formControlName="dice6Value">
+                        <mat-radio-button value = "attack">Attaque</mat-radio-button>
+                        <mat-radio-button value = "defense">Defense</mat-radio-button>
+                    </mat-radio-group>
+            </div>
             <div class = "radio-group">
-                <label>Dé à 6 faces (D6) assigné à :</label>
-                <mat-radio-group class="radio-group" (change)="syncValuesDice6()" name = "dice6" formControlName="dice6Value">
+                <label>Dé à 4 faces (D4) assigné à :</label>
+                <mat-radio-group class="radio-group" (change)="syncValuesDice4()" name = "dice4" formControlName="dice4Value">
                     <mat-radio-button value = "attack">Attaque</mat-radio-button>
                     <mat-radio-button value = "defense">Defense</mat-radio-button>
                 </mat-radio-group>
-        </div>
-        <div class = "radio-group">
-            <label>Dé à 4 faces (D4) assigné à :</label>
-            <mat-radio-group class="radio-group" (change)="syncValuesDice4()" name = "dice4" formControlName="dice4Value">
-                <mat-radio-button value = "attack">Attaque</mat-radio-button>
-                <mat-radio-button value = "defense">Defense</mat-radio-button>
-            </mat-radio-group>
-        </div>
-    </form>
+            </div>
+        </form>
+    </div>
 </div>

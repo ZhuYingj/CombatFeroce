@@ -1,19 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 .form-container {
-    border-style: solid;
-    border-color: rgb(211, 194, 194);
-    background-color: pink;
     display: flex;
-    justify-content: center;
+    flex-direction: row;
+    justify-content: space-between;
     align-items: center;
-    padding: 10px;
-    margin-bottom: 20px;
-    border-radius: 10px;
+    width: 100%;
+    max-width: 1000px;
+    margin: auto;
+    border-radius: 5%;
+}
+* {
+    font-family: 'Press Start 2P';
 }
 
-h1 {
-    text-align: center;
-    font-size: 1.5rem;
-    margin: 0;
+.avatar-selection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    color: white;
+}
+
+.avatar-selection ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    padding: 0;
+    list-style: none;
 }
 
 .avatar-img {
@@ -39,23 +52,6 @@ h1 {
     border: 4px solid rgba(255, 187, 0, 0.819);
 }
 
-ul {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr); 
-    padding: 0;
-    justify-content: center;
-    gap: 10px;
-    list-style: none; 
-  }
-
-.selected-bonus {
-    text-shadow: 0 0 2px rgb(211, 13, 89);
-}
-
-.rounded-border {
-    border-radius: 10px;
-}
-
 #form {
     display: flex;
     flex-direction: column;
@@ -63,10 +59,9 @@ ul {
 }
 
 form {
+    color: white;
     display: flex;
     flex-direction: column;
-    border: solid 2px #ccc;
-    border-radius: 10px;
     padding: 20px;
     gap: 20px;
     width: 90%;
@@ -88,12 +83,16 @@ form {
 }
 
 #tooltip {
-    color: blue;
+    color: rgb(255, 179, 0);
     cursor: pointer;
 }
 
 ::ng-deep .custom-tooltip {
     white-space: pre-line; 
+}
+
+.selected-bonus {
+    text-shadow: 0 0 5px rgb(255, 187, 0);
 }
 
 .radio-group {
@@ -107,10 +106,6 @@ form {
     width: 50%;
 }
 
-.mat-form-field {
-    width: 100%;
-}
-
 .bold-font {
     font-weight: bold;
 }
@@ -118,4 +113,20 @@ form {
 .disabled {
     opacity: 0.5;
     pointer-events: none;
+}
+
+.background {
+    backdrop-filter: blur(5px);
+    background: rgba(23, 20, 85, 0.6);
+}
+
+::ng-deep .mat-mdc-radio-button .mdc-radio .mdc-radio__native-control:enabled:checked+.mdc-radio__background .mdc-radio__outer-circle {
+    border-color:#ff9500 !important;
+}
+::ng-deep .mat-mdc-radio-button .mdc-radio .mdc-radio__native-control:enabled+.mdc-radio__background .mdc-radio__inner-circle {
+    border-color: #ffc400 !important
+}
+
+::ng-deep .mat-mdc-radio-button .mat-radio-label {
+    color: white !important;
 }
