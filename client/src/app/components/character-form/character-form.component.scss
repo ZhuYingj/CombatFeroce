@@ -2,36 +2,55 @@
 .form-container {
     display: flex;
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
-    width: 100%;
-    max-width: 1000px;
+    justify-content: space-between;
     margin: auto;
+    width: 100%;
+    max-width: 1280px;
     border-radius: 5%;
+    box-shadow: 0 0 10px rgba(242, 170, 2, 0.8);
 }
+
 * {
     font-family: 'Press Start 2P';
 }
 
 .avatar-selection {
+    border: 3px solid #ffc400;
+    border-radius: 5%;
+    color: white;
     display: flex;
     flex-direction: column;
     align-items: center;
+}
+
+.preview-avatar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 250px;
+    justify-content: flex-start;
+}
+
+.preview-avatar img{
     height: 100%;
-    color: white;
+    width: 250px;
+    justify-content: center;
+    object-fit: cover;
 }
 
 .avatar-selection ul {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 25px;
-    padding: 0;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(2, 1fr);
     list-style: none;
+    padding: 0;
 }
 
 .avatar-img {
     width: 65px;
     height: 65px;
+    border: 4px solid transparent;
     border-radius: 50%;
     transition: transform 0.2s, border-color 0.2s;
 }
@@ -41,11 +60,12 @@
     justify-content: center;
     align-items: center;
     margin: 10px;
+    overflow: hidden;
   }
 
 .avatar-img:not(.selected):hover {
-    border: 2px solid rgb(165, 195, 216);
-    transform: scale(1.1); 
+    border: 4px solid rgb(165, 195, 216);
+    transform: scale(1.05); 
 }
 
 .avatar-img.selected {
@@ -59,13 +79,11 @@
 }
 
 form {
-    color: white;
     display: flex;
     flex-direction: column;
-    padding: 20px;
+    color: white;
     gap: 20px;
     width: 90%;
-    max-width: 600px;
     margin: auto;
 }
 
@@ -80,15 +98,6 @@ form {
     display: flex;
     flex-direction: column; 
     gap: 5px; 
-}
-
-#tooltip {
-    color: rgb(255, 179, 0);
-    cursor: pointer;
-}
-
-::ng-deep .custom-tooltip {
-    white-space: pre-line; 
 }
 
 .selected-bonus {
@@ -120,6 +129,15 @@ form {
     background: rgba(23, 20, 85, 0.6);
 }
 
+#tooltip {
+    color: rgb(255, 179, 0);
+    cursor: pointer;
+}
+
+::ng-deep .custom-tooltip {
+    white-space: pre-line; 
+}
+
 ::ng-deep .mat-mdc-radio-button .mdc-radio .mdc-radio__native-control:enabled:checked+.mdc-radio__background .mdc-radio__outer-circle {
     border-color:#ff9500 !important;
 }
@@ -128,6 +146,7 @@ form {
 }
 ::ng-deep .mat-mdc-radio-button .mdc-label {
     color: white;
+    font-family: 'Press Start 2P';
 }
 ::ng-deep .mat-mdc-form-field-hint {
     font-family: 'Press Start 2P';

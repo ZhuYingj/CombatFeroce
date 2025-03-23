@@ -1,16 +1,25 @@
 <div class = "form-container  background">
     <div class = "avatar-selection">
-        <label for = "avatar">Avatar :</label> 
-        <ul>
-            @for (avatar of avatars; track $index) {
-                <li>
-                    <div class = "img-container">
-                        <img [src]="avatar" class = "avatar-img" [id]="'avatar-' + $index"
-                        [ngClass]="{ 'selected': selectedAvatar === $index, 'disabled': this.usedAvatars.includes($index)}" (click)="selectAvatar($index)"/>
-                    </div>
-                </li>
+        <label for = "avatar">Avatar</label>
+        <div>
+            <ul>
+                @for (avatar of avatars; track $index) {
+                    <li>
+                        <div class = "img-container">
+                            <img [src]="avatar" class = "avatar-img" [id]="'avatar-' + $index"
+                            [ngClass]="{ 'selected': selectedAvatar === $index, 'disabled': this.usedAvatars.includes($index)}" (click)="selectAvatar($index)"/>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+        <div class = "preview-avatar">
+            <label>Aperçu du personnage</label>
+            <div class = "preview-container"></div>
+            @if(selectedAvatar!=null) {
+                <img [src] = "avatars[selectedAvatar]">
             }
-        </ul>
+        </div>
     </div>
     
     <div id = form > 
@@ -24,10 +33,10 @@
                 @if (nameForm.get('name')?.hasError('pattern')) {
                     <mat-error>Le nom ne doit pas contenir d'espaces ou commencer par AI.</mat-error>
                 }
-              </mat-form-field>
+            </mat-form-field>
             
             <div class="form-group stats">
-                <label class="bold-font">Attributs :  <span 
+                <label class="bold-font">Attributs<span 
                     id="tooltip" 
                     matTooltip="Vie : Nombre de points de vie. 
                     Rapidité : Permet de déterminer l'ordre des tours et correspond aussi aux points de mouvement par tour. 

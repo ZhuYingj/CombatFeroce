@@ -30,7 +30,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     socketClientService = inject(SocketClientService);
     timeLeft: number;
     playerListSubscription: Subscription;
-    readonly dialog: MatDialog = inject(MatDialog);
+    dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
     battleTimeLeft: number;
     attackerDiceRoll: number;
