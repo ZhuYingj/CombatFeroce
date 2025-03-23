@@ -9,7 +9,7 @@
                     <label class = "error-label">Le code est requis.</label>
                 }
             </form>
-            <button (click)="validateLobby()" class = "rounded-border" [disabled]="!this.lobbyCode" [ngClass]="{ 'code-full': lobbyForm.controls.codeLobby.valid}">Cliquez ici</button>
+            <button (click)="validateLobby()" class = "rounded-border" [disabled]="!this.lobbyCode" [ngClass]="{ 'complted': lobbyForm.controls.codeLobby.valid}">Cliquez ici</button>
             @if (lobbyMessageError) {
                 <div>
                     {{this.lobbyMessageError}}
@@ -28,7 +28,7 @@
                     {{this.lobbyMessageError}}
                 </div>
             }
-            <button [disabled]="!this.gameDataFormService.formInfo" (click)="joinLobby()">Join lobby</button>
+            <button class = "rounded-border" [disabled]="!this.gameDataFormService.formInfo" (click)="joinLobby()" [ngClass]="{ 'completed': this.gameDataFormService.formInfo}">Join lobby</button>
         </div>
     }
 </div>
