@@ -2,8 +2,15 @@
 <h1>Le code d'accès : {{ this.inGameService.lobby?.code }}</h1>
 <div class="avatar-display">
     @for (player of inGameService.lobby?.players; track $index ) {
-        <div class="player-avatar" [ngClass]="{'left': $index % 2 === 0, 'right': $index % 2 !== 0}"
-        [style.--offset]="(($index % 2 === 0 ? $index / 2 : ($index - 1)/2 )* 230 ) + 'px'">
+    <div class="player-avatar" [ngClass]="{
+        'left': $index < (inGameService.lobby && inGameService.lobby.maxPlayers ? inGameService.lobby.maxPlayers / 2 : 3),
+        'right': $index >= (inGameService.lobby && inGameService.lobby.maxPlayers ? inGameService.lobby.maxPlayers / 2 : 3),
+        'selected': this.selectedPlayer?.name === player.name
+        }"
+        [style.--offset]="(($index < ((inGameService.lobby?.maxPlayers ?? 6) / 2) 
+        ? $index 
+        : $index - (inGameService.lobby?.maxPlayers ?? 6) / 2) * 230) + 'px'"
+        (click)="this.selectedPlayer = player">
         <div class="player-info">
             @if (this.inGameService.lobby?.host === player.name) {
                 <span class="material-symbols-outlined crown-icon">crown</span>
@@ -14,7 +21,7 @@
             </label>
         </div>
         <img class="full-avatar" src = {{player.imageAvatarUrl}}>
-        </div>
+    </div>
     }
 </div>
 <div class = "background">
@@ -37,35 +44,20 @@
         Nombre de joueurs: {{inGameService.lobby?.players?.length}}/{{inGameService.lobby?.maxPlayers}}
     </div>
 
-    <div class="player-container">
-        liste de joueurs
-        @for (player of inGameService.lobby?.players; track $index ) {
-            <div class="player-item" [ngClass]="{'selected' : this.selectedPlayer?.name === player.name}" (click)="this.selectedPlayer = player">
-                @if (this.inGameService.lobby?.host === player.name) {
-                    <span class="material-symbols-outlined">crown</span>
-                }
-                @else {<span class="empty-icon"></span>}
-                <label class='guest' [ngClass]="{'self-player': player.name === inGameService.selfPlayer?.name}">
-                    {{ player.name }}
-                </label>
-                <img src = {{player.imageAvatarUrl}}>
-            </div>
-        }
-    </div>
-
     <div class="chat-container">
         Zone de clavardage
     </div>
-
-    <div [hidden]="!this.isHost" (click) = "addVirtualPlayer()" >
-        <button [disabled] = "this.inGameService.lobby?.players?.length === this.inGameService.lobby?.maxPlayers || this.inGameService.lobby?.isLocked">
-            Ajouter joueur virtuel
-        </button>
-    </div>
-
-    <div [hidden]="!this.isHost" (click)="startGame()">
-        <button [disabled]="!this.inGameService.lobby || (this.inGameService.lobby.players.length < this.inGameService.lobby.minPlayers) || (!this.inGameService.lobby.isLocked)">
-            Démarrer la partie
-        </button>
+    <div class = "lobby-actions">
+        <div [hidden]="!this.isHost" (click) = "addVirtualPlayer()" >
+            <button [disabled] = "this.inGameService.lobby?.players?.length === this.inGameService.lobby?.maxPlayers || this.inGameService.lobby?.isLocked">
+                Ajouter joueur virtuel
+            </button>
+        </div>
+    
+        <div [hidden]="!this.isHost" (click)="startGame()">
+            <button [disabled]="!this.inGameService.lobby || (this.inGameService.lobby.players.length < this.inGameService.lobby.minPlayers) || (!this.inGameService.lobby.isLocked)">
+                Démarrer la partie
+            </button>
+        </div>
     </div>
 </div>

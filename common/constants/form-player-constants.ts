@@ -4,7 +4,7 @@ import { FormPlayer } from '../interfaces/form-player';
 export const DEFAULT_VALUE = 4;
 export const ADDED_STAT_VALUE = 2;
 export const NB_AVATAR = 12;
-/*
+
 export const AVATARS = [
     'assets/test.gif',
     'assets/avatar2.jpg',
@@ -18,8 +18,8 @@ export const AVATARS = [
     'assets/avatar10.jpg',
     'assets/avatar11.png',
     'assets/avatar12.png',
-]; */
-
+];
+/*
 export const AVATARS = [
     'assets/test.gif',
     'assets/test.gif',
@@ -33,7 +33,7 @@ export const AVATARS = [
     'assets/test.gif',
     'assets/test.gif',
     'assets/test.gif',
-];
+];*/
 
 export const FORM_PLAYER_MOCK: FormPlayer = {
     name: 'test',
