@@ -99,9 +99,6 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
             this.socketService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
             if (this.inGameService.selfPlayer && this.inGameService.lobby?.code)
                 this.lobbyService.kickPlayer(this.inGameService.lobby?.code, this.inGameService.selfPlayer).subscribe({
-                    next: (response) => {
-                        this.inGameService.lobby = response;
-                    },
                     error: (err) => {
                         this.dialog.open(PopupDialogComponent, { data: err.error.message });
                     },

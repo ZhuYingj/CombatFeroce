@@ -11,6 +11,7 @@ import { InventoryComponent } from '@app/components/inventory/inventory.componen
 import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
+import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { MAX_BATTLES_WON, TIMEOUT_TIME, TURN_TIME } from '@common/constants/constants';
@@ -155,6 +156,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.router.navigate(['/home']);
             }, TIMEOUT_TIME);
         });
+
+        this.handleGuestLeftGame();
     }
     
     startAction(): void {
@@ -177,7 +180,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         if (this.playerListSubscription) this.playerListSubscription.unsubscribe();
     }
 
-    
     openSnackBarPlayerTurn(playerName: string) {
         this.snackBar.open(`Le tour est à: ${playerName}`, 'Fermer');
         setTimeout(() => {
@@ -215,6 +217,28 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.socketClientService.send('endCombatTurn', this.inGameService.lobby?.code);
         }
     }
+
+    private handleGuestLeftGame() {
+            this.socketClientService.on('guestLeftGame', (player: FormPlayer) => {
+                if ( this.inGameService.lobby?.host === player.name) {
+                    if ( this.inGameService.isDebugMode) {
+                        this.inGameService.isDebugMode = false;
+                    }
+                }
+                this.inGameService.lobby?.game.map.forEach((tile) => {
+                    if (tile.player?.name === player.name) {
+                        delete tile.player;
+                        delete tile.object;
+                    }
+                });
+    
+                this.inGameService.numberOfPlayers -= 1;
+                if ( this.inGameService.numberOfPlayers === 1) {
+                    this.dialog.open(PopupDialogComponent, { data: 'Vous etes le dernier joueur dans la partie' });
+                    this.router.navigate(['/home']);
+                }
+            });
+        }
     private resetBattlesWon(): void {
         if (this.inGameService.selfPlayer) this.inGameService.selfPlayer.stats.battlesWon = 0;
     }
@@ -223,6 +247,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.off('updateCountDown');
         this.socketClientService.off('changeTurn');
         this.socketClientService.off('initializePlayerOrder');
+        this.socketClientService.off('guestLeftGame');
         this.router.navigate(['/home']);
     }
 }

@@ -1,7 +1,4 @@
 import { inject, Injectable } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { Router } from '@angular/router';
-import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { TileTypes } from '@common/enums/tile-type';
@@ -32,14 +29,11 @@ export class InGameService {
     activeCombatPlayer: FormPlayer;
     evadeAttemptsRemaining: number = 2;
 
-    private numberOfPlayers: number;
-    private router = inject(Router);
-    private dialog = inject(MatDialog);
+    numberOfPlayers: number;
 
     constructor() {
         this.handleUpdateGame();
         this.handleDebugUpdates();
-        this.handleGuestLeftGame();
     }
 
     getReachableTiles(): Tile[] {
@@ -165,6 +159,7 @@ export class InGameService {
         this.usedAvatars = [];
         this.isJoinLobbyPage = false;
         this.playerOrder = [];
+        this.selfPlayer = null;
     }
 
     initializeTurnOrder(): void {
@@ -172,28 +167,6 @@ export class InGameService {
             this.playerOrder = [...this.lobby.players];
             this.currentActivePlayer = this.playerOrder[0];
         }
-    }
-
-    private handleGuestLeftGame() {
-        this.socketClientService.on('guestLeftGame', (player: FormPlayer) => {
-            if (this.lobby?.host === player.name) {
-                if (this.isDebugMode) {
-                    this.isDebugMode = false;
-                }
-            }
-            this.lobby?.game.map.forEach((tile) => {
-                if (tile.player?.name === player.name) {
-                    delete tile.player;
-                    delete tile.object;
-                }
-            });
-
-            this.numberOfPlayers -= 1;
-            if (this.numberOfPlayers === 1) {
-                this.dialog.open(PopupDialogComponent, { data: 'Vous etes le dernier joueur dans la partie' });
-                this.router.navigate(['/home']);
-            }
-        });
     }
 
     private handleUpdateGame() {
