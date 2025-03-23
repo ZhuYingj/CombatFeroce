@@ -52,6 +52,10 @@ export class LobbiesService {
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
         let shouldLock;
         shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? (shouldLock = true) : (shouldLock = lobby.isLocked);
+        
+        const startPointPlayer = this.findAssignedTile(lobby,player);
+        if (startPointPlayer) delete startPointPlayer.player;
+
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
@@ -137,7 +141,9 @@ export class LobbiesService {
         }
         const newLobbyPlayers = [...lobby.players, newPlayer];
         const shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? true : lobby.isLocked;
+
         if (lobby.game.map.length > 0) this.assignPlayerToStartTile(lobby, newPlayer);
+
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
@@ -203,5 +209,14 @@ export class LobbiesService {
         const availableStartTiles = lobby.game.map.filter((tile) => tile.object?.type === GameItemTypes.StartPoint && !tile.player);
         const randomIndex = Math.floor(Math.random() * availableStartTiles.length);
         availableStartTiles[randomIndex].player = player;
+    }
+
+    private findAssignedTile(lobby: Lobby, player: FormPlayer) {
+        const startPointWithPlayer = lobby.game.map.find(
+            (tile) =>
+                tile.object?.type === GameItemTypes.StartPoint && 
+                tile.player?.name === player.name
+        );
+        return startPointWithPlayer;
     }
 }
