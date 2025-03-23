@@ -2,21 +2,23 @@
 <h1>Le code d'accès : {{ this.inGameService.lobby?.code }}</h1>
 <div class="avatar-display">
     @for (player of inGameService.lobby?.players; track $index ) {
-        <div class="player-avatar">
+        <div class="player-avatar" [ngClass]="{'left': $index % 2 === 0, 'right': $index % 2 !== 0}"
+        [style.--offset]="(($index % 2 === 0 ? $index / 2 : ($index - 1)/2 )* 230 ) + 'px'">
+        <div class="player-info">
             @if (this.inGameService.lobby?.host === player.name) {
-                <span class="material-symbols-outlined">crown</span>
+                <span class="material-symbols-outlined crown-icon">crown</span>
             }
             @else {<span class="empty-icon"></span>}
-            <label class='guest' [ngClass]="{'self-player': player.name === inGameService.selfPlayer?.name}">
+            <label class='guest-info' [ngClass]="{'self-player-info': player.name === inGameService.selfPlayer?.name}">
                 {{ player.name }}
             </label>
-            <img class="full-avatar" src = {{player.imageAvatarUrl}}>
+        </div>
+        <img class="full-avatar" src = {{player.imageAvatarUrl}}>
         </div>
     }
 </div>
 <div class = "background">
     <app-home-button (homeButtonClicked)="deleteLobby()"></app-home-button> 
-
     <div class="lock-container" [hidden]="!this.isHost">
         {{ this.inGameService.lobby?.isLocked ? "Jeu verrouillé" : "Jeu déverrouillé" }}
         <button mat-icon-button class="lock-button" (click)="toggleLock()">
