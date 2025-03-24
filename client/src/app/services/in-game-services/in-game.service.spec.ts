@@ -183,16 +183,6 @@ describe('InGameService', () => {
         service.initializeTurnOrder();
         expect(service.currentActivePlayer).toEqual(service.lobby.players[0]);
     });
-    /*
-    it('should pop dialog for the last guest in the game and redirect to home', () => {
-        service.lobby = { ...MOCK_LOBBY_TWO_PLAYERS };
-        service['numberOfPlayers'] = 2;
-        socketServiceSpy.on.and.callFake((event: string, action: (player: any) => void) => {
-            if (event === 'guestLeftGame') action(FORM_PLAYER_MOCK);
-        });
-        service['handleGuestLeftGame']();
-        expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
-    });*/
 
     it('should update the game on updateGame socket event', () => {
         service.lobby = { ...MOCK_LOBBY };

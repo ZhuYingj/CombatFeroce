@@ -1,21 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-magic-numbers, @typescript-eslint/no-empty-function, max-lines*/ // pour acceder aux fonctions priver sans que le lint transforme les any en unkown
 import { Component, EventEmitter } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { provideRouter, Router, Routes } from '@angular/router';
+import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-dialog.component';
 import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
-import { MOCK_LOBBY } from '@common/constants/mock-constants';
-import { PlayGamePageComponent } from './play-game-page.component';
-import SpyObj = jasmine.SpyObj;
+import { MOCK_LOBBY, MOCK_LOBBY_TWO_PLAYERS } from '@common/constants/mock-constants';
+import { PLAYER_ON_ICE } from '@common/constants/mock-map-constants';
+import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { of, Subscription } from 'rxjs';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-dialog.component';
-import { TileTypes } from '@common/enums/tile-type';
-import { PLAYER_ON_ICE } from '@common/constants/mock-map-constants';
+import { PlayGamePageComponent } from './play-game-page.component';
+import SpyObj = jasmine.SpyObj;
 
 const routes: Routes = [];
 const ENEMY_STATS = {
@@ -367,5 +367,27 @@ describe('PlayGamePageComponent', () => {
         expect(socketServiceSpy.off).toHaveBeenCalledWith('changeTurn');
         expect(socketServiceSpy.off).toHaveBeenCalledWith('initializePlayerOrder');
         expect(routerSpy.navigate).toHaveBeenCalledOnceWith(['/home']);
+    });
+
+    it('should pop dialog for the last guest in the game and redirect to home', () => {
+        inGameServiceSpy.lobby = { ...MOCK_LOBBY_TWO_PLAYERS };
+        inGameServiceSpy['numberOfPlayers'] = 2;
+        socketServiceSpy.on.and.callFake((event: string, action: (player: any) => void) => {
+            if (event === 'guestLeftGame') action(FORM_PLAYER_MOCK);
+        });
+        component['handleGuestLeftGame']();
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
+    });
+
+    it('should disable debugMode when the host quits the game', () => {
+        inGameServiceSpy.lobby = { ...MOCK_LOBBY_TWO_PLAYERS };
+        inGameServiceSpy.lobby.host = FORM_PLAYER_MOCK.name;
+        inGameServiceSpy.isDebugMode = true;
+        inGameServiceSpy['numberOfPlayers'] = 2;
+        socketServiceSpy.on.and.callFake((event: string, action: (player: any) => void) => {
+            if (event === 'guestLeftGame') action(FORM_PLAYER_MOCK);
+        });
+        component['handleGuestLeftGame']();
+        expect(inGameServiceSpy.isDebugMode).toBeFalse();
     });
 });

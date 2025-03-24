@@ -220,26 +220,26 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     private handleGuestLeftGame() {
-            this.socketClientService.on('guestLeftGame', (player: FormPlayer) => {
-                if ( this.inGameService.lobby?.host === player.name) {
-                    if ( this.inGameService.isDebugMode) {
-                        this.inGameService.isDebugMode = false;
-                    }
+        this.socketClientService.on('guestLeftGame', (player: FormPlayer) => {
+            if ( this.inGameService.lobby?.host === player.name) {
+                if ( this.inGameService.isDebugMode) {
+                    this.inGameService.isDebugMode = false;
                 }
-                this.inGameService.lobby?.game.map.forEach((tile) => {
-                    if (tile.player?.name === player.name) {
-                        delete tile.player;
-                        delete tile.object;
-                    }
-                });
-    
-                this.inGameService.numberOfPlayers -= 1;
-                if ( this.inGameService.numberOfPlayers === 1) {
-                    this.dialog.open(PopupDialogComponent, { data: 'Vous etes le dernier joueur dans la partie' });
-                    this.router.navigate(['/home']);
+            }
+            this.inGameService.lobby?.game.map.forEach((tile) => {
+                if (tile.player?.name === player.name) {
+                    delete tile.player;
+                    delete tile.object;
                 }
             });
-        }
+
+            this.inGameService.numberOfPlayers -= 1;
+            if ( this.inGameService.numberOfPlayers === 1) {
+                this.dialog.open(PopupDialogComponent, { data: 'Vous etes le dernier joueur dans la partie' });
+                this.router.navigate(['/home']);
+            }
+        });
+    }
     private resetBattlesWon(): void {
         if (this.inGameService.selfPlayer) this.inGameService.selfPlayer.stats.battlesWon = 0;
     }

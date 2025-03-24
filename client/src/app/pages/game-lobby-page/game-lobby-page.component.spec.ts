@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router, Routes } from '@angular/router';
+import { Router } from '@angular/router';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
@@ -13,7 +13,6 @@ import { of, throwError } from 'rxjs';
 import { GameLobbyPageComponent } from './game-lobby-page.component';
 import SpyObj = jasmine.SpyObj;
 /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les callback des sockets.send
-const routes: Routes = [];
 
 @Component({
     selector: 'app-home-button',
@@ -55,7 +54,6 @@ describe('GameLobbyPageComponent', () => {
                 { provide: SocketClientService, useValue: socketServiceSpy },
                 { provide: Router, useValue: routerSpy },
                 provideHttpClient(),
-                provideRouter(routes),
             ],
         }).compileComponents();
     });
@@ -253,9 +251,19 @@ describe('GameLobbyPageComponent', () => {
     });
 
     it('should navigate to /play and show a dialog when navigateToPlayScreen when receiving event from host', () => {
-        const mockData = { message: 'Game is starting!' };
         component.isHost = false;
-        socketServiceSpy.on.calls.mostRecent().args[1](mockData);
+        socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {
+            if (event === 'navigateToPlayScreen') action(MOCK_LOBBY.players);
+        });
+        component.ngOnInit();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/play']);
     });
+
+    it('should set selectedPlayer to null when left mouse button is clicked', () => {
+        component.selectedPlayer = FORM_PLAYER_MOCK;
+        const event = new MouseEvent('mousedown', { button: 0 });
+        document.dispatchEvent(event);
+        expect(component.selectedPlayer).toBeNull();
+    });
+
 });
