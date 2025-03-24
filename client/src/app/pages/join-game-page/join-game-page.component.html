@@ -4,7 +4,7 @@
         <div class = "first-step">      
             <form [formGroup]="lobbyForm" class="rounded-border">
                 <label>Entrez le code du lobby à rejoindre :</label>
-                <ng-otp-input formControlName ="codeLobby" [config]="{ length: 4, allowNumbersOnly: true }" minlength="4" [autofocus]="true"></ng-otp-input>
+                <ng-otp-input formControlName ="codeLobby" [config]="{ length: 4, allowNumbersOnly: true }" minlength="4" [autofocus]="true" (keydown.enter)="validateLobby()"></ng-otp-input>
                 @if (lobbyForm.get('codeLobby')?.hasError('required')) {
                     <label class = "error-label">Le code est requis.</label>
                 }
