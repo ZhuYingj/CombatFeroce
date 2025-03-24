@@ -1,6 +1,7 @@
 /* eslint-disable */  // pour avoir des mock de SocketInstance, les seuls erreurs sont en lien avec les setTimeOut et les any utilisés pour les tests on a donc désactiver le lint
 import { Application } from '@app/app';
 import { SocketManager } from '@app/services/socket-manager-service/socket-manager.service';
+import * as constants from '@common/constants/constants';
 import { AVATARS, FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_LOBBY, MOCK_LOBBY_TWO_PLAYERS } from '@common/constants/mock-constants';
 import { Server } from 'app/server';
@@ -9,8 +10,6 @@ import { assert } from 'console';
 import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
-import * as constants from '@common/constants/constants';
-
 
 const RESPONSE_DELAY = 200;
 describe('SocketManager service tests', () => {
@@ -639,5 +638,18 @@ describe('SocketManager service tests', () => {
         expect(service['playerSocketList'][lobbyCode][mockPlayer.name]).to.be.undefined;
         expect(emitSpyEmitSio.calledWith(lobbyCode)).to.be.true;
         handleGameUpdateStub.restore();
+    });
+
+    it('should emit message to the lobby on sendMessage event', (done) => {
+        const mockMessage = {
+            sender: 'Hello',
+            text: 'HelloWord',
+            time: '12:30 PM',
+        };
+        clientSocket.emit('sendMessage', {lobbyCode, mockMessage});
+        setTimeout(() => {
+            expect(emitSpyEmitSio.called);
+            done();
+        }, RESPONSE_DELAY);
     });
 });
