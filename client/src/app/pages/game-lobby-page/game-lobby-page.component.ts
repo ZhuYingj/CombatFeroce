@@ -10,6 +10,7 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FormPlayer } from '@common/interfaces/form-player';
+import { fromEvent, Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-game-lobby-page',
@@ -21,12 +22,21 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     isHost: boolean = true;
     selectedPlayer: FormPlayer | null = null;
     inGameService = inject(InGameService);
+    private clickSubscription: Subscription;
     private dialog = inject(MatDialog);
     private lobbyService = inject(LobbyService);
     private socketService = inject(SocketClientService);
     private router = inject(Router);
 
+
     ngOnInit() {
+        this.clickSubscription = fromEvent<MouseEvent>(document, 'mousedown')
+            .subscribe(event => {
+                if (event.button === 0) {
+                    this.selectedPlayer = null;
+                }
+            });
+
         this.isHost = this.inGameService.lobby?.host === this.inGameService.selfPlayer?.name;
         this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
             if (this.inGameService.lobby) {
@@ -120,6 +130,8 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
+        if (this.clickSubscription)
+            this.clickSubscription.unsubscribe();
         this.socketService.off('updatePlayerList');
         this.socketService.off('guestLeftLobby');
         this.socketService.off('kickedFromLobby');

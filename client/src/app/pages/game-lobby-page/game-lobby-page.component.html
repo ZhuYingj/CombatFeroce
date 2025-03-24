@@ -1,9 +1,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" />
 <h1>Le code d'accès : {{ this.inGameService.lobby?.code }}</h1>
 <div class="avatar-display">
-    @for (player of inGameService.lobby?.players; track $index ) {
-    <div class="player-slot" [ngClass]="{'selected': this.selectedPlayer?.name === player.name}"
-        (click)="this.selectedPlayer = player">
+    @for (player of inGameService.lobby?.players; track $index) {
+    <div class="player-slot" (click)="this.selectedPlayer = player">
         <div class="player-info">
             @if (this.inGameService.lobby?.host === player.name) {
                 <span class="material-symbols-outlined crown-icon">crown</span>
@@ -15,9 +14,14 @@
         </div>
         <img [src] = "player.imageAvatarUrl.replace('static.png', 'idle.gif')">
     </div>
+        @if (this.selectedPlayer?.name === player.name && player.name !== this.inGameService.lobby?.host) {
+            <button mat-fab extended class="kick" (mousedown)="$event.stopPropagation()" (click)="kickPlayer()" [hidden]="!this.isHost" [disabled]="this.selectedPlayer?.name === this.inGameService.lobby?.host || !this.selectedPlayer">
+                Exclure
+            </button>
+        }
     }
-    @if (this.inGameService.lobby?.players?.length !== this.inGameService.lobby?.maxPlayers) {
-        <div class="player-slot" [hidden]="!this.isHost">
+    @if (this.inGameService.lobby?.players?.length !== this.inGameService.lobby?.maxPlayers && this.isHost) {
+        <div class="player-slot">
             <div class="empty-slot" >
                 <span class="message">Ajouter un joueur virtuel</span> 
             </div>
@@ -41,9 +45,6 @@
                 } @else {
                     <span class="material-symbols-outlined lock">lock_open_right</span>
                 }
-            </button>
-            <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="!this.isHost" [disabled]="this.selectedPlayer?.name === this.inGameService.lobby?.host || !this.selectedPlayer">
-                Exclure
             </button>
         </div>
     
