@@ -29,6 +29,7 @@ h1 {
     bottom: 36%;
     transform: translateX(-50%);
     width: 100%;
+    flex-wrap: nowrap;
 }
 
 .player-avatar {
@@ -36,15 +37,6 @@ h1 {
     flex-direction: column;
     align-items: center;
     position: absolute;
-    top: 0;
-}
-
-.left {
-    left: var(--offset, 0);
-}
-
-.right {
-    right: var(--offset, 0);
 }
 
 .full-avatar {

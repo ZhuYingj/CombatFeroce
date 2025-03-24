@@ -6,34 +6,19 @@ export const ADDED_STAT_VALUE = 2;
 export const NB_AVATAR = 12;
 
 export const AVATARS = [
-    'assets/test.gif',
-    'assets/avatar2.jpg',
-    'assets/avatar3.png',
-    'assets/avatar4.png',
-    'assets/avatar5.png',
-    'assets/avatar6.png',
-    'assets/avatar7.png',
-    'assets/avatar8.png',
-    'assets/avatar9.png',
-    'assets/avatar10.jpg',
-    'assets/avatar11.png',
-    'assets/avatar12.png',
+    'assets/avatar-images/avatar1/static.png',
+    'assets/avatar-images/avatar2/static.png',
+    'assets/avatar-images/avatar3/static.png',
+    'assets/avatar-images/avatar4/static.png',
+    'assets/avatar-images/avatar5/static.png',
+    'assets/avatar-images/avatar6/static.png',
+    'assets/avatar-images/avatar7/static.png',
+    'assets/avatar-images/avatar8/static.png',
+    'assets/avatar-images/avatar9/static.png',
+    'assets/avatar-images/avatar10/static.png',
+    'assets/avatar-images/avatar11/static.png',
+    'assets/avatar-images/avatar12/static.png',
 ];
-/*
-export const AVATARS = [
-    'assets/test.gif',
-    'assets/test.gif',
-    'assets/test.gif',
-    'assets/test.gif',
-    'assets/test.gif',
-    'assets/test.gif',
-    'assets/test.gif',
-    'assets/test.gif',
-    'assets/test.gif',
-    'assets/test.gif',
-    'assets/test.gif',
-    'assets/test.gif',
-];*/
 
 export const FORM_PLAYER_MOCK: FormPlayer = {
     name: 'test',

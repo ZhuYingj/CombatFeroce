@@ -2,14 +2,7 @@
 <h1>Le code d'accès : {{ this.inGameService.lobby?.code }}</h1>
 <div class="avatar-display">
     @for (player of inGameService.lobby?.players; track $index ) {
-    <div class="player-avatar" [ngClass]="{
-        'left': $index < (inGameService.lobby && inGameService.lobby.maxPlayers ? inGameService.lobby.maxPlayers / 2 : 3),
-        'right': $index >= (inGameService.lobby && inGameService.lobby.maxPlayers ? inGameService.lobby.maxPlayers / 2 : 3),
-        'selected': this.selectedPlayer?.name === player.name
-        }"
-        [style.--offset]="(($index < ((inGameService.lobby?.maxPlayers ?? 6) / 2) 
-        ? $index 
-        : $index - (inGameService.lobby?.maxPlayers ?? 6) / 2) * 230) + 'px'"
+    <div class="player-avatar" [ngClass]="{'selected': this.selectedPlayer?.name === player.name}" [style.left]="$index * 300 + 'px'"
         (click)="this.selectedPlayer = player">
         <div class="player-info">
             @if (this.inGameService.lobby?.host === player.name) {
