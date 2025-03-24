@@ -26,7 +26,7 @@ h1 {
     flex-direction: row;
     position: fixed;
     left: 50%;
-    bottom: 36%;
+    bottom: 39%;
     transform: translateX(-50%);
     width: 100%;
     flex-wrap: nowrap;
@@ -51,6 +51,7 @@ h1 {
     align-items: center;
     gap: 10px;
     margin-bottom: 20px;
+    height: 80px;
 }
 
 .crown-icon {
