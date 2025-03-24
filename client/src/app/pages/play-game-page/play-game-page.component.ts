@@ -19,10 +19,11 @@ import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
 import { Subscription } from 'rxjs';
+import { ChatBoxComponent } from "../../components/chat-box/chat-box.component";
 
 @Component({
     selector: 'app-play-game-component',
-    imports: [PlayMapComponent, PlayerInfoComponent, InventoryComponent, GameInfoComponent, PlayerListComponent, MatButtonModule, MatIconModule],
+    imports: [PlayMapComponent, PlayerInfoComponent, InventoryComponent, GameInfoComponent, PlayerListComponent, MatButtonModule, MatIconModule, ChatBoxComponent],
     templateUrl: './play-game-page.component.html',
     styleUrl: './play-game-page.component.scss',
     schemas: [CUSTOM_ELEMENTS_SCHEMA],

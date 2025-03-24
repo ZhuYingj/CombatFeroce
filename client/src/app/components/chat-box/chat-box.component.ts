@@ -1,31 +1,44 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject, Input } from '@angular/core';
+import { CommonModule, DatePipe } from '@angular/common';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { Message } from '@common/interfaces/message';
 
 @Component({
   selector: 'app-chat-box',
   imports: [FormsModule, CommonModule],
   templateUrl: './chat-box.component.html',
-  styleUrl: './chat-box.component.scss'
+  styleUrl: './chat-box.component.scss',
+  providers: [DatePipe],
 })
-export class ChatBoxComponent {
-  @Input() messages: Message[] = [];
+export class ChatBoxComponent implements OnInit, OnDestroy{
   inGameService = inject(InGameService);
   newMessage: string = '';
+  private datePipe = inject(DatePipe);
+  private socketService = inject(SocketClientService);
+
+  ngOnInit() {
+      this.socketService.on('message', (message: Message) => {
+          this.inGameService.messages.push(message);
+      });
+  }
 
   sendMessage() {
     if (this.newMessage.trim()) {
-      console.log(this.inGameService.selfPlayer?.name);
-      if(this.inGameService.selfPlayer) {
-        const message: Message = {
-            sender: this.inGameService.selfPlayer?.name,
-            text: this.newMessage,
+        if(this.inGameService.selfPlayer) {
+            const message: Message = {
+                sender: this.inGameService.selfPlayer?.name,
+                text: this.newMessage,
+                time: this.datePipe.transform(new Date(), 'HH:mm:ss'),
+            }
+            this.socketService.send('sendMessage', {lobbyCode: this.inGameService.lobby?.code, message: message});
+            this.newMessage = '';
         }
-        this.messages.push(message);
-        this.newMessage = '';
-        }
-      }
     }
+  }
+
+  ngOnDestroy() {
+      this.socketService.off('message');
+  }
 }

@@ -4,6 +4,7 @@ import { GameItemTypes } from '@common/enums/game-item-types';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
+import { Message } from '@common/interfaces/message';
 import { getCostTile, Tile } from '@common/interfaces/tile';
 
 @Injectable({
@@ -30,6 +31,7 @@ export class InGameService {
     evadeAttemptsRemaining: number = 2;
 
     numberOfPlayers: number;
+    messages: Message[] = [];
 
     constructor() {
         this.handleUpdateGame();
@@ -160,6 +162,7 @@ export class InGameService {
         this.isJoinLobbyPage = false;
         this.playerOrder = [];
         this.selfPlayer = null;
+        this.messages = [];
     }
 
     initializeTurnOrder(): void {

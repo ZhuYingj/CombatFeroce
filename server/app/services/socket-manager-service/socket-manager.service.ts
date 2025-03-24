@@ -222,6 +222,10 @@ export class SocketManager {
             socket.on('teleportPlayer', (info: { path: Tile[]; lobbyCode: string }) => {
                 this.sio.to(info.lobbyCode).emit('playerTeleported', { from: info.path[0], to: info.path[1] });
             });
+
+            socket.on('sendMessage', ({lobbyCode, message}) => {
+                this.sio.to(lobbyCode).emit('message', message);
+            });
         });
     }
 
