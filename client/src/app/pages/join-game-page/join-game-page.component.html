@@ -9,7 +9,7 @@
                     <label class = "error-label">Le code est requis.</label>
                 }
             </form>
-            <button (click)="validateLobby()" class = "rounded-border" [disabled]="!this.lobbyCode" [ngClass]="{ 'complted': lobbyForm.controls.codeLobby.valid}">Cliquez ici</button>
+            <button (click)="validateLobby()" class = "rounded-border" [disabled]="!this.lobbyCode" [ngClass]="{ 'completed': lobbyForm.controls.codeLobby.valid }">Cliquez ici</button>
             @if (lobbyMessageError) {
                 <div>
                     {{this.lobbyMessageError}}
