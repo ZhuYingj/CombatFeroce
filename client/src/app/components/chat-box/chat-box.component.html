@@ -1,0 +1,15 @@
+<div class="chat-container">
+    <div class="chat-messages">
+        @for (message of messages; track message) {
+            <div [ngClass]="{'self-message': message.sender === inGameService.selfPlayer?.name,
+            'other-message': message.sender !== inGameService.selfPlayer?.name}">
+                <span class="sender">{{ message.sender }}:</span>
+                <span class="text">{{ message.text }}</span>
+            </div>
+        }
+    </div>
+    <div class="chat-input">
+        <input type="text" [(ngModel)]="newMessage" placeholder="Écrivez un message" (keyup.enter)="sendMessage()">
+        <button (click)="sendMessage()">Envoyer</button>
+    </div>
+</div>

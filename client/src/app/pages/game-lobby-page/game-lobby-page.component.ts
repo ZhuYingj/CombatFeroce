@@ -2,6 +2,7 @@ import { NgClass } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { AppMaterialModule } from '@app/modules/material.module';
@@ -12,7 +13,7 @@ import { FormPlayer } from '@common/interfaces/form-player';
 
 @Component({
     selector: 'app-game-lobby-page',
-    imports: [HomeButtonComponent, AppMaterialModule, NgClass],
+    imports: [HomeButtonComponent, AppMaterialModule, NgClass, ChatBoxComponent],
     templateUrl: './game-lobby-page.component.html',
     styleUrl: './game-lobby-page.component.scss',
 })
