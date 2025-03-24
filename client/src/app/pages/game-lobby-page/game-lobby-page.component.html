@@ -2,7 +2,7 @@
 <h1>Le code d'accès : {{ this.inGameService.lobby?.code }}</h1>
 <div class="avatar-display">
     @for (player of inGameService.lobby?.players; track $index ) {
-    <div class="player-avatar" [ngClass]="{'selected': this.selectedPlayer?.name === player.name}" [style.left]="$index * 250 + 'px'"
+    <div class="player-slot" [ngClass]="{'selected': this.selectedPlayer?.name === player.name}"
         (click)="this.selectedPlayer = player">
         <div class="player-info">
             @if (this.inGameService.lobby?.host === player.name) {
@@ -16,6 +16,18 @@
         <img [src] = "player.imageAvatarUrl.replace('static.png', 'idle.gif')">
     </div>
     }
+    @if (this.inGameService.lobby?.players?.length !== this.inGameService.lobby?.maxPlayers) {
+        <div class="player-slot" [hidden]="!this.isHost">
+            <div class="empty-slot" >
+                <span class="message">Ajouter un joueur virtuel</span> 
+            </div>
+            <button class="virtual-button" (click)="addVirtualPlayer()">
+                <span class="material-symbols-outlined add-icon">
+                    add_circle
+                </span>
+            </button>
+        </div>
+    }
 </div>
 <div class = "background">
     <app-home-button (homeButtonClicked)="deleteLobby()"></app-home-button> 
@@ -25,9 +37,9 @@
             {{ this.inGameService.lobby?.isLocked ? "Jeu verrouillé" : "Jeu déverrouillé" }}
             <button mat-icon-button class="lock-button" (click)="toggleLock()">
                 @if (this.inGameService.lobby?.isLocked) {
-                    <mat-icon>lock</mat-icon>
+                    <mat-icon class="lock">lock</mat-icon>
                 } @else {
-                    <span class="material-symbols-outlined">lock_open_right</span>
+                    <span class="material-symbols-outlined lock">lock_open_right</span>
                 }
             </button>
             <button mat-fab extended class="kick" (click)="kickPlayer()" [hidden]="!this.isHost" [disabled]="this.selectedPlayer?.name === this.inGameService.lobby?.host || !this.selectedPlayer">
@@ -40,17 +52,9 @@
         </div>
         
         <div class = "lobby-actions">
-            <div [hidden]="!this.isHost" (click) = "addVirtualPlayer()" >
-                <button [disabled] = "this.inGameService.lobby?.players?.length === this.inGameService.lobby?.maxPlayers || this.inGameService.lobby?.isLocked">
-                    Ajouter joueur virtuel
-                </button>
-            </div>
-        
-            <div [hidden]="!this.isHost" (click)="startGame()">
-                <button [disabled]="!this.inGameService.lobby || (this.inGameService.lobby.players.length < this.inGameService.lobby.minPlayers) || (!this.inGameService.lobby.isLocked)">
-                    Démarrer la partie
-                </button>
-            </div>
+            <button [hidden]="!this.isHost" (click)="startGame()" [disabled]="!this.inGameService.lobby || (this.inGameService.lobby.players.length < this.inGameService.lobby.minPlayers) || (!this.inGameService.lobby.isLocked)">
+                Démarrer la partie
+            </button>
         </div>
     </div>
 </div>
