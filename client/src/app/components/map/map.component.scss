@@ -1,26 +1,32 @@
 .container {
-    display: flex;
-    flex-direction: column;
     height: 100%;
     width: 100%;
-    position: relative;
-}
-
-mat-grid-tile {
-    border-right: 2px solid black;
-    border-bottom: 2px solid black;
-    text-align: justify;
-
+    border: 2px solid black;
 }
 
 mat-grid-list {
-    border-left: 2px solid black;
-    border-top: 2px solid black; 
+    width: 100%;
+    height: 100%;
+    padding: 0 !important; /* Remove extra padding */
+    margin: 0 !important; /* Remove any margin */
 }
 
-app-tile{
-    text-align: center;
-    display: inline-block;
+mat-grid-tile {
+    width: auto;
+    flex-grow: 1;
+    min-width: 0;
+    padding: 0 !important; /* Remove extra padding */
+    margin: 0 !important; /* Remove any margin */
+    border: none;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+app-tile {
+    box-sizing: border-box;
+    object-fit: fill;
     width: 100%;
     height: 100%;
 }

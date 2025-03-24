@@ -1,6 +1,5 @@
-
 <div class="container" (mouseleave)="this.mapEditService.isMouseDown = false;">
-    <mat-grid-list cols="{{ mapSize }}" rowHeight="1:1">
+    <mat-grid-list cols="{{ mapSize }}" rowHeight="fit" gutterSize="0px">
         @for (case of map; track case.id){
         <mat-grid-tile 
         (dragover)="this.dragDropService.onDragOver($event)" 

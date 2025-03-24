@@ -1,17 +1,17 @@
-<app-home-button></app-home-button>
-<main>
-    <h1>Edition de jeu</h1>
+<main class="background">
+    <app-home-button></app-home-button>
+    <h1 class="header-item">Edition de jeu</h1>
     <div class="edit-page">
         <div class="form-container">
             <label for="gameName">Nom du jeu:</label>
-            <input type="text" [(ngModel)]="editGameService.currentGame.name" placeholder="Game Name" required
+            <input type="text" [(ngModel)]="editGameService.currentGame.name" placeholder="Nom du jeu" required
                 maxlength="20"><br>
             <label for="gameDescription">Description du jeu:</label>
             <textarea [(ngModel)]="editGameService.currentGame.description" placeholder="Game Description"
                 maxlength="200" rows="4" cols="50"></textarea>
             <div class="button-container">
-                <button class="buttons"(click)="editGameService.resetGame();mapComponent.syncMap()">Rénitialiser la carte </button>
-                <button class="buttons" (click)="editGameService.validateAndSaveGame()">Sauvegarder le jeu</button>
+                <button class="buttons"(click)="editGameService.resetGame();mapComponent.syncMap()">Rénitialiser</button>
+                <button class="buttons" (click)="editGameService.validateAndSaveGame()">Sauvegarder</button>
             </div>
         </div>
         <div class="edit-container">

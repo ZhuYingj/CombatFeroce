@@ -1,10 +1,14 @@
-<app-home-button></app-home-button>
-<div class="admin-container">
-    <h1>Administrer les jeux</h1>
+<main class="background">
+  <app-home-button></app-home-button>
+  <div class="admin-container">
+    <h1 class="header-item">Administrer les jeux</h1>
     <button class="create-game-button" mat-fab extended type="button" (click)="openDialog()">Création de jeu</button>
     <app-game-list></app-game-list>
     <div class="game-buttons">
-        <button mat-fab extended class="delete" [disabled]="!gameDataForm.selectedGame" (click)="deleteGame()">Supprimer le jeu</button>
-        <button mat-fab extended class="edit" [disabled]="!gameDataForm.selectedGame" (click)="navigateToEditGame()">Modification du jeu</button>
-      </div>
-</div>
+      <button mat-fab extended class="delete" [disabled]="!gameDataForm.selectedGame" (click)="deleteGame()">Supprimer
+        le jeu</button>
+      <button mat-fab extended class="edit" [disabled]="!gameDataForm.selectedGame"
+        (click)="navigateToEditGame()">Modification du jeu</button>
+    </div>
+  </div>
+</main>
