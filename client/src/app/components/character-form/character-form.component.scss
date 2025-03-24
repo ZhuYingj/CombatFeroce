@@ -17,11 +17,14 @@
 
 .avatar-selection {
     border: 3px solid #ffc400;
+    width: 50%;
+    padding: 10px;
     border-radius: 5%;
     color: white;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: flex-start;
 }
 
 .preview-avatar {
@@ -40,12 +43,10 @@
     object-fit: cover;
 }
 
-.avatar-selection ul {
+.avatar-container {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     grid-template-rows: repeat(2, 1fr);
-    list-style: none;
-    padding: 0;
 }
 
 .avatar-img {
@@ -57,11 +58,9 @@
 }
 
 .img-container {
-    display: flex;
     justify-content: center;
     align-items: center;
-    margin: 10px;
-    overflow: hidden;
+    margin: 5px;
   }
 
 .avatar-img:not(.selected):hover {
@@ -76,6 +75,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    margin: 10px;
 }
 
 form {
