@@ -13,7 +13,7 @@
                 {{ player.name }}
             </label>
         </div>
-        <img class="full-avatar" src = {{player.imageAvatarUrl}}>
+        <img class="full-avatar" [src] = "player.imageAvatarUrl.replace('static.png', 'idle.gif')">
     </div>
     }
 </div>

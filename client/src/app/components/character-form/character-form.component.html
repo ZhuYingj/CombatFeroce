@@ -17,7 +17,7 @@
             <label>Aperçu du personnage</label>
             <div></div>
             @if(selectedAvatar!=null) {
-                <img [src] = "avatars[selectedAvatar]">
+                <img [src] = "avatars[selectedAvatar].replace('static.png', 'idle.gif')">
             }
         </div>
     </div>
