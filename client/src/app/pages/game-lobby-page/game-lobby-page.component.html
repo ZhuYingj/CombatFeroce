@@ -2,23 +2,29 @@
 <h1>Le code d'accès : {{ this.inGameService.lobby?.code }}</h1>
 <div class="avatar-display">
     @for (player of inGameService.lobby?.players; track $index) {
-    <div class="player-slot" (click)="this.selectedPlayer = player">
-        <div class="player-info">
-            @if (this.inGameService.lobby?.host === player.name) {
-                <span class="material-symbols-outlined crown-icon">crown</span>
-            }
-            @else {<span class="empty-icon"></span>}
-            <label class='guest-info' [ngClass]="{'self-player-info': player.name === inGameService.selfPlayer?.name}">
-                {{ player.name }}
-            </label>
+        <div class="player-slot" (click)="this.selectedPlayer = player">
+            <div class="player-info">
+                @if (this.inGameService.lobby?.host === player.name) {
+                    <span class="material-symbols-outlined crown-icon">crown</span>
+                }
+                @else {<span class="empty-icon"></span>}
+                <label class='guest-info' [ngClass]="{'self-player-info': player.name === inGameService.selfPlayer?.name}">
+                    {{ player.name }}
+                </label>
+            </div>
+            <div class="avatar-container">
+                <img [src]="player.imageAvatarUrl.replace('static.png', 'idle.gif')">
+                @if (this.selectedPlayer?.name === player.name && player.name !== this.inGameService.lobby?.host) {
+                    <button mat-fab extended class="kick" 
+                            (mousedown)="$event.stopPropagation()" 
+                            (click)="kickPlayer()" 
+                            [hidden]="!this.isHost" 
+                            [disabled]="this.selectedPlayer?.name === this.inGameService.lobby?.host || !this.selectedPlayer">
+                        Exclure
+                    </button>
+                }
+            </div>
         </div>
-        <img [src] = "player.imageAvatarUrl.replace('static.png', 'idle.gif')">
-    </div>
-        @if (this.selectedPlayer?.name === player.name && player.name !== this.inGameService.lobby?.host) {
-            <button mat-fab extended class="kick" (mousedown)="$event.stopPropagation()" (click)="kickPlayer()" [hidden]="!this.isHost" [disabled]="this.selectedPlayer?.name === this.inGameService.lobby?.host || !this.selectedPlayer">
-                Exclure
-            </button>
-        }
     }
     @if (this.inGameService.lobby?.players?.length !== this.inGameService.lobby?.maxPlayers && this.isHost) {
         <div class="player-slot">
