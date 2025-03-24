@@ -8,7 +8,7 @@
     z-index: -1;
 }
 * {
-    font-family: 'Press Start 2P', cursive;
+    font-family: 'Press Start 2P';
 }
 .first-step {
     height: 75vh;
@@ -71,6 +71,8 @@ form {
 h1 {
     position: fixed;
     color: white;
+    font-family: 'Press Start 2P';
+    font-size: xx-large;
     top: 5%;
     left: 50%;
     transform: translateX(-50%);

@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 .background {
     background: url("../../../assets/join-lobby-background.gif");
     background-size: cover;
@@ -12,9 +13,16 @@
     justify-content: center;
 }
 
+* {
+    font-family: 'Press Start 2P';
+    font-size: small;
+}
+
 h1 {
     position: fixed;
     color: white;
+    font-family: 'Press Start 2P';
+    font-size: xx-large;
     top: 5%;
     left: 50%;
     transform: translateX(-50%);
@@ -73,6 +81,7 @@ h1 {
     padding: 10px 20px;
     backdrop-filter: blur(5px);
     background: rgba(23, 20, 85, 0.6);
+    text-align: center;
 }
 
 .virtual-button:hover {
@@ -135,6 +144,8 @@ app-chat-box {
     position: absolute;
     left: 10px;
     bottom: 10%;
+    font-family: initial;
+    font-size: initial;
 }
 
 app-home-button {
