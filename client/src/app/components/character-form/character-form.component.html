@@ -12,7 +12,7 @@
         <div class = "preview-avatar">
             <label>Aperçu du personnage</label>
             <div></div>
-            @if(selectedAvatar!=null) {
+            @if(selectedAvatar!==null) {
                 <img [src] = "avatars[selectedAvatar].replace('static.png', 'idle.gif')">
             }
         </div>

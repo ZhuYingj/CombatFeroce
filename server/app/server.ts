@@ -31,7 +31,7 @@ export class Server {
         this.server = http.createServer(this.application.app);
         this.databaseService = new DatabaseService();
         this.lobbiesService = new LobbiesService(this.databaseService);
-        this.classicGameService = new ClassicGameService;
+        this.classicGameService = new ClassicGameService();
 
         this.server.listen(Server.appPort);
         this.server.on('error', (error: NodeJS.ErrnoException) => this.onError(error));
