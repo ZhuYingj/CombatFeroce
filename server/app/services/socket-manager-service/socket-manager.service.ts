@@ -94,7 +94,7 @@ export class SocketManager {
             });
 
             socket.on('hostStartsGame', (lobby: Lobby) => {
-                this.sio.to(lobby.code).emit('navigateToPlayScreen', { message: "L'organisateur a commencé la partie !" });
+                this.sio.to(lobby.code).emit('navigateToPlayScreen');
             });
             // classic game
             socket.on('getPlayerOrder', (lobby: Lobby) => {
@@ -384,7 +384,6 @@ export class SocketManager {
 
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]);
         this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
-        this.sio.to(lobbyCode).emit('guestLeftLobby', { message: `${player.name} a quitté le lobby.` });
         this.sio.to(lobbyCode).emit('guestLeftGame', player);
 
         delete this.socketAssociatedLobby[socketToKick];
