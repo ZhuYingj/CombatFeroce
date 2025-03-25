@@ -11,7 +11,8 @@
         }
     </div>
     <div class="chat-input">
-        <input type="text" [(ngModel)]="newMessage" placeholder="Écrivez un message" (keyup.enter)="sendMessage()" maxlength="200">
+        <input type="text" [(ngModel)]="newMessage" placeholder="Écrivez un message" (keyup.enter)="sendMessage()" maxlength="200"
+        (focus)="this.typingStatus.emit(true)" (blur)="this.typingStatus.emit(false)">
         <button (click)="sendMessage()">Envoyer</button>
     </div>
 </div>

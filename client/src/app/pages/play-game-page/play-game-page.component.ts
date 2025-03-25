@@ -40,7 +40,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     private snackBar = inject(MatSnackBar);
     private router = inject(Router);
 
-
     constructor(private matIconReg: MatIconRegistry) {}
 
     get activePlayerName(): string {
@@ -217,6 +216,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.socketClientService.send('evade', this.inGameService.lobby?.code);
             this.socketClientService.send('endCombatTurn', this.inGameService.lobby?.code);
         }
+    }
+
+    updateTypingStatus(status: boolean) {
+        this.inGameService.isTyping = status;
     }
 
     private handleGuestLeftGame() {

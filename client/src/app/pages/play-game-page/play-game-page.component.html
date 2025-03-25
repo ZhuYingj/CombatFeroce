@@ -32,7 +32,7 @@
         <app-player-list [lobby]="this.inGameService.lobby!" [currentTurnPlayer]="inGameService.currentActivePlayer"></app-player-list>
     </div>
 
-    <app-chat-box></app-chat-box>
+    <app-chat-box (typingStatus)="updateTypingStatus($event)"></app-chat-box>
     
     <div class="controls">
         <button mat-fab extended (click)="startAction()"

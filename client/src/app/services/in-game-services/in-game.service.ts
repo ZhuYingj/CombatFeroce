@@ -32,6 +32,7 @@ export class InGameService {
 
     numberOfPlayers: number;
     messages: Message[] = [];
+    isTyping: boolean = false;
 
     constructor() {
         this.handleUpdateGame();
@@ -123,7 +124,7 @@ export class InGameService {
     }
 
     toggleDebugMode(): void {
-        if (this.lobby?.host !== this.selfPlayer?.name) return;
+        if (this.lobby?.host !== this.selfPlayer?.name || this.isTyping === true) return;
         this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode: !this.isDebugMode });
     }
 
