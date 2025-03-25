@@ -32,7 +32,7 @@ export class LobbyController {
                     this.lobbiesService.lobbyValidation(lobby);
                     return res.status(StatusCodes.OK).json(lobby);
                 }
-                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Salle non trouvée' });
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
             }
@@ -44,7 +44,7 @@ export class LobbyController {
                 if (lobby) {
                     return res.status(StatusCodes.OK).json(lobby.isLocked);
                 }
-                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                return res.status(StatusCodes.NOT_FOUND).json({ message: 'Salle non trouvée' });
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
             }
@@ -67,7 +67,7 @@ export class LobbyController {
                 if (deleted) {
                     return res.status(StatusCodes.OK).json(deleted);
                 }
-                return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Lobby not found' });
+                return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Salle non trouvée' });
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
             }
@@ -79,7 +79,7 @@ export class LobbyController {
                 const newPlayer = req.body;
                 const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
                 if (!lobby) {
-                    return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                    return res.status(StatusCodes.NOT_FOUND).json({ message: 'Salle non trouvée' });
                 }
                 this.lobbiesService.lobbyValidation(lobby);
                 const isSucessful = await this.lobbiesService.updateLobbyPlayers(lobby, newPlayer);
@@ -87,7 +87,7 @@ export class LobbyController {
                 if (isSucessful) {
                     return res.status(StatusCodes.OK).json(updatedLobby);
                 }
-                return res.status(StatusCodes.CONFLICT).json({ message: 'Lobby not joined' });
+                return res.status(StatusCodes.CONFLICT).json({ message: 'Salle non trouvée' });
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
             }
@@ -99,14 +99,14 @@ export class LobbyController {
                 const playerToKick = req.body;
                 const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
                 if (!lobby) {
-                    return res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                    return res.status(StatusCodes.NOT_FOUND).json({ message: 'Salle non trouvée' });
                 }
                 const isSucessful = await this.lobbiesService.kickPlayerFromLobby(lobby, playerToKick);
                 const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
                 if (isSucessful) {
                     return res.status(StatusCodes.OK).json(updatedLobby);
                 }
-                return res.status(StatusCodes.CONFLICT).json({ message: 'Cannot kick player' });
+                return res.status(StatusCodes.CONFLICT).json({ message: 'Peut pas exclure le joueur' });
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
             }
@@ -118,9 +118,9 @@ export class LobbyController {
                 const newAccesibility = req.body;
                 const isSucessful = await this.lobbiesService.updateLobbyAccesibility(lobbyCode, newAccesibility);
                 if (!isSucessful) {
-                    res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                    res.status(StatusCodes.NOT_FOUND).json({ message: 'Salle non trouvée' });
                 } else {
-                    res.status(StatusCodes.OK).json({ message: 'Lobby accesibility changed successfuly' });
+                    res.status(StatusCodes.OK).json({ message: 'L/accesibilité à la salle changé !' });
                 }
             } catch (error) {
                 res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
@@ -134,7 +134,7 @@ export class LobbyController {
                 const isSucessful = await this.lobbiesService.addVirtualPlayer(lobby);
                 const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
                 if (!isSucessful) {
-                    res.status(StatusCodes.NOT_FOUND).json({ message: 'Lobby not found' });
+                    res.status(StatusCodes.NOT_FOUND).json({ message: 'Salle non trouvée' });
                 } else {
                     res.status(StatusCodes.OK).json(updatedLobby);
                 }

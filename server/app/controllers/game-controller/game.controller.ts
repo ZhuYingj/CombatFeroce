@@ -30,7 +30,7 @@ export class GameController {
                     res.status(StatusCodes.OK).json(publicGames);
                 }
             } catch (error) {
-                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: 'Error fetching games', error });
+                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: 'Erreur lors de la récupération des jeux', error });
             }
         });
 
@@ -40,7 +40,7 @@ export class GameController {
                 if (game) {
                     return res.status(StatusCodes.OK).json(game);
                 } else {
-                    return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Game not found' });
+                    return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Jeu non trouvé' });
                 }
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
@@ -54,7 +54,7 @@ export class GameController {
                 const isGameValid = await this.gamesService.getGameValidity(gameId, isAdmin);
                 res.json(isGameValid);
             } catch (error) {
-                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: 'Error checking game validity', error });
+                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: 'Erreur dans la validation du jeu', error });
             }
         });
 
@@ -79,9 +79,9 @@ export class GameController {
                 const newVisibility = req.body;
                 const isSucessful = await this.gamesService.updateGameVisibilityById(gameId, newVisibility);
                 if (!isSucessful) {
-                    res.status(StatusCodes.NOT_FOUND).json({ message: 'Game not found' });
+                    res.status(StatusCodes.NOT_FOUND).json({ message: 'Jeu non trouvé' });
                 } else {
-                    res.status(StatusCodes.OK).json({ message: 'Game visibility changed successfuly' });
+                    res.status(StatusCodes.OK).json({ message: 'La visibilité du jeu a été changée correctement !' });
                 }
             } catch (error) {
                 res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
@@ -103,7 +103,7 @@ export class GameController {
                 if (deleted) {
                     return res.status(StatusCodes.OK).json(deleted);
                 } else {
-                    return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Game not found' });
+                    return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Jeu non trouvé' });
                 }
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
