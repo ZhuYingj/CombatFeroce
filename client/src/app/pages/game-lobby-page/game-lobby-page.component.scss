@@ -30,7 +30,7 @@ h1 {
     padding: 10px 20px;
     backdrop-filter: blur(5px);
     background: rgba(23, 20, 85, 0.6);
-    z-index: 9999; 
+    z-index: 2; 
 }
 
 .avatar-display {
@@ -57,9 +57,17 @@ h1 {
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 20px;
-    height: 50px;
+    height: 100%;
+    width: 90%;
+    text-align: center;
+}
+
+.name-tag {
+    height: 20vh;
+}
+
+.player-slot .name-tag .guest-info {
+    font-size: 15px;
 }
 
 .crown-icon {
@@ -71,8 +79,8 @@ h1 {
     visibility: hidden;
 }
 
-.lock {
-    font-size: 60px;
+.lock-icon {
+    font-size: 48px;
     color: white;
 }
 
@@ -116,6 +124,7 @@ h1 {
 
 .avatar-container {
     position: relative;
+    height: 258px;
     width: 100%;
     display: flex;
     justify-content: center;
@@ -135,6 +144,15 @@ h1 {
     padding: 8px 16px;
     border-radius: 6px;
     backdrop-filter: blur(5px);
+}
+
+.name-tag {
+    width: 100%;
+    height: 50%;
+    transform: skew(-20deg);
+    align-content: center;
+    justify-content: center;
+    background: black;
 }
 
 .kick:hover {
@@ -207,13 +225,33 @@ app-home-button {
     box-shadow: none;
 }
 
-.actions-container {
+.action-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     border-radius: 10px;
     padding: 10px 20px;
     position: fixed;
+    gap: 10px;
     top: 20%;
     backdrop-filter: blur(5px);
     background: rgba(23, 20, 85, 0.6);
+}
+
+.lock-container {
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+}
+
+.lock-container span {
+    flex: 80%;
+}
+
+.lock-container button {
+    flex: 20%;
+    height: auto;
 }
 
 @keyframes shrinkTitle {
