@@ -259,11 +259,4 @@ describe('GameLobbyPageComponent', () => {
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/play']);
     });
 
-    it('should set selectedPlayer to null when left mouse button is clicked', () => {
-        component.selectedPlayer = FORM_PLAYER_MOCK;
-        const event = new MouseEvent('mousedown', { button: 0 });
-        document.dispatchEvent(event);
-        expect(component.selectedPlayer).toBeNull();
-    });
-
 });

@@ -134,13 +134,13 @@ h1 {
     border: none;
     padding: 8px 16px;
     border-radius: 6px;
-    cursor: pointer;
     transition: all 0.3s ease-in-out;
 }
 
 .kick:hover {
     background: linear-gradient(135deg, #8b72e8, #a894f1);
     transform: translate(-50%, -50%) scale(1.05);
+    cursor: pointer;
 }
 
 app-chat-box {
