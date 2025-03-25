@@ -1,0 +1,63 @@
+import { PREP_TIME, TURN_TIME } from "@common/constants/constants";
+import { FormPlayer } from "@common/interfaces/form-player";
+import { InGameLobby } from "@common/interfaces/lobby";
+
+
+
+// const EVADE_CHANCE = 0.3;
+// const MIN_ATTACK = 4;
+// const MAX_ATTACK = 6;
+// const RANDOM_VALUE = 0.5;
+export class ClassicGameService {
+    gameLobbies: { [code: string]: InGameLobby };
+    countdowns: { [code: string]: { timeout: NodeJS.Timeout; timeLeft: number } };
+    battles: { [code: string]: { timeLeft: number } };
+    battleTimeouts: { [code: string]: { timeout: NodeJS.Timeout } };
+
+    constructor(){
+        this.gameLobbies = {};
+        this.countdowns = {};
+        this.battles = {};
+        this.battleTimeouts = {};
+    }
+
+    initializeLobbyTurns(lobbyCode: string): void{
+        this.countdowns[lobbyCode] = { timeout: undefined, timeLeft: undefined };
+        this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
+    }
+    resetCountdown(lobbyCode: string): number{
+        this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
+        if (++this.gameLobbies[lobbyCode].currentPlayerIndex >= this.gameLobbies[lobbyCode].lobby.players.length){
+            this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
+        }
+        return this.gameLobbies[lobbyCode].currentPlayerIndex;
+    }
+    startBattle(lobbyCode: string, initialPlayer: FormPlayer, targetPlayer: FormPlayer): FormPlayer[]{
+        this.battles[lobbyCode] = { timeLeft: 5 };
+        this.battleTimeouts[lobbyCode] = { timeout: undefined };
+        const players = [initialPlayer, targetPlayer];
+        if (targetPlayer.stats.speed > initialPlayer.stats.speed) {
+            players.reverse();
+        }
+        return players;
+    }
+
+    cleanupAfterGameOver(lobbyCode:string){
+        delete this.gameLobbies[lobbyCode];
+        if (this.countdowns[lobbyCode]){
+            clearInterval(this.countdowns[lobbyCode].timeout);
+        }
+        delete this.countdowns[lobbyCode];
+
+        if (this.battleTimeouts[lobbyCode]) {
+            clearInterval(this.battleTimeouts[lobbyCode].timeout);
+        }
+        delete this.battleTimeouts[lobbyCode];
+        delete this.battles[lobbyCode];
+    }
+    endCombat(lobbyCode: string){
+        clearInterval(this.battleTimeouts[lobbyCode].timeout);
+        delete this.battleTimeouts[lobbyCode];
+        delete this.battles[lobbyCode];
+    }
+}

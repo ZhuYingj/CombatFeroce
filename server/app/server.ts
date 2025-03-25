@@ -5,6 +5,7 @@ import { AddressInfo } from 'net';
 import { Service } from 'typedi';
 import { DatabaseService } from './services/database-services/database.service';
 import { LobbiesService } from './services/lobbies-services/lobbies.service';
+import { ClassicGameService } from './services/classic-game-service/classic-game.service';
 
 @Service()
 export class Server {
@@ -15,6 +16,8 @@ export class Server {
     private lobbiesService: LobbiesService;
     private socketManager: SocketManager;
     private databaseService: DatabaseService;
+
+    private classicGameService: ClassicGameService;
 
     constructor(private readonly application: Application) {}
 
@@ -28,12 +31,13 @@ export class Server {
         this.server = http.createServer(this.application.app);
         this.databaseService = new DatabaseService();
         this.lobbiesService = new LobbiesService(this.databaseService);
+        this.classicGameService = new ClassicGameService;
 
         this.server.listen(Server.appPort);
         this.server.on('error', (error: NodeJS.ErrnoException) => this.onError(error));
         this.server.on('listening', () => this.onListening());
 
-        this.socketManager = new SocketManager(this.server, this.lobbiesService);
+        this.socketManager = new SocketManager(this.server, this.lobbiesService, this.classicGameService);
         this.socketManager.handleSockets();
     }
 
