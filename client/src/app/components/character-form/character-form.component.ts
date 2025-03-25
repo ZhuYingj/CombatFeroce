@@ -27,7 +27,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     speed = DEFAULT_VALUE;
     attack = DEFAULT_VALUE;
     defense = DEFAULT_VALUE;
-    selectedAvatar: number | null;
+    selectedAvatar: number | null = null;
     nameForm = new FormGroup({
         name: new FormControl('', [Validators.required, Validators.pattern(/^(?!AI)[^\s]+$/)]),
         bonusValue: new FormControl('', Validators.required),
