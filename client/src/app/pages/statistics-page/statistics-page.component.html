@@ -1,1 +1,121 @@
-<p>statistics-page.component works!</p>
+<main>
+    <p class="header-item">Statistiques de fin de partie</p>
+    <div class="statistics-container">
+        <p class="table-title">Statistiques globales</p>
+        <table mat-table [dataSource]="globalStatsDataSource" class="global-table">
+
+            <ng-container matColumnDef="gameDuration">
+            <th mat-header-cell *matHeaderCellDef>
+            Durée de la partie
+            </th>
+            <td mat-cell *matCellDef="let element"> {{element.gameDuration}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="totalTurns">
+            <th mat-header-cell *matHeaderCellDef>
+                Nb. de tours
+            </th>
+            <td mat-cell *matCellDef="let element"> {{element.totalTurns}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="globalPercentageTilesVisited">
+            <th mat-header-cell *matHeaderCellDef>
+                Pourcentage de cases visitées
+            </th>
+            <td mat-cell *matCellDef="let element"> {{element.globalPercentageTilesVisited}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="percentageDoorUsed">
+            <th mat-header-cell *matHeaderCellDef>
+                Pourcentage de portes utilisées
+            </th>
+            <td mat-cell *matCellDef="let element"> {{element.percentageDoorUsed}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="numberOfPlayersWithFlag">
+            <th mat-header-cell *matHeaderCellDef>
+                Nb de joueurs ayant détenus le drapeau
+            </th>
+            <td mat-cell *matCellDef="let element"> {{element.numberOfPlayersWithFlag}} </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="globalDisplayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: globalDisplayedColumns;"></tr>
+        </table>
+
+        <!-- Second table -->
+        <p class="table-title">Statistiques des joueurs</p>
+        <table mat-table [dataSource]="playersDataSource" matSort class="players-table">
+
+            <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by name">
+                Nom
+                </th>
+                <td mat-cell *matCellDef="let element"> {{element.name}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="battleCount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by number">
+                    Nb. de Combats
+                </th>
+                <td mat-cell *matCellDef="let element"> {{element.battleCount}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="evadeCount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by number">
+                    Nb. evasions
+                </th>
+                <td mat-cell *matCellDef="let element"> {{element.evadeCount}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="victoryCount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by number">
+                    Nb. de victoires
+                </th>
+                <td mat-cell *matCellDef="let element"> {{element.victoryCount}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="defeatCount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by number">
+                    Nb. de défaites
+                </th>
+                <td mat-cell *matCellDef="let element"> {{element.defeatCount}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="totalHealthLost">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by number">
+                    Nb. de points de vie perdus
+                </th>
+                <td mat-cell *matCellDef="let element"> {{element.totalHealthLost}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="totalDamageDealt">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by number">
+                    Nb. de dégâts infligés
+                </th>
+                <td mat-cell *matCellDef="let element"> {{element.totalDamageDealt}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="totalItemsPicked">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by number">
+                    Nb. d'objets ramassés
+                </th>
+                <td mat-cell *matCellDef="let element"> {{element.totalItemsPicked}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="percentageTilesVisited">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by percentage">
+                    Nb. de cases visitées
+                </th>
+                <td mat-cell *matCellDef="let element"> {{element.percentageTilesVisited}} </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+    </div>
+    
+    <!-- Chat box -->
+    <app-chat-box></app-chat-box>
+
+</main>
