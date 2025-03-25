@@ -1,7 +1,6 @@
 .game {
   width: 600px;
   height: 400px;
-  background: #f4f4f4;
   padding: 10px 20px;
   cursor: pointer;
   display: flex;
@@ -10,9 +9,12 @@
   margin: 5px auto;
   border: 1em solid transparent;
   border-radius: 8px;
-  font-family: 'Roboto', sans-serif;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
-  font-size: medium;
+  background-color: rgb(114, 112, 151, 0.9);
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.7em;
+  color: white;
+
 
 
   .description {
@@ -33,7 +35,7 @@
   &:hover .description {
     opacity: 1;
     visibility: visible;
-    background-color: white;    
+    background-color: rgb(161, 122, 75, 0.7);
   }
 
   .game-content {
@@ -46,10 +48,11 @@
   }
 
   app-map-preview {
-    width: 350px;
-    height: 350px;
+    width: 300px;
+    height: max-content;
+    background-color: rgb(161, 122, 75, 0);
+    border: 2px solid white;
   }
-
 }
 
 .selected {
@@ -61,4 +64,13 @@
   position: absolute;
   bottom: 10px;
   right: 10px;
+  background-color: rgb(161, 122, 75, 0.7);
+}
+
+.title {
+  font-size: 2.5em;
+  font-weight: bold;
+  margin: 20px 0;
+  font-family: 'Press Start 2P', cursive;
+
 }

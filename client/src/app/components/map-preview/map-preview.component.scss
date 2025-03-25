@@ -1,6 +1,6 @@
 :host {
     background-color: beige;
-    padding: 10px;
+    // padding: 10px;
 }
 
 mat-grid-list {
@@ -9,7 +9,10 @@ mat-grid-list {
 }
 
 mat-grid-tile {
-    border: 1px solid black;
+    width: auto;
+    flex-grow: 1;
+    min-width: 0;
+    border: none;
     overflow: hidden;
     display: flex;
     justify-content: center;

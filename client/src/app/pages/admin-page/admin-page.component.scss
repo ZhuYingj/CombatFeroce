@@ -6,6 +6,12 @@
     height: 100vh;
     width: 100%;
     overflow: auto;
+    scrollbar-width: none; /* For Firefox */
+    -ms-overflow-style: none; /* For Internet Explorer and Edge */
+    &::-webkit-scrollbar {
+        display: none; /* For Chrome, Safari, and Opera */
+    }
+    overflow-x: hidden;
 }
 
 .game-buttons {
@@ -26,15 +32,20 @@
 }
 
 .create-game-button {
-    display: block;
-    margin: 2em auto 1em auto;
+    background: linear-gradient(135deg, #362a89, #6451c5);
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    width: 250px;
     text-align: center;
-    margin-left: auto;
-    margin-right: auto;
-    width: 80%;
-    max-width: 900px;
+    margin: 20px;
 }
-
 
 .header-item {
     margin-top: 50px;
@@ -47,8 +58,10 @@
 }
 
 .admin-container {
-    display: grid;
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Centers horizontally */
+    align-items: center; /* Centers vertically */
 }
 
 app-game-list {

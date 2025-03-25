@@ -2,6 +2,7 @@
   color: red;
   font-weight: bold;
 }
+
 .container {
   display: flex;
   flex-wrap: wrap;
@@ -11,4 +12,11 @@
 
 .game-card {
   display: flex;
+}
+
+.empty-message {
+  font-size: 1.5em;
+  font-family: 'Press Start 2P', cursive;
+  font-weight: bold;
+  color: rgba(91, 48, 199, 0.333);
 }

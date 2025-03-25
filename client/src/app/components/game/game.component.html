@@ -4,7 +4,7 @@
   </button>
   <div class="game-content" (click)="updateSelectedGame()">
     <div class="game-details">
-      <h3>{{ game.name }}</h3>
+      <h3 class="title">{{ game.name }}</h3>
       <p><strong>Taille:</strong> {{ game.size }}</p>
       <p><strong>Mode:</strong> {{ game.mode }}</p>
       <p><strong>Date de Modification:</strong> {{ game.lastModified | date: 'medium'}}</p>
