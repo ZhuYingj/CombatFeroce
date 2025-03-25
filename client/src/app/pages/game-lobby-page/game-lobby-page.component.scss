@@ -127,19 +127,20 @@ h1 {
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 2;
-    background: linear-gradient(135deg, #6451c5, #8b72e8);
+    background: rgba(23, 20, 85, 0.6);
     color: white;
     font-size: 16px;
     font-weight: bold;
     border: none;
     padding: 8px 16px;
     border-radius: 6px;
-    transition: all 0.3s ease-in-out;
+    backdrop-filter: blur(5px);
 }
 
 .kick:hover {
-    background: linear-gradient(135deg, #8b72e8, #a894f1);
+    background: #e90101;
     transform: translate(-50%, -50%) scale(1.05);
+    backdrop-filter: none;
     cursor: pointer;
 }
 

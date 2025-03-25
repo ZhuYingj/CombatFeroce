@@ -98,6 +98,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
             this.selectedAvatar = index;
             this.inGameService.selectedAvatarIndex = index;
             this.nameForm.controls['selectedAvatar'].setValue(index);
+            setTimeout(() => document.getElementById('background')?.focus(), 0);
             if (this.inGameService.isJoinLobbyPage)
                 this.socketService.send('selectAvatar', { index, lobbyCode: this.inGameService.lobby?.code, oldIndex });
         }

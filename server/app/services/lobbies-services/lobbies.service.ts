@@ -119,25 +119,28 @@ export class LobbiesService {
 
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
         const uniqueName = newPlayer.name.split('-')[0];
-        const usedIndex = [];
-        for (const player of lobby.players) {
-            if (player.name.startsWith(uniqueName)) {
-                const indexValue = parseInt(player.name.split('-')[1], 10);
-                if (!isNaN(indexValue)) usedIndex.push(indexValue);
+        const isNameUsed = lobby.players.some(player => player.name === uniqueName);
+        if(isNameUsed) {
+            const usedIndex = [];
+            for (const player of lobby.players) {
+                if (player.name.startsWith(uniqueName)) {
+                    const indexValue = parseInt(player.name.split('-')[1], 10);
+                    if (!isNaN(indexValue)) usedIndex.push(indexValue);
+                }
             }
-        }
-        let availableIndex = 2;
-        if (usedIndex.length > 0) {
-            usedIndex.sort((a, b) => a - b);
-            // nous avons essayer, mais il ne recupere pas bien l'index
-            /* eslint-disable @typescript-eslint/prefer-for-of */
-            for (let i = 0; i < usedIndex.length; i++) {
-                if (usedIndex[i] !== availableIndex) break;
-                availableIndex++;
+            let availableIndex = 2;
+            if (usedIndex.length > 0) {
+                usedIndex.sort((a, b) => a - b);
+                // nous avons essayer, mais il ne recupere pas bien l'index
+                /* eslint-disable @typescript-eslint/prefer-for-of */
+                for (let i = 0; i < usedIndex.length; i++) {
+                    if (usedIndex[i] !== availableIndex) break;
+                    availableIndex++;
+                }
             }
-        }
-        if (lobby.players.some((player) => player.name.split('-')[0] === uniqueName)) {
-            newPlayer.name = `${uniqueName}-${availableIndex}`;
+            if (lobby.players.some((player) => player.name.split('-')[0] === uniqueName)) {
+                newPlayer.name = `${uniqueName}-${availableIndex}`;
+            }
         }
         const newLobbyPlayers = [...lobby.players, newPlayer];
         const shouldLock = newLobbyPlayers.length === lobby.maxPlayers ? true : lobby.isLocked;
