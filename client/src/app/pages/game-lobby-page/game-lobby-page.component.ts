@@ -40,10 +40,6 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
             }
         });
 
-        this.socketService.on('guestLeftLobby', (data: { message: string }) => {
-            this.dialog.open(PopupDialogComponent, { data: data.message });
-        });
-
         this.socketService.on('kickedFromLobby', (data: { message: string }) => {
             this.handleLobbyExit(data.message);
         });
@@ -52,11 +48,8 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
             if (!this.isHost) this.handleLobbyExit(data.message);
         });
 
-        this.socketService.on('navigateToPlayScreen', (data: { message: string }) => {
-            if (!this.isHost) {
-                this.dialog.open(PopupDialogComponent, { data: data.message });
-                this.router.navigate(['/play']);
-            }
+        this.socketService.on('navigateToPlayScreen', () => {
+            this.router.navigate(['/play']);    
         });
     }
 
