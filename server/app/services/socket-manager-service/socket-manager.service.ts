@@ -85,12 +85,12 @@ export class SocketManager {
                 this.handleHostQuit(lobbyCode);
             });
 
-            socket.on('guestLeaveLobby', ({ player, lobbyCode }) => {
-                this.handleGuestQuit(player, lobbyCode);
+            socket.on('guestLeaveLobby', async ({ player, lobbyCode }) => {
+                await this.handleGuestQuit(player, lobbyCode);
             });
 
-            socket.on('kickPlayer', ({ player, lobbyCode }) => {
-                this.handleKickPlayer(player, lobbyCode);
+            socket.on('kickPlayer', async ({ player, lobbyCode }) => {
+                await this.handleKickPlayer(player, lobbyCode);
             });
 
             socket.on('hostStartsGame', (lobby: Lobby) => {
@@ -101,10 +101,6 @@ export class SocketManager {
                 lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - RANDOM_VALUE);
                 this.sio.to(lobby.code).emit('initializePlayerOrder', lobby);
                 this.classicGameService.gameLobbies[lobby.code] = { lobby, currentPlayerIndex: 0 };
-            });
-
-            socket.on('updateGame', (lobbyCode: string) => {
-                this.handleGameUpdate(lobbyCode);
             });
             
             socket.on('countdownStart', (lobbyCode: string) => {
@@ -351,7 +347,8 @@ export class SocketManager {
         delete this.usedAvatarsByLobby[lobbyCode];
     }
 
-    private handleGuestQuit(player: FormPlayer, lobbyCode: string) {
+    private async handleGuestQuit(player: FormPlayer, lobbyCode: string) {
+        await this.handleGameUpdate(lobbyCode);
         if (this.classicGameService.gameLobbies[lobbyCode]) {
             const CURRENT_PLAYER = this.classicGameService.gameLobbies[lobbyCode].lobby.players[this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex].name;
             const PLAYER_INDEX = this.classicGameService.gameLobbies[lobbyCode].lobby.players.findIndex((p) => p.name === player.name);
@@ -375,16 +372,15 @@ export class SocketManager {
                 delete this.classicGameService.battles[lobbyCode];
             }
         }
-        this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter((p) => p.name !== player.name);
         const socketToKick = this.playerSocketList[lobbyCode][player.name];
-        const socketInstance = this.sio.sockets.sockets.get(socketToKick);
-        if (socketInstance) socketInstance.leave(lobbyCode);
+        if (this.sio.sockets.sockets.has(socketToKick)) this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
+        this.lobbies[lobbyCode] = this.lobbies[lobbyCode].filter((p) => p.name !== player.name);
+        
         const playerAvatarIndex = AVATARS.indexOf(player.imageAvatarUrl);
         this.usedAvatarsByLobby[lobbyCode] = this.usedAvatarsByLobby[lobbyCode].filter((index) => index !== playerAvatarIndex);
 
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]);
         this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
-        this.sio.to(lobbyCode).emit('guestLeftGame', player);
 
         delete this.socketAssociatedLobby[socketToKick];
         delete this.playerSocketList[lobbyCode][player.name];

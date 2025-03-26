@@ -49,7 +49,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
         });
 
         this.socketService.on('navigateToPlayScreen', () => {
-            this.router.navigate(['/play']);    
+            this.router.navigate(['/play']);
         });
     }
 
@@ -71,13 +71,13 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
             this.lobbyService.kickPlayer(this.inGameService.lobby?.code, this.selectedPlayer).subscribe({
                 next: (response) => {
                     this.inGameService.lobby = response;
+                    this.socketService.send('kickPlayer', { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby?.code });
+                    this.selectedPlayer = null;
                 },
                 error: (err) => {
                     this.dialog.open(PopupDialogComponent, { data: err.error.message });
                 },
             });
-            this.socketService.send('kickPlayer', { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby?.code });
-            this.selectedPlayer = null;
         }
     }
 
@@ -86,20 +86,25 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
             this.socketService.send('hostQuit', this.inGameService.lobby?.code);
             if (this.inGameService.lobby)
                 this.lobbyService.deleteLobby(this.inGameService.lobby?.code).subscribe({
+                    next: () => {
+                        this.inGameService.clearData();
+                    },
                     error: (err) => {
                         this.dialog.open(PopupDialogComponent, { data: err.error.message });
                     },
                 });
         } else {
-            this.socketService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
             if (this.inGameService.selfPlayer && this.inGameService.lobby?.code)
                 this.lobbyService.kickPlayer(this.inGameService.lobby?.code, this.inGameService.selfPlayer).subscribe({
+                    next: () => {
+                        this.socketService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
+                        this.inGameService.clearData();
+                    },
                     error: (err) => {
                         this.dialog.open(PopupDialogComponent, { data: err.error.message });
                     },
                 });
         }
-        this.inGameService.clearData();
     }
 
     addVirtualPlayer() {
@@ -115,7 +120,6 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
 
     ngOnDestroy() {
         this.socketService.off('updatePlayerList');
-        this.socketService.off('guestLeftLobby');
         this.socketService.off('kickedFromLobby');
         this.socketService.off('hostQuit');
         this.socketService.off('navigateToPlayScreen');
