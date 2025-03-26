@@ -37,45 +37,56 @@ h1 {
     display: flex;
     flex-direction: row;
     position: fixed;
-    margin-left: 370px;
+    max-width: fit-content;
+    max-height: fit-content;
+    justify-content: space-evenly;
+    width: 100%;
+    left: 370px;
     bottom: 5%;
     flex-wrap: nowrap;
 }
 
 .player-slot {
     display: flex;
+    flex: 1 1 0;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 245px;
+    max-width: 245px;
     margin: 5px;
-    height: 350px;
 }
 
 .player-info {
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: flex-start;
     align-items: center;
-    height: 100%;
-    width: 90%;
+    max-height: 100%;
+    max-width: auto;
     text-align: center;
 }
 
-.name-tag {
-    height: 20vh;
+.name-tag span {
+    font-size: clamp(0.5rem, 5vw, 1rem);
+    //font-size: calc(1vw + 1vh);
 }
 
-.player-slot .name-tag .guest-info {
-    font-size: 15px;
+.name-tag {
+    max-width: 100%;
+    height: auto;
+    transform: skew(-20deg);
+    align-content: center;
+    justify-content: center;
+    background: black;
 }
 
 .crown-icon {
-    font-size: 48px;
+    font-size: 6vh;
     color: rgb(255, 217, 0);
 }
 
 .empty-icon {
+    height: 6vh;
     visibility: hidden;
 }
 
@@ -85,11 +96,19 @@ h1 {
 }
 
 .empty-slot {
+    width: 100%;
+    height: auto;
+    display: flex;
     border-radius: 10px;
     padding: 10px 20px;
     backdrop-filter: blur(5px);
     background: rgba(23, 20, 85, 0.6);
     text-align: center;
+    box-sizing: border-box;
+}
+
+.empty-slot .message {
+    color: white;
 }
 
 .virtual-button:hover {
@@ -111,10 +130,6 @@ h1 {
     color: rgb(244, 206, 53);
 }
 
-.empty-slot .message {
-    color: white;
-}
-
 .guest-info, .self-player-info {
     text-align: center;
     font-size: 24px;
@@ -124,10 +139,16 @@ h1 {
 
 .avatar-container {
     position: relative;
-    height: 258px;
     width: 100%;
+    height: auto;
     display: flex;
     justify-content: center;
+}
+
+.avatar-container img {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
 }
 
 .kick {
@@ -138,21 +159,12 @@ h1 {
     z-index: 2;
     background: rgba(23, 20, 85, 0.6);
     color: white;
-    font-size: 16px;
+    font-size: 1em;
     font-weight: bold;
     border: none;
-    padding: 8px 16px;
+    padding: 0.5rem 1rem;
     border-radius: 6px;
     backdrop-filter: blur(5px);
-}
-
-.name-tag {
-    width: 100%;
-    height: 50%;
-    transform: skew(-20deg);
-    align-content: center;
-    justify-content: center;
-    background: black;
 }
 
 .kick:hover {
