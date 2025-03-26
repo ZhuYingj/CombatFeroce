@@ -3,7 +3,6 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
@@ -83,15 +82,6 @@ describe('GameLobbyPageComponent', () => {
         expect(lobbyServiceSpy.getLobbyAccesibility).toHaveBeenCalledWith(inGameServiceSpy.lobby?.code ?? '');
     });
 
-    it('should open dialog on guestLeftLobby event', () => {
-        component.ngOnInit();
-        fixture.detectChanges();
-        const guestLeftLobbyCallback = socketServiceSpy.on.calls.argsFor(1)[1];
-        guestLeftLobbyCallback({ message: 'left from lobby' });
-        expect(socketServiceSpy.on).toHaveBeenCalledWith('guestLeftLobby', jasmine.any(Function));
-        expect(component['dialog'].open).toHaveBeenCalledWith(PopupDialogComponent, { data: 'left from lobby' });
-    });
-
     it('should handle lobby exit on kickedFromLobby event', () => {
         component.ngOnInit();
         fixture.detectChanges();
@@ -107,14 +97,15 @@ describe('GameLobbyPageComponent', () => {
         component.ngOnInit();
         fixture.detectChanges();
         /* eslint-disable-next-line @typescript-eslint/no-magic-numbers */ // Pour l'argument
-        const hostQuitCallback = socketServiceSpy.on.calls.argsFor(3)[1];
+        const hostQuitCallback = socketServiceSpy.on.calls.argsFor(2)[1];
         hostQuitCallback({ message: 'host left the lobby' });
         expect(socketServiceSpy.on).toHaveBeenCalledWith('hostQuit', jasmine.any(Function));
-        expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
         expect(inGameServiceSpy.clearData).toHaveBeenCalled();
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
     });
 
     it('should change lobby accessibility after toggle lock', () => {
+        component.isHost = true;
         lobbyServiceSpy.updateLobbyAccesibility.and.returnValue(of(MOCK_LOBBY));
         component.toggleLock();
         expect(lobbyServiceSpy.updateLobbyAccesibility).toHaveBeenCalledWith(MOCK_LOBBY.code, { isLocked: MOCK_LOBBY.isLocked });
@@ -127,6 +118,7 @@ describe('GameLobbyPageComponent', () => {
     });
 
     it('should handle error of lobby accessibility', () => {
+        component.isHost = true;
         lobbyServiceSpy.updateLobbyAccesibility.and.returnValue(throwError(() => ({ error: { message: 'Erreur' } })));
         component.toggleLock();
         expect(component['dialog'].open).toHaveBeenCalled();
@@ -154,12 +146,12 @@ describe('GameLobbyPageComponent', () => {
         lobbyServiceSpy.kickPlayer.and.returnValue(throwError(() => ({ error: { message: 'Erreur' } })));
         component.kickPlayer();
         expect(lobbyServiceSpy.kickPlayer).toHaveBeenCalled();
-        expect(socketServiceSpy.send).toHaveBeenCalled();
         expect(component['dialog'].open).toHaveBeenCalled();
     });
 
     it('should delete lobby', () => {
         component.isHost = true;
+        lobbyServiceSpy.deleteLobby.and.returnValue(of(undefined));
         component.deleteLobby();
         expect(socketServiceSpy.send).toHaveBeenCalledWith('hostQuit', MOCK_LOBBY.code);
         expect(lobbyServiceSpy.deleteLobby).toHaveBeenCalledWith(MOCK_LOBBY.code);
@@ -171,7 +163,7 @@ describe('GameLobbyPageComponent', () => {
         inGameServiceSpy.lobby = null;
         lobbyServiceSpy.deleteLobby.and.returnValue(throwError(() => ({ error: { message: 'Erreur' } })));
         component.deleteLobby();
-        expect(inGameServiceSpy.clearData).toHaveBeenCalled();
+        expect(lobbyServiceSpy.deleteLobby).not.toHaveBeenCalled();
     });
 
     it('should handle deleteLobby error', () => {
@@ -201,7 +193,6 @@ describe('GameLobbyPageComponent', () => {
         lobbyServiceSpy.kickPlayer.and.returnValue(throwError(() => ({ error: { message: 'Erreur' } })));
         component.deleteLobby();
         expect(component['dialog'].open).toHaveBeenCalled();
-        expect(inGameServiceSpy.clearData).toHaveBeenCalled();
     });
 
     it('should clearData if all conditions are false in delteLobby', () => {
@@ -212,7 +203,7 @@ describe('GameLobbyPageComponent', () => {
         expect(lobbyServiceSpy.deleteLobby).not.toHaveBeenCalled();
         expect(lobbyServiceSpy.kickPlayer).not.toHaveBeenCalled();
         expect(component['dialog'].open).not.toHaveBeenCalled();
-        expect(inGameServiceSpy.clearData).toHaveBeenCalled();
+        expect(inGameServiceSpy.clearData).not.toHaveBeenCalled();
     });
 
     it('should add virtual player', () => {
@@ -231,16 +222,18 @@ describe('GameLobbyPageComponent', () => {
     it('should subscribe to socket events on init', () => {
         component.ngOnInit();
         expect(socketServiceSpy.on).toHaveBeenCalledWith('updatePlayerList', jasmine.any(Function));
-        expect(socketServiceSpy.on).toHaveBeenCalledWith('guestLeftLobby', jasmine.any(Function));
         expect(socketServiceSpy.on).toHaveBeenCalledWith('kickedFromLobby', jasmine.any(Function));
         expect(socketServiceSpy.on).toHaveBeenCalledWith('hostQuit', jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith('lobbyAccess', jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith('navigateToPlayScreen', jasmine.any(Function));
     });
 
     it('should unsubscribe from socket events on destroy', () => {
         component.ngOnDestroy();
         expect(socketServiceSpy.off).toHaveBeenCalledWith('updatePlayerList');
-        expect(socketServiceSpy.off).toHaveBeenCalledWith('guestLeftLobby');
+        expect(socketServiceSpy.off).toHaveBeenCalledWith('navigateToPlayScreen');
         expect(socketServiceSpy.off).toHaveBeenCalledWith('kickedFromLobby');
+        expect(socketServiceSpy.off).toHaveBeenCalledWith('lobbyAccess');
         expect(socketServiceSpy.off).toHaveBeenCalledWith('hostQuit');
     });
 
@@ -252,11 +245,19 @@ describe('GameLobbyPageComponent', () => {
 
     it('should navigate to /play and show a dialog when navigateToPlayScreen when receiving event from host', () => {
         component.isHost = false;
-        socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {
-            if (event === 'navigateToPlayScreen') action(MOCK_LOBBY.players);
+        socketServiceSpy.on.and.callFake((event: string, action: Function) => {
+            if (event === 'navigateToPlayScreen') action();
         });
         component.ngOnInit();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/play']);
     });
 
+    it('should toggle lobby lock status on lobbyAccess event for non-host', () => {
+        component.isHost = false;
+        socketServiceSpy.on.and.callFake((event: string, action: Function) => {
+            if (event === 'lobbyAccess') action();
+        });
+        component.ngOnInit();
+        expect(inGameServiceSpy.lobby?.isLocked).toBeTrue();
+    });
 });

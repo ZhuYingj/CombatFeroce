@@ -26,7 +26,6 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     private socketService = inject(SocketClientService);
     private router = inject(Router);
 
-
     ngOnInit() {
         this.isHost = this.inGameService.lobby?.host === this.inGameService.selfPlayer?.name;
         this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
@@ -132,6 +131,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
         this.socketService.off('kickedFromLobby');
         this.socketService.off('hostQuit');
         this.socketService.off('navigateToPlayScreen');
+        this.socketService.off('lobbyAccess');
     }
 
     startGame() {
