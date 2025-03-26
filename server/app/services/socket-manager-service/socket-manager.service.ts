@@ -313,8 +313,11 @@ export class SocketManager {
 
         this.sio.to(lobbyCode).emit('avatarListUpdated', this.usedAvatarsByLobby[lobbyCode]);
         this.sio.to(lobbyCode).emit('updatePlayerList', this.lobbies[lobbyCode]);
-        delete this.socketAssociatedLobby[socketToKick];
-        delete this.playerSocketList[lobbyCode][player.name];
+        
+        if(!player.name.startsWith('AI')) {
+            delete this.playerSocketList[lobbyCode][player.name];
+            delete this.socketAssociatedLobby[socketToKick];
+        }
     }
 
     private async handleJoinLobby(socket: io.Socket, player: FormPlayer, lobbyCode: string) {
@@ -347,10 +350,13 @@ export class SocketManager {
 
     private async handleKickPlayer(player: FormPlayer, lobbyCode: string) {
         await this.handleGameUpdate(lobbyCode);
-        const socketToKick = this.playerSocketList[lobbyCode][player.name];
-        if (this.sio.sockets.sockets.has(socketToKick)) {
-            this.sio.to(socketToKick).emit('kickedFromLobby', { message: 'Vous avez été renvoyé du lobby' });
-            this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
+        let socketToKick = "";
+        if(!player.name.startsWith('AI')) {
+            socketToKick = this.playerSocketList[lobbyCode][player.name];
+            if (this.sio.sockets.sockets.has(socketToKick)) {
+                this.sio.to(socketToKick).emit('kickedFromLobby', { message: 'Vous avez été renvoyé du lobby' });
+                this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
+            }
         }
         this.removePlayerFromLobby(socketToKick, player, lobbyCode);
     }
