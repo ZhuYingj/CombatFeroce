@@ -102,6 +102,25 @@ describe('PlayMapComponent', () => {
         expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map);
     });
 
+    it('should end turn if movement is 0', () => {
+        if (inGameServiceSpy.selfPlayer) {
+            inGameServiceSpy.selfPlayer.stats.movement = 1;
+            inGameServiceSpy.currentActivePlayer = inGameServiceSpy.selfPlayer;
+        }
+        const tilePlayerFrom = MOCK_MAP[3];
+        if (inGameServiceSpy.selfPlayer) {
+            tilePlayerFrom.player = inGameServiceSpy.selfPlayer;
+        }
+        expect(tilePlayerFrom.player).toBeDefined();
+        const tilePlayerTo = MOCK_MAP[1];
+        tilePlayerTo.player = undefined;
+        component.ngOnInit();
+
+        const movePlayerEvent = socketServiceSpy.on.calls.argsFor(1)[1];
+        movePlayerEvent({ from: tilePlayerFrom, to: tilePlayerTo });
+        expect(socketServiceSpy.send).toHaveBeenCalled();
+    });
+
     it('should update the door state when doorChange event is received', () => {
         component.map = [
             { id: '1', type: TileTypes.DoorClosed, image: 'assets/door.png' } as Tile,

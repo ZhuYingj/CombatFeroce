@@ -53,6 +53,9 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                     this.inGameService.selfPlayer.stats.movement
                 ) {
                     this.inGameService.selfPlayer.stats.movement -= getCostTile(toTile);
+                    if (!this.inGameService.selfPlayer.stats.movement && !this.isActionAvailable(toTile)) {
+                        this.socketService.send('endTurnEarly', this.inGameService.lobby?.code);
+                    }
                 }
             }
             if (this.inGameService.lobby) {
@@ -74,6 +77,11 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 this.inGameService.lobby.game.map = this.map;
             }
         });
+    }
+
+    isActionAvailable(currentTile: Tile) : boolean {
+        return this.inGameService.getAdjacentTiles(currentTile, this.map)
+        .some((t) => t.type === TileTypes.DoorClosed || t.type === TileTypes.DoorOpen || t.player || t.type === TileTypes.Ice)
     }
 
     getisPlayerAction() {
@@ -187,6 +195,10 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 }
             }
             this.inGameService.remainingActions--;
+            if (!this.inGameService.selfPlayer?.stats.movement && !this.inGameService.getAdjacentTiles(initialTile, this.map)
+                .some((t) => t.type === TileTypes.Ice)) {
+                this.socketService.send('endTurnEarly', this.inGameService.lobby?.code);
+            }
         }
     }
 }
