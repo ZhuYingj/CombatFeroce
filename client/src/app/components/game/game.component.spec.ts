@@ -49,7 +49,7 @@ describe('GameComponent', () => {
         fixture = TestBed.createComponent(GameComponent);
         component = fixture.componentInstance;
         component.game = { ...testGame };
-        gameButton = fixture.debugElement.query(By.css('.game-content'));
+        gameButton = fixture.debugElement.query(By.css('.game'));
         visibilityButton = fixture.debugElement.query(By.css('.visibility-button'));
         fixture.autoDetectChanges();
     });
