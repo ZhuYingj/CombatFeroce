@@ -1,11 +1,8 @@
 .game {
-  width: 600px;
-  height: 400px;
+  width: 375px;
+  height: 275px;
   padding: 10px 20px;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  position: relative;
   margin: 5px auto;
   border: 1em solid transparent;
   border-radius: 8px;
@@ -14,15 +11,19 @@
   font-family: 'Press Start 2P', cursive;
   font-size: 0.7em;
   color: white;
-
-
+  position: relative;
 
   .description {
+    position: absolute;
+    bottom: 12.5%;
+    left: 50%;
+    transform: translateX(-50%);
     opacity: 0;
+    max-height: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    transition: max-height 0.4s ease-out, opacity 0.4s ease-out, visibility 0.4s ease-out;
     border-width: 1px;
-    border-color : gray;
+    border-color : rgb(128, 128, 128);
     border-style: solid;
     padding : 10px;
     border-radius: 8px;
@@ -33,44 +34,47 @@
   }
 
   &:hover .description {
+    max-height: 100%;
     opacity: 1;
     visibility: visible;
-    background-color: rgb(161, 122, 75, 0.7);
+    background-color: rgba(68, 61, 165, 0.7);
+    z-index: 2;
   }
 
   .game-content {
     display: flex;
     justify-content: space-between;
+    align-items: center;
   }
 
   .game-details {
-    flex: 1;
+    width: 55%;
   }
 
   app-map-preview {
-    width: 300px;
-    height: max-content;
+    width: 150px;
+    height: 150px;
+    margin-top: 5px;
     background-color: rgb(161, 122, 75, 0);
     border: 2px solid white;
   }
 }
 
 .selected {
-  border-color: yellow;
-  box-shadow: 0 0 20px yellow;
+  border-color: rgb(85, 0, 255);
+  box-shadow: 0 0 20px rgb(0, 110, 255);
 }
 
 .visibility-button {
   position: absolute;
   bottom: 10px;
   right: 10px;
-  background-color: rgb(161, 122, 75, 0.7);
+  background-color: rgba(232, 178, 16, 0.7);
 }
 
 .title {
-  font-size: 2.5em;
+  font-size: 1.75em;
   font-weight: bold;
   margin: 20px 0;
   font-family: 'Press Start 2P', cursive;
-
 }

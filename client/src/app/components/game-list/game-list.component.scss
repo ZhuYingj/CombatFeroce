@@ -4,10 +4,17 @@
 }
 
 .container {
+  max-width: 75vw;
+  max-height: 75vh;
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 20px;
+  align-items: center;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(81, 73, 189) #F5F5F5;
 } 
 
 .game-card {
@@ -19,4 +26,8 @@
   font-family: 'Press Start 2P', cursive;
   font-weight: bold;
   color: rgba(91, 48, 199, 0.333);
+}
+
+.container::-webkit-scrollbar-button {
+  display: none;
 }
