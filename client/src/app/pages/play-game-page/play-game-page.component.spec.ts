@@ -66,6 +66,7 @@ describe('PlayGamePageComponent', () => {
             'setIceEffect',
             'getReachableTiles',
             'toggleDebugMode',
+            'clearData'
         ]);
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         await TestBed.configureTestingModule({
@@ -366,6 +367,8 @@ describe('PlayGamePageComponent', () => {
         expect(socketServiceSpy.off).toHaveBeenCalledWith('updateCountDown');
         expect(socketServiceSpy.off).toHaveBeenCalledWith('changeTurn');
         expect(socketServiceSpy.off).toHaveBeenCalledWith('initializePlayerOrder');
+        expect(socketServiceSpy.off).toHaveBeenCalledWith('guestLeftGame');
+        expect(inGameServiceSpy.clearData).toHaveBeenCalled();
         expect(routerSpy.navigate).toHaveBeenCalledOnceWith(['/home']);
     });
 
@@ -389,5 +392,10 @@ describe('PlayGamePageComponent', () => {
         });
         component['handleGuestLeftGame']();
         expect(inGameServiceSpy.isDebugMode).toBeFalse();
+    });
+
+    it('should chnage isTyping status to true while typing', () => {
+        component.updateTypingStatus(true);
+        expect(inGameServiceSpy.isTyping).toBeTrue();
     });
 });
