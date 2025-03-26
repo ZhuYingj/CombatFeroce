@@ -252,6 +252,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.off('changeTurn');
         this.socketClientService.off('initializePlayerOrder');
         this.socketClientService.off('guestLeftGame');
+        this.inGameService.clearData();
         this.router.navigate(['/home']);
     }
 }
