@@ -51,13 +51,22 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
         this.socketService.on('navigateToPlayScreen', () => {
             this.router.navigate(['/play']);
         });
+
+        this.socketService.on('lobbyAccess', () => {
+            if(this.inGameService.lobby) {
+                if(!this.isHost) this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
+            }
+        });
     }
 
     toggleLock() {
         if (this.inGameService.lobby?.players.length !== this.inGameService.lobby?.maxPlayers && this.inGameService.lobby?.code && this.isHost) {
             this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby?.code, { isLocked: !this.inGameService.lobby?.isLocked }).subscribe({
                 next: () => {
-                    if (this.inGameService.lobby) this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
+                    if (this.inGameService.lobby) {
+                        this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
+                        this.socketService.send('accesibilityChanged', this.inGameService.lobby.code);
+                    }
                 },
                 error: (err) => {
                     this.dialog.open(PopupDialogComponent, { data: err.error.message });

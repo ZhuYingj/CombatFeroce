@@ -233,6 +233,10 @@ export class SocketManager {
             socket.on('sendMessage', ({lobbyCode, message}) => {
                 this.sio.to(lobbyCode).emit('message', message);
             });
+
+            socket.on('accesibilityChanged',(lobbyCode: string) => {
+                this.sio.to(lobbyCode).emit('lobbyAccess');
+            });
         });
     }
 

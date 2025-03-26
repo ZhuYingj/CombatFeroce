@@ -130,6 +130,14 @@ h1 {
 .add-icon {
     font-size: 100px;
     color: rgb(244, 206, 53);
+    transition: color 0.3s;
+}
+
+.virtual-button.disabled .add-icon {
+    font-size: 100px;
+    color: gray;
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 
 .guest-info, .self-player-info {
