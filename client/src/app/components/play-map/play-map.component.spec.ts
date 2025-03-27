@@ -38,7 +38,7 @@ describe('PlayMapComponent', () => {
                 { provide: MatDialog, useValue: dialogSpy },
             ],
         }).compileComponents();
-
+        
         inGameServiceSpy.getAdjacentTiles.calls.reset();
         socketServiceSpy.send.calls.reset();
 
@@ -114,11 +114,24 @@ describe('PlayMapComponent', () => {
         expect(tilePlayerFrom.player).toBeDefined();
         const tilePlayerTo = MOCK_MAP[1];
         tilePlayerTo.player = undefined;
+        spyOn(component, 'isActionAvailable').and.returnValue(false);
         component.ngOnInit();
 
         const movePlayerEvent = socketServiceSpy.on.calls.argsFor(1)[1];
         movePlayerEvent({ from: tilePlayerFrom, to: tilePlayerTo });
+        expect(inGameServiceSpy.selfPlayer?.stats.movement).toEqual(0);
         expect(socketServiceSpy.send).toHaveBeenCalled();
+    });
+
+    it('should return true if an adjacent tile is a door, has a player, or is ice', () => {
+        component.map = [
+            { id: '1', type: TileTypes.Generic, image: 'assets/door.png' } as Tile,
+            { id: '2', type: TileTypes.Ice, image: 'assets/opened-door.png' } as Tile,
+        ];
+    
+        inGameServiceSpy.getAdjacentTiles.and.returnValue([component.map[1]]);
+    
+        expect(component.isActionAvailable(component.map[0])).toBeTrue();
     });
 
     it('should update the door state when doorChange event is received', () => {
@@ -270,6 +283,21 @@ describe('PlayMapComponent', () => {
         component.onTileClick(component.map[1]);
 
         expect(socketServiceSpy.send).not.toHaveBeenCalled();
+    });
+
+    it('should send "endTurnEarly" if movement is 0 and no adjacent Ice tiles', () => {
+        if (inGameServiceSpy.selfPlayer) {
+            inGameServiceSpy.selfPlayer.stats.movement = 0;
+        }
+        component.map = [
+            { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.Generic, position: { x: 0, y: 0 } } as Tile,
+            { id: '2', type: TileTypes.DoorClosed, position: { x: 1, y: 0 } } as Tile,
+            { id: '3', type: TileTypes.Generic, position: { x: 0, y: 1 } } as Tile,
+        ];
+        inGameServiceSpy.getAdjacentTiles.and.returnValue([component.map[1], component.map[2]]);
+        component['doAction'](component.map[0], component.map[1]);
+    
+        expect(socketServiceSpy.send).toHaveBeenCalledWith('endTurnEarly', component.lobby.code);
     });
 
     it('should call startBattle if the target tile has a player', () => {
