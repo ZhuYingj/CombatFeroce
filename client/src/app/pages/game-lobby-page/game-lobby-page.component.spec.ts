@@ -74,8 +74,7 @@ describe('GameLobbyPageComponent', () => {
     });
 
     it('should update player list and lobby accessibility on updatePlayerList event', () => {
-        component.ngOnInit();
-        fixture.detectChanges();
+        /* eslint-disable-next-line @typescript-eslint/no-magic-numbers */ // Pour l'argument
         const updatePlayerListCallback = socketServiceSpy.on.calls.argsFor(0)[1];
         updatePlayerListCallback(MOCK_LOBBY.players);
         expect(socketServiceSpy.on).toHaveBeenCalledWith('updatePlayerList', jasmine.any(Function));
@@ -83,9 +82,8 @@ describe('GameLobbyPageComponent', () => {
     });
 
     it('should handle lobby exit on kickedFromLobby event', () => {
-        component.ngOnInit();
-        fixture.detectChanges();
-        const kickedFromLobbyCallback = socketServiceSpy.on.calls.argsFor(2)[1];
+        /* eslint-disable-next-line @typescript-eslint/no-magic-numbers */ // Pour l'argument
+        const kickedFromLobbyCallback = socketServiceSpy.on.calls.argsFor(1)[1];
         kickedFromLobbyCallback({ message: 'kick from lobby' });
         expect(socketServiceSpy.on).toHaveBeenCalledWith('kickedFromLobby', jasmine.any(Function));
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
@@ -94,8 +92,6 @@ describe('GameLobbyPageComponent', () => {
 
     it('should handle lobby exit on hostQuit event if not host', () => {
         component.isHost = false;
-        component.ngOnInit();
-        fixture.detectChanges();
         /* eslint-disable-next-line @typescript-eslint/no-magic-numbers */ // Pour l'argument
         const hostQuitCallback = socketServiceSpy.on.calls.argsFor(2)[1];
         hostQuitCallback({ message: 'host left the lobby' });
@@ -254,10 +250,11 @@ describe('GameLobbyPageComponent', () => {
 
     it('should toggle lobby lock status on lobbyAccess event for non-host', () => {
         component.isHost = false;
+        const beforeToggle = inGameServiceSpy.lobby?.isLocked;
         socketServiceSpy.on.and.callFake((event: string, action: Function) => {
             if (event === 'lobbyAccess') action();
         });
         component.ngOnInit();
-        expect(inGameServiceSpy.lobby?.isLocked).toBeTrue();
+        expect(inGameServiceSpy.lobby?.isLocked).toEqual(!beforeToggle);
     });
 });
