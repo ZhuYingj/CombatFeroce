@@ -2,13 +2,14 @@
     <img src="{{player.imageAvatarUrl}}">
     <ul>
         <li>name: {{player.name}}</li>
-        <li>hp: {{player.stats.health}}</li>
-        <li>max_hp: {{maxHealth}}</li>
+        <label for="hp">Points de vie: </label>
+        <progress id="hp" value="{{player.stats.health}}" max="{{maxHealth}}"></progress>
+        <p id="hp-label">{{player.stats.health}}/{{maxHealth}}</p>
+        <!-- <li>hp: {{player.stats.health}}</li> -->
+        <!-- <li>max_hp: {{maxHealth}}</li> -->
         <li>rapidité: {{player.stats.speed}}</li>
-        <li>attaque: {{player.stats.attack}}</li>
-        <li>défense: {{player.stats.defense}}</li>
-        <li>dé à 4 faces type: {{player.dice4Value}}</li>
-        <li>dé à 6 faces type: {{player.dice6Value}}</li>
+        <li>attaque: {{player.stats.attack + ' + ' + (player.dice6Value === 'attack' ? 'D6' : 'D4')}}</li>
+        <li>défense: {{player.stats.defense + ' + ' + (player.dice6Value === 'defense' ? 'D6' : 'D4')}}</li>
         <li>mouvements restants: {{player.stats.movement}}</li>
         <li>Action restantes: {{remainingActions}}</li>
     </ul>
