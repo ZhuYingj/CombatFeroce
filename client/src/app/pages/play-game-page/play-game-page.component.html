@@ -1,88 +1,90 @@
-<div class="container">
-    <div class="player-info">
-        Infos joueur
-        <app-player-info [player]="this.inGameService.selfPlayer!"
-        [remainingActions]="this.inGameService.remainingActions"
-        [maxHealth]="this.inGameService.maxHealth">
-        </app-player-info>
-    </div>
-
-    <div class="inventory">
-        Inventaire
-        <app-inventory></app-inventory>
-    </div>
-
-    <div class="game-info">
-        Infos jeu
-        <app-game-info [lobby]="this.inGameService.lobby!" 
-        [currentActivePlayer]="this.activePlayerName"></app-game-info>
-        <div class="countdown">
-            Temps restant pour le tour: {{timeLeft}}s
+<div class="background">
+    <div class="container">
+        <div class="player-info">
+            Infos joueur
+            <app-player-info [player]="this.inGameService.selfPlayer!"
+            [remainingActions]="this.inGameService.remainingActions"
+            [maxHealth]="this.inGameService.maxHealth">
+            </app-player-info>
         </div>
-    </div>
-    
-    <div class="map-container">
-        <app-play-map [lobby]="this.inGameService.lobby!"
-        [isMyTurn]="this.activePlayerName === inGameService.selfPlayer?.name && isWithinTurnTime"
-        [validTiles]="inGameService.getReachableTiles()"></app-play-map>
-    </div>
-    
-    <div class="player-list">
-        Liste de joueurs
-        <app-player-list [lobby]="this.inGameService.lobby!" [currentTurnPlayer]="inGameService.currentActivePlayer"></app-player-list>
-    </div>
 
-    <app-chat-box (typingStatus)="updateTypingStatus($event)"></app-chat-box>
-    
-    <div class="controls">
-        <button mat-fab extended (click)="startAction()"
-        [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime"
-        [class.inActionMode]="this.inGameService.isInAction">
-            <mat-icon>check</mat-icon>
-            Action
-        </button>
-        <button mat-fab extended (click)="endTurn()"
-        [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
-            <mat-icon>done_all</mat-icon>
-            Finir le tour
-        </button>
-    </div>
+        <div class="inventory">
+            Inventaire
+            <app-inventory></app-inventory>
+        </div>
 
-    
-    @if(isInBattle){
-        <div class="battle">
-            <div class="dices">
-                <ul>
-                    <li>Temps restant du combat: {{battleTimeLeft}}s</li>
-                    <li>Tentatives d'évasion restantes: {{inGameService.evadeAttemptsRemaining}}</li>
-                    <li>Résultat dé attaque: {{attackerDiceRoll}}</li>
-                    <li>Résultat dé défense: {{defenderDiceRoll}}</li>
-                </ul>
-            </div>
-            <div class="actions">
-                <button mat-fab extended
-                [disabled]="inGameService.activeCombatPlayer.name !== inGameService.selfPlayer?.name" (click)="attack()">
-                    <mat-icon>swords</mat-icon>
-                    Attaquer
-                </button>
-                <button mat-fab extended
-                [disabled]="inGameService.activeCombatPlayer.name !== inGameService.selfPlayer?.name || inGameService.evadeAttemptsRemaining <= 0" (click)="evade()">
-                    <mat-icon>sprint</mat-icon>
-                    Évader
-                </button>
+        <div class="game-info">
+            Infos jeu
+            <app-game-info [lobby]="this.inGameService.lobby!" 
+            [currentActivePlayer]="this.activePlayerName"></app-game-info>
+            <div class="countdown">
+                Temps restant pour le tour: {{timeLeft}}s
             </div>
         </div>
-    }
-    <div class="ff">
-        <button mat-fab extended (click)="forfeit()">
-            
-            <mat-icon>logout</mat-icon>
-            Abandonner
-        </button>
-    </div>
-    <div class="debugMode">
-       @if(this.inGameService.isDebugMode){
-            <p> DEBUG MODE</p>
-       }
+        
+        <div class="map-container">
+            <app-play-map [lobby]="this.inGameService.lobby!"
+            [isMyTurn]="this.activePlayerName === inGameService.selfPlayer?.name && isWithinTurnTime"
+            [validTiles]="inGameService.getReachableTiles()"></app-play-map>
+        </div>
+        
+        <div class="player-list">
+            Liste de joueurs
+            <app-player-list [lobby]="this.inGameService.lobby!" [currentTurnPlayer]="inGameService.currentActivePlayer"></app-player-list>
+        </div>
+
+        <app-chat-box (typingStatus)="updateTypingStatus($event)"></app-chat-box>
+        
+        <div class="controls">
+            <button mat-fab extended (click)="startAction()"
+            [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime"
+            [class.inActionMode]="this.inGameService.isInAction">
+                <mat-icon>check</mat-icon>
+                Action
+            </button>
+            <button mat-fab extended (click)="endTurn()"
+            [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
+                <mat-icon>done_all</mat-icon>
+                Finir le tour
+            </button>
+        </div>
+
+        
+        @if(isInBattle){
+            <div class="battle">
+                <div class="dices">
+                    <ul>
+                        <li>Temps restant du combat: {{battleTimeLeft}}s</li>
+                        <li>Tentatives d'évasion restantes: {{inGameService.evadeAttemptsRemaining}}</li>
+                        <li>Résultat dé attaque: {{attackerDiceRoll}}</li>
+                        <li>Résultat dé défense: {{defenderDiceRoll}}</li>
+                    </ul>
+                </div>
+                <div class="actions">
+                    <button mat-fab extended
+                    [disabled]="inGameService.activeCombatPlayer.name !== inGameService.selfPlayer?.name" (click)="attack()">
+                        <mat-icon>swords</mat-icon>
+                        Attaquer
+                    </button>
+                    <button mat-fab extended
+                    [disabled]="inGameService.activeCombatPlayer.name !== inGameService.selfPlayer?.name || inGameService.evadeAttemptsRemaining <= 0" (click)="evade()">
+                        <mat-icon>sprint</mat-icon>
+                        Évader
+                    </button>
+                </div>
+            </div>
+        }
+        <div class="ff">
+            <button mat-fab extended (click)="forfeit()">
+                
+                <mat-icon>logout</mat-icon>
+                Abandonner
+            </button>
+        </div>
+        <div class="debugMode">
+        @if(this.inGameService.isDebugMode){
+                <p> DEBUG MODE</p>
+        }
+        </div>
     </div>
 </div>
