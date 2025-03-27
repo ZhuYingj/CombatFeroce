@@ -1,1 +1,1 @@
-export const VIRTUAL_PLAYERS_NAMES: string[] = ['AI-MUNCHER', 'AI-TROLL', 'AI-SPAGET', 'AI-MIAS', 'AI-POPFIZZ'];
+export const VIRTUAL_PLAYERS_NAMES: string[] = ['JV-MUNCHER', 'JV-TROLL', 'JV-SPAGET', 'JV-MIAS', 'JV-POPFIZZ'];

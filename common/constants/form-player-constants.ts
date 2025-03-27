@@ -48,6 +48,6 @@ export const FORM_PLAYER_MOCK_2: FormPlayer = {
 
 export const FORM_PLAYER_AI_MOCK: FormPlayer = {
     ...FORM_PLAYER_MOCK,
-    name: 'AI-TEST',
+    name: 'JV-TEST',
 };
 

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { GameMode } from '@common/enums/game-mode';
 import { MapSize } from '@common/enums/map-size';
@@ -10,7 +11,6 @@ import { Game } from '@common/interfaces/game';
 import { PlayerListComponent } from './player-list.component';
 
 import SpyObj = jasmine.SpyObj;
-import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
 
 describe('PlayerListComponent', () => {
     let component: PlayerListComponent;
@@ -94,7 +94,7 @@ describe('PlayerListComponent', () => {
         expect(component.isOrganizer(mockPlayers[0])).toBe(true);
         expect(component.isOrganizer(mockPlayers[1])).toBe(false);
     });
-    it('should check if player is AI', () => {
+    it('should check if player is JV', () => {
         expect(component.isAi(mockPlayers[0])).toBe(false);
         expect(component.isAi(mockPlayers[1])).toBe(true);
     });

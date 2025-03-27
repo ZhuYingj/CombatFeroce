@@ -29,7 +29,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     defense = DEFAULT_VALUE;
     selectedAvatar: number | null = null;
     nameForm = new FormGroup({
-        name: new FormControl('', [Validators.required, Validators.pattern(/^(?!AI)[^\s]+$/)]),
+        name: new FormControl('', [Validators.required, Validators.pattern(/^(?!JV)[^\s]+$/)]),
         bonusValue: new FormControl('', Validators.required),
         dice6Value: new FormControl('', Validators.required),
         dice4Value: new FormControl('', Validators.required),
