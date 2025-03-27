@@ -1,3 +1,12 @@
+#background {
+    background: url("../../../assets/background/game-page-background.jpg");
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+}
+
 .button-container {
     position: fixed;
     right: 2em;
@@ -39,4 +48,8 @@ img {
     justify-items: auto;
     gap: 4em;
     margin-top: 10em;
+}
+
+.custom-stepper {
+    background: none;
 }
