@@ -59,12 +59,7 @@ form {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100%;
-    height: 100%;
+    margin-top: 12.5vh;
     gap: 20px;
 }
 
@@ -72,12 +67,12 @@ h1 {
     position: fixed;
     color: white;
     font-family: 'Press Start 2P';
-    font-size: 20px;
-    top: 1%;
+    font-size: xx-large;
+    top: 5%;
     left: 50%;
     transform: translateX(-50%);
     border-radius: 10px;
-    padding: 0px 10px;
+    padding: 10px 20px;
     backdrop-filter: blur(5px);
     background: rgba(23, 20, 85, 0.6);
     z-index: 2; 

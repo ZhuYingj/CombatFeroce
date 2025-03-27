@@ -20,7 +20,7 @@
     @else {
         <h1>Code d'accès : {{this.inGameService.lobby?.code}}</h1>
         <div class = "second-step" (keydown.enter)="joinLobby()">
-            <div [hidden]="!this.lobbyValid">
+            <div>
                 <app-character-form></app-character-form>
             </div>
             @if (lobbyMessageError) {
