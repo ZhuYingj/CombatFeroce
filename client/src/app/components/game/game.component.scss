@@ -1,9 +1,9 @@
 .game {
   width: 375px;
-  height: 275px;
+  height: 250px;
   padding: 10px 20px;
   cursor: pointer;
-  margin: 5px auto;
+  margin: auto;
   border: 1em solid transparent;
   border-radius: 8px;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
@@ -75,6 +75,7 @@
 }
 
 .title {
+  color: rgb(98, 26, 241);
   font-size: 1.75em;
   font-weight: bold;
   margin: 20px 0;

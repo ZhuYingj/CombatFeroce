@@ -17,9 +17,9 @@
 .game-buttons {
     position: fixed;
     display: flex;
+    gap: 10px;
     align-items: center;
-    right: 2em;
-    bottom: 2em;
+    bottom: 4vh;
 }
 
 .edit {
@@ -38,6 +38,12 @@
     color: black;
     margin-right: 0.5em;
 }
+
+.delete:disabled, .edit:disabled {
+    background-color: #cccccc73;
+}
+
+ 
 
 .create-game-button {
     background: linear-gradient(135deg, #362a89, #6451c5);
@@ -58,9 +64,12 @@
 }
 
 .header-item {
+    margin-top: 4vh;
+    margin-bottom: 1vh;
     justify-content: center;
     text-align: center;
     font-family: 'Press Start 2P', cursive;
+    font-size: 2em;
     color: white;
     display: inline-block;
     height: auto;
@@ -72,10 +81,6 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-}
-
-app-game-list {
-    justify-content: center;
 }
 
 @media screen and (min-width: 1700px) {

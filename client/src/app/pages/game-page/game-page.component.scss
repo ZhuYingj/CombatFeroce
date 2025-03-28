@@ -12,9 +12,10 @@
 
 .button-container {
     position: fixed;
-    right: 1.5em;
-    bottom: 1.5em;
-    z-index: 1000;
+    bottom: 5%;
+    left: 50%;
+    transform: translate(-50%);
+    z-index: 2;
 }
 
 .previous {
@@ -76,4 +77,8 @@
 ::ng-deep .mat-step-header .mat-step-icon-state-done,
 ::ng-deep .mat-step-header .mat-step-icon-state-edit {
     background-color: rgb(50, 18, 197);
+}
+
+app-game-list {
+    padding-bottom: 5vh;
 }

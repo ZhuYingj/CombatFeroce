@@ -1,6 +1,6 @@
 .container {
   max-width: 80%;
-  max-height: 75vh;
+  max-height: 68vh;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -10,7 +10,9 @@
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: rgb(81, 73, 189) #F5F5F5;
-  margin: 0 auto;
+  margin-right: auto;
+  margin-left: auto;
+  //margin-bottom: 5vh;
   isolation: isolate;
 } 
 
