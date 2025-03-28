@@ -1,9 +1,7 @@
+<app-home-button></app-home-button>
 <div id="background">
-    <div class="button">
-        <app-home-button></app-home-button> 
-    </div>
     <div class="button-container">
-        <button mat-fab extended class="previous" (click)="goToPreviousTab()" [hidden]="isCurrentTabInit()">
+        <button mat-fab extended class="previous" (click)="goToPreviousTab()" [disabled]="isCurrentTabInit()">
             Retour
         </button>
         <button mat-fab extended class="next" [ngClass]="{'confirmation-button': isCurrentTabLast()}" (click)="goToNextTab()" [disabled]="!canProceedToNextTab()">

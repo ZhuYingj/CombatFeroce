@@ -7,42 +7,59 @@
     height: 100vh;
     width: 100%;
     overflow: hidden;
-    position: relative;
 }
 
 .button-container {
     position: fixed;
+    display: flex;
+    gap: 15px;
     bottom: 5%;
     left: 50%;
     transform: translate(-50%);
     z-index: 2;
+
+    .confirmation-button:not(:disabled) {
+        position: relative;
+        overflow: visible;
+        background-color: rgba(0, 128, 0, 0.89);
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            filter: blur(10px);
+            background: linear-gradient(45deg, 
+                #ff0000, #ff7300, #fffb00, #48ff00, 
+                #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            background-size: 400%;
+            z-index: -1;
+            animation: border-glow 20s linear infinite;
+            transition: opacity .3s ease-in-out;
+        }
+    }
 }
 
 .previous {
-    width: 10em;
-    color: white;
-    background-color: grey;
+    width: 14vw;
+    color: black;
+    background-color: pink;
     font-family: 'Press Start 2P', cursive;
     font-size: 0.7em;
 }
 
 .next {
-    width: 10em;
+    width: 14vw;
     color: white;
     background-color: green;
     font-family: 'Press Start 2P', cursive;
     font-size: 0.7em;
 }
 
-.next[disabled] {
-    background-color: #bdbdbd !important;
-}
-
-.button-container .confirmation-button {
-    background-color: rgb(7, 47, 175);
-}
+.previous:disabled, .next:disabled, .confirmation-button:disabled {
+    background-color: #cccccc73 !important;
+} 
 
 .custom-stepper {
+    margin-top: 5vh;
     background: none;
     @include mat.stepper-overrides((
         header-icon-foreground-color: black,
@@ -79,6 +96,14 @@
     background-color: rgb(50, 18, 197);
 }
 
-app-game-list {
-    padding-bottom: 5vh;
+@media screen and (min-width: 1700px) {
+    app-game-list {
+        margin-left: 5vw;
+    }
+}
+
+@keyframes border-glow {
+    0% { background-position: 0 0; }
+    50% { background-position: 400% 0; }
+    100% { background-position: 0 0; }
 }
