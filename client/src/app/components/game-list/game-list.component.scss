@@ -1,15 +1,10 @@
-.error {
-  color: red;
-  font-weight: bold;
-}
-
 .container {
-  max-width: 75vw;
+  width: auto;
   max-height: 75vh;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 20px;
   align-items: center;
   overflow: auto;
