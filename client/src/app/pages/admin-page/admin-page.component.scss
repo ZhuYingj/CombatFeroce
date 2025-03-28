@@ -16,21 +16,27 @@
 
 .game-buttons {
     position: fixed;
+    display: flex;
+    align-items: center;
     right: 2em;
     bottom: 2em;
 }
 
 .edit {
+    //height: 8vh;
+    width: 16vw;
     background-color: green;
     font-family: 'Press Start 2P';
-    font-size: 0.5em;
+    font-size: 0.7em;
     color:white;
 }
 
 .delete {
+    //height: 8vh;
+    width: 16vw;
     background-color: pink;
     font-family: 'Press Start 2P';
-    font-size: 0.5em;
+    font-size: 0.7em;
     color: black;
     margin-right: 0.5em;
 }
