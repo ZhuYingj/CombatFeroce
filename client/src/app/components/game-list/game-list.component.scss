@@ -33,3 +33,10 @@
 .container::-webkit-scrollbar-button {
   display: none;
 }
+
+@media (max-height: 800px) {
+  .container {
+    max-height: 65vh;
+    max-width: 65vw;
+  }
+}
