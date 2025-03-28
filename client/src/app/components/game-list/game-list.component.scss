@@ -15,12 +15,11 @@
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: rgb(81, 73, 189) #F5F5F5;
-  margin: 0px auto;
+  margin: 0 auto;
   isolation: isolate;
 } 
 
 .game-card {
-  display: flex;
   overflow: hidden;
 }
 
