@@ -6,10 +6,10 @@
     height: 100vh;
     width: 100%;
     overflow: auto;
-    scrollbar-width: none; /* For Firefox */
-    -ms-overflow-style: none; /* For Internet Explorer and Edge */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     &::-webkit-scrollbar {
-        display: none; /* For Chrome, Safari, and Opera */
+        display: none;
     }
     overflow-x: hidden;
 }
@@ -116,9 +116,9 @@ input{
 }   
 
 app-map {
-    display: block; /* Ensure it behaves like a block element */
+    display: block;
     width: 100%;
-    height: auto; /* Allow dynamic height */
+    height: auto;
     position: relative;
 
 }
@@ -137,10 +137,10 @@ app-map {
     contain: content;
     overflow-y: scroll;
 
-    scrollbar-width: none; /* For Firefox */
-    -ms-overflow-style: none; /* For Internet Explorer and Edge */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     &::-webkit-scrollbar {
-        display: none; /* For Chrome, Safari, and Opera */
+        display: none;
     }
     overflow-x: hidden;
 }
@@ -174,4 +174,14 @@ app-home-button {
     top: 10px;
     left: 10px;
     z-index: 1000;
+}
+
+@media (max-height: 800px) {
+    .edit-container {
+      max-height: 525px;
+    }
+    .map-container{
+        width: 525px;
+        height: 525px;
+    }   
 }
