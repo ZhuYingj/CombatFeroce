@@ -36,15 +36,17 @@
     color: white;
     font-size: 18px;
     font-weight: bold;
+    line-height: 25px;
     border: none;
     padding: 12px 24px;
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.3s ease-in-out;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 8px rgba(4, 168, 227, 0.2);
     width: 250px;
     text-align: center;
     margin: 20px;
+    font-family: 'Press Start 2P';
 }
 
 .header-item {

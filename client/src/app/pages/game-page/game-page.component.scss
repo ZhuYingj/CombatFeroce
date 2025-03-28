@@ -7,6 +7,7 @@
     height: 100vh;
     width: 100%;
     overflow: hidden;
+    position: relative;
 }
 
 .button-container {
@@ -52,10 +53,19 @@
     transform: translate(-50%);
 }
 
+::ng-deep .mat-step-content {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
 ::ng-deep .mat-horizontal-stepper-content {
-    position: absolute;
-    left: 15%;
-    top: 18%;
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    left: 0;
+    top: 0;
 }
 
 ::ng-deep .mat-step-header .mat-step-icon-selected,
