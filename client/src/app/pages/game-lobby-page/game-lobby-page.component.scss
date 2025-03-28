@@ -67,8 +67,6 @@ h1 {
 }
 
 .name-tag span {
-    //font-size: clamp(0.5rem, 5vw, 1rem);
-    //font-size: calc(1vw + 1vh);
     font-size: 10px;
 }
 
@@ -171,11 +169,12 @@ span.empty-icon.JV .robot-icon {
     position: absolute;
     top: 50%;
     left: 50%;
+    font-family: 'Press Start 2P';
     transform: translate(-50%, -50%);
     z-index: 2;
     background: rgba(23, 20, 85, 0.6);
     color: white;
-    font-size: 1em;
+    font-size: 0.7em;
     font-weight: bold;
     border: none;
     padding: 0.5rem 1rem;
@@ -187,6 +186,7 @@ span.empty-icon.JV .robot-icon {
     background: #e90101;
     transform: translate(-50%, -50%) scale(1.05);
     backdrop-filter: none;
+    font-family: 'Press Start 2P';
     cursor: pointer;
 }
 
