@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 .background {
-    background: url("../../../assets/background/main-background.gif");
+    background: url("../../../assets/background/admin-page-background.png");
     background-size: cover;
     background-position: center;
     height: 100vh;
@@ -31,20 +31,7 @@
     text-align: center;
     font-family: 'Press Start 2P', cursive;
     color: white;
-    animation: shrinkTitle 2s infinite;
     font-size: 2em;
-}
-
-@keyframes shrinkTitle {
-    0% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.1);
-    }
-    100% {
-        transform: scale(1);
-    }
 }
 
 label {
