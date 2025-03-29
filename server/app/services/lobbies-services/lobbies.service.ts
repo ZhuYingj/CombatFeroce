@@ -64,10 +64,12 @@ export class LobbiesService {
     async disconnectGuest(lobbyCode: string, player: FormPlayer) {
         const lobby = await this.getLobbyByCode(lobbyCode);
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
+        const startPointPlayer = this.findAssignedTile(lobby,player);
+        if (startPointPlayer) delete startPointPlayer.player;
         await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
             {
-                $set: { players: newLobbyPlayers },
+                $set: { players: newLobbyPlayers, game: lobby.game},
             },
         );
     }
@@ -192,7 +194,6 @@ export class LobbiesService {
 
         const newLobbyPlayers = [...lobby.players, virtualPlayer];
         const shouldLock = newLobbyPlayers.length === lobby.maxPlayers;
-
         if (lobby.game.map.length > 0) this.assignPlayerToStartTile(lobby, virtualPlayer);
         const updatedGame = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },

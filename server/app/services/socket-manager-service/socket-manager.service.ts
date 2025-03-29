@@ -278,8 +278,8 @@ export class SocketManager {
             if (this.playerSocketList[lobbyCode][player] === socket.id) {
                 const playerDisconnected = this.lobbies[lobbyCode].find((p) => p.name === player);
                 if (playerDisconnected) {
-                    this.handleGuestQuit(playerDisconnected, lobbyCode);
                     this.lobbiesService.disconnectGuest(lobbyCode, playerDisconnected);
+                    this.handleGuestQuit(playerDisconnected, lobbyCode);
                     break;
                 }
             }
