@@ -8,6 +8,7 @@ import { Lobby } from '@common/interfaces/lobby';
 import { Tile } from '@common/interfaces/tile';
 import * as http from 'http';
 import * as io from 'socket.io';
+import { TileTypes } from '@common/enums/tile-type';
 
 const EVADE_CHANCE = 0.3;
 const MIN_ATTACK = 4;
@@ -110,6 +111,8 @@ export class SocketManager {
 
             socket.on('countdownStart', (lobbyCode: string) => {
                 this.statisticsService.startTimer();
+                this.statisticsService.incrementTurns();
+
                 // this.countdowns[lobbyCode] = { timeout: undefined, timeLeft: undefined };
                 // this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
                 this.classicGameService.initializeLobbyTurns(lobbyCode);
@@ -147,10 +150,24 @@ export class SocketManager {
 
             socket.on('endTurnEarly', (lobbyCode: string) => {
                 this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
-                this.statisticsService.stats.totalTurns++;
             });
 
             socket.on('toggleDoor', (lobbyInfo: { lobbyCode: string; tile: Tile }) => {
+                let doorCount = this.classicGameService.gameLobbies[lobbyInfo.lobbyCode].lobby.game.map.filter(
+                    (tile) => tile.type === TileTypes.DoorClosed || tile.type === TileTypes.DoorOpen,
+                ).length;
+                console.log('doorCount', doorCount);
+                const tile = this.classicGameService.gameLobbies[lobbyInfo.lobbyCode].lobby.game.map.find((t: Tile) => 
+                    t.position.x === lobbyInfo.tile.position.x && t.position.y === lobbyInfo.tile.position.y
+                );
+                if (tile && tile.doorUsed === false) {
+                    tile.doorUsed = true;
+                    this.statisticsService.stats.doorToggleCounter++;
+                    let percentageDoorUsed = (this.statisticsService.stats.doorToggleCounter / doorCount) * 100;
+                    console.log('percentageDoorUsed', percentageDoorUsed);
+                    this.statisticsService.stats.percentageDoorUsed = Math.round(percentageDoorUsed);
+                }
+                console.log('doorUsed', tile.doorUsed);
                 this.sio.to(lobbyInfo.lobbyCode).emit('doorChange', lobbyInfo.tile);
             });
 

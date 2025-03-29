@@ -47,6 +47,7 @@ export class StatisticsService {
             globalPercentageTilesVisited: 0,
             percentageDoorUsed: 0,
             numberOfPlayersWithFlag: 0,
+            doorToggleCounter: 0,
         };
     }
 }

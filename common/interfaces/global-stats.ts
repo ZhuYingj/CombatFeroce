@@ -4,4 +4,5 @@ export interface GlobalStats {
     globalPercentageTilesVisited: number;
     percentageDoorUsed: number;
     numberOfPlayersWithFlag: number;
+    doorToggleCounter: number;
   }

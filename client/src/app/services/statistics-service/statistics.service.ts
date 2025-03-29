@@ -33,8 +33,6 @@ export class StatisticsService {
   playerStats: PlayerStats[];
   stats: GlobalStats;
   
-  doorToggleCounter = 0;
-
   constructor() {
       this.resetStats();
     //   this.playerStats = this.inGameService.lobby?.players.map((player) => ({
@@ -50,7 +48,7 @@ export class StatisticsService {
     // })) ?? [];
 
   }
-  
+
   resetStats() {
       this.stats = {
           gameDuration: '',
@@ -58,6 +56,7 @@ export class StatisticsService {
           globalPercentageTilesVisited: 0,
           percentageDoorUsed: 0,
           numberOfPlayersWithFlag: 0,
+          doorToggleCounter: 0,
       };
   }
 
