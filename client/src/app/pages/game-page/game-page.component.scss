@@ -68,6 +68,10 @@
     ));
 }
 
+::ng-deep .mat-horizontal-stepper-header{
+    pointer-events: none !important;
+}
+
 ::ng-deep .mat-horizontal-stepper-header-container {
     width: 50vw;
     position: relative;
@@ -90,10 +94,34 @@
     top: 0;
 }
 
-::ng-deep .mat-step-header .mat-step-icon-selected,
-::ng-deep .mat-step-header .mat-step-icon-state-done,
-::ng-deep .mat-step-header .mat-step-icon-state-edit {
-    background-color: rgb(50, 18, 197);
+::ng-deep .mat-step-icon {
+    font-family: 'Press Start 2P', cursive !important;
+    width: 30px !important;
+    height: 30px !important;
+}
+
+::ng-deep .mat-step-header {
+    .mat-step-icon-state-done, .mat-step-icon-selected {
+        background-color: #4CAF50 !important;
+    }
+    .mat-step-icon-state-edit {
+        background-color: #E91E63 !important;
+    }
+    .mat-step-header-selected {
+        color: white !important;
+    }
+}
+
+::ng-deep .mat-step-label {
+    font-family: 'Press Start 2P', cursive !important;
+    font: bolder !important;
+    font-size: 0.9em !important;
+    font-weight: bold !important;
+    text-shadow: 
+    -0.5px -0.5px 0 #000,  
+    0.5px -0.5px 0 #000,
+    -0.5px 0.5px 0 #000,
+    0.5px 0.5px 0 #000; 
 }
 
 @media screen and (min-width: 1700px) {

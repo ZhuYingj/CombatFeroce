@@ -1,4 +1,4 @@
-import { StepperSelectionEvent } from '@angular/cdk/stepper';
+import { STEPPER_GLOBAL_OPTIONS } from '@angular/cdk/stepper';
 import { NgClass } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
@@ -20,6 +20,9 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
     imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatStepperModule, CharacterFormComponent, NgClass],
+    providers: [{
+        provide: STEPPER_GLOBAL_OPTIONS, useValue: {displayDefaultIndicatorType: false}
+    }],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class GamePageComponent {
@@ -44,10 +47,6 @@ export class GamePageComponent {
         const firstTabCondition = this.currentTabIndex === FIRST_TAB_INDEX;
         const secondTabCondition = this.currentTabIndex === SECOND_TAB_INDEX && this.gameDataForm.formInfo;
         return Boolean(this.gameDataForm.selectedGame) && (secondTabCondition || firstTabCondition);
-    }
-
-    onTabClick(event: StepperSelectionEvent) {
-        this.currentTabIndex = event.selectedIndex;
     }
 
     async goToNextTab() {

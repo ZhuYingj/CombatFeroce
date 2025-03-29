@@ -8,7 +8,7 @@
             {{ isCurrentTabLast() ? "Confirmer" : "Suivant" }}
         </button>
     </div>
-    <mat-horizontal-stepper class="custom-stepper" labelPosition="bottom" [linear]="true" [selectedIndex]="currentTabIndex" (selectionChange)="onTabClick($event)">
+    <mat-horizontal-stepper class="custom-stepper" labelPosition="bottom" [linear]="true" [selectedIndex]="currentTabIndex">
         <mat-step [completed]="gameDataForm.selectedGame" label='Sélection du jeu'>
             <app-game-list [reloadEvent]="reloadEvent"></app-game-list>
         </mat-step>
