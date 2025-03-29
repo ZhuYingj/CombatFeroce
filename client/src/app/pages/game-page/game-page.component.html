@@ -1,5 +1,9 @@
 <app-home-button></app-home-button>
-<div id="background">
+<div id="background"
+(keydown.arrowright)="gameDataForm.selectedGame && goToNextTab()"
+(keydown.enter)="gameDataForm.selectedGame && goToNextTab()"
+(keydown.arrowleft)="currentTabIndex === 1 && goToPreviousTab()" 
+tabindex="0">
     <div class="button-container">
         <button mat-fab extended class="previous" (click)="goToPreviousTab()" [disabled]="isCurrentTabInit()">
             Retour
