@@ -33,7 +33,7 @@ export class ClassicGameService {
         return this.gameLobbies[lobbyCode].currentPlayerIndex;
     }
     startBattle(lobbyCode: string, initialPlayer: FormPlayer, targetPlayer: FormPlayer): FormPlayer[]{
-        this.battles[lobbyCode] = { timeLeft: 5 };
+        this.battles[lobbyCode] = { timeLeft: 5*20 };
         this.battleTimeouts[lobbyCode] = { timeout: undefined };
         const players = [initialPlayer, targetPlayer];
         if (targetPlayer.stats.speed > initialPlayer.stats.speed) {
