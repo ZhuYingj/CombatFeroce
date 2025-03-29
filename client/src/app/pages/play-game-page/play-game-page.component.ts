@@ -82,6 +82,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.inGameService.setPlayerStats();
         this.inGameService.calculateRemainingMovement();
         this.inGameService.setIceEffect();
+        this.inGameService.getStartPointTile();
         this.socketClientService.on('updateCountdown', (time: number) => {
             this.timeLeft = time;
         });
@@ -160,6 +161,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     }
                     setTimeout(() => { this.snackBar.dismiss(); }, TIMEOUT_TIME);
                 } else if (this.inGameService.inCombatPlayers.some((player) => player.name === this.inGameService.selfPlayer?.name)) {
+                    this.movePlayerBackToStart();
                     this.snackBar.open('Vous avez perdu le combat', 'Fermer');
                     setTimeout(() => { this.snackBar.dismiss(); }, TIMEOUT_TIME);
                 }
@@ -220,12 +222,28 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.off('gameWinner');
     }
 
+    private movePlayerBackToStart(){
+        const currentTile = this.inGameService.lobby?.game.map.find((tile) => tile.player?.name === this.inGameService.selfPlayer?.name)
+        if (!this.inGameService.startPointTile?.player && currentTile){
+            this.socketClientService.send('teleportPlayer', { path: [currentTile, this.inGameService.startPointTile], lobbyCode: this.inGameService.lobby?.code })
+        } else if (this.inGameService.startPointTile && this.inGameService.lobby?.game.map) {
+            const adjacentToStart = this.inGameService.getAdjacentTiles(this.inGameService.startPointTile, this.inGameService.lobby?.game.map)
+            for (const tile of adjacentToStart){
+                if (!tile.player){
+                    this.socketClientService.send('teleportPlayer', { path: [currentTile, tile], lobbyCode: this.inGameService.lobby?.code })
+                    return;
+                }
+            }
+        }
+    }
+
     openSnackBarPlayerTurn(playerName: string) {
         this.snackBar.open(`Le tour est à: ${playerName}`, 'Fermer');
         setTimeout(() => {
             this.snackBar.dismiss();
         }, TIMEOUT_TIME);
     }
+
     attack() {
         const enemy = this.inGameService.inCombatPlayers.find((player) => player.name !== this.inGameService.selfPlayer?.name);
         if (enemy) {
@@ -284,9 +302,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
         });
     }
+
     private resetBattlesWon(): void {
         if (this.inGameService.selfPlayer) this.inGameService.selfPlayer.stats.battlesWon = 0;
     }
+
     private cleanup() {
         this.socketClientService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
         this.socketClientService.off('updateCountDown');

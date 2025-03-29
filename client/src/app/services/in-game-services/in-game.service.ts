@@ -18,6 +18,7 @@ export class InGameService {
     selectedAvatarIndex: number | null;
     usedAvatars: number[] = [];
     isJoinLobbyPage = false;
+    startPointTile: Tile | undefined;
 
     playerOrder: FormPlayer[] = [];
     currentActivePlayer: FormPlayer;
@@ -38,8 +39,14 @@ export class InGameService {
         this.handleUpdateGame();
         this.handleDebugUpdates();
     }
+
     get isInCombat(): boolean{
         return this.inCombatPlayers.some(player=>player.name === this.selfPlayer?.name);
+    }
+
+    getStartPointTile(){
+        this.startPointTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name)
+        console.log(this.startPointTile);
     }
     
     getReachableTiles(): Tile[] {
