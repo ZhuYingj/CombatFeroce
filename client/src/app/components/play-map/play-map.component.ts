@@ -8,6 +8,7 @@ import { ViewOnlyTileComponent } from '@app/components/view-only-tile/view-only-
 import { TileTypes } from '@common/enums/tile-type';
 import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-info-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
+import { PathTileImage } from '@app/enums/tile-type-path-enum';
 
 @Component({
     selector: 'app-play-map',
@@ -67,10 +68,10 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             if (tileToChange) {
                 if (tileToChange.type === TileTypes.DoorClosed) {
                     tileToChange.type = TileTypes.DoorOpen;
-                    tileToChange.image = 'assets/opened-door.png';
+                    tileToChange.image = PathTileImage.OpenedDoor;
                 } else if (tileToChange.type === TileTypes.DoorOpen) {
                     tileToChange.type = TileTypes.DoorClosed;
-                    tileToChange.image = 'assets/door.png';
+                    tileToChange.image = PathTileImage.ClosedDoor;
                 }
             }
             if (this.inGameService.lobby) {

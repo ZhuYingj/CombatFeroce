@@ -120,8 +120,8 @@ export class SocketManager {
                 //const ONE_SECOND = 1000;
                 this.classicGameService.countdowns[lobbyCode].timeout = setInterval(() => {
                     if (this.classicGameService.countdowns[lobbyCode].timeLeft >= 0) {
-                        this.classicGameService.countdowns[lobbyCode].timeLeft--;
-                        if (!this.classicGameService.battles[lobbyCode]) {
+                        if (!this.classicGameService.battles[lobbyCode]){
+                            this.classicGameService.countdowns[lobbyCode].timeLeft--;
                             this.sio.to(lobbyCode).emit('updateCountdown', (this.classicGameService.countdowns[lobbyCode].timeLeft/TICK_RATE | 0));
                         }
                     } else {

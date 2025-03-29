@@ -58,7 +58,9 @@ export class ClassicGameService {
         delete this.battles[lobbyCode];
     }
     endCombat(lobbyCode: string){
-        clearInterval(this.battleTimeouts[lobbyCode].timeout);
+        if (this.battleTimeouts[lobbyCode]){
+            clearInterval(this.battleTimeouts[lobbyCode].timeout);
+        }
         delete this.battleTimeouts[lobbyCode];
         delete this.battles[lobbyCode];
     }
