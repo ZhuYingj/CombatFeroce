@@ -1,9 +1,9 @@
 export enum TileTypes {
-    Generic = 'Générique',
-    Water = 'Eau',
-    DoorOpen = 'Porte ouverte',
-    DoorClosed = 'Porte fermée',
-    Ice = 'Glace',
-    Wall = 'Mur',
+    Generic = 'generic',
+    Water = 'water',
+    DoorOpen = 'DoorOpen',
+    DoorClosed = 'DoorClosed',
+    Ice = 'ice',
+    Wall = 'wall',
     None = '',
 }
