@@ -134,6 +134,18 @@ export class InGameService {
         });
     }
 
+    setPlayerStats(): void {
+        this.lobby?.players.forEach((player) => {
+            player.stats.battleCount = 0;
+            player.stats.defeatCount = 0;
+            player.stats.evadeCount = 0;
+            player.stats.percentageTilesVisited = 0;
+            player.stats.totalDamageDealt = 0;
+            player.stats.totalHealthLost = 0;
+            player.stats.totalItemsPicked = 0;
+        });
+    }
+
     calculateRemainingMovement() {
         if (this.selfPlayer) {
             this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;

@@ -1,6 +1,8 @@
 /* eslint-disable */  // les seuls erreurs sont en lien avec le import de sinon pour les mocks et 
 
+import { Application } from '@app/app';
 import { VIRTUAL_PLAYERS_NAMES } from '@app/constants/virtual-player';
+import { LobbyController } from '@app/controllers/lobby-controller/lobby.controller';
 import { DatabaseServiceMock } from '@app/services/games-services/games.service.spec';
 import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_GAME, MOCK_LOBBY, MOCK_LOBBY_2 } from '@common/constants/mock-constants';
@@ -12,11 +14,9 @@ import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
 import { expect } from 'chai';
 import sinon from 'sinon';
-import { LobbiesService } from './lobbies.service';
-import Container from 'typedi';
-import { Application } from '@app/app';
-import { LobbyController } from '@app/controllers/lobby-controller/lobby.controller';
 import supertest from 'supertest';
+import Container from 'typedi';
+import { LobbiesService } from './lobbies.service';
 const NB_PLAYERS = 4;
 describe('lobbies service tests', () => {
     let service: LobbiesService;
@@ -69,10 +69,7 @@ describe('lobbies service tests', () => {
         await service.kickPlayerFromLobby(lobby, FORM_PLAYER_MOCK);
         expect((await service.getLobbyByCode(LOBBY_CODE)).isLocked).to.be.true;
     });
-    it('should disconnect guest from lobby', async () => {
-        await service.disconnectGuest(LOBBY_CODE, FORM_PLAYER_MOCK);
-        expect((await service.getLobbyByCode(LOBBY_CODE)).players).to.be.an('array').that.is.empty;
-    });
+
     it('should properly create lobby of each size', async () => {
         const MEDIUM_GAME: Game = {
             id:'',

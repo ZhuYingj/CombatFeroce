@@ -38,6 +38,7 @@ export class MapEditService {
                     hasObject: false,
                     image: 'assets/tuile-base.png',
                     id: `${row};${col}`,
+                    visited: false,
                 };
                 this.map.push(tile);
             }
@@ -177,10 +178,12 @@ export class MapEditService {
                 break;
             case TileTypes.DoorOpen:
                 tileToChange.image = PathTileImage.OpenedDoor;
+                tileToChange.doorUsed = false;
                 this.placeItemBack(tileToChange);
                 break;
             case TileTypes.DoorClosed:
                 tileToChange.image = PathTileImage.ClosedDoor;
+                tileToChange.doorUsed = false;
                 this.placeItemBack(tileToChange);
                 break;
             case TileTypes.Ice:

@@ -11,6 +11,8 @@ export interface Tile {
     object?: GameItem;
     image: string;
     player?:FormPlayer;
+    visited?: boolean;
+    doorUsed?: boolean;
 }
 
 export function getCostTile(tile:Tile): number {

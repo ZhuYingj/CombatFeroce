@@ -6,6 +6,7 @@ import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-dialog.component';
+import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
 import { InventoryComponent } from '@app/components/inventory/inventory.component';
 import { PlayMapComponent } from '@app/components/play-map/play-map.component';
@@ -19,11 +20,19 @@ import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
 import { Subscription } from 'rxjs';
-import { ChatBoxComponent } from "../../components/chat-box/chat-box.component";
 
 @Component({
     selector: 'app-play-game-component',
-    imports: [PlayMapComponent, PlayerInfoComponent, InventoryComponent, GameInfoComponent, PlayerListComponent, MatButtonModule, MatIconModule, ChatBoxComponent],
+    imports: [
+        PlayMapComponent, 
+        PlayerInfoComponent, 
+        InventoryComponent, 
+        GameInfoComponent, 
+        PlayerListComponent, 
+        MatButtonModule, 
+        MatIconModule, 
+        ChatBoxComponent
+    ],
     templateUrl: './play-game-page.component.html',
     styleUrl: './play-game-page.component.scss',
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -34,6 +43,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     playerListSubscription: Subscription;
     dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
+    statisticsService = inject(StatisticsService);
     battleTimeLeft: number;
     attackerDiceRoll: number;
     defenderDiceRoll: number;
@@ -65,6 +75,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.resetBattlesWon();
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
+        this.inGameService.setPlayerStats();
         this.inGameService.calculateRemainingMovement();
         this.inGameService.setIceEffect();
         this.socketClientService.on('updateCountdown', (time: number) => {
@@ -82,12 +93,23 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.initializeTurnOrder();
             for (const player of this.inGameService.playerOrder) {
                 player.stats.battlesWon = 0;
+                player.stats.battleCount = 0;
+                player.stats.defeatCount = 0;
+                player.stats.evadeCount = 0;
+                player.stats.percentageTilesVisited = 0;
+                player.stats.totalDamageDealt = 0;
+                player.stats.totalHealthLost = 0;
+                player.stats.totalItemsPicked = 0;
             }
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
         });
         this.socketClientService.on('startBattle', (players: FormPlayer[]) => {
             this.inGameService.inCombatPlayers = players;
             this.inGameService.activeCombatPlayer = players[0];
+            this.inGameService.lobby?.players.forEach((player) => {
+                if (players.some((combatPlayer) => combatPlayer.name === player.name) && player.stats.battleCount) {
+                    player.stats.battleCount += 1;
+                }});
         });
         this.socketClientService.on('changeCombatTurn', () => {
             if (this.inGameService.activeCombatPlayer.name === this.inGameService.inCombatPlayers[0].name) {
@@ -150,10 +172,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.socketClientService.send('endCombat', { lobbyCode: this.inGameService.lobby?.code });
             }
         });
-        this.socketClientService.on('gameWinner', (winnerName: string) => {
-            this.snackBar.open(`Le gagnant est: ${winnerName}`, 'Fermer');
+        this.socketClientService.on('gameWinner', (info: { lobbyCode: string; winnerName: string }) => {
+            this.snackBar.open(`Le gagnant est: ${info.winnerName}`, 'Fermer');
             setTimeout(() => {
-                this.router.navigate(['/home']);
+                this.router.navigate(['/statistics'], { queryParams: { lobbyCode: info.lobbyCode } });
             }, TIMEOUT_TIME);
         });
 
