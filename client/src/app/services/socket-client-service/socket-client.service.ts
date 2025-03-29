@@ -1,7 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { GlobalStats } from '@common/interfaces/global-stats';
 import { io, Socket } from 'socket.io-client';
 import { environment } from 'src/environments/environment';
+import { StatisticsService } from '../statistics-service/statistics.service';
 
 @Injectable({
     providedIn: 'root',
@@ -9,6 +11,7 @@ import { environment } from 'src/environments/environment';
 export class SocketClientService {
     socket: Socket;
     private router = inject(Router);
+    statisticsService = inject(StatisticsService);
 
     isSocketAlive() {
         return this.socket && this.socket.connected;
@@ -20,6 +23,15 @@ export class SocketClientService {
         this.socket.on('connect', () => {
             this.router.navigate(['/home']);
         });
+        this.configureStatsSocketFeatures();
+    }
+
+    configureStatsSocketFeatures(): void {
+        this.socket.on('endGameStats', (data: GlobalStats) => {
+            this.statisticsService.stats = data;
+            console.log('Received endGameStats:', data);
+        });
+
     }
 
     disconnect(): void {
