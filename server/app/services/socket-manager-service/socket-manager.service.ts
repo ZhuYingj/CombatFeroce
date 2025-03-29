@@ -418,7 +418,9 @@ export class SocketManager {
             if (CURRENT_PLAYER === player.name) this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
             this.classicGameService.gameLobbies[lobbyCode].lobby.players = this.classicGameService.gameLobbies[lobbyCode].lobby.players.filter((p) => p.name !== player.name);
             const ONLY_AI_PLAYERS = this.classicGameService.gameLobbies[lobbyCode].lobby.players.every((p) => p.name.startsWith('JV'));
+            
             if (ONLY_AI_PLAYERS || this.classicGameService.gameLobbies[lobbyCode].lobby.players.length <= 1) {
+                this.sio.to(lobbyCode).emit('guestLeftGame', {player : player});
                 delete this.classicGameService.gameLobbies[lobbyCode];
                 clearInterval(this.classicGameService.countdowns[lobbyCode].timeout);
                 delete this.classicGameService.countdowns[lobbyCode];
