@@ -15,7 +15,7 @@ import { Router } from '@angular/router';
 })
 export class GameCreateFormComponent {
     createForm = new FormGroup({
-        gamemode: new FormControl('', [Validators.required]),
+        gamemode: new FormControl(null, [Validators.required]),
         mapsize: new FormControl('', [Validators.required]),
     });
     private gameModeSelected: string;
