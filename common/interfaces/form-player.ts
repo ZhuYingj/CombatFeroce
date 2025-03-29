@@ -5,6 +5,7 @@ export interface FormPlayer {
     dice4Value: string;
     dice6Value: string;
     isAffectedByIce?: boolean;
+    
 }
 
 export interface Stats {
@@ -14,4 +15,11 @@ export interface Stats {
     defense: number;
     movement?: number;
     battlesWon? : number;
+    battleCount?: number;
+    evadeCount?: number;
+    defeatCount?: number;
+    totalHealthLost?: number;
+    totalDamageDealt?: number;
+    totalItemsPicked?: number;
+    percentageTilesVisited?: number;
 }
