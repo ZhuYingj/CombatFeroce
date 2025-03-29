@@ -3,13 +3,13 @@
     @if (!lobbyValid) {
         <div class = "first-step">      
             <form [formGroup]="lobbyForm" class="rounded-border">
-                <label>Entrez le code du lobby à rejoindre :</label>
-                <ng-otp-input formControlName ="codeLobby" [config]="{ length: 4, allowNumbersOnly: true }" minlength="4" [autofocus]="true" (keydown.enter)="validateLobby()"></ng-otp-input>
+                <label>Entrez le code de la salle à rejoindre</label>
+                <ng-otp-input formControlName ="codeLobby" [config]="{ length: 4, allowNumbersOnly: true }" minlength="4" [autofocus]="true" 
+                (keydown.enter)="lobbyForm.controls['codeLobby'].value?.length === 4 ? validateLobby() : null"></ng-otp-input>
                 @if (lobbyForm.get('codeLobby')?.hasError('required')) {
                     <label class = "error-label">Le code est requis.</label>
                 }
             </form>
-            <button (click)="validateLobby()" class = "rounded-border" [disabled]="!this.lobbyCode" [ngClass]="{ 'completed': lobbyForm.controls.codeLobby.valid }">Cliquez ici</button>
             @if (lobbyMessageError) {
                 <div>
                     {{this.lobbyMessageError}}
@@ -28,7 +28,9 @@
                     {{this.lobbyMessageError}}
                 </div>
             }
-            <button class = "rounded-border" [disabled]="!this.gameDataFormService.formInfo" (click)="joinLobby()" [ngClass]="{ 'completed': this.gameDataFormService.formInfo}">Join lobby</button>
+            <div class="button-container">
+                <button class="rounded-border" [disabled]="!this.gameDataFormService.formInfo" (click)="joinLobby()" [ngClass]="{ 'confirmation-button': this.gameDataFormService.formInfo }">Rejoindre la salle</button>
+            </div>
         </div>
     }
 </div>

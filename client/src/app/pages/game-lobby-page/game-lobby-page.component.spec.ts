@@ -66,6 +66,7 @@ describe('GameLobbyPageComponent', () => {
         component = fixture.debugElement.componentInstance;
         inGameServiceSpy.lobby = MOCK_LOBBY;
         spyOn(component['dialog'], 'open');
+        spyOn(component['snackBar'], 'open');
         fixture.detectChanges();
     });
 
@@ -88,6 +89,7 @@ describe('GameLobbyPageComponent', () => {
         expect(socketServiceSpy.on).toHaveBeenCalledWith('kickedFromLobby', jasmine.any(Function));
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
         expect(inGameServiceSpy.clearData).toHaveBeenCalled();
+        expect(component['snackBar'].open).toHaveBeenCalled();
     });
 
     it('should handle lobby exit on hostQuit event if not host', () => {
@@ -191,7 +193,7 @@ describe('GameLobbyPageComponent', () => {
         expect(component['dialog'].open).toHaveBeenCalled();
     });
 
-    it('should clearData if all conditions are false in delteLobby', () => {
+    it('should clearData if all conditions are false in deleteLobby', () => {
         component.isHost = false;
         inGameServiceSpy.selfPlayer = null;
         lobbyServiceSpy.kickPlayer.and.returnValue(throwError(() => ({ error: { message: 'Erreur' } })));
@@ -239,7 +241,7 @@ describe('GameLobbyPageComponent', () => {
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/play']);
     });
 
-    it('should navigate to /play and show a dialog when navigateToPlayScreen when receiving event from host', () => {
+    it('should navigate to /play when navigateToPlayScreen when receiving event from host', () => {
         component.isHost = false;
         socketServiceSpy.on.and.callFake((event: string, action: Function) => {
             if (event === 'navigateToPlayScreen') action();

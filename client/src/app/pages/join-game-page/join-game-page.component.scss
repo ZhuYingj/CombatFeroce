@@ -23,14 +23,48 @@
 }
 
 button {
+    position: relative;
     font-size: x-large;
     color: white;
-    background-color: black;
+    background-color: rgba(0, 128, 0, 0.89);
     width: auto;
     height: 50px;
     border: none;
     margin-top: 10px;
     text-align: center;
+}
+
+.button-container {
+    position: fixed;
+    display: flex;
+    gap: 15px;
+    bottom: 5%;
+    left: 50%;
+    transform: translate(-50%);
+    z-index: 2;
+
+    .confirmation-button:not(:disabled) {
+        position: relative;
+        overflow: visible;
+        background-color: rgba(0, 128, 0, 0.89);
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            filter: blur(10px);
+            background: linear-gradient(45deg, 
+                #ff0000, #ff7300, #fffb00, #48ff00, 
+                #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            background-size: 400%;
+            z-index: -1;
+            animation: border-glow 20s linear infinite;
+            transition: opacity .3s ease-in-out;
+        }
+    }
+}
+
+button:disabled {
+    background-color: #4c4c4cd1;
 }
 
 .rounded-border {
@@ -95,18 +129,8 @@ h1 {
     transform: scale(1.1);
 }
 
-.completed {
-    animation: shrinkTitle 2s infinite;
-}
-
-@keyframes shrinkTitle {
-    0% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.2);
-    }
-    100% {
-        transform: scale(1);
-    }
+@keyframes border-glow {
+    0% { background-position: 0 0; }
+    50% { background-position: 400% 0; }
+    100% { background-position: 0 0; }
 }

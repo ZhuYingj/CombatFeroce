@@ -1,6 +1,7 @@
 import { NgClass } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
@@ -11,6 +12,7 @@ import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { FormPlayer } from '@common/interfaces/form-player';
 
+const snackBarDuration = 3000;
 @Component({
     selector: 'app-game-lobby-page',
     imports: [HomeButtonComponent, AppMaterialModule, NgClass, ChatBoxComponent],
@@ -25,6 +27,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     private lobbyService = inject(LobbyService);
     private socketService = inject(SocketClientService);
     private router = inject(Router);
+    private snackBar = inject(MatSnackBar);
 
     ngOnInit() {
         this.isHost = this.inGameService.lobby?.host === this.inGameService.selfPlayer?.name;
@@ -142,7 +145,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     }
 
     private handleLobbyExit(message: string) {
-        this.dialog.open(PopupDialogComponent, { data: message });
+        this.snackBar.open(message, 'Fermer', {duration: snackBarDuration});
         this.inGameService.clearData();
         this.router.navigate(['/home']);
     }
