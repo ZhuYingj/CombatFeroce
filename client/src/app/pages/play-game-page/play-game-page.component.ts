@@ -15,8 +15,7 @@ import { PlayerListComponent } from '@app/components/player-list/player-list.com
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { StatisticsService } from '@app/services/statistics-service/statistics.service';
-import { MAX_BATTLES_WON, TIMEOUT_TIME, TURN_TIME } from '@common/constants/constants';
+import { MAX_BATTLES_WON, TIMEOUT_TIME } from '@common/constants/constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
@@ -60,7 +59,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         return '';
     }
     get isWithinTurnTime(): boolean {
-        return this.timeLeft <= TURN_TIME && !(this.timeLeft === 0);
+        return this.timeLeft <= 30 && !(this.timeLeft === 0);
     }
     get isInBattle(): boolean {
         return this.inGameService.inCombatPlayers.some((player) => player.name === this.inGameService.selfPlayer?.name);

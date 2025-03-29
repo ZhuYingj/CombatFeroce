@@ -18,7 +18,7 @@
             <app-game-info [lobby]="this.inGameService.lobby!" 
             [currentActivePlayer]="this.activePlayerName"></app-game-info>
             <div class="countdown">
-                Temps restant pour le tour: {{timeLeft}}s
+                Temps restant pour le tour: {{timeLeft > 30 ? timeLeft-30 : timeLeft}}s
             </div>
         </div>
         

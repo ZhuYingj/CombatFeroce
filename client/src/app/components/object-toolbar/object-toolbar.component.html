@@ -11,9 +11,7 @@
       [class.grayed]="mapEditService.isMaxObjectPlaced(item)" />
     
     @if (objectToolbarService.currentDescription === item.description) {
-    <div class="popup-box">
       {{ objectToolbarService.currentDescription }}
-    </div>
     }
     
     @if (item.type === objectToolbarService.gameItemTypes.Random) {

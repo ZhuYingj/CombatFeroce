@@ -1,18 +1,20 @@
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 //import { PREP_TIME, TURN_TIME } from '@common/constants/constants';
+import { ClassicGameService } from '@app/services/classic-game-service/classic-game.service';
+import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 import { AVATARS } from '@common/constants/form-player-constants';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
 import { Tile } from '@common/interfaces/tile';
 import * as http from 'http';
 import * as io from 'socket.io';
-import { ClassicGameService } from '@app/services/classic-game-service/classic-game.service';
-import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 
 const EVADE_CHANCE = 0.3;
 const MIN_ATTACK = 4;
 const MAX_ATTACK = 6;
 const RANDOM_VALUE = 0.5;
+const SERVER_TICK = 50;
+const SECOND_MULTIPLIER = 1000/SERVER_TICK;
 export class SocketManager {
     private sio: io.Server;
     private lobbiesService: LobbiesService;
@@ -111,11 +113,12 @@ export class SocketManager {
                 // this.countdowns[lobbyCode] = { timeout: undefined, timeLeft: undefined };
                 // this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
                 this.classicGameService.initializeLobbyTurns(lobbyCode);
-                const ONE_SECOND = 1000;
+                //const ONE_SECOND = 1000;
                 this.classicGameService.countdowns[lobbyCode].timeout = setInterval(() => {
                     if (this.classicGameService.countdowns[lobbyCode].timeLeft >= 0) {
+                        this.classicGameService.countdowns[lobbyCode].timeLeft--;
                         if (!this.classicGameService.battles[lobbyCode]) {
-                            this.sio.to(lobbyCode).emit('updateCountdown', this.classicGameService.countdowns[lobbyCode].timeLeft--);
+                            this.sio.to(lobbyCode).emit('updateCountdown', (this.classicGameService.countdowns[lobbyCode].timeLeft/SECOND_MULTIPLIER | 0));
                         }
                     } else {
                         // this.classicGameService.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
@@ -126,7 +129,7 @@ export class SocketManager {
                         this.statisticsService.incrementTurns();
                         this.sio.to(lobbyCode).emit('changeTurn', this.classicGameService.gameLobbies[lobbyCode].lobby.players[nextTurnIndex]);
                     }
-                }, ONE_SECOND);
+                }, SERVER_TICK);
             });
 
             socket.on('validMovement', (info: { path: Tile[]; lobbyCode: string }) => {
@@ -160,15 +163,18 @@ export class SocketManager {
                 // }
                 const players = this.classicGameService.startBattle(infos.lobbyCode, infos.initialPlayer, infos.targetPlayer);
                 this.sio.to(infos.lobbyCode).emit('startBattle', players);
-                const ONE_SECOND = 1000;
+                //const ONE_SECOND = 1000;
                 this.classicGameService.battleTimeouts[infos.lobbyCode].timeout = setInterval(() => {
+
                     if (this.classicGameService.battles[infos.lobbyCode].timeLeft >= 0) {
-                        this.sio.to(infos.lobbyCode).emit('battleCountdown', this.classicGameService.battles[infos.lobbyCode].timeLeft--);
+                        this.classicGameService.battles[infos.lobbyCode].timeLeft--;
+                        this.sio.to(infos.lobbyCode).emit('battleCountdown', (this.classicGameService.battles[infos.lobbyCode].timeLeft/SECOND_MULTIPLIER) | 0);
+                        
                     } else {
                         this.sio.to(infos.lobbyCode).emit('changeCombatTurn');
-                        this.classicGameService.battles[infos.lobbyCode].timeLeft = 5;
+                        this.classicGameService.battles[infos.lobbyCode].timeLeft = 5*SECOND_MULTIPLIER;
                     }
-                }, ONE_SECOND);
+                }, SERVER_TICK);
             });
 
             socket.on('rollDices', (players: { attacker: FormPlayer; defender: FormPlayer; lobbyCode: string }) => {
@@ -260,7 +266,7 @@ export class SocketManager {
         socket.join(lobbyCode);
     }
 
-    private handleDisconnect(socket: io.Socket) {
+    private async handleDisconnect(socket: io.Socket) {
         // eslint-disable-next-line no-console
         console.log(`Deconnexion de l'utilisateur avec id : ${socket.id}`);
         const lobbyCode = this.socketAssociatedLobby[socket.id];
@@ -290,7 +296,8 @@ export class SocketManager {
             if (this.playerSocketList[lobbyCode][player] === socket.id) {
                 const playerDisconnected = this.lobbies[lobbyCode].find((p) => p.name === player);
                 if (playerDisconnected) {
-                    this.lobbiesService.disconnectGuest(lobbyCode, playerDisconnected);
+                    const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                    await this.lobbiesService.kickPlayerFromLobby(lobby, playerDisconnected);
                     this.handleGuestQuit(playerDisconnected, lobbyCode);
                     break;
                 }
