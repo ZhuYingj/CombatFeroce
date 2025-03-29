@@ -65,6 +65,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     get isInBattle(): boolean {
         return this.inGameService.inCombatPlayers.some((player) => player.name === this.inGameService.selfPlayer?.name);
     }
+    get actionEndTurnButtonsDisabled(){
+        return this.activePlayerName !== this.inGameService.selfPlayer?.name || !this.isWithinTurnTime || this.inGameService.isInCombat;
+    }
     @HostListener('document:keydown.d', ['$event'])
     onToggleDebugMode() {
         this.inGameService.toggleDebugMode();

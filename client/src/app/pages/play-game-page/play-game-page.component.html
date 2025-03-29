@@ -37,13 +37,13 @@
         
         <div class="controls">
             <button mat-fab extended (click)="startAction()"
-            [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime"
+            [disabled]="actionEndTurnButtonsDisabled"
             [class.inActionMode]="this.inGameService.isInAction">
                 <mat-icon>check</mat-icon>
                 Action
             </button>
             <button mat-fab extended (click)="endTurn()"
-            [disabled]="this.activePlayerName !== inGameService.selfPlayer?.name || !isWithinTurnTime">
+            [disabled]="actionEndTurnButtonsDisabled">
                 <mat-icon>done_all</mat-icon>
                 Finir le tour
             </button>

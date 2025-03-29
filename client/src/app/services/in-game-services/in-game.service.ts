@@ -38,7 +38,10 @@ export class InGameService {
         this.handleUpdateGame();
         this.handleDebugUpdates();
     }
-
+    get isInCombat(): boolean{
+        return this.inCombatPlayers.some(player=>player.name === this.selfPlayer?.name);
+    }
+    
     getReachableTiles(): Tile[] {
         const reachableTiles: Tile[] = [];
         const priorityQueue: { tile: Tile; movementLeft: number }[] = [];
