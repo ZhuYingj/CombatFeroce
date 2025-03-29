@@ -1,8 +1,8 @@
 export enum PathTileImage {
-    Base = 'assets/tuile-base.png',
-    Water = 'assets/water.png',
+    Base = 'assets/tiles/grass.jpg',
+    Water = 'assets/tiles/water.jpg',
     OpenedDoor = 'assets/opened-door.png',
     ClosedDoor = 'assets/door.png',
-    Ice = 'assets/ice.png',
-    Wall = 'assets/wall.png',
+    Ice = 'assets/tiles/ice.jpg',
+    Wall = 'assets/tiles/wall.jpg',
 }
