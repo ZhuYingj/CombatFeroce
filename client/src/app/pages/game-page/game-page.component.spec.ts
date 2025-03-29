@@ -1,5 +1,4 @@
 /* eslint-disable max-classes-per-file */ // À cause des mocks, on enleve cette contrainte
-import { StepperSelectionEvent } from '@angular/cdk/stepper';
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
@@ -168,11 +167,4 @@ describe('GamePageComponent', () => {
         expect(component['checkGameAvailability']).toHaveBeenCalled();
     });
 
-    it('should onTabClick should update currentTabIndex when a step is clicked', () => {
-        const mockEvent = { selectedIndex: SECOND_TAB_INDEX } as StepperSelectionEvent;
-        spyOn(component, 'onTabClick').and.callThrough();
-        component.onTabClick(mockEvent);
-        expect(component.onTabClick).toHaveBeenCalledWith(mockEvent);
-        expect(component.currentTabIndex).toEqual(SECOND_TAB_INDEX);
-    });
 });
