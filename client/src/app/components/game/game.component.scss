@@ -31,14 +31,7 @@
     height: fit-content;
     word-wrap: break-word;
     overflow-wrap: break-word;
-  }
-
-  &:hover .description {
-    max-height: 100%;
-    opacity: 1;
-    visibility: visible;
-    background-color: rgba(68, 61, 165, 0.7);
-    z-index: 2;
+    pointer-events: none;
   }
 
   .game-content {
@@ -58,6 +51,14 @@
     margin-top: 35px;
     background-color: rgb(161, 122, 75, 0);
     border: 2px solid white;
+  }
+
+  app-map-preview:hover ~ .description {
+    max-height: 100%;
+    opacity: 1;
+    visibility: visible;
+    background-color: rgba(68, 61, 165, 0.7);
+    z-index: 2;
   }
 }
 
