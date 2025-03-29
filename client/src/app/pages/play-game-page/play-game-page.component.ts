@@ -121,12 +121,15 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             } else if (this.inGameService.activeCombatPlayer.name === this.inGameService.inCombatPlayers[1].name) {
                 this.inGameService.activeCombatPlayer = this.inGameService.inCombatPlayers[0];
             }
+            if (this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
+                this.socketClientService.send('currentEvadeNumber', {lobbyCode: this.inGameService.lobby?.code, evadeNb: this.inGameService.evadeAttemptsRemaining});
+            }
         });
         this.socketClientService.on('battleCountdown', (timeLeft: number) => {
-            this.battleTimeLeft = this.inGameService.evadeAttemptsRemaining > 0 ? timeLeft : timeLeft - 2;
+            this.battleTimeLeft = timeLeft;
             if (this.battleTimeLeft === 0 && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
                 this.attack();
-            }
+            } 
         });
         this.socketClientService.on('diceResults', (results: { damageRoll: number; defenseRoll: number }) => {
             this.attackerDiceRoll = results.damageRoll;
@@ -204,6 +207,18 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         if (this.playerListSubscription) this.playerListSubscription.unsubscribe();
+        this.socketClientService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
+        this.socketClientService.off('updateCountDown');
+        this.socketClientService.off('changeTurn');
+        this.socketClientService.off('changeCombatTurn');
+        this.socketClientService.off('battleCountdown');
+        this.socketClientService.off('initializePlayerOrder');
+        this.socketClientService.off('guestLeftGame');
+        this.socketClientService.off('diceResults');
+        this.socketClientService.off('damageResult');
+        this.socketClientService.off('combatResult');
+        this.socketClientService.off('evadeResult');
+        this.socketClientService.off('gameWinner');
     }
 
     openSnackBarPlayerTurn(playerName: string) {
@@ -276,8 +291,15 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
         this.socketClientService.off('updateCountDown');
         this.socketClientService.off('changeTurn');
+        this.socketClientService.off('changeCombatTurn');
+        this.socketClientService.off('battleCountdown');
         this.socketClientService.off('initializePlayerOrder');
         this.socketClientService.off('guestLeftGame');
+        this.socketClientService.off('diceResults');
+        this.socketClientService.off('damageResult');
+        this.socketClientService.off('combatResult');
+        this.socketClientService.off('evadeResult');
+        this.socketClientService.off('gameWinner');
         this.inGameService.clearData();
         this.router.navigate(['/home']);
     }

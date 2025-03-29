@@ -9,6 +9,7 @@ import { Tile } from '@common/interfaces/tile';
 import * as http from 'http';
 import * as io from 'socket.io';
 import { TileTypes } from '@common/enums/tile-type';
+import { BATTLE_TIME, ZERO_EVADE_TIME } from '@common/constants/constants';
 
 const EVADE_CHANCE = 0.3;
 const MIN_ATTACK = 4;
@@ -172,7 +173,7 @@ export class SocketManager {
             });
 
             socket.on('startBattle', (infos: { lobbyCode: string; initialPlayer: FormPlayer; targetPlayer: FormPlayer }) => {
-                // this.classicGameService.battles[infos.lobbyCode] = { timeLeft: 5 };
+                this.classicGameService.battles[infos.lobbyCode] = { timeLeft: BATTLE_TIME/SECOND_MULTIPLIER };
                 // this.classicGameService.battleTimeouts[infos.lobbyCode] = { timeout: undefined };
                 // const players = [infos.initialPlayer, infos.targetPlayer];
                 // if (infos.targetPlayer.stats.speed > infos.initialPlayer.stats.speed) {
@@ -180,7 +181,7 @@ export class SocketManager {
                 // }
                 const players = this.classicGameService.startBattle(infos.lobbyCode, infos.initialPlayer, infos.targetPlayer);
                 this.sio.to(infos.lobbyCode).emit('startBattle', players);
-                //const ONE_SECOND = 1000;
+                this.classicGameService.remainingCombatAction[infos.lobbyCode] = { actionNb: 2 };
                 this.classicGameService.battleTimeouts[infos.lobbyCode].timeout = setInterval(() => {
 
                     if (this.classicGameService.battles[infos.lobbyCode].timeLeft >= 0) {
@@ -189,9 +190,16 @@ export class SocketManager {
                         
                     } else {
                         this.sio.to(infos.lobbyCode).emit('changeCombatTurn');
-                        this.classicGameService.battles[infos.lobbyCode].timeLeft = 5*SECOND_MULTIPLIER;
                     }
                 }, SERVER_TICK);
+            });
+
+            socket.on('currentEvadeNumber', (info: { lobbyCode: string; evadeNb: number }) => {
+                let newTime = info.evadeNb > 0 ? BATTLE_TIME/SECOND_MULTIPLIER : ZERO_EVADE_TIME/SECOND_MULTIPLIER;
+                if (!this.classicGameService.battles[info.lobbyCode]){
+                    return;
+                }
+                this.classicGameService.battles[info.lobbyCode].timeLeft = newTime * SECOND_MULTIPLIER;
             });
 
             socket.on('rollDices', (players: { attacker: FormPlayer; defender: FormPlayer; lobbyCode: string }) => {

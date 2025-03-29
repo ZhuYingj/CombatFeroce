@@ -1,4 +1,4 @@
-import { PREP_TIME, TURN_TIME } from "@common/constants/constants";
+import { BATTLE_TIME, PREP_TIME, TURN_TIME } from "@common/constants/constants";
 import { FormPlayer } from "@common/interfaces/form-player";
 import { InGameLobby } from "@common/interfaces/lobby";
 
@@ -11,14 +11,16 @@ import { InGameLobby } from "@common/interfaces/lobby";
 export class ClassicGameService {
     gameLobbies: { [code: string]: InGameLobby };
     countdowns: { [code: string]: { timeout: NodeJS.Timeout; timeLeft: number } };
-    battles: { [code: string]: { timeLeft: number } };
+    battles: {[code: string]: { timeLeft: number } };
     battleTimeouts: { [code: string]: { timeout: NodeJS.Timeout } };
+    remainingCombatAction: {[code:string] : {actionNb: number}}
 
     constructor(){
         this.gameLobbies = {};
         this.countdowns = {};
         this.battles = {};
         this.battleTimeouts = {};
+        this.remainingCombatAction = {};
     }
 
     initializeLobbyTurns(lobbyCode: string): void{
@@ -33,7 +35,7 @@ export class ClassicGameService {
         return this.gameLobbies[lobbyCode].currentPlayerIndex;
     }
     startBattle(lobbyCode: string, initialPlayer: FormPlayer, targetPlayer: FormPlayer): FormPlayer[]{
-        this.battles[lobbyCode] = { timeLeft: 5*20 };
+        this.battles[lobbyCode] = { timeLeft: BATTLE_TIME };
         this.battleTimeouts[lobbyCode] = { timeout: undefined };
         const players = [initialPlayer, targetPlayer];
         if (targetPlayer.stats.speed > initialPlayer.stats.speed) {
