@@ -207,7 +207,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         if (this.playerListSubscription) this.playerListSubscription.unsubscribe();
-        this.socketClientService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
         this.socketClientService.off('updateCountDown');
         this.socketClientService.off('changeTurn');
         this.socketClientService.off('changeCombatTurn');
