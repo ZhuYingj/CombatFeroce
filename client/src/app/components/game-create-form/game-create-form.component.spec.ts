@@ -25,6 +25,7 @@ describe('GameCreateFormComponent', () => {
     it('should create without dependencies', () => {
         expect(component).toBeTruthy();
     });
+    
     it('should only redirect to /edit with queries after submit', () => {
         expect(component['gameModeSelected']).toBeFalsy();
         expect(component['gameSizeSelected']).toBeFalsy();
