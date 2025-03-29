@@ -36,7 +36,7 @@ export class MapEditService {
                     type: TileTypes.Generic,
                     position: { x: row, y: col },
                     hasObject: false,
-                    image: 'assets/tuile-base.png',
+                    image: PathTileImage.Base,
                     id: `${row};${col}`,
                     visited: false,
                 };
@@ -152,7 +152,7 @@ export class MapEditService {
     }
     private deleteTile(tileToDelete: Tile) {
         tileToDelete.type = TileTypes.Generic;
-        tileToDelete.image = 'assets/tuile-base.png';
+        tileToDelete.image = PathTileImage.Base;
     }
 
     private placeItemBack(tileToPlaceBack: Tile) {

@@ -1,5 +1,5 @@
 export enum PathTileImage {
-    Base = 'assets/tiles/grass.jpg',
+    Base = 'assets/tiles/generic.jpg',
     Water = 'assets/tiles/water.jpg',
     OpenedDoor = 'assets/opened-door.png',
     ClosedDoor = 'assets/door.png',
