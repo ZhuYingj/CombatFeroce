@@ -75,7 +75,12 @@
 }
 
 .title {
-  color: rgb(98, 26, 241);
+  color: rgb(90, 17, 236);
+  text-shadow: 
+  -1px -1px 0 rgb(161, 123, 236),  
+  1px -1px 0 rgb(161, 123, 236),  
+  -1px 1px 0 rgb(161, 123, 236), 
+  1px 1px 0 rgb(161, 123, 236);
   font-size: 1.75em;
   font-weight: bold;
   margin: 20px 0;
