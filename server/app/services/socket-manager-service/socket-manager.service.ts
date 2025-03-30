@@ -266,6 +266,9 @@ export class SocketManager {
                 // delete this.classicGameService.battleTimeouts[infos.lobbyCode];
                 // delete this.classicGameService.battles[infos.lobbyCode];
             });
+            socket.on('changePlayerAnimation', (infos: { lobbyCode: string, tile: Tile, animation: string }) => {
+                this.sio.to(infos.lobbyCode).emit('changeAnimation', { tile: infos.tile, animation: infos.animation });
+            });
             // debug
             socket.on('toggleDebugMode', ({ lobbyCode, isDebugMode }) => {
                 this.sio.to(lobbyCode).emit('debugModeToggled', {

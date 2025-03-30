@@ -275,6 +275,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     lobbyCode: this.inGameService.lobby?.code,
                 });
             }
+            const selfTile = this.inGameService.lobby?.game.map.find((t)=>t.player?.name === this.inGameService.selfPlayer?.name);
+            this.socketClientService.send('changePlayerAnimation', { lobbyCode: this.inGameService.lobby?.code, tile: selfTile, animation: 'attack.gif' });
+            setTimeout(()=>{
+                this.socketClientService.send('changePlayerAnimation', { lobbyCode: this.inGameService.lobby?.code, tile: selfTile, animation: 'idle.gif' });
+            }, 500);
             this.socketClientService.send('endCombatTurn', this.inGameService.lobby?.code);
         }
     }

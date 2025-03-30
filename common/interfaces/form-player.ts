@@ -23,3 +23,9 @@ export interface Stats {
     totalItemsPicked?: number;
     percentageTilesVisited?: number;
 }
+
+export function changePlayerAnimation(player: FormPlayer, animation: string) {
+    const imagePathParts = player.imageAvatarUrl.split('/');
+    imagePathParts[3] = animation;
+    player.imageAvatarUrl = imagePathParts.join('/');
+}

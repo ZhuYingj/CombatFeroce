@@ -9,6 +9,7 @@ import { TileTypes } from '@common/enums/tile-type';
 import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-info-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { PathTileImage } from '@app/enums/tile-type-path-enum';
+import { changePlayerAnimation } from '@common/interfaces/form-player';
 
 @Component({
     selector: 'app-play-map',
@@ -29,6 +30,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.map = this.lobby.game.map;
+        this.changeAvatarsToGif();
         this.socketService.on('playerTeleported', (fromTo: { from: Tile; to: Tile }) => {
             const toTile = this.map.find((e) => e.id === fromTo.to.id);
             const fromTile = this.map.find((e) => e.id === fromTo.from.id);
@@ -75,6 +77,15 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 }
             }
             if (this.inGameService.lobby) {
+                this.inGameService.lobby.game.map = this.map;
+            }
+        });
+        this.socketService.on('changeAnimation', (infos: {tile: Tile, animation: string}) => {
+            const player = this.map.find((t)=> t.id === infos.tile.id)?.player;
+            if (player){
+                changePlayerAnimation(player, infos.animation);
+            }
+            if (this.inGameService.lobby){
                 this.inGameService.lobby.game.map = this.map;
             }
         });
@@ -199,6 +210,14 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             if (!this.inGameService.selfPlayer?.stats.movement && !this.inGameService.getAdjacentTiles(initialTile, this.map)
                 .some((t) => t.type === TileTypes.Ice)) {
                 this.socketService.send('endTurnEarly', this.inGameService.lobby?.code);
+            }
+        }
+    }
+
+    private changeAvatarsToGif(){
+        for (const tile of this.map){
+            if (tile.player){
+                changePlayerAnimation(tile.player, 'idle.gif');
             }
         }
     }
