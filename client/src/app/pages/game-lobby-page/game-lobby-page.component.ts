@@ -10,6 +10,7 @@ import { AppMaterialModule } from '@app/modules/material.module';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { AVATARS } from '@common/constants/form-player-constants';
 import { FormPlayer } from '@common/interfaces/form-player';
 
 const snackBarDuration = 3000;
@@ -127,7 +128,10 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
             this.lobbyService.addVirtualPlayer(this.inGameService.lobby.code, this.usedAvatars).subscribe({
                 next: (response) => {
                     this.inGameService.lobby = response;
-                    this.socketService.send('virtualPlayerAdded', { lobbyCode: response.code, players: response.players });
+                    const lastPlayerAvatar = response.players[response.players.length - 1].imageAvatarUrl;
+                    const avatarIndex = AVATARS.indexOf(lastPlayerAvatar);
+                    if (avatarIndex !== -1) this.usedAvatars.push(avatarIndex);
+                    this.socketService.send('virtualPlayerAdded', { lobbyCode: response.code, players: response.players});
                 },
             });
         }
