@@ -3,5 +3,10 @@
     [class.selected]="isSelected"
     matTooltip="{{tooltip}}"
     >
-    <img src="assets/tiles/{{type}}.jpg" alt="{{type}}" draggable="false" sizes="(max-width: 600px) 100px, 200px">
+    @if (type === 'water') {
+        <img src="assets/tiles/water-edit.jpg" alt="{{type}}" draggable="false" sizes="(max-width: 600px) 100px, 200px">
+    }
+    @else {
+        <img src="assets/tiles/{{type}}.jpg" alt="{{type}}" draggable="false" sizes="(max-width: 600px) 100px, 200px">
+    }
 </div>

@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
@@ -11,12 +12,12 @@ import { MapEditService } from '@app/services/map-edit-services/map-edit.service
     selector: 'app-edit-page',
     templateUrl: './edit-page.component.html',
     styleUrls: ['./edit-page.component.scss'],
-    imports: [ToolboxComponent, MapComponent, ObjectToolbarComponent, FormsModule, HomeButtonComponent],
+    imports: [ToolboxComponent, MapComponent, ObjectToolbarComponent, FormsModule, HomeButtonComponent, NgClass],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class EditPageComponent implements OnInit {
     editGameService = inject(EditGameService);
-    private mapEditService = inject(MapEditService);
+    mapEditService = inject(MapEditService);
 
     ngOnInit() {
         this.editGameService.initializeEditPage();

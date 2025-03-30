@@ -17,9 +17,14 @@
         <div class="edit-container">
             <div class="toolbox-container">
                 <app-toolbox
-                    (selectedComponentEvent)="mapComponent.mapEditService.onSelectedComponentChange($event)"></app-toolbox>
+                    (selectedComponentEvent)="mapComponent.mapEditService.onSelectedComponentChange($event)">
+                </app-toolbox>
             </div>
-            <div class="map-container">
+            <div class="map-container" 
+                [ngClass]="{'water-cursor' : mapEditService.currentSelectedType === 'water',
+                'door-cursor' : mapEditService.currentSelectedType === 'DoorClosed',
+                'ice-cursor' : mapEditService.currentSelectedType === 'ice',
+                'wall-cursor' : mapEditService.currentSelectedType === 'wall'}">
                 <app-map [mapSize]="editGameService.currentGame.size" [mapId]="editGameService.currentGame.id"
                     #mapComponent></app-map>
             </div>

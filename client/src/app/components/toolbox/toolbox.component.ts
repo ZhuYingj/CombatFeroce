@@ -1,10 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { TileTypes } from '@common/enums/tile-type';
 import { ToolboxSelectTileComponent } from './toolbox-select-tile/toolbox-select-tile.component';
-// import { DoorComponent } from './door/door.component';
-// import { IceComponent } from './ice/ice.component';
-// import { WallComponent } from './wall/wall.component';
-// import { WaterComponent } from './water/water.component';
 
 @Component({
     selector: 'app-toolbox',

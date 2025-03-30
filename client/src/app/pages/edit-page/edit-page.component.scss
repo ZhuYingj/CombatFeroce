@@ -177,6 +177,25 @@ app-home-button {
     z-index: 1000;
 }
 
+.water-cursor {
+    cursor: url('../../../assets/cursors/water-cursor.png') 8 8, auto;
+    &:active {
+        cursor: url('../../../assets/cursors/water-cursor-tilted.gif') 8 8, auto;
+      }
+}
+
+.ice-cursor {
+    cursor: url('../../../assets/cursors/ice.jpg') 8 8, auto;
+}
+
+.door-cursor {
+    cursor: url('../../../assets/cursors/door-closed.jpg') 8 8, auto;
+}
+
+.wall-cursor {
+    cursor: url('../../../assets/cursors/wall.jpg') 8 8, auto;
+}
+
 @media (max-height: 800px) {
     .edit-container {
       max-height: 525px;
