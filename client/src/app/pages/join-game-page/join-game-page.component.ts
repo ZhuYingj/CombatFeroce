@@ -59,7 +59,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy {
                 this.socketService.send('joinLobbyTemporary', this.lobbyCode);
             },
             error: (err) => {
-                this.snackBar.open(err.error.message, 'Fermer', {duration: snackBarDuration});
+                this.snackBar.open(err.error.message, 'Fermer', {duration: snackBarDuration, panelClass: ['custom-snackbar']});
             },
         });
     }
@@ -77,7 +77,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy {
                 this.router.navigate(['/lobby']);
             },
             error: (err) => {
-                this.snackBar.open(err.error.message + ", veuillez réessayer ou retourner à l'acceuil !", 'Fermer', {duration: snackBarDuration});
+                this.snackBar.open(err.error.message + ", réessayer !", 'Fermer', {duration: snackBarDuration, panelClass: ['custom-snackbar']});
             },
         });
     }
