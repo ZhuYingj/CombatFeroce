@@ -1,11 +1,14 @@
 import { Service } from 'typedi';
 import { GlobalStats } from '@common/interfaces/global-stats';
+// import { FormPlayer } from '@common/interfaces/form-player';
 
 @Service()
 export class StatisticsService {
     stats: GlobalStats;
+    // players: FormPlayer[] = [];
     private timerId: NodeJS.Timeout | null = null;
     private gameDuration: number = 0;
+    private tilesVisited: number = 0;
 
     constructor() {
         this.resetStats();
@@ -41,6 +44,7 @@ export class StatisticsService {
 
     resetStats() {
         this.gameDuration = 0;
+        this.tilesVisited = 0;
         this.stats = {
             gameDuration: '',
             totalTurns: 0,
@@ -49,5 +53,15 @@ export class StatisticsService {
             numberOfPlayersWithFlag: 0,
             doorToggleCounter: 0,
         };
+    }
+
+    updateTilesVisitedPercentage(totalTiles: number) {
+        this.tilesVisited++;
+        if (totalTiles > 0) {
+            this.stats.globalPercentageTilesVisited = Math.round((this.tilesVisited / totalTiles) * 100);
+        }
+        // console.log('Tiles Visited:', this.tilesVisited);
+        // console.log('Total Tiles:', totalTiles);
+        // console.log('Percentage of Tiles Visited:', this.stats.globalPercentageTilesVisited);
     }
 }

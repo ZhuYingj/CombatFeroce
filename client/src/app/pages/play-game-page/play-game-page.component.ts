@@ -77,6 +77,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         if (this.inGameService.selfPlayer?.stats.health)
             this.inGameService.maxHealth = this.inGameService.selfPlayer?.stats.health;
         this.resetBattlesWon();
+        // this.resetSelfPlayerStats();
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.setPlayerStats();
@@ -98,13 +99,13 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.initializeTurnOrder();
             for (const player of this.inGameService.playerOrder) {
                 player.stats.battlesWon = 0;
-                player.stats.battleCount = 0;
-                player.stats.defeatCount = 0;
-                player.stats.evadeCount = 0;
-                player.stats.percentageTilesVisited = 0;
-                player.stats.totalDamageDealt = 0;
-                player.stats.totalHealthLost = 0;
-                player.stats.totalItemsPicked = 0;
+                // player.stats.battleCount = 0;
+                // player.stats.defeatCount = 0;
+                // player.stats.evadeCount = 0;
+                // player.stats.percentageTilesVisited = 0;
+                // player.stats.totalDamageDealt = 0;
+                // player.stats.totalHealthLost = 0;
+                // player.stats.totalItemsPicked = 0;
             }
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
         });
@@ -178,10 +179,20 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         });
         this.socketClientService.on('evadeResult', (result: boolean) => {
             if (result && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
+                // console.log('Evade count before:', this.inGameService.selfPlayer.stats.evadeCount);
+                // if (this.inGameService.selfPlayer?.stats?.evadeCount !== undefined) {
+                //     this.inGameService.selfPlayer.stats.evadeCount += 1;
+                //     if(this.inGameService.lobby) this.statisticsService.updatePlayersList(this.inGameService.lobby?.players);
+                // }
+                // console.log('Evade count after:', this.inGameService.selfPlayer.stats.evadeCount);
                 this.socketClientService.send('endCombat', { lobbyCode: this.inGameService.lobby?.code });
             }
         });
         this.socketClientService.on('gameWinner', (info: { lobbyCode: string; winnerName: string }) => {
+            // if(this.inGameService.lobby) {
+            //     this.statisticsService.updatePlayersList(this.inGameService.lobby?.players);
+            //     console.log('gameWinner, players: ', this.inGameService.lobby?.players);
+            // }
             this.snackBar.open(`Le gagnant est: ${info.winnerName}`, 'Fermer');
             setTimeout(() => {
                 this.router.navigate(['/statistics'], { queryParams: { lobbyCode: info.lobbyCode } });
@@ -306,6 +317,18 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     private resetBattlesWon(): void {
         if (this.inGameService.selfPlayer) this.inGameService.selfPlayer.stats.battlesWon = 0;
     }
+
+    // private resetSelfPlayerStats(): void {
+    //     if (this.inGameService.selfPlayer) {
+    //         this.inGameService.selfPlayer.stats.battleCount = 0;
+    //         this.inGameService.selfPlayer.stats.defeatCount = 0;
+    //         this.inGameService.selfPlayer.stats.evadeCount = 0;
+    //         this.inGameService.selfPlayer.stats.percentageTilesVisited = 0;
+    //         this.inGameService.selfPlayer.stats.totalDamageDealt = 0;
+    //         this.inGameService.selfPlayer.stats.totalHealthLost = 0;
+    //         this.inGameService.selfPlayer.stats.totalItemsPicked = 0;
+    //     }
+    // }
 
     private cleanup() {
         this.socketClientService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });

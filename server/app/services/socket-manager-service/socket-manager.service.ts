@@ -144,6 +144,15 @@ export class SocketManager {
                         clearInterval(timeout);
                         return;
                     }
+                    this.classicGameService.gameLobbies[info.lobbyCode].lobby.game.map.forEach((tile) => {
+                        if (tile.position.x === info.path[index].position.x && tile.position.y === info.path[index].position.y  && !tile.visited) {
+                            tile.visited = true;
+                            let genericTilesCount = this.classicGameService.gameLobbies[info.lobbyCode].lobby.game.map.filter(
+                                (tile) => tile.type === TileTypes.Generic,
+                            ).length;
+                            this.statisticsService.updateTilesVisitedPercentage(genericTilesCount);
+                        }
+                    });
                     this.sio.to(info.lobbyCode).emit('movePlayerFromTileToTile', { from: info.path[index], to: info.path[index + 1] });
                     index++;
                 }, MOVE_DELAY);
@@ -157,7 +166,6 @@ export class SocketManager {
                 let doorCount = this.classicGameService.gameLobbies[lobbyInfo.lobbyCode].lobby.game.map.filter(
                     (tile) => tile.type === TileTypes.DoorClosed || tile.type === TileTypes.DoorOpen,
                 ).length;
-                console.log('doorCount', doorCount);
                 const tile = this.classicGameService.gameLobbies[lobbyInfo.lobbyCode].lobby.game.map.find((t: Tile) => 
                     t.position.x === lobbyInfo.tile.position.x && t.position.y === lobbyInfo.tile.position.y
                 );
@@ -165,10 +173,8 @@ export class SocketManager {
                     tile.doorUsed = true;
                     this.statisticsService.stats.doorToggleCounter++;
                     let percentageDoorUsed = (this.statisticsService.stats.doorToggleCounter / doorCount) * 100;
-                    console.log('percentageDoorUsed', percentageDoorUsed);
                     this.statisticsService.stats.percentageDoorUsed = Math.round(percentageDoorUsed);
                 }
-                console.log('doorUsed', tile.doorUsed);
                 this.sio.to(lobbyInfo.lobbyCode).emit('doorChange', lobbyInfo.tile);
             });
 
