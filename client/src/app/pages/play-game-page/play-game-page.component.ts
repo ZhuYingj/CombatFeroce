@@ -77,7 +77,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         if (this.inGameService.selfPlayer?.stats.health)
             this.inGameService.maxHealth = this.inGameService.selfPlayer?.stats.health;
         this.resetBattlesWon();
-        // this.resetSelfPlayerStats();
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
         this.inGameService.setPlayerStats();
@@ -99,13 +98,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.initializeTurnOrder();
             for (const player of this.inGameService.playerOrder) {
                 player.stats.battlesWon = 0;
-                // player.stats.battleCount = 0;
-                // player.stats.defeatCount = 0;
-                // player.stats.evadeCount = 0;
-                // player.stats.percentageTilesVisited = 0;
-                // player.stats.totalDamageDealt = 0;
-                // player.stats.totalHealthLost = 0;
-                // player.stats.totalItemsPicked = 0;
             }
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
         });
@@ -154,6 +146,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             } else {
                 if (this.inGameService.selfPlayer?.name === winnerName) {
                     this.snackBar.open('Vous avez remporté le combat', 'Fermer');
+                    this.socketClientService.send('updatePlayerWinStats', { player: this.inGameService.selfPlayer?.name });
                     if (this.inGameService.selfPlayer?.stats.battlesWon !== undefined) {
                         this.inGameService.selfPlayer.stats.battlesWon++;
 
@@ -164,7 +157,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     setTimeout(() => { this.snackBar.dismiss(); }, TIMEOUT_TIME);
                 } else if (this.inGameService.inCombatPlayers.some((player) => player.name === this.inGameService.selfPlayer?.name)) {
                     this.movePlayerBackToStart();
+                    this.socketClientService.send('updatePlayerLostStats', { player: this.inGameService.selfPlayer?.name });
                     this.snackBar.open('Vous avez perdu le combat', 'Fermer');
+
                     setTimeout(() => { this.snackBar.dismiss(); }, TIMEOUT_TIME);
                 }
                 const playerToUpdate = this.inGameService.playerOrder.find((player) => player.name === winnerName);
@@ -323,17 +318,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         if (this.inGameService.selfPlayer) this.inGameService.selfPlayer.stats.battlesWon = 0;
     }
 
-    // private resetSelfPlayerStats(): void {
-    //     if (this.inGameService.selfPlayer) {
-    //         this.inGameService.selfPlayer.stats.battleCount = 0;
-    //         this.inGameService.selfPlayer.stats.defeatCount = 0;
-    //         this.inGameService.selfPlayer.stats.evadeCount = 0;
-    //         this.inGameService.selfPlayer.stats.percentageTilesVisited = 0;
-    //         this.inGameService.selfPlayer.stats.totalDamageDealt = 0;
-    //         this.inGameService.selfPlayer.stats.totalHealthLost = 0;
-    //         this.inGameService.selfPlayer.stats.totalItemsPicked = 0;
-    //     }
-    // }
     private changePlayerAnimation(animationPath: string){
         const selfTile = this.inGameService.lobby?.game.map.find((t)=>t.player?.name === this.inGameService.selfPlayer?.name);
         this.socketClientService.send('changePlayerAnimation', { lobbyCode: this.inGameService.lobby?.code, tile: selfTile, animation: animationPath });

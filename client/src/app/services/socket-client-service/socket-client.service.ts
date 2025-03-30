@@ -4,6 +4,7 @@ import { GlobalStats } from '@common/interfaces/global-stats';
 import { io, Socket } from 'socket.io-client';
 import { environment } from 'src/environments/environment';
 import { StatisticsService } from '../statistics-service/statistics.service';
+import { PlayerStats } from '@common/interfaces/players-stats';
 
 @Injectable({
     providedIn: 'root',
@@ -27,9 +28,10 @@ export class SocketClientService {
     }
 
     configureStatsSocketFeatures(): void {
-        this.socket.on('endGameStats', (data: GlobalStats) => {
-            this.statisticsService.stats = data;
-            console.log('Received endGameStats:', data);
+        this.socket.on('endGameStats', (globalStats: GlobalStats, playerStats: PlayerStats[]) => {
+            this.statisticsService.stats = globalStats;
+            this.statisticsService.playerStats = playerStats;
+            console.log('Received endGameStats:', globalStats);
         });
 
     }

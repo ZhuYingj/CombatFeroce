@@ -113,6 +113,7 @@ export class SocketManager {
             socket.on('countdownStart', (lobbyCode: string) => {
                 this.statisticsService.startTimer();
                 this.statisticsService.incrementTurns();
+                this.statisticsService.updatePlayersList(this.classicGameService.gameLobbies[lobbyCode].lobby.players);
 
                 // this.countdowns[lobbyCode] = { timeout: undefined, timeLeft: undefined };
                 // this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
@@ -136,7 +137,7 @@ export class SocketManager {
                 }, SERVER_TICK);
             });
 
-            socket.on('validMovement', (info: { path: Tile[]; lobbyCode: string }) => {
+            socket.on('validMovement', (info: { path: Tile[]; lobbyCode: string; player: FormPlayer}) => {
                 let index = 0;
                 const MOVE_DELAY = 150;
                 const timeout = setInterval(() => {
@@ -144,9 +145,20 @@ export class SocketManager {
                         clearInterval(timeout);
                         return;
                     }
+
+                    // Find the player in the lobby
+                    const player = this.classicGameService.gameLobbies[info.lobbyCode].lobby.players.find(
+                        (p) => p.name === info.player.name,
+                    ); 
+
                     this.classicGameService.gameLobbies[info.lobbyCode].lobby.game.map.forEach((tile) => {
                         if (tile.position.x === info.path[index].position.x && tile.position.y === info.path[index].position.y  && !tile.visited) {
                             tile.visited = true;
+
+                            if (player) {
+                                player.stats.tilesVisitedCount = (player.stats.tilesVisitedCount || 0) + 1; // Fallback to 0 if undefined
+                            }
+
                             let genericTilesCount = this.classicGameService.gameLobbies[info.lobbyCode].lobby.game.map.filter(
                                 (tile) => tile.type === TileTypes.Generic,
                             ).length;
@@ -169,16 +181,22 @@ export class SocketManager {
                 const tile = this.classicGameService.gameLobbies[lobbyInfo.lobbyCode].lobby.game.map.find((t: Tile) => 
                     t.position.x === lobbyInfo.tile.position.x && t.position.y === lobbyInfo.tile.position.y
                 );
-                if (tile && tile.doorUsed === false) {
-                    tile.doorUsed = true;
-                    this.statisticsService.stats.doorToggleCounter++;
-                    let percentageDoorUsed = (this.statisticsService.stats.doorToggleCounter / doorCount) * 100;
-                    this.statisticsService.stats.percentageDoorUsed = Math.round(percentageDoorUsed);
-                }
+                this.statisticsService.updatePercentageDoorsUsed(doorCount, tile);
                 this.sio.to(lobbyInfo.lobbyCode).emit('doorChange', lobbyInfo.tile);
             });
 
             socket.on('startBattle', (infos: { lobbyCode: string; initialPlayer: FormPlayer; targetPlayer: FormPlayer }) => {
+                this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players.forEach((player) => {
+                    if (player.name === infos.initialPlayer.name) {
+                        player.stats.battleCount = (player.stats.battleCount || 0) + 1; // Fallback to 0 if undefined
+                    }
+                    if (player.name === infos.targetPlayer.name) {
+                        player.stats.battleCount = (player.stats.battleCount || 0) + 1; // Fallback to 0 if undefined
+                    }
+                });
+                this.statisticsService.updatePlayersList(this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players);
+
+
                 this.classicGameService.battles[infos.lobbyCode] = { timeLeft: BATTLE_TIME/TICK_RATE };
                 // this.classicGameService.battleTimeouts[infos.lobbyCode] = { timeout: undefined };
                 // const players = [infos.initialPlayer, infos.targetPlayer];
@@ -237,8 +255,8 @@ export class SocketManager {
             socket.on('gameOverWin', (infos: { lobbyCode: string; winnerName: string }) => {
                 this.sio.to(infos.lobbyCode).emit('gameWinner', infos);
                 this.statisticsService.stopTimer(); // Stop the timer
-                this.sio.to(infos.lobbyCode).emit('endGameStats', this.statisticsService.stats);
-                console.log('endGameStats', this.statisticsService.stats);
+                this.sio.to(infos.lobbyCode).emit('endGameStats', this.statisticsService.stats, this.statisticsService.playersStats);
+                // console.log('endGameStats', this.statisticsService.stats, this.statisticsService.playersStats);
                 const PLAYERS = this.lobbies[infos.lobbyCode];
                 for (const player of PLAYERS) {
                     if (!player.name.startsWith('JV')) {
@@ -287,6 +305,26 @@ export class SocketManager {
 
             socket.on('accesibilityChanged', (lobbyCode: string) => {
                 this.sio.to(lobbyCode).emit('lobbyAccess');
+            });
+
+            socket.on('updatePlayerWinStats', (playerInfo: { player: string }) => {
+                const playerName = playerInfo.player;
+                this.statisticsService.playersList.forEach((p) => {
+                    if (p.name === playerName) {
+                        p.stats.battlesWon = (p.stats.battlesWon ?? 0) + 1;
+                    }
+                });
+                this.statisticsService.updatePlayersList(this.statisticsService.playersList);
+            });
+
+            socket.on('updatePlayerLostStats', (playerInfo: { player: string }) => {
+                const playerName = playerInfo.player;
+                this.statisticsService.playersList.forEach((p) => {
+                    if (p.name === playerName) {
+                        p.stats.defeatCount = (p.stats.defeatCount ?? 0) + 1;
+                    }
+                });
+                this.statisticsService.updatePlayersList(this.statisticsService.playersList);
             });
 
         });

@@ -57,9 +57,23 @@
 
             <ng-container matColumnDef="battleCount">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by number">
-                    Nb. de Combats
+                    Nb. de combats
                 </th>
                 <td mat-cell *matCellDef="let element"> {{element.battleCount}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="victoryCount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by number">
+                    Nb. de combats gagnés
+                </th>
+                <td mat-cell *matCellDef="let element"> {{element.victoryCount}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="defeatCount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by number">
+                    Nb. de combats perdus
+                </th>
+                <td mat-cell *matCellDef="let element"> {{element.defeatCount}} </td>
             </ng-container>
 
             <ng-container matColumnDef="evadeCount">
@@ -67,20 +81,6 @@
                     Nb. evasions
                 </th>
                 <td mat-cell *matCellDef="let element"> {{element.evadeCount}} </td>
-            </ng-container>
-
-            <ng-container matColumnDef="victoryCount">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by number">
-                    Nb. de victoires
-                </th>
-                <td mat-cell *matCellDef="let element"> {{element.victoryCount}} </td>
-            </ng-container>
-
-            <ng-container matColumnDef="defeatCount">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by number">
-                    Nb. de défaites
-                </th>
-                <td mat-cell *matCellDef="let element"> {{element.defeatCount}} </td>
             </ng-container>
 
             <ng-container matColumnDef="totalHealthLost">
@@ -106,9 +106,9 @@
 
             <ng-container matColumnDef="percentageTilesVisited">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by percentage">
-                    Nb. de cases visitées
+                    Pourcentage de cases visitées
                 </th>
-                <td mat-cell *matCellDef="let element"> {{element.percentageTilesVisited}} </td>
+                <td mat-cell *matCellDef="let element"> {{element.percentageTilesVisited}}% </td>
             </ng-container>
 
             <tr mat-header-row *matHeaderRowDef="statisticsService.displayedColumns"></tr>

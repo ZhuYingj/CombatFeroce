@@ -22,6 +22,7 @@ export interface Stats {
     totalDamageDealt?: number;
     totalItemsPicked?: number;
     percentageTilesVisited?: number;
+    tilesVisitedCount?: number;
 }
 
 export function changePlayerAnimation(player: FormPlayer, animation: string) {

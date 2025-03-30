@@ -39,6 +39,6 @@ export class StatisticsPageComponent implements AfterViewInit, OnInit {
     }
 
     ngOnDestroy(): void {
-        this.statisticsService.resetStats(); // Example cleanup logic
+        this.statisticsService.resetStats();
       }
 }

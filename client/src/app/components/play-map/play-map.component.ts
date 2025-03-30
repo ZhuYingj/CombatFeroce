@@ -130,7 +130,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                         this.inGameService.selfPlayer.stats.defense += 2;
                     }
 
-                    this.socketService.send('validMovement', { path: shortestPath, lobbyCode: this.lobby.code });
+                    this.socketService.send('validMovement', { path: shortestPath, lobbyCode: this.lobby.code, player: this.inGameService.selfPlayer });
                 }
             } else {
                 if (initialTile && this.inGameService.remainingActions > 0) {
