@@ -2,14 +2,14 @@ import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 //import { PREP_TIME, TURN_TIME } from '@common/constants/constants';
 import { ClassicGameService } from '@app/services/classic-game-service/classic-game.service';
 import { StatisticsService } from '@app/services/statistics-service/statistics.service';
+import { BATTLE_TIME, ZERO_EVADE_TIME } from '@common/constants/constants';
 import { AVATARS } from '@common/constants/form-player-constants';
+import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
 import { Tile } from '@common/interfaces/tile';
 import * as http from 'http';
 import * as io from 'socket.io';
-import { TileTypes } from '@common/enums/tile-type';
-import { BATTLE_TIME, ZERO_EVADE_TIME } from '@common/constants/constants';
 
 const EVADE_CHANCE = 0.3;
 const MIN_ATTACK = 4;
@@ -332,7 +332,7 @@ export class SocketManager {
 
     private handleHostQuit(lobbyCode: string): void {
         if (this.classicGameService.gameLobbies[lobbyCode]) return;
-        this.sio.to(lobbyCode).emit('hostQuit', { message: "L'organisateur a quitté le lobby" });
+        this.sio.to(lobbyCode).emit('hostQuit', { message: "L'organisateur a quitté la salle, la partie est annulée" });
         const PLAYERS = this.lobbies[lobbyCode];
         for (const player of PLAYERS) {
             if (!player.name.startsWith('JV')) {
@@ -398,7 +398,7 @@ export class SocketManager {
         if(!player.name.startsWith('JV')) {
             socketToKick = this.playerSocketList[lobbyCode][player.name];
             if (this.sio.sockets.sockets.has(socketToKick)) {
-                this.sio.to(socketToKick).emit('kickedFromLobby', { message: 'Vous avez été renvoyé du lobby' });
+                this.sio.to(socketToKick).emit('kickedFromLobby', { message: 'Vous avez été renvoyé de la salle' });
                 this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
             }
         }

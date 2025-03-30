@@ -33,8 +33,8 @@ export class LobbyService {
         return this.http.delete<void>(this.apiUrl + lobbyCode);
     }
 
-    addVirtualPlayer(lobbyCode: string): Observable<Lobby> {
-        return this.http.patch<Lobby>(this.apiUrl + 'addVirtualPlayer', { lobbyCode });
+    addVirtualPlayer(lobbyCode: string, usedAvatars : number[]): Observable<Lobby> {
+        return this.http.patch<Lobby>(this.apiUrl + 'addVirtualPlayer', { lobbyCode, usedAvatars});
     }
 
     joinLobby(lobbyCode: string, player: FormPlayer): Observable<Lobby> {

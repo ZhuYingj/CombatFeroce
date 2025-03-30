@@ -77,7 +77,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy {
                 this.router.navigate(['/lobby']);
             },
             error: (err) => {
-                this.snackBar.open(err.error.message, 'Fermer', {duration: snackBarDuration});
+                this.snackBar.open(err.error.message + ", veuillez réessayer ou retourner à l'acceuil !", 'Fermer', {duration: snackBarDuration});
             },
         });
     }

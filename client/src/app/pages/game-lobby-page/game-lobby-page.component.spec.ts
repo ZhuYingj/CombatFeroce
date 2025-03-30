@@ -205,8 +205,9 @@ describe('GameLobbyPageComponent', () => {
     });
 
     it('should add virtual player', () => {
+        inGameServiceSpy.usedAvatars = [1];
         component.addVirtualPlayer();
-        expect(lobbyServiceSpy.addVirtualPlayer).toHaveBeenCalledWith(MOCK_LOBBY.code);
+        expect(lobbyServiceSpy.addVirtualPlayer).toHaveBeenCalledWith(MOCK_LOBBY.code, inGameServiceSpy.usedAvatars);
         expect(socketServiceSpy.send).toHaveBeenCalledWith('virtualPlayerAdded', { lobbyCode: MOCK_LOBBY.code, players: MOCK_LOBBY.players });
     });
 
@@ -258,5 +259,14 @@ describe('GameLobbyPageComponent', () => {
         });
         component.ngOnInit();
         expect(inGameServiceSpy.lobby?.isLocked).toEqual(!beforeToggle);
+    });
+
+    it('should change inGameService usedAvatars on event avatarListUpdated', () => {
+        const usedAvatarsMock = [1];
+        socketServiceSpy.on.and.callFake((event: string, action: Function) => {
+            if (event === 'avatarListUpdated') action(usedAvatarsMock);
+        });
+        component.ngOnInit();
+        expect(inGameServiceSpy.usedAvatars).toEqual(usedAvatarsMock);
     });
 });

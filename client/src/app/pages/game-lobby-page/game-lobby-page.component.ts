@@ -59,6 +59,10 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
                 if(!this.isHost) this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
             }
         });
+
+        this.socketService.on('avatarListUpdated', (usedAvatars: number[]) => {
+            this.inGameService.usedAvatars = [...usedAvatars];
+        });
     }
 
     toggleLock() {
@@ -120,7 +124,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
 
     addVirtualPlayer() {
         if (this.inGameService.lobby) {
-            this.lobbyService.addVirtualPlayer(this.inGameService.lobby.code).subscribe({
+            this.lobbyService.addVirtualPlayer(this.inGameService.lobby.code, this.usedAvatars).subscribe({
                 next: (response) => {
                     this.inGameService.lobby = response;
                     this.socketService.send('virtualPlayerAdded', { lobbyCode: response.code, players: response.players });
@@ -135,6 +139,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
         this.socketService.off('hostQuit');
         this.socketService.off('navigateToPlayScreen');
         this.socketService.off('lobbyAccess');
+        this.socketService.off('avatarListUpdated');
     }
 
     startGame() {
@@ -142,6 +147,10 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
         this.router.navigate(['/play']);
         this.socketService.send('getPlayerOrder', this.inGameService.lobby);
         this.socketService.send('countdownStart', this.inGameService.lobby?.code);
+    }
+
+    get usedAvatars() {
+        return this.inGameService.usedAvatars;
     }
 
     private handleLobbyExit(message: string) {

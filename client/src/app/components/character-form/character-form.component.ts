@@ -1,12 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
@@ -41,7 +39,6 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     private dice4Value = '';
     private bonusValue: string | null | undefined = '';
 
-    private dialog = inject(MatDialog);
     private inGameService = inject(InGameService);
     private socketService = inject(SocketClientService);
     private gameDataFormService = inject(GameDataFormService);
@@ -79,15 +76,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
             });
             this.socketService.on('virtualPlayerAdded', (usedAvatars: number[]) => {
                 this.inGameService.usedAvatars = usedAvatars;
-                if (this.selectedAvatar) {
-                    if (usedAvatars[usedAvatars.length - 1] === this.selectedAvatar) {
-                        this.selectedAvatar = null;
-                        this.nameForm.controls['selectedAvatar'].setValue(null);
-                        this.dialog.open(PopupDialogComponent, { data: 'Un joueur virtuel du lobby a pris votre avatar !' });
-                    } else {
-                        this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter((avatar) => avatar !== this.selectedAvatar);
-                    }
-                }
+                if (this.selectedAvatar) this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter((avatar) => avatar !== this.selectedAvatar);
             });
         }
     }

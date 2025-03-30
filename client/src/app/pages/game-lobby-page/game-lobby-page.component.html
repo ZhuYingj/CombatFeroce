@@ -35,7 +35,7 @@
             <div class="empty-slot" >
                 <span class="message">Ajouter un joueur virtuel</span> 
             </div>
-            <button class="virtual-button" (click)="addVirtualPlayer()" [disabled]="this.inGameService.lobby?.isLocked" [ngClass]="{'disabled': this.inGameService.lobby?.isLocked}">
+            <button class="virtual-button" (click)="addVirtualPlayer()" [disabled]="this.inGameService.lobby?.isLocked || this.usedAvatars.length === 12" [ngClass]="{'disabled': this.inGameService.lobby?.isLocked || this.usedAvatars.length === 12 }">
                 <span class="material-symbols-outlined add-icon">
                     add_circle
                 </span>

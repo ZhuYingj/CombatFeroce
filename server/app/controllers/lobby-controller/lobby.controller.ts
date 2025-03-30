@@ -130,8 +130,9 @@ export class LobbyController {
         this.router.patch('/addVirtualPlayer', async (req: Request, res: Response) => {
             try {
                 const lobbyCode = req.body.lobbyCode;
+                const usedAvatars = req.body.usedAvatars;
                 const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
-                const isSucessful = await this.lobbiesService.addVirtualPlayer(lobby);
+                const isSucessful = await this.lobbiesService.addVirtualPlayer(lobby,usedAvatars);
                 const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
                 if (!isSucessful) {
                     res.status(StatusCodes.NOT_FOUND).json({ message: 'Salle non trouvée' });

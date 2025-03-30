@@ -144,6 +144,10 @@ span.empty-icon.JV .robot-icon {
     transition: color 0.3s;
 }
 
+.virtual-button.disabled {
+    animation: none;
+}
+
 .virtual-button.disabled .add-icon {
     font-size: 100px;
     color: gray;

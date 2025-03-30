@@ -1,11 +1,11 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK, NB_AVATAR } from '@common/constants/form-player-constants';
 import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
 import { CharacterFormComponent } from './character-form.component';
-import { InGameService } from '@app/services/in-game-services/in-game.service';
 /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les methodes privées
 /* eslint-disable @typescript-eslint/no-magic-numbers */ // Pour les index et tests
 describe('CharacterFormComponent', () => {
@@ -163,17 +163,5 @@ describe('CharacterFormComponent', () => {
         component.selectedAvatar = 1;
         component.ngOnInit();
         expect(inGameServiceSpy.usedAvatars).toEqual(mockUsedAvatarAfterFilter);
-    });
-
-    it('should handle virtualPlayerAdded event with a list of used avatar from the server with no selected avatar', () => {
-        component.selectAvatar(3);
-        inGameServiceSpy.isJoinLobbyPage = true;
-        socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {
-            if (event === 'virtualPlayerAdded') {
-                action(mockUsedAvatar);
-            }
-        });
-        component.ngOnInit();
-        expect(inGameServiceSpy.usedAvatars).toEqual(mockUsedAvatar);
     });
 });

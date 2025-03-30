@@ -93,7 +93,8 @@ describe('LobbyService', () => {
     });
 
     it('should add virtual player to lobby', () => {
-        service.addVirtualPlayer(MOCK_LOBBY.code).subscribe((lobby) => {
+        const mockUsedAvatar = [0];
+        service.addVirtualPlayer(MOCK_LOBBY.code, mockUsedAvatar).subscribe((lobby) => {
             expect(lobby).toBeTruthy();
         });
         const req = httpMock.expectOne(`${service['apiUrl']}addVirtualPlayer`);

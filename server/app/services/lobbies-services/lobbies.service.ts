@@ -151,11 +151,14 @@ export class LobbiesService {
         return Boolean(updatedGame);
     }
 
-    async addVirtualPlayer(lobby: Lobby) {
+    async addVirtualPlayer(lobby: Lobby, usedAvatars: number[]) {
         const availableNames = VIRTUAL_PLAYERS_NAMES.filter((name) => !lobby.players.some((player) => player.name === name));
         const randomName = availableNames[Math.floor(Math.random() * availableNames.length)];
 
-        const availableAvatars = AVATARS.filter((avatar) => !lobby.players.some((player) => player.imageAvatarUrl === avatar));
+        const availableAvatars = AVATARS.filter((avatar) => {
+            const avatarIndex = AVATARS.indexOf(avatar);
+            return !usedAvatars.includes(avatarIndex);
+        });
         const randomAvatar = availableAvatars[Math.floor(Math.random() * availableAvatars.length)];
 
         const stats: Stats = {

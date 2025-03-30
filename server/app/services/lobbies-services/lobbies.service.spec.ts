@@ -26,6 +26,7 @@ describe('lobbies service tests', () => {
     const LOBBY_CODE = '0000';
     const SECOND_LOBBY_CODE = '0001';
     const testPlayer = { ...FORM_PLAYER_MOCK, name: 'try' };
+    const mockUsedAvatars = [0];
     beforeEach(async () => {
         Container.reset();
         dbServiceMock = new DatabaseServiceMock();
@@ -103,7 +104,8 @@ describe('lobbies service tests', () => {
         sinon.restore();
         const mathStub = sinon.stub(Math, 'floor').returns(1);
         let lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
-        await service.addVirtualPlayer(lobby);
+
+        await service.addVirtualPlayer(lobby, mockUsedAvatars);
         lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
         const virtualPlayer = lobby.players.find((player) => VIRTUAL_PLAYERS_NAMES.includes(player.name));
         expect(virtualPlayer).to.exist;
@@ -116,7 +118,7 @@ describe('lobbies service tests', () => {
         sinon.restore();
         const mathStub = sinon.stub(Math, 'floor').returns(0);
         let lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
-        await service.addVirtualPlayer(lobby);
+        await service.addVirtualPlayer(lobby, mockUsedAvatars);
         lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
         const virtualPlayer = lobby.players.find((player) => VIRTUAL_PLAYERS_NAMES.includes(player.name));
         expect(virtualPlayer).to.exist;
