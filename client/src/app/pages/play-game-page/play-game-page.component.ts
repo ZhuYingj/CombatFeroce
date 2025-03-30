@@ -139,6 +139,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         });
         this.socketClientService.on('damageResult', (result: { damage: number; defender: FormPlayer }) => {
             if (result.damage > 0 && result.defender.name === this.inGameService.selfPlayer?.name) {
+                this.changePlayerAnimation('hurt.gif');
                 this.inGameService.selfPlayer.stats.health -= result.damage;
                 if (this.inGameService.selfPlayer.stats.health <= 0) {
                     const winnerPlayer = this.inGameService.inCombatPlayers.find((player) => player.name !== this.inGameService.selfPlayer?.name);
@@ -203,6 +204,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
     
     startAction(): void {
+        this.changePlayerAnimation('doing.gif');
         this.inGameService.isInAction = !this.inGameService.isInAction;
     }
 
@@ -275,11 +277,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     lobbyCode: this.inGameService.lobby?.code,
                 });
             }
-            const selfTile = this.inGameService.lobby?.game.map.find((t)=>t.player?.name === this.inGameService.selfPlayer?.name);
-            this.socketClientService.send('changePlayerAnimation', { lobbyCode: this.inGameService.lobby?.code, tile: selfTile, animation: 'attack.gif' });
-            setTimeout(()=>{
-                this.socketClientService.send('changePlayerAnimation', { lobbyCode: this.inGameService.lobby?.code, tile: selfTile, animation: 'idle.gif' });
-            }, 500);
+            this.changePlayerAnimation('attack.gif');
             this.socketClientService.send('endCombatTurn', this.inGameService.lobby?.code);
         }
     }
@@ -287,6 +285,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     evade() {
         if (this.inGameService.evadeAttemptsRemaining > 0) {
             this.inGameService.evadeAttemptsRemaining--;
+            this.changePlayerAnimation('evade.gif');
             this.socketClientService.send('evade', this.inGameService.lobby?.code);
             this.socketClientService.send('endCombatTurn', this.inGameService.lobby?.code);
         }
@@ -334,6 +333,13 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     //         this.inGameService.selfPlayer.stats.totalItemsPicked = 0;
     //     }
     // }
+    private changePlayerAnimation(animationPath: string){
+        const selfTile = this.inGameService.lobby?.game.map.find((t)=>t.player?.name === this.inGameService.selfPlayer?.name);
+        this.socketClientService.send('changePlayerAnimation', { lobbyCode: this.inGameService.lobby?.code, tile: selfTile, animation: animationPath });
+        setTimeout(() => {
+            this.socketClientService.send('changePlayerAnimation', { lobbyCode: this.inGameService.lobby?.code, tile: selfTile, animation: 'idle.gif' });
+        }, 500);
+    }
 
     private cleanup() {
         this.socketClientService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
