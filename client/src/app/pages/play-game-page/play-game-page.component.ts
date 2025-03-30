@@ -248,6 +248,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 }
             }
         }
+        this.changePlayerAnimation('idle.gif');
     }
 
     openSnackBarPlayerTurn(playerName: string) {
