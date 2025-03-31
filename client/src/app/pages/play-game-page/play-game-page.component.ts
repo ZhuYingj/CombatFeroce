@@ -80,7 +80,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.maxHealth = this.inGameService.selfPlayer?.stats.health;
         this.resetBattlesWon();
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
-        this.inGameService.setPlayerStats();
+        this.inGameService.resetPlayerStats();
         this.inGameService.calculateRemainingMovement();
         this.inGameService.setIceEffect();
         this.inGameService.getStartPointTile();
@@ -157,6 +157,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     }
                     setTimeout(() => { this.snackBar.dismiss(); }, TIMEOUT_TIME);
                 } else if (this.inGameService.inCombatPlayers.some((player) => player.name === this.inGameService.selfPlayer?.name)) {
+                    if (this.inGameService.currentActivePlayer.name === this.inGameService.selfPlayer?.name) {
+                        this.endTurn();
+                    }
+                    this.changePlayerAnimation('idle.gif');
                     this.movePlayerBackToStart();
                     this.socketClientService.send('updatePlayerLostStats', { player: this.inGameService.selfPlayer?.name });
                     this.snackBar.open('Vous avez perdu le combat', 'Fermer');
@@ -247,7 +251,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 }
             }
         }
-        this.changePlayerAnimation('idle.gif');
     }
 
     openSnackBarPlayerTurn(playerName: string) {

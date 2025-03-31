@@ -201,6 +201,38 @@ describe('InGameService', () => {
         service['handleDebugUpdates']();
         expect(service.isDebugMode).toBeTrue();
     });
+
+    it('should return boolean is in combat', () => {
+        service.selfPlayer = { ...FORM_PLAYER_MOCK };
+        service.lobby = { ...MOCK_LOBBY };
+        service.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+        expect(service.isInCombat).toBeTrue();
+    });
+
+    it('should save start point tile', () => {
+        const resultTile: Tile = { type: TileTypes.Generic, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2', player: FORM_PLAYER_MOCK};
+        service.selfPlayer = { ...FORM_PLAYER_MOCK };
+        service.lobby = { ...MOCK_LOBBY_PLAYER_NOT_ON_ICE };
+        service.getStartPointTile();
+        expect(service.startPointTile).toEqual(resultTile);
+    });
+
+    it('should save start point tile', () => {
+        service.lobby = { ...MOCK_LOBBY };
+        service.lobby.players[0] = { ... {...FORM_PLAYER_MOCK,
+            battleCount: 1,
+            evadeCount: 2,
+            victoryCount: 3,
+            defeatCount: 4,
+            totalHealthLost: 5,
+            totalDamageDealt: 6,
+            totalItemsPicked: 7,
+            percentageTilesVisited: 8,
+        }};
+        service.resetPlayerStats();
+        expect(service.lobby.players[0].stats.battleCount).toEqual(0);
+    });
+
     /*it('should disable debugMode when the host quits the game', () => {
         service.lobby = { ...MOCK_LOBBY_TWO_PLAYERS };
         service.lobby.host = FORM_PLAYER_MOCK.name;

@@ -44,7 +44,7 @@ export class InGameService {
         return this.inCombatPlayers.some(player=>player.name === this.selfPlayer?.name);
     }
 
-    getStartPointTile(){
+    getStartPointTile() {
         this.startPointTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name)
     }
     
@@ -137,7 +137,7 @@ export class InGameService {
         this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode: !this.isDebugMode });
     }
 
-    setPlayerStats(): void {
+    resetPlayerStats(): void {
         this.lobby?.players.forEach((player) => {
             player.stats.battleCount = 0;
             player.stats.defeatCount = 0;
