@@ -94,3 +94,18 @@
     margin-left: 0.3rem;
     color: #ff4747;
 }
+
+@media (max-width: 1281px) {
+    .container {
+        padding: 0;
+    }
+    .stat-group {
+        gap: 0;
+    }
+}
+
+@media (max-width: 1441px) {
+    .container {
+        padding: 0;
+    }
+}

@@ -1,11 +1,11 @@
 .container {
-    height: 100%;
+    height: auto;
     border: 2px solid #ffaa00;
     backdrop-filter: blur(5px);
     font-family: 'Press Start 2P', cursive;
     box-shadow: 0 0 25px rgba(255, 170, 0, 0.5);
     position: relative;
-    padding: 2vh 2vw;
+    padding: 1em;
 }
 
 p {
