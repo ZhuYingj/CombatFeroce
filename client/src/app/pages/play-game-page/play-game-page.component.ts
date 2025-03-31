@@ -14,6 +14,7 @@ import { PlayerInfoComponent } from '@app/components/player-info/player-info.com
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 import { MAX_BATTLES_WON, TIMEOUT_TIME } from '@common/constants/constants';
@@ -45,6 +46,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
     statisticsService = inject(StatisticsService);
+    lobbyService = inject(LobbyService);
     battleTimeLeft: number;
     attackerDiceRoll: number;
     defenderDiceRoll: number;
@@ -78,7 +80,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.maxHealth = this.inGameService.selfPlayer?.stats.health;
         this.resetBattlesWon();
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
-        this.inGameService.setBattlesWon();
         this.inGameService.setPlayerStats();
         this.inGameService.calculateRemainingMovement();
         this.inGameService.setIceEffect();
@@ -232,7 +233,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     private movePlayerBackToStart(){
         const currentTile = this.inGameService.lobby?.game.map.find((tile) => tile.player?.name === this.inGameService.selfPlayer?.name)
-        if (!this.inGameService.startPointTile?.player && currentTile){
+        if (this.inGameService.startPointTile?.position === currentTile?.position){
+            return;
+        }
+        if (!this.inGameService.startPointTile?.player) {
             this.socketClientService.send('teleportPlayer', { path: [currentTile, this.inGameService.startPointTile], lobbyCode: this.inGameService.lobby?.code })
         } else if (this.inGameService.startPointTile && this.inGameService.lobby?.game.map) {
             const adjacentToStart = this.inGameService.getAdjacentTiles(this.inGameService.startPointTile, this.inGameService.lobby?.game.map)
@@ -298,14 +302,18 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     this.inGameService.isDebugMode = false;
                 }
             }
+            
             this.inGameService.lobby?.game.map.forEach((tile) => {
                 if (tile.player?.name === player.name) {
                     delete tile.player;
                     delete tile.object;
                 }
             });
+            
+            if(this.inGameService.inCombatPlayers.some((p) => (p.name === this.inGameService.selfPlayer?.name && p.name !== player.name))) {
+                this.socketClientService.send('endCombat', { lobbyCode: this.inGameService.lobby?.code, winner: this.inGameService.selfPlayer });
+            }
 
-            this.inGameService.numberOfPlayers -= 1;
             if ( this.inGameService.numberOfPlayers === 1) {
                 this.dialog.open(PopupDialogComponent, { data: 'Vous etes le dernier joueur dans la partie' });
                 this.router.navigate(['/home']);
@@ -327,7 +335,14 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     private cleanup() {
-        this.socketClientService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
+        if (this.inGameService.selfPlayer && this.inGameService.lobby?.code) {
+            this.lobbyService.kickPlayer(this.inGameService.lobby.code, this.inGameService.selfPlayer).subscribe({
+                next: () => {
+                    this.socketClientService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
+                    this.inGameService.clearData();
+                },
+            });
+        }
         this.socketClientService.off('updateCountDown');
         this.socketClientService.off('changeTurn');
         this.socketClientService.off('changeCombatTurn');
@@ -339,7 +354,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.off('combatResult');
         this.socketClientService.off('evadeResult');
         this.socketClientService.off('gameWinner');
-        this.inGameService.clearData();
         this.router.navigate(['/home']);
     }
 }

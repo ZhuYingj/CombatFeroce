@@ -354,6 +354,8 @@ export class SocketManager {
                 }
             }
             const DISCONNECTED_PLAYER_OBJECT = this.lobbies[lobbyCode].find((p) => p.name === disconnectedPlayer);
+            const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+            await this.lobbiesService.kickPlayerFromLobby(lobby, DISCONNECTED_PLAYER_OBJECT);
             this.handleGuestQuit(DISCONNECTED_PLAYER_OBJECT, lobbyCode);
             return;
         }
@@ -455,19 +457,19 @@ export class SocketManager {
     private async handleGuestQuit(player: FormPlayer, lobbyCode: string) {
         await this.handleGameUpdate(lobbyCode);
         if (this.classicGameService.gameLobbies[lobbyCode]) {
+            this.sio.to(lobbyCode).emit('guestLeftGame', {player : player});
             const CURRENT_PLAYER = this.classicGameService.gameLobbies[lobbyCode].lobby.players[this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex].name;
             const PLAYER_INDEX = this.classicGameService.gameLobbies[lobbyCode].lobby.players.findIndex((p) => p.name === player.name);
             if (
                 this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex !== this.classicGameService.gameLobbies[lobbyCode].lobby.players.length - 1 &&
                 PLAYER_INDEX <= this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex
             )
-                this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex--;
+            this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex--;
             if (CURRENT_PLAYER === player.name) this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
             this.classicGameService.gameLobbies[lobbyCode].lobby.players = this.classicGameService.gameLobbies[lobbyCode].lobby.players.filter((p) => p.name !== player.name);
             const ONLY_AI_PLAYERS = this.classicGameService.gameLobbies[lobbyCode].lobby.players.every((p) => p.name.startsWith('JV'));
             
             if (ONLY_AI_PLAYERS || this.classicGameService.gameLobbies[lobbyCode].lobby.players.length <= 1) {
-                this.sio.to(lobbyCode).emit('guestLeftGame', {player : player});
                 delete this.classicGameService.gameLobbies[lobbyCode];
                 clearInterval(this.classicGameService.countdowns[lobbyCode].timeout);
                 delete this.classicGameService.countdowns[lobbyCode];

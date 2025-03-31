@@ -137,12 +137,6 @@ export class InGameService {
         this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode: !this.isDebugMode });
     }
 
-    setBattlesWon(): void {
-        this.lobby?.players.forEach((player) => {
-            player.stats.battlesWon = 0;
-        });
-    }
-
     setPlayerStats(): void {
         this.lobby?.players.forEach((player) => {
             player.stats.battleCount = 0;

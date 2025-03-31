@@ -26,11 +26,9 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     }
 
     getPlayerbattlesWon(playerName: string): number {
-        if (this.inGameService.lobby) {
-            for (const player of this.inGameService.lobby.players) {
-                if (player.name === playerName && player.stats.battlesWon) {
-                    return player.stats.battlesWon;
-                }
+        for (const player of this.inGameService.playerOrder) {
+            if (player.name === playerName && player.stats.battlesWon) {
+                return player.stats.battlesWon;
             }
         }
         return 0;
