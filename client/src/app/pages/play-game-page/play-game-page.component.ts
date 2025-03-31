@@ -79,7 +79,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.resetBattlesWon();
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.setBattlesWon();
-        this.inGameService.setPlayerStats();
+        this.inGameService.resetPlayerStats();
         this.inGameService.calculateRemainingMovement();
         this.inGameService.setIceEffect();
         this.inGameService.getStartPointTile();
