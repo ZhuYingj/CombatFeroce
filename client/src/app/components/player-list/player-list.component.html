@@ -1,3 +1,5 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" />
+
 <div class="background">
     <p>Liste des joueurs</p>
     <ul class="player-list">
@@ -5,9 +7,9 @@
             <li [class.disconnected]="isDisconnected(player)" [class.isCurrentTurn]="currentTurnPlayer.name === player.name">
                 {{ player.name }}: {{getPlayerbattlesWon(player.name)}}
                 @if (isOrganizer(player)) {
-                    <span>👑</span>
+                    <p class="material-symbols-outlined crown-icon">crown</p>
                 } @else if (isAi(player)) {
-                    <span>🤖</span>
+                    <p class="material-symbols-outlined robot-icon">robot_2</p>
                 }
             </li>
         } 
