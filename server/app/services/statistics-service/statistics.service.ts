@@ -74,9 +74,6 @@ export class StatisticsService {
                 }
             });
         }
-        // console.log('Tiles Visited:', this.tilesVisited);
-        // console.log('Total Tiles:', totalTiles);
-        // console.log('Percentage of Tiles Visited:', this.stats.globalPercentageTilesVisited);
     }
 
     updatePercentageDoorsUsed(doorCount: number, tile: Tile) {
@@ -97,7 +94,6 @@ export class StatisticsService {
             this.playersList.push(player);
             }
         });
-        // console.log('Updated players list:', this.playersList);
         this.updatePlayerStats();
     }
     

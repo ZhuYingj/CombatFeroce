@@ -204,6 +204,15 @@ export class SocketManager {
 
             socket.on('rollDices', (players: { attacker: FormPlayer; defender: FormPlayer; lobbyCode: string }) => {
                 const result = this.calculateDiceRoll(players.attacker, players.defender, players.lobbyCode);
+                this.classicGameService.gameLobbies[players.lobbyCode].lobby.players.forEach((player) => {
+                    if (player.name === players.attacker.name) {
+                        player.stats.totalDamageDealt = (player.stats.totalDamageDealt ?? 0) + result;
+                    }
+                    if (player.name === players.defender.name) {
+                        player.stats.totalHealthLost = (player.stats.totalHealthLost ?? 0) + result;
+                    }
+                });
+                this.statisticsService.updatePlayersList(this.classicGameService.gameLobbies[players.lobbyCode].lobby.players);
                 this.sio.to(players.lobbyCode).emit('damageResult', { damage: result, defender: players.defender });
             });
 
