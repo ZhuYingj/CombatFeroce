@@ -1,5 +1,6 @@
-<ul>
-    <li>Taille de la carte: {{lobby.game.size}}</li>
-    <li>Joueurs actuels: {{lobby.players.length}}</li>
-    <li>Joueur actif: {{currentActivePlayer}}</li>
-</ul>
+<div class="container">
+    <p>Taille de la carte: {{lobby.game.size}}</p>
+    <p>Joueurs actuels: {{lobby.players.length}}</p>
+    <p>Joueur actif: {{currentActivePlayer}}</p>
+    <p>Temps restant pour le tour: {{timeRemaining > 30 ? timeRemaining-30 : timeRemaining}}s</p>
+</div>

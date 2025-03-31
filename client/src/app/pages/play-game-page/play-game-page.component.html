@@ -13,12 +13,8 @@
             </div>
     
             <div class="game-info">
-                Infos jeu
                 <app-game-info [lobby]="this.inGameService.lobby!" 
-                [currentActivePlayer]="this.activePlayerName"></app-game-info>
-                <div class="countdown">
-                    Temps restant pour le tour: {{timeLeft > 30 ? timeLeft-30 : timeLeft}}s
-                </div>
+                [currentActivePlayer]="this.activePlayerName" [timeRemaining]="timeLeft"></app-game-info>
             </div>
         </div>
         
@@ -30,7 +26,6 @@
 
         <div class="right-column">
             <div class="player-list">
-                Liste de joueurs
                 <app-player-list [lobby]="this.inGameService.lobby!" [currentTurnPlayer]="inGameService.currentActivePlayer"></app-player-list>
             </div>
     

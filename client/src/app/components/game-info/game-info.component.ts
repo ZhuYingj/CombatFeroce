@@ -9,5 +9,6 @@ import { Lobby } from '@common/interfaces/lobby';
 })
 export class GameInfoComponent {
     @Input() currentActivePlayer: string;
+    @Input() timeRemaining: number;
     @Input() lobby: Lobby;
 }

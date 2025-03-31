@@ -25,7 +25,7 @@
     background: transparent;
 }
 
-.inventory {
+.inventory, .player-list, .game-info {
     color: white;
 }
 
@@ -52,17 +52,11 @@ app-play-map {
 }
 
 .player-list {
-    height: 20vh;
+    background: transparent;
 }
 
 ::ng-deep app-chat-box .chat-container {
     width: 100% !important;
-}
-
-.game-info, .player-list {
-    border: 0.2rem solid black;
-    padding: 1rem;
-    background: white;
 }
 
 .ff{

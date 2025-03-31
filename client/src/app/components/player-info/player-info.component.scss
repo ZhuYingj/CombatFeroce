@@ -1,17 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
 .container {
-    --primary-color: #ffaa00;
-    --secondary-color: #2a2352;
-    --background-color: rgba(23, 20, 85, 0.6);
-    --text-color: white;
-
     display: flex;
     flex-direction: column;
     gap: 1.2vh;
-    border: 3px solid #4c00ff;
-    color: var(--text-color);
-    border: 2px solid var(--primary-color);
+    color: white;
+    border: 2px solid #ffaa00;
     padding: 2vh 2vw;
     backdrop-filter: blur(5px);
     box-shadow: 0 0 15px rgba(255, 170, 0, 0.4);
@@ -28,7 +21,7 @@
 
 .player-name {
     font-size: 2vmin;
-    color: var(--primary-color);
+    color:  #ffaa00;;
     text-shadow: 2px 2px 0 black;
 }
 
@@ -36,7 +29,7 @@
     width: 8vh;
     height: 8vh;
     border-radius: 50%;
-    border: 3px solid var(--primary-color);
+    border: 3px solid #ffaa00;
     object-fit: cover;
 }
 
@@ -49,12 +42,12 @@
 .stat-item {
     padding: 0.4rem;
     background: rgba(42, 35, 82, 0.8);
-    border: 2px solid var(--primary-color);
+    border: 2px solid #ffaa00;
     border-radius: 8px;
 }
 
 .stat-label {
-    color: var(--primary-color);
+    color: #ffaa00;
     font-size: 0.7em;
 }
 
@@ -69,7 +62,7 @@
     height: 12px;
     border-radius: 6px;
     background-color: rgba(0, 0, 0, 0.5);
-    border: 1px solid var(--primary-color);
+    border: 1px solid #ffaa00;
 }
 
 .health-bar::-webkit-progress-value {
@@ -78,7 +71,7 @@
 }
 
 .health-value {
-    color: var(--primary-color);
+    color: #ffaa00;
     font-size: 0.7rem;
     text-align: right;
     margin-top: 0.3rem;
@@ -93,7 +86,7 @@
 
 .stat-item:hover {
     transform: scale(1.02);
-    box-shadow: 0 0 8px var(--primary-color);
+    box-shadow: 0 0 8px #ffaa00;
 }
 
 .health-value::after {
