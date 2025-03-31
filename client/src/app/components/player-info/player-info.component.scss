@@ -14,9 +14,10 @@
 
 .header {
     display: flex;
-    justify-content: center;
+    flex-direction: row;
+    justify-content: flex-start;
     align-items: center;
-    gap: 2vw;
+    gap: 1vw;
 }
 
 .player-name {

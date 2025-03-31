@@ -7,15 +7,10 @@
                 [maxHealth]="this.inGameService.maxHealth">
                 </app-player-info>
             </div>
-    
             <div class="inventory">
                 <app-inventory></app-inventory>
             </div>
-    
-            <div class="game-info">
-                <app-game-info [lobby]="this.inGameService.lobby!" 
-                [currentActivePlayer]="this.activePlayerName" [timeRemaining]="timeLeft"></app-game-info>
-            </div>
+            <app-chat-box (typingStatus)="updateTypingStatus($event)"></app-chat-box>
         </div>
         
         <div class="map-container">
@@ -28,8 +23,10 @@
             <div class="player-list">
                 <app-player-list [lobby]="this.inGameService.lobby!" [currentTurnPlayer]="inGameService.currentActivePlayer"></app-player-list>
             </div>
-    
-            <app-chat-box (typingStatus)="updateTypingStatus($event)"></app-chat-box>
+            <div class="game-info">
+                <app-game-info [lobby]="this.inGameService.lobby!" 
+                [currentActivePlayer]="this.activePlayerName" [timeRemaining]="timeLeft"></app-game-info>
+            </div>
             
             <div class="controls">
                 <button mat-fab extended (click)="startAction()"

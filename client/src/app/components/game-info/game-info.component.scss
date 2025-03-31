@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 .container {
     height: auto;
     border: 2px solid #ffaa00;
@@ -6,9 +7,15 @@
     box-shadow: 0 0 25px rgba(255, 170, 0, 0.5);
     position: relative;
     padding: 1em;
+    font-family: 'Press Start 2P';
+    font-size: 0.8rem;
 }
 
 p {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1em;
+    align-items: center;
     margin: 12px 0;
     background: rgba(42, 35, 82, 0.8);
     border: 2px solid #ffaa00;
@@ -16,7 +23,14 @@ p {
     width: 100%;
     text-align: center;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    font-size: 0.7rem;
+    span {
+        color: #ffaa00;
+        font-size: 0.7em;
+    }
+    span + span {
+        color: white;
+        font-size: 0.9rem;
+    }
 }
 
 p:hover {
