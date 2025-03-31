@@ -25,11 +25,6 @@ export class SocketManager {
     private usedAvatarsByLobby: { [lobby: string]: number[] };
     private playerSocketList: { [lobby: string]: { [playerName: string]: string } };
 
-    // private gameLobbies: { [code: string]: InGameLobby };
-    // private countdowns: { [code: string]: { timeout: NodeJS.Timeout; timeLeft: number } };
-    // private battles: { [code: string]: { timeLeft: number } };
-    // private battleTimeouts: { [code: string]: { timeout: NodeJS.Timeout } };
-
     private classicGameService: ClassicGameService;
     private statisticsService: StatisticsService;
 
@@ -42,11 +37,6 @@ export class SocketManager {
         this.usedAvatarsByLobby = {};
         this.socketAssociatedLobby = {};
         this.lobbiesService = lobbiesService;
-
-        // this.gameLobbies = {};
-        // this.countdowns = {};
-        // this.battles = {};
-        // this.battleTimeouts = {};
 
         this.classicGameService = classicGameService;
         this.statisticsService = new StatisticsService();
@@ -115,10 +105,7 @@ export class SocketManager {
                 this.statisticsService.incrementTurns();
                 this.statisticsService.updatePlayersList(this.classicGameService.gameLobbies[lobbyCode].lobby.players);
 
-                // this.countdowns[lobbyCode] = { timeout: undefined, timeLeft: undefined };
-                // this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
                 this.classicGameService.initializeLobbyTurns(lobbyCode);
-                //const ONE_SECOND = 1000;
                 this.classicGameService.countdowns[lobbyCode].timeout = setInterval(() => {
                     if (this.classicGameService.countdowns[lobbyCode].timeLeft >= 0) {
                         if (!this.classicGameService.battles[lobbyCode]){
@@ -126,10 +113,6 @@ export class SocketManager {
                             this.sio.to(lobbyCode).emit('updateCountdown', (this.classicGameService.countdowns[lobbyCode].timeLeft/TICK_RATE | 0));
                         }
                     } else {
-                        // this.classicGameService.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
-                        // if (++this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex >= this.classicGameService.gameLobbies[lobbyCode].lobby.players.length)
-                        //     this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex = 0;
-                        // const nextTurnIndex = this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex;
                         const nextTurnIndex = this.classicGameService.resetCountdown(lobbyCode);
                         this.statisticsService.incrementTurns();
                         this.sio.to(lobbyCode).emit('changeTurn', this.classicGameService.gameLobbies[lobbyCode].lobby.players[nextTurnIndex]);
@@ -195,14 +178,7 @@ export class SocketManager {
                     }
                 });
                 this.statisticsService.updatePlayersList(this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players);
-
-
                 this.classicGameService.battles[infos.lobbyCode] = { timeLeft: BATTLE_TIME/TICK_RATE };
-                // this.classicGameService.battleTimeouts[infos.lobbyCode] = { timeout: undefined };
-                // const players = [infos.initialPlayer, infos.targetPlayer];
-                // if (infos.targetPlayer.stats.speed > infos.initialPlayer.stats.speed) {
-                //     players.reverse();
-                // }
                 const players = this.classicGameService.startBattle(infos.lobbyCode, infos.initialPlayer, infos.targetPlayer);
                 this.sio.to(infos.lobbyCode).emit('startBattle', players);
                 this.classicGameService.remainingCombatAction[infos.lobbyCode] = { actionNb: 2 };
@@ -241,9 +217,6 @@ export class SocketManager {
                 } else {
                     this.sio.to(infos.lobbyCode).emit('combatResult', '');
                 }
-                // clearInterval(this.classicGameService.battleTimeouts[infos.lobbyCode].timeout);
-                // delete this.classicGameService.battleTimeouts[infos.lobbyCode];
-                // delete this.classicGameService.battles[infos.lobbyCode];
                 this.classicGameService.endCombat(infos.lobbyCode);
             });
 
@@ -273,16 +246,9 @@ export class SocketManager {
                 delete this.playerSocketList[infos.lobbyCode];
                 delete this.usedAvatarsByLobby[infos.lobbyCode];
 
-                // delete this.classicGameService.gameLobbies[infos.lobbyCode];
-                // if (this.classicGameService.countdowns[infos.lobbyCode]) clearInterval(this.classicGameService.countdowns[infos.lobbyCode].timeout);
-                // delete this.classicGameService.countdowns[infos.lobbyCode];
                 this.lobbiesService.deleteLobby(infos.lobbyCode);
                 this.classicGameService.cleanupAfterGameOver(infos.lobbyCode);
-                // if (this.classicGameService.battleTimeouts[infos.lobbyCode]) {
-                //     clearInterval(this.classicGameService.battleTimeouts[infos.lobbyCode].timeout);
-                // }
-                // delete this.classicGameService.battleTimeouts[infos.lobbyCode];
-                // delete this.classicGameService.battles[infos.lobbyCode];
+               
             });
             socket.on('changePlayerAnimation', (infos: { lobbyCode: string, tile: Tile, animation: string }) => {
                 this.sio.to(infos.lobbyCode).emit('changeAnimation', { tile: infos.tile, animation: infos.animation });
