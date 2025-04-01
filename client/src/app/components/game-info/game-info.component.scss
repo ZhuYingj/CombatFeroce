@@ -15,13 +15,13 @@ p {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin: 12px 0;
     background: rgba(42, 35, 82, 0.8);
     border: 2px solid #ffaa00;
     border-radius: 5px;
     width: 100%;
     text-align: center;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin: 2.5px 0;
     span {
         color: #ffaa00;
         font-size: 0.7em;

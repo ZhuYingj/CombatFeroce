@@ -9,9 +9,8 @@
     border: 2px solid #ffaa00;
     backdrop-filter: blur(5px);
     font-family: 'Press Start 2P', cursive;
-    font-size: 0.8rem;
+    font-size: 0.7rem;
     box-shadow: 0 0 15px rgba(255, 170, 0, 0.4);
-    padding: 1vh 1vw 2vh;
 }
 
 .item1, .item2 {
@@ -20,17 +19,22 @@
     background: #2a2352cc;
     backdrop-filter: blur(2px);
     transition: all 0.3s ease;
+    padding: 5px;
+}
+.item-container {
+    display: flex;
+    width: 90%;
+    flex-direction: row;
+    justify-content: space-evenly;
 }
 
-mat-grid-list {
-    width: 100%;
-    height: 100%;
-}
-
-mat-grid-tile {
-    background: rgba(42, 35, 82, 0.8);
-    border: 2px solid var(--primary-color);
+.item1, .item2 {
+    width: 40%;
+    height: 15vh;
+    border: 2px solid #ffaa00;
     border-radius: 8px;
+    background: rgba(42, 35, 82, 0.8);
+    backdrop-filter: blur(2px);
     transition: all 0.3s ease;
 }
 

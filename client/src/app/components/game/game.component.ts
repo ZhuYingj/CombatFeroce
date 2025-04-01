@@ -29,7 +29,8 @@ export class GameComponent implements OnInit, OnDestroy {
     updateSelectedGame() {
         this.gameDataForm.selectedGame = this.game;
     }
-    toggleVisibility() {
+    toggleVisibility(event: Event) {
+        event.stopPropagation();
         this.toggleVisibilitySubscription = this.gameService.updateGameVisibilityById(this.game.id, { isVisible: !this.game.isVisible }).subscribe({
             next: () => {
                 this.game.isVisible = !this.game.isVisible;
