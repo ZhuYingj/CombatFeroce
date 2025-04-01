@@ -7,7 +7,7 @@
       <h3 class="title">{{ game.name }}</h3>
       <p><strong>Taille:</strong> {{ game.size }}</p>
       <p><strong>Mode:</strong> {{ game.mode }}</p>
-      <p><strong>Date de Modification:</strong> {{ game.lastModified | date: 'medium'}}</p>
+      <p><strong>Date de modification:</strong> {{ game.lastModified | date: 'medium'}}</p>
     </div>
     <app-map-preview [mapSize]="game.size" [tiles]="game.map"></app-map-preview>
     <p class="description"><strong>Description:</strong> {{ game.description }}</p>
