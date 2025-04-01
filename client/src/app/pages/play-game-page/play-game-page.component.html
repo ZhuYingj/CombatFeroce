@@ -69,15 +69,14 @@
 
         <div class="ff">
             <button mat-fab extended (click)="forfeit()">
-                
                 <mat-icon>logout</mat-icon>
                 Abandonner
             </button>
         </div>
         <div class="debugMode">
-        @if(this.inGameService.isDebugMode){
-                <p> DEBUG MODE</p>
-        }
+            @if(this.inGameService.isDebugMode){
+                <p>Mode déboggage</p>
+            }
         </div>
     </div>
 </div>
