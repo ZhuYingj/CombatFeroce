@@ -59,7 +59,7 @@
 } 
 
 .custom-stepper {
-    margin-top: 5vh;
+    margin-top: 3vh;
     background: none;
     @include mat.stepper-overrides((
         header-icon-foreground-color: black,

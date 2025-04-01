@@ -3,11 +3,11 @@
     <h1 class="header-item">Édition de jeu</h1>
     <div class="edit-page">
         <div class="form-container">
-            <label for="gameName">Nom du jeu:</label>
-            <input type="text" [(ngModel)]="editGameService.currentGame.name" placeholder="Nom du jeu" required
+            <label for="gameName">Nom du jeu</label>
+            <input type="text" [(ngModel)]="editGameService.currentGame.name" placeholder="Entrez le nom" required
                 maxlength="20"><br>
-            <label for="gameDescription">Description du jeu:</label>
-            <textarea [(ngModel)]="editGameService.currentGame.description" placeholder="Game Description"
+            <label for="gameDescription">Description du jeu</label>
+            <textarea [(ngModel)]="editGameService.currentGame.description" placeholder="Entrez la description"
                 maxlength="200" rows="4" cols="50"></textarea>
             <div class="button-container">
                 <button class="buttons"(click)="editGameService.resetGame();mapComponent.syncMap()">Rénitialiser</button>
