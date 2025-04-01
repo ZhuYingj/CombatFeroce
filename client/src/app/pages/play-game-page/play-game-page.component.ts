@@ -101,10 +101,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             for (const player of this.inGameService.playerOrder) {
                 player.stats.battlesWon = 0;
             }
-
-            this.inGameService.isInAction = false;
-            this.inGameService.remainingActions = 1;
-
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
         });
         this.socketClientService.on('startBattle', (players: FormPlayer[]) => {
