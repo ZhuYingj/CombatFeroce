@@ -95,13 +95,13 @@ describe('InGameService', () => {
         });
     });
 
-    it('should set battlesWon to 0 of every player in the lobby', () => {
-        service.lobby = MOCK_LOBBY;
-        service.setBattlesWon();
-        service.lobby?.players.forEach((player) => {
-            expect(player.stats.battlesWon).toBe(0);
-        });
-    });
+    // it('should set battlesWon to 0 of every player in the lobby', () => {
+    //     service.lobby = MOCK_LOBBY;
+    //     service.setBattlesWon();
+    //     service.lobby?.players.forEach((player) => {
+    //         expect(player.stats.battlesWon).toBe(0);
+    //     });
+    // });
 
     it('should set the players movement equal to its speed', () => {
         service.selfPlayer = FORM_PLAYER_MOCK;

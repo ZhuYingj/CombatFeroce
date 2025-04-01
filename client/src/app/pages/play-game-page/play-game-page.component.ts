@@ -76,6 +76,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
+       this.inGameService.transformRandomObjects(this.inGameService.lobby!.game);
         if (this.inGameService.selfPlayer?.stats.health)
             this.inGameService.maxHealth = this.inGameService.selfPlayer?.stats.health;
         this.resetBattlesWon();

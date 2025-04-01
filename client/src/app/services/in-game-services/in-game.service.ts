@@ -1,11 +1,14 @@
 import { inject, Injectable } from '@angular/core';
+import { GameItem } from '@app/interfaces/game-item';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
+import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
 import { Message } from '@common/interfaces/message';
 import { getCostTile, Tile } from '@common/interfaces/tile';
+import { ObjectToolbarService } from '../object-toolbar-services/object-toolbar.service';
 
 @Injectable({
     providedIn: 'root',
@@ -23,6 +26,8 @@ export class InGameService {
     playerOrder: FormPlayer[] = [];
     currentActivePlayer: FormPlayer;
     socketClientService = inject(SocketClientService);
+    private objectToolbarService:ObjectToolbarService=inject(ObjectToolbarService);
+    
 
     inCombatPlayers: FormPlayer[] = [];
     isInAction: boolean = false;
@@ -35,6 +40,8 @@ export class InGameService {
     messages: Message[] = [];
     isTyping: boolean = false;
 
+    items: GameItem[] = this.objectToolbarService.items;
+
     constructor() {
         this.handleUpdateGame();
         this.handleDebugUpdates();
@@ -44,6 +51,30 @@ export class InGameService {
         return this.inCombatPlayers.some(player=>player.name === this.selfPlayer?.name);
     }
 
+
+        transformRandomObjects(game: Game): Tile[] {
+            const map=game.map;
+            const existingObjects = new Set<number>();
+            for (const tile of map) {
+                if (tile.hasObject && tile.object && tile.object.type !== GameItemTypes.Random) {
+                    existingObjects.add(tile.object.id);
+                }
+            }
+            const availableObjects = this.items.filter(item =>
+                item.type !== GameItemTypes.Random && !existingObjects.has(item.id)
+            );
+            let objectsIndex = 0;
+            for (const tile of map) {
+                if (tile.object && tile.object.type === GameItemTypes.Random) {
+                    if (objectsIndex < availableObjects.length) {
+                        tile.object = availableObjects[objectsIndex];
+                        objectsIndex++;
+                    } 
+                }
+            }
+            return map;
+        }
+        
     getStartPointTile() {
         this.startPointTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name)
     }

@@ -38,6 +38,7 @@ export class ObjectToolbarService {
     currentDescription: string | null = null;
 
     items: GameItem[] = [
+        //+2 en rapidite, -1 vie 
         {
             id: 1,
             name: 'Potion de vitesse',
@@ -46,6 +47,7 @@ export class ObjectToolbarService {
             affectsAttribute: true,
             imagePath: 'assets/images/speedboost.png',
         },
+        //+2 de defense, - 1 rapidite 
         {
             id: 2,
             name: 'Bouclier',
@@ -54,6 +56,7 @@ export class ObjectToolbarService {
             affectsAttribute: true,
             imagePath: 'assets/images/bouclier.jpg',
         },
+        //si le gars contre lequel tu te bat a plus de victoires que toi , je te rajoute 1 attaque
         {
             id: 3,
             name: 'Clé magique',
@@ -61,6 +64,7 @@ export class ObjectToolbarService {
             description: 'Une clé magique pour accéder aux portes de tes ennemis !',
             imagePath: 'assets/images/key.png',
         },
+        // si t sur leau, ta +2 dattaque 
         {
             id: 4,
             name: 'Épée',
@@ -68,6 +72,8 @@ export class ObjectToolbarService {
             description: 'Une épee permettant de combattre tes ennemis !',
             imagePath: 'assets/images/epee.png',
         },
+
+        // si tu tombe sur cet objet, ta tuile deau vaut pour 0 et pas 2 
         {
             id: 5,
             name: 'Crystal de pouvoir',
@@ -75,6 +81,7 @@ export class ObjectToolbarService {
             description: 'Un crystal permettant de bouster ton pouvoir !',
             imagePath: 'assets/images/crystal.jpg',
         },
+        // si tu tombe sur lobjet tu rajoute une tentative devasion 
         {
             id: 6,
             name: 'Piège',
