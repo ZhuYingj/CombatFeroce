@@ -26,28 +26,29 @@
     width: 16vw;
     background-color: green;
     font-family: 'Press Start 2P';
-    font-size: 0.7em;
+    font-size: 0.55em;
     color:white;
+    border-radius: 5%;
 }
 
 .delete {
     width: 16vw;
     background-color: pink;
     font-family: 'Press Start 2P';
-    font-size: 0.7em;
+    font-size: 0.55em;
     color: black;
     margin-right: 0.5em;
+    border-radius: 5%;
 }
 
 .delete:disabled, .edit:disabled {
     background-color: #cccccc73;
 }
- 
 
 .create-game-button {
-    background: linear-gradient(135deg, #362a89, #6451c5);
+    background-color: #2a2352cc;
     color: white;
-    font-size: 18px;
+    font-size: 0.6em;
     font-weight: bold;
     line-height: 25px;
     border: none;
@@ -68,7 +69,7 @@
     justify-content: center;
     text-align: center;
     font-family: 'Press Start 2P', cursive;
-    font-size: 2em;
+    font-size: 1.5em;
     color: white;
     display: inline-block;
     height: auto;

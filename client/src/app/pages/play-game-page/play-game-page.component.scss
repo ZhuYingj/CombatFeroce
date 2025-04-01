@@ -2,23 +2,23 @@
     background: url("../../../assets/background/play-game-background.png");
     background-size: cover;
     background-position: center;
-    height: 100vh;
+    min-height: 100%;
     width: 100%;
 }
 
 .container {
-    justify-content: space-evenly;
     display: flex;
+    justify-content: space-evenly;
     flex-direction: row;
-    max-height: 100vh;
+    min-height: 100vh;
     max-width: 100vw;
 }
 
 .left-column {
     display: flex;
     flex-direction: column;
-    height: 100vh;
-    max-width: 25vw;
+    height: 95vh;
+    width: 25vw;
 }
 
 .player-info {
@@ -32,8 +32,8 @@
 
 .map-container {
     display: flex;
-    width: 99vh;
-    height: 99vh;
+    width: 95vh;
+    height: 95vh;
     flex-shrink: 0;
     background-color: black;
     border: 0.5vh solid #ffaa00;

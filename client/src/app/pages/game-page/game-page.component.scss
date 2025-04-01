@@ -43,7 +43,8 @@
     color: black;
     background-color: pink;
     font-family: 'Press Start 2P', cursive;
-    font-size: 0.7em;
+    font-size: 0.55em;
+    border-radius: 5%;
 }
 
 .next {
@@ -51,7 +52,8 @@
     color: white;
     background-color: green;
     font-family: 'Press Start 2P', cursive;
-    font-size: 0.7em;
+    font-size: 0.55em;
+    border-radius: 5%;
 }
 
 .previous:disabled, .next:disabled, .confirmation-button:disabled {
@@ -59,7 +61,7 @@
 } 
 
 .custom-stepper {
-    margin-top: 5vh;
+    margin-top: 2vh;
     background: none;
     @include mat.stepper-overrides((
         header-icon-foreground-color: black,
@@ -115,7 +117,7 @@
 ::ng-deep .mat-step-label {
     font-family: 'Press Start 2P', cursive !important;
     font: bolder !important;
-    font-size: 0.9em !important;
+    font-size: 0.65em !important;
     font-weight: bold !important;
     text-shadow: 
     -0.5px -0.5px 0 #000,  

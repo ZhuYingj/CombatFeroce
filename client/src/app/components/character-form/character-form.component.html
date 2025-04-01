@@ -44,8 +44,16 @@
                 <div class="display-stats">
                     <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'health' }">Vie : {{health}}</label>
                     <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'speed' }">Rapidité : {{speed}}</label>
-                    <label>Attaque : {{attack}}</label>
-                    <label>Défense : {{defense}}</label>
+                    <label>
+                        Attaque : {{ attack }}
+                        {{ nameForm.get('dice6Value')?.value === 'attack' ? '+ D6' : '' }}
+                        {{ nameForm.get('dice4Value')?.value === 'attack' ? '+ D4' : '' }}
+                    </label>
+                    <label>
+                        Défense : {{ defense }}
+                        {{ nameForm.get('dice6Value')?.value === 'defense' ? '+ D6' : '' }}
+                        {{ nameForm.get('dice4Value')?.value === 'defense' ? '+ D4' : '' }}
+                    </label>
                 </div>
             </div>
             <div class = "radio-group"> 
