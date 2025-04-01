@@ -1,10 +1,10 @@
 <div class="object-list" (drop)="objectToolbarService.onDropToolbar($event)"
   (dragover)="dragDropService.onDragOver($event)">
+  <!-- (mouseover)="objectToolbarService.showDescription(item)"  -->
   @for (item of objectToolbarService.items; track item.id; let idx = $index; let odd = $odd;) {
     <div class="item" [class.grayed]="mapEditService.isMaxObjectPlaced(item)"
       [draggable]="!mapEditService.isMaxObjectPlaced(item) " 
       (dragstart)="objectToolbarService.onDragStart($event, item)"
-      (mouseover)="objectToolbarService.showDescription(item)" 
       (mouseout)="objectToolbarService.hideDescription()">
       <p draggable="false">{{ item.name }}</p>
       <img [src]="item.imagePath" [alt]="item.name" class="item-image" draggable="false"

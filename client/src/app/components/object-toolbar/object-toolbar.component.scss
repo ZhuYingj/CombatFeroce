@@ -1,6 +1,4 @@
 .object-list {
-  // display: grid;
-  // grid-template-columns: repeat(auto-fit, minmax(40%, 1fr));
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -27,37 +25,26 @@
   font-size: 0.8em;
   line-height: 1.2em;
   width: 35%;
+  aspect-ratio: 1;
   max-width: 100px;
 }
 
 .item img {
-  max-width: 50%;
-  height: auto;
-  width: 200px;
-  margin-bottom: 8px;
+  object-fit: cover;
+  width: 50%;
+  //max-width: 50%;
+  //height: auto;
+  //width: 200px;
+  //margin-bottom: 8px;
+  padding: 0;
+  margin: 0;
   border-radius: 4px;
+
 }
 
 p {
   margin: 0%;
 }
-
-// .description-box {
-//   position: absolute;
-//   background: rgba(0, 0, 0, 0.8);
-//   color: white;
-//   //padding: 5px 10px;
-//   border-radius: 5px;
-//   font-size: 0.9em;
-//   display: flex;
-//   flex-direction: column;
-//   //justify-content: center;
-//   align-items: center;
-
-//   // top: 100px;
-//   // left: 50%;
-//   // transform: translateX(-50%);
-// }
 
 .item.grayed, .item img.grayed {
   filter: grayscale(100%) brightness(0.6);
