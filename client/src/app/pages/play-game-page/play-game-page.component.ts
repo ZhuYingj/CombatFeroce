@@ -101,6 +101,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             for (const player of this.inGameService.playerOrder) {
                 player.stats.battlesWon = 0;
             }
+
+            this.inGameService.isInAction = false;
+            this.inGameService.remainingActions = 1;
+
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
         });
         this.socketClientService.on('startBattle', (players: FormPlayer[]) => {
@@ -181,20 +185,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         });
         this.socketClientService.on('evadeResult', (result: boolean) => {
             if (result && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
-                // console.log('Evade count before:', this.inGameService.selfPlayer.stats.evadeCount);
-                // if (this.inGameService.selfPlayer?.stats?.evadeCount !== undefined) {
-                //     this.inGameService.selfPlayer.stats.evadeCount += 1;
-                //     if(this.inGameService.lobby) this.statisticsService.updatePlayersList(this.inGameService.lobby?.players);
-                // }
-                // console.log('Evade count after:', this.inGameService.selfPlayer.stats.evadeCount);
+                this.socketClientService.send('updatePlayerEvadeStats', { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });                
                 this.socketClientService.send('endCombat', { lobbyCode: this.inGameService.lobby?.code });
             }
         });
         this.socketClientService.on('gameWinner', (info: { lobbyCode: string; winnerName: string }) => {
-            // if(this.inGameService.lobby) {
-            //     this.statisticsService.updatePlayersList(this.inGameService.lobby?.players);
-            //     console.log('gameWinner, players: ', this.inGameService.lobby?.players);
-            // }
             this.snackBar.open(`Le gagnant est: ${info.winnerName}`, 'Fermer');
             setTimeout(() => {
                 this.router.navigate(['/statistics'], { queryParams: { lobbyCode: info.lobbyCode } });

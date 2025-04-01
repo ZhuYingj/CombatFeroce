@@ -4,6 +4,7 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
 import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 import { GlobalStats } from '@common/interfaces/global-stats';
 import { PlayerStats } from '@common/interfaces/players-stats';
@@ -18,6 +19,7 @@ export class StatisticsPageComponent implements AfterViewInit, OnInit {
     @ViewChild(MatSort) sort: MatSort;
     private route = inject(ActivatedRoute);
     statisticsService = inject(StatisticsService);
+    inGameService = inject(InGameService);
 
     globalStatsDataSource: MatTableDataSource<GlobalStats>;
     playersDataSource: MatTableDataSource<PlayerStats>;
@@ -27,6 +29,10 @@ export class StatisticsPageComponent implements AfterViewInit, OnInit {
             this.globalStatsDataSource = new MatTableDataSource([this.statisticsService.stats]);
             this.playersDataSource = new MatTableDataSource(this.statisticsService.playerStats);
         }
+    }
+    
+    leaveLobby() {
+        this.inGameService.clearData();
     }
 
     ngAfterViewInit() {
