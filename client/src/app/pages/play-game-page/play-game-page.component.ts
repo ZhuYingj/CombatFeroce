@@ -147,7 +147,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             } else {
                 if (this.inGameService.selfPlayer?.name === winnerName) {
                     this.snackBar.open('Vous avez remporté le combat', 'Fermer');
-                    this.socketClientService.send('updatePlayerWinStats', { player: this.inGameService.selfPlayer?.name });
+                    this.socketClientService.send('updatePlayerWinStats', { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
                     if (this.inGameService.selfPlayer?.stats.battlesWon !== undefined) {
                         this.inGameService.selfPlayer.stats.battlesWon++;
 
@@ -162,7 +162,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     }
                     this.changePlayerAnimation('idle.gif');
                     this.movePlayerBackToStart();
-                    this.socketClientService.send('updatePlayerLostStats', { player: this.inGameService.selfPlayer?.name });
+                    this.socketClientService.send('updatePlayerLostStats', { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
                     this.snackBar.open('Vous avez perdu le combat', 'Fermer');
 
                     setTimeout(() => { this.snackBar.dismiss(); }, TIMEOUT_TIME);

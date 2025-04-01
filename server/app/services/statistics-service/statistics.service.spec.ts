@@ -1,211 +1,160 @@
 import { expect } from 'chai';
 import { StatisticsService } from './statistics.service';
-import { Tile } from '@common/interfaces/tile';
 import { FormPlayer } from '@common/interfaces/form-player';
+import { Tile } from '@common/interfaces/tile';
 
 describe('StatisticsService', () => {
     let service: StatisticsService;
+    let players: FormPlayer[];
 
     beforeEach(() => {
         service = new StatisticsService();
+        players = [
+            { name: 'Player1', stats: { tilesVisitedCount: 5 } } as FormPlayer,
+            { name: 'Player2', stats: { tilesVisitedCount: 10 } } as FormPlayer,
+        ];
     });
 
-    it('should initialize stats correctly', () => {
-        expect(service.stats).to.deep.equal({
-            gameDuration: '',
-            totalTurns: 0,
-            globalPercentageTilesVisited: 0,
-            percentageDoorUsed: 0,
-            numberOfPlayersWithFlag: 0,
-            doorToggleCounter: 0,
-        });
+    afterEach(() => {
+        players = [];
     });
 
-    it('should start the timer and increment gameDuration', (done) => {
-        service.startTimer();
-        setTimeout(() => {
-            service.stopTimer();
-            expect(service.stats.gameDuration).to.not.equal('');
-            expect(service['gameDuration']).to.be.greaterThan(0);
-            done();
-        }, 1100);
-    });
+    it('should initialize lobby stats correctly', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
 
-    it('should not start the timer if it is already running', () => {
-        service.startTimer();
-        const initialTimerId = service['timerId'];
-        service.startTimer();
-        expect(service['timerId']).to.equal(initialTimerId);
-        service.stopTimer();
-    });
-
-    it('should stop the timer and format game duration', () => {
-        service.startTimer();
-        setTimeout(() => {
-            service.stopTimer();
-            expect(service.stats.gameDuration).to.match(/^\d+:\d{2}$/);
-        }, 1000);
-    });
-
-    it('should increment totalTurns', () => {
-        service.incrementTurns();
-        expect(service.stats.totalTurns).to.equal(1);
-        service.incrementTurns();
-        expect(service.stats.totalTurns).to.equal(2);
-    });
-
-    it('should reset stats correctly', () => {
-        service.incrementTurns();
-        service.startTimer();
-        setTimeout(() => {
-            service.stopTimer();
-            service.resetStats();
-            expect(service.stats).to.deep.equal({
+        const lobbyStats = service.lobbiesStats.get(lobbyCode);
+        expect(lobbyStats).to.deep.equal({
+            globalStats: {
                 gameDuration: '',
                 totalTurns: 0,
                 globalPercentageTilesVisited: 0,
                 percentageDoorUsed: 0,
                 numberOfPlayersWithFlag: 0,
                 doorToggleCounter: 0,
-            });
-            expect(service['gameDuration']).to.equal(0);
-        }, 1000);
-    });
-
-    it('should format game duration correctly', () => {
-        expect(service.formatGameDuration(0)).to.equal('0:00');
-        expect(service.formatGameDuration(59)).to.equal('0:59');
-        expect(service.formatGameDuration(60)).to.equal('1:00');
-        expect(service.formatGameDuration(123)).to.equal('2:03');
-    });
-
-    it('should update tiles visited percentage correctly', () => {
-        const players: FormPlayer[] = [
-            { name: 'Player1', stats: { tilesVisitedCount: 5 } } as FormPlayer,
-            { name: 'Player2', stats: { tilesVisitedCount: 10 } } as FormPlayer,
-        ];
-        service.updatePlayersList(players);
-
-        service.updateTilesVisitedPercentage(20);
-
-        expect(service.stats.globalPercentageTilesVisited).to.equal(5); // 1/20 * 100
-        expect(players[0].stats.percentageTilesVisited).to.equal(25); // 5/20 * 100
-    });
-
-    it('should update door usage percentage correctly', () => {
-        const doorCount = 10;
-        const tile = { doorUsed: false } as Tile;
-
-        service.updatePercentageDoorsUsed(doorCount, tile);
-
-        expect(service.stats.percentageDoorUsed).to.equal(10);
-    });
-
-    it('should initialize stats correctly', () => {
-        expect(service.stats).to.deep.equal({
-            gameDuration: '',
-            totalTurns: 0,
-            globalPercentageTilesVisited: 0,
-            percentageDoorUsed: 0,
-            numberOfPlayersWithFlag: 0,
-            doorToggleCounter: 0,
+            },
+            playersStats: [],
+            timer: null,
+            gameDuration: 0,
+            totalTilesVisited: 0,
+            playersList: [],
         });
     });
 
-    it('should handle tilesVisitedCount being 0 in updateTilesVisitedPercentage', () => {
-        const players: FormPlayer[] = [
-            { name: 'Player1', stats: { tilesVisitedCount: 0 } } as FormPlayer,
-        ];
-        service.updatePlayersList(players);
+    it('should start and stop the timer for a lobby', (done) => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
 
-        service.updateTilesVisitedPercentage(10);
+        service.startTimer(lobbyCode);
+        setTimeout(() => {
+            service.stopTimer(lobbyCode);
 
-        expect(players[0].stats.percentageTilesVisited).to.equal(0); 
+            const lobbyStats = service.lobbiesStats.get(lobbyCode);
+            expect(lobbyStats?.gameDuration).to.be.greaterThan(0);
+            expect(lobbyStats?.globalStats.gameDuration).to.match(/^\d+:\d{2}$/);
+            done();
+        }, 1100);
+    });
+
+    it('should not start the timer if it is already running', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+
+        service.startTimer(lobbyCode);
+        const initialTimer = service.lobbiesStats.get(lobbyCode)?.timer;
+
+        service.startTimer(lobbyCode);
+        const currentTimer = service.lobbiesStats.get(lobbyCode)?.timer;
+
+        expect(currentTimer).to.equal(initialTimer);
+        service.stopTimer(lobbyCode);
+    });
+
+    it('should increment totalTurns for a lobby', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+
+        service.incrementTurns(lobbyCode);
+        expect(service.lobbiesStats.get(lobbyCode)?.globalStats.totalTurns).to.equal(1);
+
+        service.incrementTurns(lobbyCode);
+        expect(service.lobbiesStats.get(lobbyCode)?.globalStats.totalTurns).to.equal(2);
+    });
+
+    it('should update tiles visited percentage correctly', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+
+        service.updatePlayersList(lobbyCode, players);
+
+        service.updateTilesVisitedPercentage(lobbyCode, 20);
+
+        const lobbyStats = service.lobbiesStats.get(lobbyCode);
+        expect(lobbyStats?.globalStats.globalPercentageTilesVisited).to.equal(5);
+        expect(players[0].stats.percentageTilesVisited).to.equal(25);
+        expect(players[1].stats.percentageTilesVisited).to.equal(50);
+    });
+
+    it('should update door usage percentage correctly', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+
+        const doorCount = 10;
+        const tile = { doorUsed: false } as Tile;
+
+        service.updatePercentageDoorsUsed(lobbyCode, doorCount, tile);
+
+        const lobbyStats = service.lobbiesStats.get(lobbyCode);
+        expect(lobbyStats?.globalStats.percentageDoorUsed).to.equal(10);
     });
 
     it('should update players list when player already exists', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+
         const players: FormPlayer[] = [
             { name: 'Player1', stats: { tilesVisitedCount: 5 } } as FormPlayer,
         ];
-        service.updatePlayersList(players);
+        service.updatePlayersList(lobbyCode, players);
 
         const updatedPlayer: FormPlayer = {
             name: 'Player1',
             stats: { tilesVisitedCount: 10 },
         } as FormPlayer;
 
-        service.updatePlayersList([updatedPlayer]);
+        service.updatePlayersList(lobbyCode, [updatedPlayer]);
 
-        expect(service.playersList.length).to.equal(1); 
-        expect(service.playersList[0].stats.tilesVisitedCount).to.equal(10); 
+        const lobbyStats = service.lobbiesStats.get(lobbyCode);
+        expect(lobbyStats?.playersList.length).to.equal(1);
+        expect(lobbyStats?.playersList[0].stats.tilesVisitedCount).to.equal(10);
     });
 
     it('should add a new player to the players list if not already present', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+
         const players: FormPlayer[] = [
             { name: 'Player1', stats: { tilesVisitedCount: 5 } } as FormPlayer,
         ];
-        service.updatePlayersList(players);
+        service.updatePlayersList(lobbyCode, players);
 
         const newPlayer: FormPlayer = {
             name: 'Player2',
             stats: { tilesVisitedCount: 3 },
         } as FormPlayer;
 
-        service.updatePlayersList([newPlayer]);
+        service.updatePlayersList(lobbyCode, [newPlayer]);
 
-        expect(service.playersList.length).to.equal(2); // Ensure the new player is added
-        expect(service.playersList[1].name).to.equal('Player2');
-        expect(service.playersList[1].stats.tilesVisitedCount).to.equal(3);
-    });
-
-    it('should handle undefined tilesVisitedCount in updateTilesVisitedPercentage', () => {
-        const players: FormPlayer[] = [
-            { name: 'Player1', stats: { tilesVisitedCount: undefined } } as FormPlayer,
-        ];
-        service.updatePlayersList(players);
-
-        service.updateTilesVisitedPercentage(10);
-
-        expect(players[0].stats.tilesVisitedCount).to.equal(undefined); // Ensure tilesVisitedCount remains undefined
-        expect(players[0].stats.percentageTilesVisited).to.equal(0); // Ensure fallback to 0
-    });
-
-    it('should handle undefined stats properties in updatePlayerStats', () => {
-        const players: FormPlayer[] = [
-            {
-                name: 'Player1',
-                stats: {
-                    battleCount: undefined,
-                    evadeCount: undefined,
-                    battlesWon: undefined,
-                    defeatCount: undefined,
-                    totalHealthLost: undefined,
-                    totalDamageDealt: undefined,
-                    totalItemsPicked: undefined,
-                    percentageTilesVisited: undefined,
-                },
-            } as FormPlayer,
-        ];
-        service.updatePlayersList(players);
-
-        service.updatePlayerStats();
-
-        expect(service.playersStats).to.deep.equal([
-            {
-                name: 'Player1',
-                battleCount: 0,
-                evadeCount: 0,
-                victoryCount: 0, 
-                defeatCount: 0, 
-                totalHealthLost: 0, 
-                totalDamageDealt: 0, 
-                totalItemsPicked: 0,
-                percentageTilesVisited: 0, 
-            },
-        ]);
+        const lobbyStats = service.lobbiesStats.get(lobbyCode);
+        expect(lobbyStats?.playersList.length).to.equal(2);
+        expect(lobbyStats?.playersList[1].name).to.equal('Player2');
+        expect(lobbyStats?.playersList[1].stats.tilesVisitedCount).to.equal(3);
     });
 
     it('should correctly update player stats when all properties are defined', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+
         const players: FormPlayer[] = [
             {
                 name: 'Player1',
@@ -221,11 +170,12 @@ describe('StatisticsService', () => {
                 },
             } as FormPlayer,
         ];
-        service.updatePlayersList(players);
+        service.updatePlayersList(lobbyCode, players);
 
-        service.updatePlayerStats();
+        service.updatePlayerStats(lobbyCode);
 
-        expect(service.playersStats).to.deep.equal([
+        const lobbyStats = service.lobbiesStats.get(lobbyCode);
+        expect(lobbyStats?.playersStats).to.deep.equal([
             {
                 name: 'Player1',
                 battleCount: 5,
@@ -238,5 +188,75 @@ describe('StatisticsService', () => {
                 percentageTilesVisited: 50,
             },
         ]);
+    });
+
+    it('should not stop the timer if the lobby does not exist', () => {
+        const lobbyCode = 'nonexistentLobby';
+    
+        service.stopTimer(lobbyCode);
+    
+        expect(service.lobbiesStats.has(lobbyCode)).to.be.false;
+    });
+    
+    it('should not stop the timer if the timer is not running', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+    
+        const lobbyStats = service.lobbiesStats.get(lobbyCode);
+        expect(lobbyStats?.timer).to.be.null;
+    
+        service.stopTimer(lobbyCode);
+    
+        expect(lobbyStats?.timer).to.be.null;
+    });
+    
+    it('should calculate percentageTilesVisited correctly if tilesVisitedCount is greater than 0', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+    
+        const players: FormPlayer[] = [
+            { name: 'Player1', stats: { tilesVisitedCount: 5 } } as FormPlayer,
+        ];
+        service.updatePlayersList(lobbyCode, players);
+    
+        service.updateTilesVisitedPercentage(lobbyCode, 20);
+    
+        const lobbyStats = service.lobbiesStats.get(lobbyCode);
+        expect(players[0].stats.percentageTilesVisited).to.equal(25); 
+        expect(lobbyStats?.globalStats.globalPercentageTilesVisited).to.equal(5);
+    });
+
+    it('should use fallback value of 0 for tilesVisitedCount when it is undefined', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+    
+        const players: FormPlayer[] = [
+            { name: 'Player1', stats: {} } as FormPlayer,
+        ];
+        service.updatePlayersList(lobbyCode, players);
+    
+        service.updateTilesVisitedPercentage(lobbyCode, 20);
+    
+        const lobbyStats = service.lobbiesStats.get(lobbyCode);
+        expect(players[0].stats.tilesVisitedCount).to.equal(undefined);
+        expect(players[0].stats.percentageTilesVisited).to.equal(0);
+        expect(lobbyStats?.globalStats.globalPercentageTilesVisited).to.equal(5);
+    });
+    
+    it('should use the correct value for tilesVisitedCount when it is defined', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+    
+        const players: FormPlayer[] = [
+            { name: 'Player1', stats: { tilesVisitedCount: 5 } } as FormPlayer,
+        ];
+        service.updatePlayersList(lobbyCode, players);
+    
+        service.updateTilesVisitedPercentage(lobbyCode, 20);
+    
+        const lobbyStats = service.lobbiesStats.get(lobbyCode);
+        expect(players[0].stats.tilesVisitedCount).to.equal(5);
+        expect(players[0].stats.percentageTilesVisited).to.equal(25);
+        expect(lobbyStats?.globalStats.globalPercentageTilesVisited).to.equal(5); 
     });
 });

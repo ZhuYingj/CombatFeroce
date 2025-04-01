@@ -9,6 +9,7 @@ import { PlayerStats } from '@common/interfaces/players-stats';
 @Injectable({
     providedIn: 'root',
 })
+
 export class SocketClientService {
     socket: Socket;
     private router = inject(Router);

@@ -1,104 +1,107 @@
 import { Service } from 'typedi';
-import { GlobalStats } from '@common/interfaces/global-stats';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Tile } from '@common/interfaces/tile';
-import { PlayerStats } from '@common/interfaces/players-stats';
+import { LobbyStats } from '@common/interfaces/lobby-stats';
+const PERCENTAGE_MULTIPLIER = 100;
+const TIMER_INTERVAL = 1000;
+const SECONDS_IN_A_MINUTE = 60;
 
 @Service()
 export class StatisticsService {
-    stats: GlobalStats;
-    playersStats: PlayerStats[] = [];
+    lobbiesStats: Map<string, LobbyStats> = new Map();
 
-    playersList: FormPlayer[] = [];
-    private timerId: NodeJS.Timeout | null = null;
-    private gameDuration: number = 0;
-    private totalTilesVisited: number = 0;
-
-    constructor() {
-        this.resetStats();
+    initializeLobbyStats(lobbyCode: string): void {
+        this.lobbiesStats.set(lobbyCode, {
+            globalStats: {
+                gameDuration: '',
+                totalTurns: 0,
+                globalPercentageTilesVisited: 0,
+                percentageDoorUsed: 0,
+                numberOfPlayersWithFlag: 0,
+                doorToggleCounter: 0,
+            },
+            playersStats: [],
+            timer: null,
+            gameDuration: 0,
+            totalTilesVisited: 0,
+            playersList: [],
+        });
     }
 
-    startTimer(): void {
-        if (this.timerId) {
+    startTimer(lobbyCode: string): void {
+        const lobby = this.lobbiesStats.get(lobbyCode);
+        if (!lobby || lobby.timer) {
             return;
         }
 
-        this.timerId = setInterval(() => {
-            this.gameDuration++;
-        }, 1000); 
+        if (lobby) {
+            lobby.timer = setInterval(() => {
+                lobby.gameDuration++;
+            }, TIMER_INTERVAL);
+        }
     }
 
-    stopTimer(): void {
-        if (this.timerId) {
-            clearInterval(this.timerId);
-            this.timerId = null;
-            this.stats.gameDuration = this.formatGameDuration(this.gameDuration);
+    stopTimer(lobbyCode: string): void {
+        const lobby = this.lobbiesStats.get(lobbyCode);
+        if (!lobby || !lobby.timer) {
+            return;
+        }
+
+        if (this.lobbiesStats.get(lobbyCode).timer) {
+            clearInterval(this.lobbiesStats.get(lobbyCode).timer);
+            this.lobbiesStats.get(lobbyCode).timer = null;
+            this.lobbiesStats.get(lobbyCode).globalStats.gameDuration = this.formatGameDuration(this.lobbiesStats.get(lobbyCode).gameDuration);
         }
     }
 
     formatGameDuration(seconds: number): string {
-        const minutes = Math.floor(seconds / 60);
-        const remainingSeconds = seconds % 60;
+        const minutes = Math.floor(seconds / SECONDS_IN_A_MINUTE);
+        const remainingSeconds = seconds % SECONDS_IN_A_MINUTE;
         return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
     }
 
-    incrementTurns() {
-        this.stats.totalTurns++;
+    incrementTurns(lobbyCode: string): void {
+        this.lobbiesStats.get(lobbyCode).globalStats.totalTurns++;
     }
 
-    resetStats() {
-        this.gameDuration = 0;
-        this.totalTilesVisited = 0;
-        this.stats = {
-            gameDuration: '',
-            totalTurns: 0,
-            globalPercentageTilesVisited: 0,
-            percentageDoorUsed: 0,
-            numberOfPlayersWithFlag: 0,
-            doorToggleCounter: 0,
-        };
-        this.playersStats = [];
-        this.playersList = [];
-    }
-
-    updateTilesVisitedPercentage(totalTiles: number) {
-        this.totalTilesVisited++;
+    updateTilesVisitedPercentage(lobbyCode:string, totalTiles: number) {
+        this.lobbiesStats.get(lobbyCode).totalTilesVisited++;
         if (totalTiles > 0) {
-            this.stats.globalPercentageTilesVisited = Math.round((this.totalTilesVisited / totalTiles) * 100);
-            this.playersList.forEach((player) => {
+            this.lobbiesStats.get(lobbyCode).globalStats.globalPercentageTilesVisited = Math.round((this.lobbiesStats.get(lobbyCode).totalTilesVisited / totalTiles) * PERCENTAGE_MULTIPLIER);
+            this.lobbiesStats.get(lobbyCode).playersList.forEach((player) => {
                 const tilesVisitedCount = player.stats.tilesVisitedCount ?? 0;
                 if (tilesVisitedCount === 0) {
                     player.stats.percentageTilesVisited = 0;
                 } else {
-                    player.stats.percentageTilesVisited = Math.round((player.stats.tilesVisitedCount / totalTiles) * 100);
+                    player.stats.percentageTilesVisited = Math.round((player.stats.tilesVisitedCount / totalTiles) * PERCENTAGE_MULTIPLIER);
                 }
             });
         }
     }
 
-    updatePercentageDoorsUsed(doorCount: number, tile: Tile) {
+    updatePercentageDoorsUsed(lobbyCode: string, doorCount: number, tile: Tile) {
         if (tile && tile.doorUsed === false) {
             tile.doorUsed = true;
-            this.stats.doorToggleCounter++;
-            let percentageDoorUsed = (this.stats.doorToggleCounter / doorCount) * 100;
-            this.stats.percentageDoorUsed = Math.round(percentageDoorUsed);
+            this.lobbiesStats.get(lobbyCode).globalStats.doorToggleCounter++;
+            const percentageDoorUsed = (this.lobbiesStats.get(lobbyCode).globalStats.doorToggleCounter / doorCount) * PERCENTAGE_MULTIPLIER;
+            this.lobbiesStats.get(lobbyCode).globalStats.percentageDoorUsed = Math.round(percentageDoorUsed);
         }
     }
-    
-    updatePlayersList(players: FormPlayer[]): void {
+
+    updatePlayersList(lobbyCode: string, players: FormPlayer[]): void {
         players.forEach((player) => {
-            const existingPlayerIndex = this.playersList.findIndex(p => p.name === player.name);
+            const existingPlayerIndex = this.lobbiesStats.get(lobbyCode).playersList.findIndex((p) => p.name === player.name);
             if (existingPlayerIndex !== -1) {
-            this.playersList[existingPlayerIndex] = player;
+                this.lobbiesStats.get(lobbyCode).playersList[existingPlayerIndex] = player;
             } else {
-            this.playersList.push(player);
+                this.lobbiesStats.get(lobbyCode).playersList.push(player);
             }
         });
-        this.updatePlayerStats();
+        this.updatePlayerStats(lobbyCode);
     }
-    
-    updatePlayerStats(): void {
-        this.playersStats = this.playersList.map((player) => ({
+
+    updatePlayerStats(lobbyCode: string): void {
+        this.lobbiesStats.get(lobbyCode).playersStats = this.lobbiesStats.get(lobbyCode).playersList.map((player) => ({
             name: player.name,
             battleCount: player.stats.battleCount ?? 0,
             evadeCount: player.stats.evadeCount ?? 0,
@@ -109,7 +112,5 @@ export class StatisticsService {
             totalItemsPicked: player.stats.totalItemsPicked ?? 0,
             percentageTilesVisited: player.stats.percentageTilesVisited ?? 0,
         }));
-        console.log('Updated player stats:', this.playersStats);
-
     }
 }
