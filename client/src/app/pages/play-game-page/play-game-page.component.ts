@@ -264,12 +264,14 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     attacker: this.inGameService.selfPlayer,
                     defender: enemyClone,
                     lobbyCode: this.inGameService.lobby?.code,
+                    isDebug: this.inGameService.isDebugMode,
                 });
             } else {
                 this.socketClientService.send('rollDices', {
                     attacker: this.inGameService.selfPlayer,
                     defender: enemy,
                     lobbyCode: this.inGameService.lobby?.code,
+                    isDebug: this.inGameService.isDebugMode,
                 });
             }
             this.changePlayerAnimation('attack.gif');
