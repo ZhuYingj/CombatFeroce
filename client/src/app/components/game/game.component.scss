@@ -5,9 +5,10 @@
   cursor: pointer;
   margin: auto;
   border: 1em solid transparent;
-  border-radius: 8px;
+  border-radius: 5%;
+  border-width: 0.4em;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
-  background-color: rgb(114, 112, 151, 0.9);
+  background-color: #2a2352cc;
   font-family: 'Press Start 2P', cursive;
   font-size: 0.7em;
   color: white;
@@ -26,7 +27,7 @@
     border-color : rgb(128, 128, 128);
     border-style: solid;
     padding : 10px;
-    border-radius: 8px;
+    border-radius: 5%;
     width: 250px;
     height: fit-content;
     word-wrap: break-word;
@@ -63,8 +64,10 @@
 }
 
 .selected {
-  border-color: rgb(85, 0, 255);
-  box-shadow: 0 0 20px rgb(0, 110, 255);
+  border-color: #ffaa00;
+  box-shadow: 0 0 10px #ffaa00;
+  border-width: 0.4em;
+  transition: border-width 0.2s ease-in-out;
 }
 
 .visibility-button {
@@ -72,16 +75,11 @@
   top: 10px;
   right: 10px;
   z-index: 9999;
-  background-color: rgba(232, 178, 16, 0.7);
+  background-color: rgb(255, 170, 0, 0.7)
 }
 
 .title {
-  color: rgb(90, 17, 236);
-  text-shadow: 
-  -1px -1px 0 rgb(161, 123, 236),  
-  1px -1px 0 rgb(161, 123, 236),  
-  -1px 1px 0 rgb(161, 123, 236), 
-  1px 1px 0 rgb(161, 123, 236);
+  color: #ffaa00;
   font-size: 1.75em;
   font-weight: bold;
   margin: 20px 0;
