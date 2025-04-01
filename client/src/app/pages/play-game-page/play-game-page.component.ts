@@ -101,10 +101,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             for (const player of this.inGameService.playerOrder) {
                 player.stats.battlesWon = 0;
             }
-
-            this.inGameService.isInAction = false;
-            this.inGameService.remainingActions = 1;
-
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
         });
         this.socketClientService.on('startBattle', (players: FormPlayer[]) => {
@@ -268,12 +264,14 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     attacker: this.inGameService.selfPlayer,
                     defender: enemyClone,
                     lobbyCode: this.inGameService.lobby?.code,
+                    isDebug: this.inGameService.isDebugMode,
                 });
             } else {
                 this.socketClientService.send('rollDices', {
                     attacker: this.inGameService.selfPlayer,
                     defender: enemy,
                     lobbyCode: this.inGameService.lobby?.code,
+                    isDebug: this.inGameService.isDebugMode,
                 });
             }
             this.changePlayerAnimation('attack.gif');

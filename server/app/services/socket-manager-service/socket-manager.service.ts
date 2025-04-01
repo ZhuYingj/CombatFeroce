@@ -203,8 +203,8 @@ export class SocketManager {
                 this.classicGameService.battles[info.lobbyCode].timeLeft = newTime * TICK_RATE;
             });
 
-            socket.on('rollDices', (players: { attacker: FormPlayer; defender: FormPlayer; lobbyCode: string }) => {
-                const result = this.calculateDiceRoll(players.attacker, players.defender, players.lobbyCode);
+            socket.on('rollDices', (players: { attacker: FormPlayer; defender: FormPlayer; lobbyCode: string, isDebug: boolean }) => {
+                const result = this.calculateDiceRoll(players.attacker, players.defender, players.lobbyCode, players.isDebug);
                 let resultStats;
                 if (result < 0) {
                     resultStats = 0;
@@ -480,15 +480,15 @@ export class SocketManager {
         this.removePlayerFromLobby(socketToKick,player,lobbyCode);
     }
 
-    private calculateDiceRoll(attacker: FormPlayer, defender: FormPlayer, lobbyCode: string): number {
+    private calculateDiceRoll(attacker: FormPlayer, defender: FormPlayer, lobbyCode: string, isDebug: boolean): number {
         const attackerD4 = attacker.dice4Value;
         const defenderD4 = defender.dice4Value;
 
         const attackerValue = attackerD4 === 'attack' ? MIN_ATTACK : MAX_ATTACK;
         const defenderValue = defenderD4 === 'attack' ? MAX_ATTACK : MIN_ATTACK;
 
-        const damageRoll = Math.floor(Math.random() * attackerValue) + 1;
-        const defenseRoll = Math.floor(Math.random() * defenderValue) + 1;
+        const damageRoll = isDebug ? attackerValue : Math.floor(Math.random() * attackerValue) + 1;
+        const defenseRoll = isDebug ? 1 : Math.floor(Math.random() * defenderValue) + 1;
         this.sio.to(lobbyCode).emit('diceResults', { damageRoll, defenseRoll });
         const damage = attacker.stats.attack + damageRoll;
         const defense = defender.stats.defense + defenseRoll;
