@@ -49,8 +49,8 @@ export class AdminPageComponent implements OnInit {
             this.router.navigate(['/edit'], {
                 queryParams: {
                     gameId: selectedGame.id,
-                    gameMode: selectedGame.mode,
-                    gameSize: selectedGame.size,
+                    gamemode: selectedGame.mode,
+                    gamesize: selectedGame.size,
                 },
             });
         }
