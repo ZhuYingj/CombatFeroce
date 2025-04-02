@@ -184,3 +184,27 @@ mat-error {
     text-align: center;
     font-weight: bold;
 }
+
+mat-button-toggle-group {
+    border: 2px solid #ffc400;
+    padding: 4px;
+    border-radius: 5%;
+}
+  
+mat-button-toggle {
+    color: white;
+    font-size: 11px;
+    font-family: 'Press Start 2P';
+    flex-grow: 1;
+}
+  
+mat-button-toggle.mat-button-toggle-checked {
+    background-color: rgba(255, 196, 0, 0.2);
+    color: #ffc400;
+}
+
+.toggle-group-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}

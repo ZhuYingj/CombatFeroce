@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
@@ -15,20 +16,20 @@ import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-character-form',
-    imports: [FormsModule, MatRadioButton, MatRadioGroup, CommonModule, ReactiveFormsModule, MatTooltipModule, MatFormFieldModule, MatInputModule],
+    imports: [FormsModule, MatRadioButton, MatRadioGroup, CommonModule, ReactiveFormsModule, MatTooltipModule, MatFormFieldModule, MatInputModule, MatButtonToggleModule],
     templateUrl: './character-form.component.html',
     styleUrl: './character-form.component.scss',
 })
 export class CharacterFormComponent implements OnInit, OnDestroy {
     avatars = AVATARS;
-    health = DEFAULT_VALUE;
+    health = DEFAULT_VALUE + ADDED_STAT_VALUE;
     speed = DEFAULT_VALUE;
     attack = DEFAULT_VALUE;
     defense = DEFAULT_VALUE;
     selectedAvatar: number | null = null;
     nameForm = new FormGroup({
         name: new FormControl('', [Validators.required, Validators.pattern(/^(?!JV)[^\s]+$/)]),
-        bonusValue: new FormControl('', Validators.required),
+        bonusValue: new FormControl('health', Validators.required),
         dice6Value: new FormControl('', Validators.required),
         dice4Value: new FormControl('', Validators.required),
         selectedAvatar: new FormControl<null | number>(null, Validators.required),
@@ -50,6 +51,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
+
         this.nameStatusSubscription = this.nameForm.controls['name'].statusChanges.subscribe(() => {
             this.name = this.nameForm.get('name')?.value || '';
         });
@@ -95,10 +97,10 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
 
     attributeChange() {
         if (this.bonusValue === BonusValue.Hp) {
-            this.health += ADDED_STAT_VALUE;
+            this.health = DEFAULT_VALUE + ADDED_STAT_VALUE;
             this.speed = DEFAULT_VALUE;
         } else if (this.bonusValue === BonusValue.Speed) {
-            this.speed += ADDED_STAT_VALUE;
+            this.speed = DEFAULT_VALUE + ADDED_STAT_VALUE;
             this.health = DEFAULT_VALUE;
         }
     }

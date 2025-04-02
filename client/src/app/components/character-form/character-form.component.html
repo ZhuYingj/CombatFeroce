@@ -56,12 +56,15 @@
                     </label>
                 </div>
             </div>
-            <div class = "radio-group"> 
+           <div class="toggle-group-container">
                 <label>Quel attribut ajouter un bonus de 2 :</label>
-                <mat-radio-group class="radio-group" name = "bonus" (change) = "attributeChange()" formControlName="bonusValue">
-                    <mat-radio-button value = "health">Vie</mat-radio-button>
-                    <mat-radio-button value = "speed">Rapidité</mat-radio-button>
-                </mat-radio-group>
+                <mat-button-toggle-group 
+                    name="bonus" 
+                    formControlName="bonusValue"
+                    (change)="attributeChange()">
+                    <mat-button-toggle value="health">Vie</mat-button-toggle>
+                    <mat-button-toggle value="speed">Rapidité</mat-button-toggle>
+                </mat-button-toggle-group>
             </div>
                 <div class = "radio-group">
                     <label>Dé à 6 faces (D6) assigné à :</label>
