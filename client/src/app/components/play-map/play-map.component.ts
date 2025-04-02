@@ -9,7 +9,7 @@ import { TileTypes } from '@common/enums/tile-type';
 import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-info-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { PathTileImage } from '@app/enums/tile-type-path-enum';
-import { changePlayerAnimation } from '@common/interfaces/form-player';
+import { changePlayerAnimation, FormPlayer } from '@common/interfaces/form-player';
 
 @Component({
     selector: 'app-play-map',
@@ -65,6 +65,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 this.inGameService.lobby.game.map = this.map;
             }
         });
+
         this.socketService.on('doorChange', (tile: Tile) => {
             const tileToChange = this.map.find((t) => t.id === tile.id);
             if (tileToChange) {
@@ -88,6 +89,21 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             if (this.inGameService.lobby){
                 this.inGameService.lobby.game.map = this.map;
             }
+        });
+
+        this.socketService.on('guestLeftGame', ({ player }: { player: FormPlayer }) => {
+            if (!this.inGameService.lobby) return;
+            const currentPlayerTile = this.map.find((t) => t.player?.name === player.name);
+            if (currentPlayerTile) {
+                currentPlayerTile.player = undefined;
+            }
+            const startPoint = this.map.find((t) => t.id === player?.startPointTileId);
+            if (startPoint) {
+                startPoint.object = undefined;
+                startPoint.hasObject = false;
+            }
+            console.log(this.map);
+            this.inGameService.lobby.game.map = this.map;
         });
     }
 

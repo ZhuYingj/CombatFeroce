@@ -66,10 +66,6 @@ export class LobbiesService {
             const code = await this.generateUniqueLobbyCode();
             let maxPlayers: number;
 
-            const startPointTiles = game.map.filter((tile) => tile.object?.type === GameItemTypes.StartPoint);
-            const randomIndex = Math.floor(Math.random() * startPointTiles.length);
-            startPointTiles[randomIndex].player = player;
-
             switch (game.size) {
                 case MapSize.Small:
                     maxPlayers = 2;
@@ -90,6 +86,9 @@ export class LobbiesService {
                 minPlayers: MIN_PLAYERS,
                 maxPlayers,
             };
+
+            this.assignPlayerToStartTile(newLobby, player)
+
             await this.lobbiesCollection.insertOne(newLobby);
             return newLobby;
         } catch (error) {
@@ -199,6 +198,7 @@ export class LobbiesService {
         const availableStartTiles = lobby.game.map.filter((tile) => tile.object?.type === GameItemTypes.StartPoint && !tile.player);
         const randomIndex = Math.floor(Math.random() * availableStartTiles.length);
         availableStartTiles[randomIndex].player = player;
+        player.startPointTileId = availableStartTiles[randomIndex].id;
     }
 
     private findAssignedTile(lobby: Lobby, player: FormPlayer) {
