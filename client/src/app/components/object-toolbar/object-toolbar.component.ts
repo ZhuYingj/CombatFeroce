@@ -1,6 +1,7 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { Component, inject, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
@@ -13,7 +14,7 @@ const GAME_MODE = 'gamemode';
 @Component({
     selector: 'app-object-toolbar',
     standalone: true,
-    imports: [MatToolbarModule, ScrollingModule],
+    imports: [MatToolbarModule, ScrollingModule, MatTooltipModule],
     templateUrl: './object-toolbar.component.html',
     styleUrls: ['./object-toolbar.component.scss'],
 })

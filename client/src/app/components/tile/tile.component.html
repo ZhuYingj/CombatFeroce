@@ -9,11 +9,15 @@
     <img src="{{ tile.image }}" draggable="false" />
     @if(tile.hasObject && tile.object) {
         <div class="item-container">
-            <img 
+            <img
+            #tooltipCtrl="matTooltip"
             draggable="true"
-            (dragstart)="objectToolbarService.onDragStart($event, this.tile.object, this.tile);"
+            (dragstart)="objectToolbarService.onDragStart($event, this.tile.object, this.tile); tooltipCtrl.hide();"
             (drop)="dragDropService.onDrop($event, this.tile);"
-            src="{{ tile.object.imagePath }}"/>
+            src="{{ tile.object.imagePath }}"
+            matTooltip="{{ tile.object.description }}"
+            matTooltipClass="custom-tooltip"
+            matTooltipPosition="above">
         </div>
     }
     

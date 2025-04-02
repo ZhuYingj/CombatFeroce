@@ -1,18 +1,16 @@
 <div class="object-list" (drop)="objectToolbarService.onDropToolbar($event)"
   (dragover)="dragDropService.onDragOver($event)">
-  <!-- (mouseover)="objectToolbarService.showDescription(item)"  -->
   @for (item of objectToolbarService.items; track item.id; let idx = $index; let odd = $odd;) {
     <div class="item" [class.grayed]="mapEditService.isMaxObjectPlaced(item)"
       [draggable]="!mapEditService.isMaxObjectPlaced(item) " 
       (dragstart)="objectToolbarService.onDragStart($event, item)"
-      (mouseout)="objectToolbarService.hideDescription()">
+      (mouseout)="objectToolbarService.hideDescription()"
+      matTooltip="{{ item.description }}"
+      matTooltipClass="custom-tooltip"
+      matTooltipPosition="above">
       <p draggable="false">{{ item.name }}</p>
       <img [src]="item.imagePath" [alt]="item.name" class="item-image" draggable="false"
         [class.grayed]="mapEditService.isMaxObjectPlaced(item)"/>
-      
-      @if (objectToolbarService.currentDescription === item.description) {
-        {{ objectToolbarService.currentDescription }}
-      }
       
       @if (item.type === objectToolbarService.gameItemTypes.Random) {
         <span class="object-counter"> Nombre restant: {{mapObjectManager.getRemainingRandomObjects() }}</span>
