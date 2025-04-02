@@ -45,7 +45,7 @@ export class ObjectToolbarService {
             type: GameItemTypes.Attribute,
             description: 'Une potion permettant de te donner de la vitesse !',
             affectsAttribute: true,
-            imagePath: 'assets/images/speedboost.png',
+            imagePath: 'assets/items/potion.png',
         },
         //+2 de defense, - 1 rapidite 
         {
@@ -54,7 +54,7 @@ export class ObjectToolbarService {
             type: GameItemTypes.Attribute,
             description: 'Un bouclier permettant de te défendre contre tes ennemis !',
             affectsAttribute: true,
-            imagePath: 'assets/images/bouclier.jpg',
+            imagePath: 'assets/items/shield.png',
         },
         //si le gars contre lequel tu te bat a plus de victoires que toi , je te rajoute 1 attaque
         {
@@ -62,7 +62,7 @@ export class ObjectToolbarService {
             name: 'Clé magique',
             type: GameItemTypes.Condition,
             description: 'Une clé magique pour accéder aux portes de tes ennemis !',
-            imagePath: 'assets/images/key.png',
+            imagePath: 'assets/items/key.png',
         },
         // si t sur leau, ta +2 dattaque 
         {
@@ -70,7 +70,7 @@ export class ObjectToolbarService {
             name: 'Épée',
             type: GameItemTypes.Condition,
             description: 'Une épee permettant de combattre tes ennemis !',
-            imagePath: 'assets/images/epee.png',
+            imagePath: 'assets/items/sword.png',
         },
 
         // si tu tombe sur cet objet, ta tuile deau vaut pour 0 et pas 2 
@@ -79,7 +79,7 @@ export class ObjectToolbarService {
             name: 'Crystal de pouvoir',
             type: GameItemTypes.Functionality,
             description: 'Un crystal permettant de bouster ton pouvoir !',
-            imagePath: 'assets/images/crystal.jpg',
+            imagePath: 'assets/items/crystal.png',
         },
         // si tu tombe sur lobjet tu rajoute une tentative devasion 
         {
@@ -87,21 +87,21 @@ export class ObjectToolbarService {
             name: 'Piège',
             type: GameItemTypes.Functionality,
             description: 'Un piège permettant de capturer tes ennemis !',
-            imagePath: 'assets/images/trap.png',
+            imagePath: 'assets/items/trap.png',
         },
         {
             id: 7,
             name: 'Objet aléatoire',
             type: GameItemTypes.Random,
             description: 'Objet aléatoire magique.',
-            imagePath: 'assets/images/random.png',
+            imagePath: 'assets/items/random.png',
         },
         {
             id: 8,
             name: 'Point de départ',
             type: GameItemTypes.StartPoint,
             description: 'Point de départ',
-            imagePath: 'assets/images/startpoint.png',
+            imagePath: 'assets/items/spawnpoint.png',
         },
     ];
 
@@ -136,7 +136,7 @@ export class ObjectToolbarService {
             name: 'Drapeau',
             type: GameItemTypes.Flag,
             description: 'Le drapeau pour le mode Capture the Flag.',
-            imagePath: 'assets/images/drapeau.jpg',
+            imagePath: 'assets/items/flag.png',
         };
         this.items.push(this.flag);
     }
@@ -151,7 +151,7 @@ export class ObjectToolbarService {
             name: 'Start Point',
             type: GameItemTypes.StartPoint,
             description: 'Possible start point',
-            imagePath: 'assets/images/startpoint.png',
+            imagePath: 'assets/items/startpoint.png',
         };
 
         this.numberOfStartPoints++;
