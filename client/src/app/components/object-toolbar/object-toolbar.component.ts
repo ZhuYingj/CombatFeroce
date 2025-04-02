@@ -36,7 +36,9 @@ export class ObjectToolbarComponent implements OnInit {
             this.objectToolbarService.numberOfObjects = this.mapObjectManager.calculateNumberOfRandomItems(this.objectToolbarService.mapSize);
 
             if (this.objectToolbarService.isCaptureTheFlagMode()) {
-                this.objectToolbarService.generateFlag();
+                if (!this.objectToolbarService.items.some((item) => item === this.objectToolbarService.flag)) {
+                    this.objectToolbarService.generateFlag();
+                }
             } else {
                 this.objectToolbarService.items = this.objectToolbarService.items.filter((item) => item !== this.objectToolbarService.flag);
             }
