@@ -144,26 +144,28 @@ app-map {
     padding: 20px;
 }
 
-.buttons {
+button {
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 10px;
     margin: 10px;
     border-radius: 10px;
-    cursor: pointer;
-    font-family: 'Press Start 2P', cursive;
-    font-size: 0.7em;
-    width: max-content;
-    background: rgba(42, 35, 82, 0.9);
-    border: 2px solid #ffaa00;
-    color: #ffaa00;
-    transition: all 0.3s ease;
     &:hover {
-        background: #ffaa00;
-        color: #2a2352;
         box-shadow: 0 0 15px rgba(255, 170, 0, 0.6);
     }
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.55em;
+}
+
+.reset-button {
+    color: black;
+    background-color: pink;
+}
+
+.save-button {
+    color: white;
+    background-color: green;
 }
 
 app-home-button {
