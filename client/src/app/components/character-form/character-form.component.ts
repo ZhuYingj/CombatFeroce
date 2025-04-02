@@ -4,19 +4,18 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { ADDED_STAT_VALUE, AVATARS, DEFAULT_VALUE } from '@common/constants/form-player-constants';
-import { BonusValue, DiceValue, TypeDiceValue } from '@common/enums/form-player-enum';
+import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-character-form',
-    imports: [FormsModule, MatRadioButton, MatRadioGroup, CommonModule, ReactiveFormsModule, MatTooltipModule, MatFormFieldModule, MatInputModule, MatButtonToggleModule],
+    imports: [FormsModule, CommonModule, ReactiveFormsModule, MatTooltipModule, MatFormFieldModule, MatInputModule, MatButtonToggleModule],
     templateUrl: './character-form.component.html',
     styleUrl: './character-form.component.scss',
 })
@@ -27,19 +26,16 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     attack = DEFAULT_VALUE;
     defense = DEFAULT_VALUE;
     selectedAvatar: number | null = null;
+    dice6Value = DiceValue.Attack;
+    dice4Value = DiceValue.Defense;
     nameForm = new FormGroup({
         name: new FormControl('', [Validators.required, Validators.pattern(/^(?!JV)[^\s]+$/)]),
         bonusValue: new FormControl('health', Validators.required),
-        dice6Value: new FormControl('', Validators.required),
-        dice4Value: new FormControl('', Validators.required),
         selectedAvatar: new FormControl<null | number>(null, Validators.required),
     });
 
     private name: string = '';
-    private dice6Value = '';
-    private dice4Value = '';
     private bonusValue: string | null | undefined = '';
-
     private inGameService = inject(InGameService);
     private socketService = inject(SocketClientService);
     private gameDataFormService = inject(GameDataFormService);
@@ -51,15 +47,12 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-
         this.nameStatusSubscription = this.nameForm.controls['name'].statusChanges.subscribe(() => {
             this.name = this.nameForm.get('name')?.value || '';
         });
 
         this.formStatusSubscription = this.nameForm.statusChanges.subscribe(() => {
             this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
-            this.dice6Value = this.nameForm.get(TypeDiceValue.DiceSixValue)?.value || '';
-            this.dice4Value = this.nameForm.get(TypeDiceValue.DiceFourValue)?.value || '';
             this.selectedAvatar = this.nameForm.get('selectedAvatar')?.value ?? null;
             setTimeout(() => {
                 if (this.nameForm.valid) {
@@ -105,14 +98,6 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         }
     }
 
-    syncValuesDice6() {
-        this.syncDiceValues(TypeDiceValue.DiceSixValue, TypeDiceValue.DiceFourValue);
-    }
-
-    syncValuesDice4() {
-        this.syncDiceValues(TypeDiceValue.DiceFourValue, TypeDiceValue.DiceSixValue);
-    }
-
     ngOnDestroy() {
         if (this.nameStatusSubscription) this.nameStatusSubscription.unsubscribe();
         if (this.formStatusSubscription) this.formStatusSubscription.unsubscribe();
@@ -122,15 +107,13 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         }
     }
 
-    private syncDiceValues(
-        source: TypeDiceValue.DiceFourValue | TypeDiceValue.DiceSixValue,
-        target: TypeDiceValue.DiceSixValue | TypeDiceValue.DiceFourValue,
-    ) {
-        if (this.nameForm.get(source)?.value === DiceValue.Attack) {
-            this.nameForm.controls[target].setValue(DiceValue.Defense);
-        } else if (this.nameForm.get(source)?.value === DiceValue.Defense) {
-            this.nameForm.controls[target].setValue(DiceValue.Attack);
-        }
+    syncDiceValues() {
+        let tempValue;
+        tempValue = this.dice4Value;
+        this.dice4Value = this.dice6Value;
+        this.dice6Value = tempValue;
+        if(this.gameDataFormService.formInfo) 
+            this.gameDataFormService.formInfo = {...this.gameDataFormService.formInfo, dice4Value: this.dice4Value, dice6Value: this.dice6Value};
     }
 
     private updateGameDataForm() {

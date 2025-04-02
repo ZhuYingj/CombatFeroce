@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=swap_horiz" />
 <div class = "form-container" id="background" tabindex="0">
     <div class = "avatar-selection">
         <label>Avatar</label>
@@ -42,22 +43,20 @@
                     ?
                 </span></label> 
                 <div class="display-stats">
-                    <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'health' }">Vie : {{health}}</label>
-                    <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'speed' }">Rapidité : {{speed}}</label>
+                    <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'health' }">Vie: {{health}}</label>
+                    <label [ngClass]="{ 'selected-bonus': this.nameForm.get('bonusValue')?.value === 'speed' }">Rapidité: {{speed}}</label>
                     <label>
-                        Attaque : {{ attack }}
-                        {{ nameForm.get('dice6Value')?.value === 'attack' ? '+ D6' : '' }}
-                        {{ nameForm.get('dice4Value')?.value === 'attack' ? '+ D4' : '' }}
+                        Attaque: {{ attack }}
+                        {{ this.dice6Value === 'attack' ? '+ D6' : '+ D4' }}
                     </label>
                     <label>
-                        Défense : {{ defense }}
-                        {{ nameForm.get('dice6Value')?.value === 'defense' ? '+ D6' : '' }}
-                        {{ nameForm.get('dice4Value')?.value === 'defense' ? '+ D4' : '' }}
+                        Défense: {{ defense }}
+                        {{ this.dice6Value === 'defense' ? '+ D6' : '+ D4' }}
                     </label>
                 </div>
             </div>
            <div class="toggle-group-container">
-                <label>Quel attribut ajouter un bonus de 2 :</label>
+                <label>Attribution de bonus de 2:</label>
                 <mat-button-toggle-group 
                     name="bonus" 
                     formControlName="bonusValue"
@@ -66,19 +65,19 @@
                     <mat-button-toggle value="speed">Rapidité</mat-button-toggle>
                 </mat-button-toggle-group>
             </div>
-                <div class = "radio-group">
-                    <label>Dé à 6 faces (D6) assigné à :</label>
-                    <mat-radio-group class="radio-group" (change)="syncValuesDice6()" name = "dice6" formControlName="dice6Value">
-                        <mat-radio-button value = "attack">Attaque</mat-radio-button>
-                        <mat-radio-button value = "defense">Defense</mat-radio-button>
-                    </mat-radio-group>
-            </div>
-            <div class = "radio-group">
-                <label>Dé à 4 faces (D4) assigné à :</label>
-                <mat-radio-group class="radio-group" (change)="syncValuesDice4()" name = "dice4" formControlName="dice4Value">
-                    <mat-radio-button value = "attack">Attaque</mat-radio-button>
-                    <mat-radio-button value = "defense">Defense</mat-radio-button>
-                </mat-radio-group>
+            <div class="dice-choices">
+                <label>Attribution des dés D6 et D4:</label>
+                <span>
+                    <img [src] = "this.dice6Value === 'attack' ? 'assets/dice6.png' : 'assets/dice4.png'"/>
+                    <label>Attaque</label>
+                    <button (click)="syncDiceValues()">
+                        <span class="material-symbols-outlined">
+                            swap_horiz
+                        </span>
+                    </button>
+                    <label>Defense</label>
+                    <img [src] = "this.dice6Value === 'defense' ? 'assets/dice6.png' : 'assets/dice4.png'"/>
+                </span>
             </div>
         </form>
     </div>
