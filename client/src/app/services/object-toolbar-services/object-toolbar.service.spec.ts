@@ -20,7 +20,7 @@ describe('ObjectToolbarService', () => {
         type: GameItemTypes.Attribute,
         description: 'Une potion permettant de te donner de la vitesse !',
         affectsAttribute: true,
-        imagePath: 'assets/images/speedboost.png',
+        imagePath: 'assets/items/speedboost.png',
     };
 
     beforeEach(() => {

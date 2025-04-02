@@ -255,7 +255,7 @@ describe('MapEditService', () => {
             name: 'Point de départ',
             type: GameItemTypes.Attribute,
             description: 'abc',
-            imagePath: 'assets/images/startpoint.png',
+            imagePath: 'assets/items/startpoint.png',
         };
 
         const mockTile: Tile = {
@@ -321,7 +321,7 @@ describe('MapEditService', () => {
                 name: 'Point de départ',
                 type: GameItemTypes.Attribute,
                 description: 'abc',
-                imagePath: 'assets/images/startpoint.png',
+                imagePath: 'assets/items/startpoint.png',
             };
             const tile: Tile = { type: TileTypes.Generic, image: '', position: { x: 1, y: 1 }, id: '1;1', hasObject: true, object: mockItem };
             spyOn(service as any, 'placeItemBack');
@@ -367,7 +367,7 @@ describe('MapEditService', () => {
             type: GameItemTypes.Attribute,
             description: 'Une potion permettant de te donner de la vitesse !',
             affectsAttribute: true,
-            imagePath: 'assets/images/speedboost.png',
+            imagePath: 'assets/items/speedboost.png',
             isPlaced: false,
         };
 
@@ -376,7 +376,7 @@ describe('MapEditService', () => {
             name: 'Objet aléatoire',
             type: GameItemTypes.Random,
             description: 'Objet aléatoire magique.',
-            imagePath: 'assets/images/random.png',
+            imagePath: 'assets/items/random.png',
             isPlaced: false,
         };
 
@@ -385,7 +385,7 @@ describe('MapEditService', () => {
             name: 'Point de départ',
             type: GameItemTypes.StartPoint,
             description: 'Point de départ',
-            imagePath: 'assets/images/startpoint.png',
+            imagePath: 'assets/items/startpoint.png',
             isPlaced: false,
         };
         const testMap: Tile[] = [
