@@ -15,9 +15,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-self: space-evenly;
-  gap: 1vh;
-  padding: 10px;
+  justify-content: space-evenly;
+  padding: 5px;
   background-color: rgb(161, 122, 75, 0.7);
   border: 1px solid black;
   border-radius: 8px;
@@ -35,11 +34,14 @@
   padding: 0;
   margin: 0;
   border-radius: 4px;
-
 }
 
 p {
   margin: 0%;
+}
+
+.object-counter {
+  min-height: fit-content;
 }
 
 .item.grayed, .item img.grayed {
