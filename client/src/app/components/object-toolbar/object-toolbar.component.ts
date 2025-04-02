@@ -37,6 +37,8 @@ export class ObjectToolbarComponent implements OnInit {
 
             if (this.objectToolbarService.isCaptureTheFlagMode()) {
                 this.objectToolbarService.generateFlag();
+            } else {
+                this.objectToolbarService.items = this.objectToolbarService.items.filter((item) => item !== this.objectToolbarService.flag);
             }
         });
 
@@ -47,4 +49,5 @@ export class ObjectToolbarComponent implements OnInit {
             this.objectToolbarService.remainingStartPoints = this.mapObjectManager.getRemainingStartPoints();
         });
     }
+
 }
