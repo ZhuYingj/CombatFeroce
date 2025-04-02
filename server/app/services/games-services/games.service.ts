@@ -113,7 +113,7 @@ export class GamesService {
         for (let i = 0; i < game.map.length; i++) {
             const tile = game.map[i];
 
-            if (tile.type === TileTypes.Generic) terrainCount++;
+            if (tile.type === TileTypes.Generic || tile.type === TileTypes.Ice || tile.type === TileTypes.Water) terrainCount++;
             if (tile.object && tile.object.type !== GameItemTypes.Flag && tile.object.type !== GameItemTypes.StartPoint) itemCount++;
             if (game.mode === 'ctf' && tile.object?.type === GameItemTypes.Flag) hasFlag = true;
             if (tile.object?.type === GameItemTypes.StartPoint) game.nStartPoints++;
@@ -139,7 +139,7 @@ export class GamesService {
         const x = index % game.size;
         const y = Math.floor(index / game.size);
 
-        if (this.isValidHorizontalDoor(game, index) || this.isValidVerticalDoor(game, index)) {
+        if (this.isValidHorizontalDoor(game, index) !== this.isValidVerticalDoor(game, index)) {
             return true;
         }
 
@@ -156,8 +156,8 @@ export class GamesService {
             this.isWithinBounds(y, game.size) &&
             this.isWall(index - 1, game) &&
             this.isWall(index + 1, game) &&
-            this.isGeneric(index - game.size, game) &&
-            this.isGeneric(index + game.size, game)
+            !this.isWall(index - game.size, game) &&
+            !this.isWall(index + game.size, game)
         );
     }
 
@@ -170,8 +170,8 @@ export class GamesService {
             this.isWithinBounds(x, game.size) &&
             this.isWall(index - game.size, game) &&
             this.isWall(index + game.size, game) &&
-            this.isGeneric(index - 1, game) &&
-            this.isGeneric(index + 1, game)
+            !this.isWall(index - 1, game) &&
+            !this.isWall(index + 1, game)
         );
     }
 
@@ -181,10 +181,6 @@ export class GamesService {
 
     private isWall(i: number, game: Game) {
         return game.map[i].type === TileTypes.Wall;
-    }
-
-    private isGeneric(i: number, game: Game) {
-        return game.map[i].type === TileTypes.Generic;
     }
 
     private validateItemPlacement(game: Game, itemCount: number, errors: string[]) {
