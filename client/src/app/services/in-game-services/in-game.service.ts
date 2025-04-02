@@ -76,8 +76,9 @@ export class InGameService {
         }
         
     getStartPointTile() {
-        this.startPointTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name)
+        this.startPointTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name);
     }
+
     
     getReachableTiles(): Tile[] {
         const reachableTiles: Tile[] = [];

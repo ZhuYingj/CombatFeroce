@@ -293,19 +293,12 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     private handleGuestLeftGame() {
-        this.socketClientService.on('guestLeftGame', (player: FormPlayer) => {
+        this.socketClientService.on('guestLeftGame', ({ player }: { player: FormPlayer }) => {
             if ( this.inGameService.lobby?.host === player.name) {
                 if ( this.inGameService.isDebugMode) {
                     this.inGameService.isDebugMode = false;
                 }
             }
-            
-            this.inGameService.lobby?.game.map.forEach((tile) => {
-                if (tile.player?.name === player.name) {
-                    delete tile.player;
-                    delete tile.object;
-                }
-            });
             
             if(this.inGameService.inCombatPlayers.some((p) => (p.name === this.inGameService.selfPlayer?.name && p.name !== player.name))) {
                 this.socketClientService.send('endCombat', { lobbyCode: this.inGameService.lobby?.code, winner: this.inGameService.selfPlayer });
