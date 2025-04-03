@@ -9,6 +9,7 @@ import { Lobby } from '@common/interfaces/lobby';
 import { Message } from '@common/interfaces/message';
 import { getCostTile, Tile } from '@common/interfaces/tile';
 import { ObjectToolbarService } from '../object-toolbar-services/object-toolbar.service';
+import { GameLogService } from '../game-log.service/game-log.service';
 
 @Injectable({
     providedIn: 'root',
@@ -41,6 +42,8 @@ export class InGameService {
     isTyping: boolean = false;
 
     items: GameItem[] = this.objectToolbarService.items;
+
+    gameLogService = inject(GameLogService);
 
     constructor() {
         this.handleUpdateGame();
@@ -235,6 +238,7 @@ export class InGameService {
     private handleDebugUpdates() {
         this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
             this.isDebugMode = data.isDebugMode;
+            this.gameLogService.addToggledDebugModeEntry(data.isDebugMode);
         });
     }
 

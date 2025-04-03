@@ -13,6 +13,7 @@ import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
+import { GameLogService } from '@app/services/game-log.service/game-log.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
@@ -53,6 +54,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     defenderDiceRoll: number;
     private snackBar = inject(MatSnackBar);
     private router = inject(Router);
+    gameLogService = inject(GameLogService);
 
     constructor(private matIconReg: MatIconRegistry) {}
 
@@ -100,6 +102,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.firstTurn = false;
         });
         this.socketClientService.on('initializePlayerOrder', (lobby: Lobby) => {
+            this.gameLogService.addStartGameEntry();
             this.inGameService.lobby = lobby;
             this.inGameService.initializeTurnOrder();
             for (const player of this.inGameService.playerOrder) {
@@ -108,6 +111,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
         });
         this.socketClientService.on('startBattle', (players: FormPlayer[]) => {
+            this.gameLogService.addStartCombatEntry(players.map((player) => player.name));
             this.inGameService.inCombatPlayers = players;
             this.inGameService.activeCombatPlayer = players[0];
             this.inGameService.lobby?.players.forEach((player) => {
@@ -155,8 +159,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     this.socketClientService.send('updatePlayerWinStats', { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
                     if (this.inGameService.selfPlayer?.stats.battlesWon !== undefined) {
                         this.inGameService.selfPlayer.stats.battlesWon++;
-
+                        
                         if (this.inGameService.selfPlayer.stats.battlesWon >= MAX_BATTLES_WON) {
+                            this.gameLogService.addEndGameEntry(this.inGameService.playerOrder.map((player) => player.name));
                             this.socketClientService.send('gameOverWin', { lobbyCode: this.inGameService.lobby?.code, winnerName });
                         }
                     }
@@ -169,7 +174,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     this.movePlayerBackToStart();
                     this.socketClientService.send('updatePlayerLostStats', { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
                     this.snackBar.open('Vous avez perdu le combat', 'Fermer');
-
+                    
                     setTimeout(() => { this.snackBar.dismiss(); }, TIMEOUT_TIME);
                 }
                 const playerToUpdate = this.inGameService.playerOrder.find((player) => player.name === winnerName);
@@ -179,6 +184,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
             if (this.inGameService.selfPlayer) {
                 this.inGameService.selfPlayer.stats.health = this.inGameService.maxHealth;
+            }
+            const looserName = this.inGameService.inCombatPlayers.find((player) => player.name !== winnerName)?.name;
+            console.log('looserName', looserName);
+            if (looserName) {
+                this.gameLogService.addEndCombatEntry(winnerName, looserName);
             }
             this.inGameService.evadeAttemptsRemaining = 2;
             this.inGameService.inCombatPlayers = [];
@@ -303,7 +313,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     this.inGameService.isDebugMode = false;
                 }
             }
-            
+            this.gameLogService.addPlayerQuittedEntry(player.name);
             if(this.inGameService.inCombatPlayers.some((p) => (p.name === this.inGameService.selfPlayer?.name && p.name !== player.name))) {
                 this.socketClientService.send('endCombat', { lobbyCode: this.inGameService.lobby?.code, winner: this.inGameService.selfPlayer });
             }

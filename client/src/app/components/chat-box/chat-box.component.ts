@@ -4,10 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { Message } from '@common/interfaces/message';
+import { JournalComponent } from '@app/components/journal/journal.component';
 
 @Component({
   selector: 'app-chat-box',
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, JournalComponent],
   templateUrl: './chat-box.component.html',
   styleUrl: './chat-box.component.scss',
   providers: [DatePipe],
@@ -18,6 +19,8 @@ export class ChatBoxComponent implements OnInit, OnDestroy{
   newMessage: string = '';
   private datePipe = inject(DatePipe);
   private socketService = inject(SocketClientService);
+
+  activeTab: string = 'chat';
 
   ngOnInit() {
       this.socketService.on('message', (message: Message) => {

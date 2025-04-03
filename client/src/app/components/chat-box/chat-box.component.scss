@@ -87,3 +87,37 @@
   font-weight: bold;
   font-size: 16px;
 }
+
+.tab-container {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 10px;
+
+  button {
+      padding: 10px 20px;
+      border: none;
+      cursor: pointer;
+      background-color: #ddd;
+      transition: background 0.3s;
+
+      &.active {
+          background-color: #007bff;
+          color: white;
+      }
+
+      &:hover {
+          background-color: #aaa;
+      }
+  }
+}
+
+.journal-container {
+  padding: 10px;
+  background: #f4f4f4;
+  border-radius: 5px;
+}
+
+.journal-entry {
+  padding: 5px;
+  border-bottom: 1px solid #ccc;
+}

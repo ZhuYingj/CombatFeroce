@@ -7,4 +7,4 @@ export const PREP_TIME = 4*20;
 export const BATTLE_TIME = 6*20;
 export const ZERO_EVADE_TIME = 4*20;
 export const TIMEOUT_TIME = 3000;
-export const MAX_BATTLES_WON = 3;
+export const MAX_BATTLES_WON = 1;

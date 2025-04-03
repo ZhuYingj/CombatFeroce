@@ -1,0 +1,86 @@
+import { Injectable } from '@angular/core';
+// import { JournalEntry } from '../models/journal-entry.model';
+
+export interface JournalEntry {
+    timestamp: string;
+    message: string;
+    players?: string[]; // Joueurs impliqués
+  }
+
+@Injectable({
+  providedIn: 'root'
+})
+export class GameLogService {
+  private entries: JournalEntry[] = [];
+
+  addEntry(entry: JournalEntry) {
+    this.entries.push(entry);
+  }
+
+  addStartGameEntry() {
+    const timestamp = this.formatedDate();
+    this.addEntry({
+      timestamp,
+      message: 'Debut de la partie',
+    });
+  }
+
+  addStartCombatEntry(playerNames: string[]) {
+    const timestamp = this.formatedDate();
+    this.addEntry({
+      timestamp,
+      message: `${playerNames[0]} commence le combat avec ${playerNames[1]}`,
+    });
+  }
+
+  addEndCombatEntry(winner: string, loser: string) {
+    const timestamp = this.formatedDate();
+    this.addEntry({
+      timestamp,
+      message: `${winner} a gagné le combat contre ${loser}`,
+    });
+  }
+
+  addToggledDoorEntry(isToggledOn: boolean) {
+    const timestamp = this.formatedDate();
+    this.addEntry({
+      timestamp,
+      message: isToggledOn ? 'Une porte a été ouverte' : 'Une porte a été fermée',
+    });
+  }
+
+  addToggledDebugModeEntry(isDebugMode: boolean) {
+    const timestamp = this.formatedDate();
+    this.addEntry({
+      timestamp,
+      message: isDebugMode ? 'Mode debug activé' : 'Mode debug désactivé',
+    });
+  }
+
+  addPlayerQuittedEntry(playerName: string) {
+    const timestamp = this.formatedDate();
+    this.addEntry({
+      timestamp,
+      message: `${playerName} a quitté la partie`,
+    });
+  }
+
+  addEndGameEntry(activePlayerNames: string[]) {
+    const timestamp = this.formatedDate();
+    this.addEntry({
+      timestamp,
+      message: `La partie est terminee : ${activePlayerNames.join(', ')}`,
+      players: activePlayerNames,
+    });
+  }
+
+  formatedDate(): string {
+    return new Date().toLocaleTimeString('en-US', { hour12: false });
+  }
+
+  getEntries(filter: 'all' | 'mine', playerName?: string): JournalEntry[] {
+    return filter === 'all'
+      ? this.entries
+      : this.entries.filter(entry => entry.players?.includes(playerName || ''));
+  }
+}

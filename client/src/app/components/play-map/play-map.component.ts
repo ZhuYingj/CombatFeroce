@@ -10,6 +10,7 @@ import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-i
 import { MatDialog } from '@angular/material/dialog';
 import { PathTileImage } from '@app/enums/tile-type-path-enum';
 import { changePlayerAnimation, FormPlayer } from '@common/interfaces/form-player';
+import { GameLogService } from '@app/services/game-log.service/game-log.service';
 
 @Component({
     selector: 'app-play-map',
@@ -27,6 +28,8 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     private inGameService: InGameService = inject(InGameService);
     private socketService: SocketClientService = inject(SocketClientService);
     private dialog: MatDialog = inject(MatDialog);
+    gameLogService = inject(GameLogService);
+
 
     ngOnInit() {
         this.map = this.lobby.game.map;
@@ -72,9 +75,12 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 if (tileToChange.type === TileTypes.DoorClosed) {
                     tileToChange.type = TileTypes.DoorOpen;
                     tileToChange.image = PathTileImage.OpenedDoor;
+                    this.gameLogService.addToggledDoorEntry(true);
                 } else if (tileToChange.type === TileTypes.DoorOpen) {
                     tileToChange.type = TileTypes.DoorClosed;
                     tileToChange.image = PathTileImage.ClosedDoor;
+                    this.gameLogService.addToggledDoorEntry(false);
+
                 }
             }
             if (this.inGameService.lobby) {
