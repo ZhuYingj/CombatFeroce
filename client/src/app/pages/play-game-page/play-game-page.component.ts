@@ -42,6 +42,7 @@ import { Subscription } from 'rxjs';
 export class PlayGamePageComponent implements OnInit, OnDestroy {
     socketClientService = inject(SocketClientService);
     timeLeft: number;
+    firstTurn: boolean;
     playerListSubscription: Subscription;
     dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
@@ -76,7 +77,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-       this.inGameService.transformRandomObjects(this.inGameService.lobby!.game);
+        this.firstTurn = true;
+
+        this.inGameService.transformRandomObjects(this.inGameService.lobby!.game);
         if (this.inGameService.selfPlayer?.stats.health)
             this.inGameService.maxHealth = this.inGameService.selfPlayer?.stats.health;
         this.resetBattlesWon();
@@ -94,6 +97,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.calculateRemainingMovement();
             this.inGameService.isInAction = false;
             this.inGameService.remainingActions = 1;
+            this.firstTurn = false;
         });
         this.socketClientService.on('initializePlayerOrder', (lobby: Lobby) => {
             this.inGameService.lobby = lobby;
@@ -246,7 +250,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     openSnackBarPlayerTurn(playerName: string) {
-        this.snackBar.open(`Le tour est à: ${playerName}`, 'Fermer');
+        this.snackBar.open(`Le tour est à: ${playerName}`, 'Fermer', { panelClass: ['custom-snackbar']});
         setTimeout(() => {
             this.snackBar.dismiss();
         }, TIMEOUT_TIME);

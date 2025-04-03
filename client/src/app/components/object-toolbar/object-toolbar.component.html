@@ -2,8 +2,9 @@
   (dragover)="dragDropService.onDragOver($event)">
   @for (item of objectToolbarService.items; track item.id; let idx = $index; let odd = $odd;) {
     <div class="item" [class.grayed]="mapEditService.isMaxObjectPlaced(item)"
+      #tooltipCtrl="matTooltip"
       [draggable]="!mapEditService.isMaxObjectPlaced(item)" 
-      (dragstart)="objectToolbarService.onDragStart($event, item)"
+      (dragstart)="objectToolbarService.onDragStart($event, item); tooltipCtrl.hide();"
       matTooltip="{{ item.description }}"
       matTooltipClass="custom-tooltip"
       matTooltipPosition="above">

@@ -1,4 +1,16 @@
 <div class="background">
+    @if(timeLeft > 30 && firstTurn) {
+        <div class="pre-countdown">
+            <img src="../../../assets/logo.png">
+            <label class="countdown-text">La partie débute dans {{ timeLeft - 30 }}</label>
+        </div>
+    }
+    @if(timeLeft > 30 && !firstTurn) {
+        <div class="pre-countdown">
+            <img src="../../../assets/logo.png">
+            <label class="countdown-text">Prochain tour dans {{ timeLeft - 30 }}</label>
+        </div>
+    }
     <div class="container">
         <div class="left-column">
             <div class="player-info">

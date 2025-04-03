@@ -3,7 +3,7 @@ export const MAX_GAME_DESCRIPTION_LENGTH = 150;
 export const MIN_PLAYERS = 2;
 
 export const TURN_TIME = 30*20;
-export const PREP_TIME = 3*20;
+export const PREP_TIME = 4*20;
 export const BATTLE_TIME = 6*20;
 export const ZERO_EVADE_TIME = 4*20;
 export const TIMEOUT_TIME = 3000;
