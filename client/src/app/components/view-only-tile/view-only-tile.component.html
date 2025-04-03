@@ -7,7 +7,7 @@
     }
 
     @if (tile.player) {
-        <div class="item-container" >
+        <div class="player-container" >
             <img src="{{ tile.player.imageAvatarUrl }}" draggable="false" [ngClass]="{'attack-animation': tile.player.imageAvatarUrl.endsWith('attack.gif')}"/>
         </div>
     }
