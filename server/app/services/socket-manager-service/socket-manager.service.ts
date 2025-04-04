@@ -224,7 +224,7 @@ export class SocketManager {
             });
 
             socket.on('endCombatTurn', (lobbycode: string) => {
-                this.classicGameService.battles[lobbycode].timeLeft = -1;
+                this.sio.to(lobbycode).emit('changeCombatTurn');
             });
 
             socket.on('endCombat', (infos: { lobbyCode: string; winner?: FormPlayer }) => {

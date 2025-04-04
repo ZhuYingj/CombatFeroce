@@ -77,6 +77,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                     tileToChange.image = PathTileImage.ClosedDoor;
                 }
             }
+            this.inGameService.isInAction = false;
             if (this.inGameService.lobby) {
                 this.inGameService.lobby.game.map = this.map;
             }
@@ -102,7 +103,6 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 startPoint.object = undefined;
                 startPoint.hasObject = false;
             }
-            console.log(this.map);
             this.inGameService.lobby.game.map = this.map;
         });
     }
