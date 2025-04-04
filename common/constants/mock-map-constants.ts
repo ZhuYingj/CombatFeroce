@@ -1,31 +1,59 @@
 import { Tile } from '@common/interfaces/tile';
+import { GameItem } from '../../client/src/app/interfaces/game-item';
 import { GameItemTypes } from '../enums/game-item-types';
 import { TileTypes } from '../enums/tile-type';
 import { FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from './form-player-constants';
-import { GameItem } from '../../client/src/app/interfaces/game-item';
 
 
 export const MOCK_VALID_MAP_1: Tile[] = [
-        { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
-        { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
-        { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-        {
-            type: TileTypes.Generic,
-            position: { x: 1, y: 1 },
-            hasObject: true,
-            object: {
-                type: GameItemTypes.StartPoint,
-                id: 0,
-                name: '',
-                description: '',
-                imagePath: '',
-            },
-            image: '',
-            id: '1;1',
+    { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+    { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
+    { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
+    {
+        type: TileTypes.Generic,
+        position: { x: 1, y: 1 },
+        hasObject: true,
+        object: {
+            type: GameItemTypes.StartPoint,
+            id: 0,
+            name: '',
+            description: '',
+            imagePath: '',
         },
-    ]
+        image: '',
+        id: '1;1',
+    },
+]
 
-export const Map_WITH_ITEMS: Tile[] = [
+export const MOCK_MAP_RANDOM_ITEM: Tile[] = [
+    { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+    { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
+    { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: true, image: '', id: '1;0', 
+        object: {
+            type: GameItemTypes.StartPoint,
+            id: 0,
+            name: '',
+            description: '',
+            imagePath: '',
+        },
+    },
+    {
+        type: TileTypes.Generic,
+        position: { x: 1, y: 1 },
+        hasObject: true,
+        object: {
+            type: GameItemTypes.Random,
+            id: 0,
+            name: '',
+            description: '',
+            imagePath: '',
+        },
+        image: '',
+        id: '1;1',
+    },
+]
+
+export const MAP_WITH_ITEMS: Tile[] = [
     {
         type: TileTypes.Generic,
         position: { x: 0, y: 0 },
@@ -60,7 +88,7 @@ export const Map_WITH_ITEMS: Tile[] = [
     },
 ];
 
-export const Map_WITH_FLAGS: Tile[] = [
+export const MAP_WITH_FLAGS: Tile[] = [
     {
         type: TileTypes.Generic,
         position: { x: 0, y: 0 },

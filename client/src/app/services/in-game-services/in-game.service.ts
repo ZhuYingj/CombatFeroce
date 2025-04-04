@@ -54,28 +54,28 @@ export class InGameService {
     }
 
 
-        transformRandomObjects(game: Game): Tile[] {
-            const map=game.map;
-            const existingObjects = new Set<number>();
-            for (const tile of map) {
-                if (tile.hasObject && tile.object && tile.object.type !== GameItemTypes.Random) {
-                    existingObjects.add(tile.object.id);
-                }
+    transformRandomObjects(game: Game): Tile[] {
+        const map = game.map;
+        const existingObjects = new Set<number>();
+        for (const tile of map) {
+            if (tile.hasObject && tile.object && tile.object.type !== GameItemTypes.Random) {
+                existingObjects.add(tile.object.id);
             }
-            const availableObjects = this.items.filter(item =>
-                item.type !== GameItemTypes.Random && !existingObjects.has(item.id)
-            );
-            let objectsIndex = 0;
-            for (const tile of map) {
-                if (tile.object && tile.object.type === GameItemTypes.Random) {
-                    if (objectsIndex < availableObjects.length) {
-                        tile.object = availableObjects[objectsIndex];
-                        objectsIndex++;
-                    } 
-                }
-            }
-            return map;
         }
+        const availableObjects = this.items.filter(item =>
+            item.type !== GameItemTypes.Random && !existingObjects.has(item.id)
+        );
+        let objectsIndex = 0;
+        for (const tile of map) {
+            if (tile.object && tile.object.type === GameItemTypes.Random) {
+                if (objectsIndex < availableObjects.length) {
+                    tile.object = availableObjects[objectsIndex];
+                    objectsIndex++;
+                } 
+            }
+        }
+        return map;
+    }
         
     getStartPointTile() {
         this.startPointTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name);
