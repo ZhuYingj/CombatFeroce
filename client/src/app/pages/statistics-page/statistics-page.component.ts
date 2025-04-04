@@ -32,7 +32,7 @@ export class StatisticsPageComponent implements AfterViewInit, OnInit {
     }
     
     leaveLobby() {
-        this.inGameService.clearData();
+        window.location.reload();
     }
 
     ngAfterViewInit() {
