@@ -433,6 +433,7 @@ export class SocketManager {
 
     private async handleGuestQuit(player: FormPlayer, lobbyCode: string) {
         await this.handleGameUpdate(lobbyCode);
+        const socketToKick = this.playerSocketList[lobbyCode][player.name];
         if (this.classicGameService.gameLobbies[lobbyCode]) {
             this.sio.to(lobbyCode).emit('guestLeftGame', {player : player});
             const CURRENT_PLAYER = this.classicGameService.gameLobbies[lobbyCode].lobby.players[this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex].name;
@@ -445,17 +446,22 @@ export class SocketManager {
             if (CURRENT_PLAYER === player.name) this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
             this.classicGameService.gameLobbies[lobbyCode].lobby.players = this.classicGameService.gameLobbies[lobbyCode].lobby.players.filter((p) => p.name !== player.name);
             const ONLY_AI_PLAYERS = this.classicGameService.gameLobbies[lobbyCode].lobby.players.every((p) => p.name.startsWith('JV'));
-            
+            if (this.sio.sockets.sockets.has(socketToKick)) this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
+            this.removePlayerFromLobby(socketToKick,player,lobbyCode);
             if (ONLY_AI_PLAYERS || this.classicGameService.gameLobbies[lobbyCode].lobby.players.length <= 1) {
-                this.classicGameService.cleanupAfterGameOver(lobbyCode);
+                const lastPlayer = this.classicGameService.gameLobbies[lobbyCode].lobby.players[0];
+                const socketIdLastPlayer = this.playerSocketList[lobbyCode][lastPlayer.name];
+                if (socketIdLastPlayer) delete this.socketAssociatedLobby[socketIdLastPlayer];
                 delete this.lobbies[lobbyCode];
                 delete this.usedAvatarsByLobby[lobbyCode];
+                delete this.playerSocketList[lobbyCode];
+                this.classicGameService.cleanupAfterGameOver(lobbyCode);
                 this.lobbiesService.deleteLobby(lobbyCode);
             }
+        } else {
+            if (this.sio.sockets.sockets.has(socketToKick)) this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
+            this.removePlayerFromLobby(socketToKick,player,lobbyCode);
         }
-        const socketToKick = this.playerSocketList[lobbyCode][player.name];
-        if (this.sio.sockets.sockets.has(socketToKick)) this.sio.sockets.sockets.get(socketToKick).leave(lobbyCode);
-        this.removePlayerFromLobby(socketToKick,player,lobbyCode);
     }
 
     private calculateDiceRoll(attacker: FormPlayer, defender: FormPlayer, lobbyCode: string, isDebug: boolean): number {
