@@ -18,6 +18,7 @@ import supertest from 'supertest';
 import Container from 'typedi';
 import { LobbiesService } from './lobbies.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
+import { GameItem } from '@app/interfaces/game-object';
 const NB_PLAYERS = 4;
 describe('lobbies service tests', () => {
     let service: LobbiesService;
@@ -65,6 +66,15 @@ describe('lobbies service tests', () => {
         await service.kickPlayerFromLobby(testLobbies[0], FORM_PLAYER_MOCK);
         expect((await service.getLobbyByCode(LOBBY_CODE)).players).to.be.an('array').that.is.empty;
     });
+
+    it('should delete player startpoint from map', async () => {
+        testLobbies[0].game.map[0].player = FORM_PLAYER_MOCK;
+        testLobbies[0].game.map[0].object = {} as GameItem;
+        testLobbies[0].game.map[0].object.type = GameItemTypes.StartPoint;
+        await service.kickPlayerFromLobby(testLobbies[0], FORM_PLAYER_MOCK);
+        expect(testLobbies[0].game.map[0].player).to.be.undefined;
+    });
+
     it('should lock the lobby after kick if full', async () => {
         const lobby = await service.getLobbyByCode(LOBBY_CODE);
         lobby.players.push({} as FormPlayer, {} as FormPlayer, {} as FormPlayer, {} as FormPlayer, {} as FormPlayer, {} as FormPlayer);

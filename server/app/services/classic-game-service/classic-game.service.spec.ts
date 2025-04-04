@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
+import sinon from 'sinon';
 import { ClassicGameService } from './classic-game.service';
 import { TURN_TIME, PREP_TIME, BATTLE_TIME } from '@common/constants/constants';
 import { Lobby } from '@common/interfaces/lobby';
@@ -78,6 +79,76 @@ describe('ClassicGameService', () => {
             expect(service.battleTimeouts[lobbyCode]).to.have.property('timeout');
             expect(result[0]).to.equal(targetPlayer);
             expect(result[1]).to.equal(initialPlayer);
+        });
+    });
+    
+    describe('cleanupAfterGameOver', () => {
+        const lobbyCode = LOBBY_CODE;
+
+        it('should clear intervals and delete all lobby-related data', () => {
+            const fakeTimeout = setInterval(() => {}, 1000);
+            const clearIntervalSpy = sinon.spy(global, 'clearInterval');
+
+            service.gameLobbies[lobbyCode] = {} as any;
+            service.countdowns[lobbyCode] = {
+                timeout: fakeTimeout,
+                timeLeft: 10
+            };
+            service.battles[lobbyCode] = { timeLeft: 5 };
+            service.battleTimeouts[lobbyCode] = {
+                timeout: fakeTimeout
+            };
+
+            service.cleanupAfterGameOver(lobbyCode);
+
+            expect(service.gameLobbies[lobbyCode]).to.be.undefined;
+            expect(service.countdowns[lobbyCode]).to.be.undefined;
+            expect(service.battles[lobbyCode]).to.be.undefined;
+            expect(service.battleTimeouts[lobbyCode]).to.be.undefined;
+
+            expect(clearIntervalSpy.calledTwice).to.be.true;
+
+            clearIntervalSpy.restore();
+        });
+
+        it('should not call clearInterval if timeouts do not exist', () => {
+            const clearIntervalSpy = sinon.spy(global, 'clearInterval');
+
+            service.cleanupAfterGameOver(lobbyCode);
+            expect(clearIntervalSpy.notCalled).to.be.true;
+            clearIntervalSpy.restore();
+        });
+    });
+
+    describe('endCombat', () => {
+        const lobbyCode = LOBBY_CODE;
+
+        it('should clear the battle timeout and delete combat data', () => {
+            const fakeTimeout = setInterval(() => {}, 1000);
+            const clearIntervalSpy = sinon.spy(global, 'clearInterval');
+
+            service.battleTimeouts[lobbyCode] = { timeout: fakeTimeout };
+            service.battles[lobbyCode] = { timeLeft: 10 };
+
+            service.endCombat(lobbyCode);
+
+            expect(service.battleTimeouts[lobbyCode]).to.be.undefined;
+            expect(service.battles[lobbyCode]).to.be.undefined;
+            expect(clearIntervalSpy.calledOnceWithExactly(fakeTimeout)).to.be.true;
+
+            clearIntervalSpy.restore();
+        });
+
+        it('should not call clearInterval if no timeout exists', () => {
+            const clearIntervalSpy = sinon.spy(global, 'clearInterval');
+
+            service.endCombat(lobbyCode);
+
+            expect(service.battleTimeouts[lobbyCode]).to.be.undefined;
+            expect(service.battles[lobbyCode]).to.be.undefined;
+            expect(clearIntervalSpy.notCalled).to.be.true;
+
+            clearIntervalSpy.restore();
         });
     });
 });

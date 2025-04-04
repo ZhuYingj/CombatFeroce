@@ -238,6 +238,8 @@ describe('GamesService', () => {
             expect(errors).to.include('Vous devez placer un drapeau dans un mode Ctf');
         });
         it('should have errors if less than 50% of the map is covered with terrain', async () => {
+            testGames[0].map[1].type = TileTypes.Ice;
+            testGames[0].map[1].type = TileTypes.Water;
             gamesService['validateMapStructure'](testGames[0], errors);
             expect(errors).to.include('Au moins 50% de la carte doit être couverte de terrain');
         });
