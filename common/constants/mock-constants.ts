@@ -101,7 +101,7 @@ export const MOCK_PLAYER= { name: 'smolder', imageAvatarUrl: '../assets/avatar1.
         defense: 4,
         movement: 5,
         battlesWon : 0} , dice4Value: '', dice6Value: '' };
-export const  MOCK_TILE_ICE={ type: TileTypes.Ice, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0'};
+export const  MOCK_TILE_ICE = { type: TileTypes.Ice, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0'};
 export const  MOCK_TILE_ICE_WITH_PLAYER={ type: TileTypes.Ice, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0',player:MOCK_PLAYER};
 
 export const MOCK_TILE_PLAYER = { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0', player: MOCK_PLAYER };

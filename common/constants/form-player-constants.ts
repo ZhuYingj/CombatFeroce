@@ -22,7 +22,7 @@ export const AVATARS = [
 
 export const FORM_PLAYER_MOCK: FormPlayer = {
     name: 'test',
-    imageAvatarUrl: 'assets/avatar1.jpg',
+    imageAvatarUrl: AVATARS[0],
     stats: {
         health: DEFAULT_VALUE + ADDED_STAT_VALUE,
         speed: DEFAULT_VALUE,
@@ -35,7 +35,7 @@ export const FORM_PLAYER_MOCK: FormPlayer = {
 
 export const FORM_PLAYER_MOCK_2: FormPlayer = {
     name: 'test2',
-    imageAvatarUrl: 'assets/avatar1.jpg',
+    imageAvatarUrl: AVATARS[0],
     stats: {
         health: DEFAULT_VALUE + ADDED_STAT_VALUE,
         speed: DEFAULT_VALUE,
