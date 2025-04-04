@@ -18,8 +18,8 @@ describe('PlayerListComponent', () => {
     let socketServiceSpy: SpyObj<SocketClientService>;
     let inGameServiceSpy: SpyObj<InGameService>;
 
-    const playerStats = { ...FORM_PLAYER_MOCK.stats, battlesWon: 1 };
-    const mockPlayers: FormPlayer[] = [{ ...FORM_PLAYER_MOCK, stats: playerStats }, FORM_PLAYER_AI_MOCK];
+    const playerWithOneWin = { ...FORM_PLAYER_MOCK.stats, battlesWon: 1 };
+    const mockPlayers: FormPlayer[] = [{ ...FORM_PLAYER_MOCK, stats: playerWithOneWin }, FORM_PLAYER_AI_MOCK];
     const mockMap = [
         { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
         { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1' },
@@ -73,6 +73,7 @@ describe('PlayerListComponent', () => {
             ],
         }).compileComponents();
 
+        
         fixture = TestBed.createComponent(PlayerListComponent);
         component = fixture.componentInstance;
         component.lobby = mockLobby;
@@ -108,9 +109,11 @@ describe('PlayerListComponent', () => {
     });
     it('should return the number of battles won by a player', () => {
         /* eslint-disable-next-line @typescript-eslint/no-magic-numbers */
+        inGameServiceSpy.playerOrder = mockPlayers;
         expect(component.getPlayerbattlesWon('test')).toBe(1);
     });
     it('should return 0 battles won by a player if the player doesnt exist', () => {
+        inGameServiceSpy.playerOrder = mockPlayers;
         expect(component.getPlayerbattlesWon('unknown')).toBe(0);
     });
 });
