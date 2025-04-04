@@ -128,7 +128,7 @@ describe('SocketClientService', () => {
         const endGameStatsCallback = service.socket.listeners('endGameStats')[0];
         endGameStatsCallback(mockGlobalStats, mockPlayerStats);
         expect(statisticsServiceSpy.playerStats.length).toBe(1);
-        expect(statisticsServiceSpy.playerStats[1].name).toBe('Player1');
-        expect(statisticsServiceSpy.playerStats[1].evadeCount).toBe(2);
+        expect(statisticsServiceSpy.playerStats[0].name).toBe('Player1');
+        expect(statisticsServiceSpy.playerStats[0].evadeCount).toBe(2);
     });
 });
