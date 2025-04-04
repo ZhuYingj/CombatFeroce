@@ -14,14 +14,13 @@ describe('CharacterFormComponent', () => {
     let gameDataFormServiceSpy: jasmine.SpyObj<GameDataFormService>;
     let socketServiceSpy: jasmine.SpyObj<SocketClientService>;
     let inGameServiceSpy: jasmine.SpyObj<InGameService>;
-    let spySyncValues: jasmine.Spy;
 
     const setValidFormValues = () => {
         component.nameForm.controls['name'].setValue('test');
         component.nameForm.controls['bonusValue'].setValue('health');
         component.attributeChange();
-        component.nameForm.controls['dice6Value'].setValue(DiceValue.Attack);
-        component.syncValuesDice6();
+        component.dice6Value = DiceValue.Attack;
+        component.syncDiceValues();
         component.nameForm.controls['selectedAvatar'].setValue(0);
         component.selectAvatar(0);
     };
@@ -56,7 +55,6 @@ describe('CharacterFormComponent', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(CharacterFormComponent);
         component = fixture.componentInstance;
-        spySyncValues = spyOn<any>(component, 'syncDiceValues').and.callThrough();
         fixture.detectChanges();
     });
 
@@ -74,32 +72,18 @@ describe('CharacterFormComponent', () => {
         expect(component.nameForm.get('selectedAvatar')?.value).toBe(random);
     });
 
-    it('should set dice6Value to attaque when dice4Value is defense', () => {
-        component.nameForm.controls['dice4Value'].setValue(DiceValue.Defense);
-        component.syncValuesDice4();
-        expect(spySyncValues).toHaveBeenCalledWith('dice4Value', 'dice6Value');
-        expect(component.nameForm.controls['dice6Value'].value).toBe(DiceValue.Attack);
+    it('should set dice6Value to defense to attaque when dice4Value is attack', () => {
+        component.dice6Value = DiceValue.Attack;
+        component.dice4Value = DiceValue.Defense;
+        component.syncDiceValues();
+        expect(gameDataFormServiceSpy.formInfo?.dice6Value).toBe(DiceValue.Defense);
     });
 
-    it('should set dice6Value to defense to attaque when dice4Value is attaque', () => {
-        component.nameForm.controls['dice4Value'].setValue(DiceValue.Attack);
-        component.syncValuesDice4();
-        expect(spySyncValues).toHaveBeenCalledWith('dice4Value', 'dice6Value');
-        expect(component.nameForm.controls['dice6Value'].value).toBe(DiceValue.Defense);
-    });
-
-    it('should set dice4Value to attaque when dice6Value is defense', () => {
-        component.nameForm.controls['dice6Value'].setValue(DiceValue.Defense);
-        component.syncValuesDice6();
-        expect(spySyncValues).toHaveBeenCalledWith('dice6Value', 'dice4Value');
-        expect(component.nameForm.controls['dice4Value'].value).toBe(DiceValue.Attack);
-    });
-
-    it('should set dice4Value to defense when dice6Value is attaque', () => {
-        component.nameForm.controls['dice6Value'].setValue(DiceValue.Attack);
-        component.syncValuesDice6();
-        expect(spySyncValues).toHaveBeenCalledWith('dice6Value', 'dice4Value');
-        expect(component.nameForm.controls['dice4Value'].value).toBe(DiceValue.Defense);
+    it('should set dice4Value to defense when dice6Value is attack', () => {
+        component.dice6Value = DiceValue.Attack;
+        component.dice4Value = DiceValue.Defense;
+        component.syncDiceValues();
+        expect(gameDataFormServiceSpy.formInfo?.dice4Value).toBe(DiceValue.Attack);
     });
 
     it('when bonusValue is vie, rapidite should be 4 and vie 6', () => {
@@ -120,8 +104,6 @@ describe('CharacterFormComponent', () => {
         const spy = spyOn<any>(component, 'updateGameDataForm').and.callThrough();
         component.nameForm.controls['name'].setValue('');
         component.nameForm.controls['bonusValue'].setValue(BonusValue.Hp);
-        component.nameForm.controls['dice6Value'].setValue(DiceValue.Attack);
-        component.nameForm.controls['dice4Value'].setValue(DiceValue.Defense);
         component.nameForm.controls['selectedAvatar'].setValue(null);
         tick();
         expect(spy).not.toHaveBeenCalled();

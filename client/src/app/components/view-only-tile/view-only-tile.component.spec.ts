@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-info-dialog.component';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { Tile } from '@common/interfaces/tile';
 import { ViewOnlyTileComponent } from './view-only-tile.component';
 
@@ -8,13 +10,24 @@ describe('ViewOnlyTileComponent', () => {
     let component: ViewOnlyTileComponent;
     let fixture: ComponentFixture<ViewOnlyTileComponent>;
     let dialogSpy: jasmine.SpyObj<MatDialog>;
+    let socketClientServiceSpy: jasmine.SpyObj<SocketClientService>;
+    let inGameServiceSpy: jasmine.SpyObj<InGameService>;
+
 
     const mockTile: Tile = { image: '' } as Tile;
     beforeEach(async () => {
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
+        socketClientServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'off']);
+        inGameServiceSpy = jasmine.createSpyObj('InGameService', ['']);
+
         await TestBed.configureTestingModule({
             imports: [ViewOnlyTileComponent],
-            providers: [{ provide: MatDialog, useValue: dialogSpy }],
+            providers: [
+                { provide: MatDialog, useValue: dialogSpy },
+                { provide: SocketClientService, useValue: socketClientServiceSpy },
+                { provide: MatDialog, InGameService: inGameServiceSpy },
+            ],
+
         }).compileComponents();
 
         fixture = TestBed.createComponent(ViewOnlyTileComponent);

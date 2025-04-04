@@ -26,8 +26,8 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     attack = DEFAULT_VALUE;
     defense = DEFAULT_VALUE;
     selectedAvatar: number | null = null;
-    dice6Value = DiceValue.Attack;
-    dice4Value = DiceValue.Defense;
+    dice6Value: DiceValue = DiceValue.Attack;
+    dice4Value: DiceValue = DiceValue.Defense;
     nameForm = new FormGroup({
         name: new FormControl('', [Validators.required, Validators.pattern(/^(?!JV)[^\s]+$/)]),
         bonusValue: new FormControl('health', Validators.required),
