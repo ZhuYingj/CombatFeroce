@@ -448,6 +448,8 @@ export class SocketManager {
             
             if (ONLY_AI_PLAYERS || this.classicGameService.gameLobbies[lobbyCode].lobby.players.length <= 1) {
                 this.classicGameService.cleanupAfterGameOver(lobbyCode);
+                delete this.lobbies[lobbyCode];
+                delete this.usedAvatarsByLobby[lobbyCode];
                 this.lobbiesService.deleteLobby(lobbyCode);
             }
         }
