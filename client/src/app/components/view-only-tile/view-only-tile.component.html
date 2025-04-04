@@ -8,6 +8,17 @@
 
     @if (tile.player) {
         <div class="item-container" >
+            @if(isInBattle) {
+                <progress class="health-bar"
+                value="{{ healthValue }}" 
+                max="{{ maxHealthValue }}">
+                </progress>
+            }
+            @if (damageDealt) {
+                <label class="damage-indicator">
+                    -{{ damageDealt }} HP
+                </label>
+            }
             <img src="{{ tile.player.imageAvatarUrl }}" draggable="false" [ngClass]="{'attack-animation': tile.player.imageAvatarUrl.endsWith('attack.gif')}"/>
         </div>
     }

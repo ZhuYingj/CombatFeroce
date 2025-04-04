@@ -1,14 +1,8 @@
 <div class="background">
-    @if(timeLeft > 30 && firstTurn) {
+    @if(timeLeft > 30) {
         <div class="pre-countdown">
             <img src="../../../assets/logo.png">
-            <label class="countdown-text">La partie débute dans {{ timeLeft - 30 }}</label>
-        </div>
-    }
-    @if(timeLeft > 30 && !firstTurn) {
-        <div class="pre-countdown">
-            <img src="../../../assets/logo.png">
-            <label class="countdown-text">Prochain tour dans {{ timeLeft - 30 }}</label>
+            <label class="countdown-text">{{ firstTurn ? 'La partie débute dans' : 'Prochain tour dans' }} {{ timeLeft - 30 }}</label>
         </div>
     }
     <div class="container">
@@ -16,7 +10,7 @@
             <div class="player-info">
                 <app-player-info [player]="this.inGameService.selfPlayer!"
                 [remainingActions]="this.inGameService.remainingActions"
-                [maxHealth]="this.inGameService.maxHealth">
+                [maxHealth]="this.inGameService.selfPlayer?.stats?.maxHealth ?? 4">
                 </app-player-info>
             </div>
             <div class="inventory">

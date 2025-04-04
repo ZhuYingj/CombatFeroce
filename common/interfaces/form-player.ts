@@ -10,6 +10,7 @@ export interface FormPlayer {
 
 export interface Stats {
     health: number;
+    maxHealth?: number;
     speed: number;
     attack: number;
     defense: number;

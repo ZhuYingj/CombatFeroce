@@ -119,6 +119,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     private updateGameDataForm() {
         const statsInfo: Stats = {
             health: this.health,
+            maxHealth: this.health,
             speed: this.speed,
             attack: this.attack,
             defense: this.defense,

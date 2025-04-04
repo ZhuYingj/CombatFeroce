@@ -17,7 +17,7 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { StatisticsService } from '@app/services/statistics-service/statistics.service';
-import { MAX_BATTLES_WON, TIMEOUT_TIME } from '@common/constants/constants';
+import { DEFAULT_MAX_HEALTH, MAX_BATTLES_WON, TIMEOUT_TIME } from '@common/constants/constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
@@ -80,8 +80,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.firstTurn = true;
 
         this.inGameService.transformRandomObjects(this.inGameService.lobby!.game);
-        if (this.inGameService.selfPlayer?.stats.health)
-            this.inGameService.maxHealth = this.inGameService.selfPlayer?.stats.health;
         this.resetBattlesWon();
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.resetPlayerStats();
@@ -143,6 +141,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     const winnerPlayer = this.inGameService.inCombatPlayers.find((player) => player.name !== this.inGameService.selfPlayer?.name);
                     this.socketClientService.send('endCombat', { lobbyCode: this.inGameService.lobby?.code, winner: winnerPlayer });
                 }
+            } else if(result.damage > 0 && result.defender.name !== this.inGameService.selfPlayer?.name) {
+                const otherPlayer = this.inGameService.inCombatPlayers.find(player => player.name !== this.inGameService.selfPlayer?.name);
+                if (otherPlayer) {
+                    otherPlayer.stats.health -= result.damage;
+                }
             }
         });
         this.socketClientService.on('combatResult', (winnerName: string) => {
@@ -178,7 +181,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 }
             }
             if (this.inGameService.selfPlayer) {
-                this.inGameService.selfPlayer.stats.health = this.inGameService.maxHealth;
+                this.inGameService.selfPlayer.stats.health = this.inGameService.selfPlayer.stats.maxHealth ?? DEFAULT_MAX_HEALTH;
             }
             this.inGameService.evadeAttemptsRemaining = 2;
             this.inGameService.inCombatPlayers = [];

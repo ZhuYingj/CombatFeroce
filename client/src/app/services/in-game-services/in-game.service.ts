@@ -16,7 +16,6 @@ import { ObjectToolbarService } from '../object-toolbar-services/object-toolbar.
 export class InGameService {
     isDebugMode = false;
     selfPlayer: FormPlayer | null;
-    maxHealth: number;
     lobby: Lobby | null;
     selectedAvatarIndex: number | null;
     usedAvatars: number[] = [];
