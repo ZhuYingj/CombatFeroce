@@ -145,7 +145,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     const winnerPlayer = this.inGameService.inCombatPlayers.find((player) => player.name !== this.inGameService.selfPlayer?.name);
                     this.socketClientService.send('endCombat', { lobbyCode: this.inGameService.lobby?.code, winner: winnerPlayer });
                 }
-            } else if(result.damage > 0 && result.defender.name !== this.inGameService.selfPlayer?.name) {
+            } else if (result.damage > 0 && result.defender.name !== this.inGameService.selfPlayer?.name) {
                 const otherPlayer = this.inGameService.inCombatPlayers.find(player => player.name !== this.inGameService.selfPlayer?.name);
                 if (otherPlayer) {
                     otherPlayer.stats.health -= result.damage;
@@ -188,6 +188,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             if (this.inGameService.selfPlayer) {
                 this.inGameService.selfPlayer.stats.health = this.inGameService.selfPlayer.stats.maxHealth ?? DEFAULT_MAX_HEALTH;
             }
+            this.inGameService.isInAction = false;
             const looserName = this.inGameService.inCombatPlayers.find((player) => player.name !== winnerName)?.name;
             console.log('looserName', looserName);
             if (looserName) {
