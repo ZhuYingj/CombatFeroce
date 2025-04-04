@@ -43,9 +43,4 @@ export class StatisticsPageComponent implements AfterViewInit, OnInit {
     getQueryParam(param: string): string {
         return this.route.snapshot.queryParams[param];
     }
-
-    ngOnDestroy(): void {
-        this.statisticsService.resetStats();
-        this.inGameService.clearData();
-      }
 }
