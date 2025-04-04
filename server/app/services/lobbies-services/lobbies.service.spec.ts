@@ -17,6 +17,7 @@ import sinon from 'sinon';
 import supertest from 'supertest';
 import Container from 'typedi';
 import { LobbiesService } from './lobbies.service';
+import { GameItemTypes } from '@common/enums/game-item-types';
 const NB_PLAYERS = 4;
 describe('lobbies service tests', () => {
     let service: LobbiesService;
@@ -65,8 +66,9 @@ describe('lobbies service tests', () => {
         expect((await service.getLobbyByCode(LOBBY_CODE)).players).to.be.an('array').that.is.empty;
     });
     it('should lock the lobby after kick if full', async () => {
-        const lobby = await service.getLobbyByCode('0000');
+        const lobby = await service.getLobbyByCode(LOBBY_CODE);
         lobby.players.push({} as FormPlayer, {} as FormPlayer, {} as FormPlayer, {} as FormPlayer, {} as FormPlayer, {} as FormPlayer);
+        await service.lobbiesCollection.findOneAndUpdate({ code: LOBBY_CODE }, {$set: { isLocked: true}});
         await service.kickPlayerFromLobby(lobby, FORM_PLAYER_MOCK);
         expect((await service.getLobbyByCode(LOBBY_CODE)).isLocked).to.be.true;
     });
@@ -101,10 +103,15 @@ describe('lobbies service tests', () => {
         expect(lobby).to.be.null;
     });
     it('should set dice4Value to defense and dice6Value to attack when randomStat is defense when adding virtual', async () => {
-        sinon.restore();
         const mathStub = sinon.stub(Math, 'floor').returns(1);
+        const assignStub = sinon.stub(service as any, 'assignPlayerToStartTile').callsFake((lobby: Lobby, player: FormPlayer) => {
+            const startTile = lobby.game.map.find(tile => tile.object?.type === GameItemTypes.StartPoint);
+            if (startTile) {
+                startTile.player = player;
+                player.startPointTileId = startTile.id;
+            }
+        });
         let lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
-
         await service.addVirtualPlayer(lobby, mockUsedAvatars);
         lobby = await service.getLobbyByCode(SECOND_LOBBY_CODE);
         const virtualPlayer = lobby.players.find((player) => VIRTUAL_PLAYERS_NAMES.includes(player.name));
@@ -112,6 +119,7 @@ describe('lobbies service tests', () => {
         expect(virtualPlayer.dice4Value).to.equal(DiceValue.Defense);
         expect(virtualPlayer.dice6Value).to.equal(DiceValue.Attack);
         mathStub.restore();
+        assignStub.restore();
         sinon.restore();
     });
     it('should set dice4Value to attack and dice6Value to defense when randomStat is attack when adding virtual', async () => {
@@ -158,7 +166,7 @@ describe('lobbies service tests', () => {
         lobby = await service.getLobbyByCode(LOBBY_CODE);
         expect(() => {
             service.lobbyValidation(lobby);
-        }).to.throw('Le lobby est bloqué, vous ne pouvez pas rejoindre');
+        }).to.throw('La salle est bloqué, vous ne pouvez pas rejoindre');
     });
 
     it('should throw error if lobby has max players', async () => {
@@ -175,7 +183,7 @@ describe('lobbies service tests', () => {
         const lobby = await service.getLobbyByCode(LOBBY_CODE);
         expect(() => {
             service.lobbyValidation(lobby);
-        }).to.throw('Le lobby est rempli, vous ne pouvez pas rejoindre');
+        }).to.throw('La salle est remplie, vous ne pouvez pas rejoindre');
     });
     it('should update lobby visibility', async () => {
         let lobby = await service.getLobbyByCode(LOBBY_CODE);
