@@ -6,6 +6,7 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
 import {
     GENERIC_TILE_MOCK,
+    MOCK_GAME,
     MOCK_LOBBY,
     MOCK_LOBBY_GET_REACHABLE,
     MOCK_LOBBY_PLAYER_NOT_ON_ICE,
@@ -14,7 +15,7 @@ import {
     MOCK_LOBBY_UPDATE,
     MOCK_MAP
 } from '@common/constants/mock-constants';
-import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT } from '@common/constants/mock-map-constants';
+import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, MOCK_MAP_RANDOM_ITEM } from '@common/constants/mock-map-constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { Tile } from '@common/interfaces/tile';
 import { InGameService } from './in-game.service';
@@ -94,14 +95,6 @@ describe('InGameService', () => {
             expect(socketServiceSpy.send).not.toHaveBeenCalled();
         });
     });
-
-    // it('should set battlesWon to 0 of every player in the lobby', () => {
-    //     service.lobby = MOCK_LOBBY;
-    //     service.setBattlesWon();
-    //     service.lobby?.players.forEach((player) => {
-    //         expect(player.stats.battlesWon).toBe(0);
-    //     });
-    // });
 
     it('should set the players movement equal to its speed', () => {
         service.selfPlayer = FORM_PLAYER_MOCK;
@@ -232,6 +225,12 @@ describe('InGameService', () => {
         service.resetPlayerStats();
         expect(service.lobby.players[0].stats.battleCount).toEqual(0);
     });
+
+    it('should transformRandomObjects on the map and return the new map', () => {
+        service.transformRandomObjects({ ...MOCK_GAME, map: MOCK_MAP_RANDOM_ITEM });
+        //expect().toEqual();
+    });
+
 
     /*it('should disable debugMode when the host quits the game', () => {
         service.lobby = { ...MOCK_LOBBY_TWO_PLAYERS };

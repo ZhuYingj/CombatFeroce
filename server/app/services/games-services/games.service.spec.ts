@@ -18,8 +18,8 @@ import {
     INVALID_CASE_1,
     INVALID_CASE_2,
     INVALID_CASE_3,
-    Map_WITH_FLAGS,
-    Map_WITH_ITEMS,
+    MAP_WITH_FLAGS,
+    MAP_WITH_ITEMS,
     MOCK_VALID_MAP_1,
     TEST_MAP,
     VALID_HORIZONTAL_DOOR_MAP,
@@ -220,14 +220,14 @@ describe('GamesService', () => {
         });
 
         it('should count items correctly excluding flags and startpoints', async () => {
-            testGames[0].map = Map_WITH_ITEMS;
+            testGames[0].map = MAP_WITH_ITEMS;
             gamesService['validateMapStructure'](testGames[0], errors);
             expect(errors.length).to.be.equal(2);
         });
 
         it('should set hasFlag to true if a flag is present in Ctf mode', async () => {
             testGames[0].mode = GameMode.Ctf;
-            testGames[0].map = Map_WITH_FLAGS;
+            testGames[0].map = MAP_WITH_FLAGS;
             gamesService['validateMapStructure'](testGames[0], errors);
             expect(errors).to.not.include('Vous devez placer un drapeau dans un mode Ctf');
         });
