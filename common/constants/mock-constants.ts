@@ -111,7 +111,7 @@ export const MOCK_MAP_PLAYERS = [
     { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0', player: MOCK_PLAYER },
     { type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: false, image: '', id: '0;1', player: undefined as any },
     { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
-    {type: TileTypes.Generic, position: { x: 1, y: 1 }, hasObject: true,object: {type: GameItemTypes.StartPoint,id: 0, name: '', description: '', imagePath: ''},image: '', id: '1;1',},
+    { type: TileTypes.Generic, position: { x: 1, y: 1 }, hasObject: true,object: {type: GameItemTypes.StartPoint,id: 0, name: '', description: '', imagePath: ''},image: '', id: '1;1',},
 ];
 export const MOCK_GAME_PLAYERS: Game = {
     id: '1',

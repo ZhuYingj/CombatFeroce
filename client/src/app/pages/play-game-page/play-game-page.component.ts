@@ -17,7 +17,6 @@ import { GameLogService } from '@app/services/game-log.service/game-log.service'
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 import { DEFAULT_MAX_HEALTH, MAX_BATTLES_WON, TIMEOUT_TIME } from '@common/constants/constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
@@ -47,7 +46,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     playerListSubscription: Subscription;
     dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
-    statisticsService = inject(StatisticsService);
     lobbyService = inject(LobbyService);
     battleTimeLeft: number;
     attackerDiceRoll: number;
@@ -114,7 +112,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.activeCombatPlayer = players[0];
             this.inGameService.lobby?.players.forEach((player) => {
                 if (players.some((combatPlayer) => combatPlayer.name === player.name) && player.stats.battleCount) {
-                    player.stats.battleCount += 1;
+                    player.stats.battleCount++;
                 }});
         });
         this.socketClientService.on('changeCombatTurn', () => {

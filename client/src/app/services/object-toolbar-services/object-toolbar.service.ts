@@ -43,7 +43,7 @@ export class ObjectToolbarService {
             id: 1,
             name: 'Potion de vitesse',
             type: GameItemTypes.Attribute,
-            description: 'Une potion permettant de te donner de la vitesse !',
+            description: 'Une potion permettant de te donner de la vitesse!',
             affectsAttribute: true,
             imagePath: 'assets/items/potion.png',
         },
@@ -52,7 +52,7 @@ export class ObjectToolbarService {
             id: 2,
             name: 'Bouclier',
             type: GameItemTypes.Attribute,
-            description: 'Un bouclier permettant de te défendre contre tes ennemis !',
+            description: 'Un bouclier permettant de te défendre contre tes ennemis!',
             affectsAttribute: true,
             imagePath: 'assets/items/shield.png',
         },
@@ -61,7 +61,7 @@ export class ObjectToolbarService {
             id: 3,
             name: 'Clé magique',
             type: GameItemTypes.Condition,
-            description: 'Une clé magique pour accéder aux portes de tes ennemis !',
+            description: 'Une clé magique pour accéder aux portes de tes ennemis!',
             imagePath: 'assets/items/key.png',
         },
         // si t sur leau, ta +2 dattaque 
@@ -69,7 +69,7 @@ export class ObjectToolbarService {
             id: 4,
             name: 'Épée',
             type: GameItemTypes.Condition,
-            description: 'Une épee permettant de combattre tes ennemis !',
+            description: 'Une épee permettant de combattre tes ennemis!',
             imagePath: 'assets/items/sword.png',
         },
 
@@ -78,7 +78,7 @@ export class ObjectToolbarService {
             id: 5,
             name: 'Crystal de pouvoir',
             type: GameItemTypes.Functionality,
-            description: 'Un crystal permettant de bouster ton pouvoir !',
+            description: 'Un crystal permettant de bouster ton pouvoir!',
             imagePath: 'assets/items/crystal.png',
         },
         // si tu tombe sur lobjet tu rajoute une tentative devasion 
@@ -86,14 +86,14 @@ export class ObjectToolbarService {
             id: 6,
             name: 'Piège',
             type: GameItemTypes.Functionality,
-            description: 'Un piège permettant de capturer tes ennemis !',
+            description: 'Un piège permettant de capturer tes ennemis!',
             imagePath: 'assets/items/trap.png',
         },
         {
             id: 7,
             name: 'Objet aléatoire',
             type: GameItemTypes.Random,
-            description: 'Objet aléatoire magique.',
+            description: 'Objet aléatoire magique',
             imagePath: 'assets/items/random.png',
         },
         {
@@ -131,14 +131,17 @@ export class ObjectToolbarService {
     }
 
     generateFlag() {
-        this.flag = {
-            id: 9,
-            name: 'Drapeau',
-            type: GameItemTypes.Flag,
-            description: 'Le drapeau pour le mode Capture the Flag.',
-            imagePath: 'assets/items/flag.png',
-        };
-        this.items.push(this.flag);
+        const hasFlag = this.items.find((item) => item.name === 'Drapeau');
+        if (!hasFlag) {
+            this.flag = {
+                id: 9,
+                name: 'Drapeau',
+                type: GameItemTypes.Flag,
+                description: 'Le drapeau pour le mode CTF',
+                imagePath: 'assets/items/flag.png',
+            };
+            this.items.push(this.flag);
+        }
     }
 
     isCaptureTheFlagMode(): boolean {
