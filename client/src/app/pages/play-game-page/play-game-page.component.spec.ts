@@ -439,6 +439,15 @@ describe('PlayGamePageComponent', () => {
         expect(socketServiceSpy.send).toHaveBeenCalled();
     });
 
+    it('should do nothing if already on spawn point', () => {
+        const startTile = { ...MOCK_TILE_NO_PLAYER, hasObject: true, object: {type: GameItemTypes.StartPoint} as GameItem, player: FORM_PLAYER_MOCK};
+        inGameServiceSpy.selfPlayer =  {...FORM_PLAYER_MOCK};
+        inGameServiceSpy.lobby = { code: '0000', game: { map: [startTile]} as Game} as Lobby;
+        inGameServiceSpy.startPointTile = startTile;
+        component['movePlayerBackToStart']();
+        expect(socketServiceSpy.send).not.toHaveBeenCalled();
+    });
+
     it('should move player back to closest tile to spawn point if another player is on it', () => {
         const mockTile = { ...MOCK_TILE_ICE, player: FORM_PLAYER_MOCK};
         const emptyTile = {...MOCK_TILE_ICE, position: { x: 0, y: 2 }};

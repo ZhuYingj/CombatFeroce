@@ -232,16 +232,4 @@ describe('InGameService', () => {
         expect(updatedMap[3].object?.type).not.toEqual(GameItemTypes.Random);
     });
 
-
-    /*it('should disable debugMode when the host quits the game', () => {
-        service.lobby = { ...MOCK_LOBBY_TWO_PLAYERS };
-        service.lobby.host = FORM_PLAYER_MOCK.name;
-        service.isDebugMode = true;
-        service['numberOfPlayers'] = 2;
-        socketServiceSpy.on.and.callFake((event: string, action: (player: any) => void) => {
-            if (event === 'guestLeftGame') action(FORM_PLAYER_MOCK);
-        });
-        service['handleGuestLeftGame']();
-        expect(service.isDebugMode).toBeFalse();
-    });*/
 });
