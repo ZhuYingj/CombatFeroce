@@ -16,6 +16,7 @@ import {
     MOCK_MAP
 } from '@common/constants/mock-constants';
 import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, MOCK_MAP_RANDOM_ITEM } from '@common/constants/mock-map-constants';
+import { GameItemTypes } from '@common/enums/game-item-types';
 import { TileTypes } from '@common/enums/tile-type';
 import { Tile } from '@common/interfaces/tile';
 import { InGameService } from './in-game.service';
@@ -227,8 +228,8 @@ describe('InGameService', () => {
     });
 
     it('should transformRandomObjects on the map and return the new map', () => {
-        service.transformRandomObjects({ ...MOCK_GAME, map: MOCK_MAP_RANDOM_ITEM });
-        //expect().toEqual();
+        const updatedMap = service.transformRandomObjects({ ...MOCK_GAME, map: MOCK_MAP_RANDOM_ITEM });
+        expect(updatedMap[3].object?.type).not.toEqual(GameItemTypes.Random);
     });
 
 
