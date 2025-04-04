@@ -238,14 +238,14 @@ describe('MapEditService', () => {
                 type: TileTypes.Wall,
                 position: { x: 1, y: 1 },
                 hasObject: true,
-                image: 'assets/tuile-wall.png',
+                image: 'assets/tuile-wall.jpg',
                 id: '1;1',
             };
 
             (service as any).deleteTile(tile);
 
             expect(tile.type).toBe(TileTypes.Generic);
-            expect(tile.image).toBe('assets/tuile-base.png');
+            expect(tile.image).toBe('assets/tiles/generic.jpg');
         });
     });
 
@@ -296,7 +296,7 @@ describe('MapEditService', () => {
             const tile: Tile = { type: TileTypes.DoorOpen, image: '', position: { x: 0, y: 0 }, id: '0;0', hasObject: false };
             service['changeTileAttributes'](tile);
             expect(tile.type).toBe(TileTypes.DoorClosed);
-            expect(tile.image).toBe('assets/door.png');
+            expect(tile.image).toBe('assets/tiles/door.jpg');
         });
 
         it('should update tile type to DoorOpen when currentSelectedType is DoorClosed and tile is DoorClosed', () => {
@@ -304,7 +304,7 @@ describe('MapEditService', () => {
             const tile: Tile = { type: TileTypes.DoorClosed, image: '', position: { x: 0, y: 0 }, id: '0;0', hasObject: false };
             service['changeTileAttributes'](tile);
             expect(tile.type).toBe(TileTypes.DoorOpen);
-            expect(tile.image).toBe('assets/opened-door.png');
+            expect(tile.image).toBe('assets/tiles/opened-door.jpg');
         });
 
         it('should update tile type to currentSelectedType', () => {
@@ -312,7 +312,7 @@ describe('MapEditService', () => {
             const tile: Tile = { type: TileTypes.Generic, image: '', position: { x: 1, y: 1 }, id: '1;1', hasObject: false };
             service['changeTileAttributes'](tile);
             expect(tile.type).toBe(TileTypes.Water);
-            expect(tile.image).toBe('assets/water.png');
+            expect(tile.image).toBe('assets/tiles/water.jpg');
         });
 
         it('should call placeItemBack when tile type is DoorOpen, DoorClosed, or Wall', () => {
@@ -328,7 +328,7 @@ describe('MapEditService', () => {
             service.currentSelectedType = TileTypes.DoorOpen;
             service['changeTileAttributes'](tile);
 
-            expect(tile.image).toBe('assets/opened-door.png');
+            expect(tile.image).toBe('assets/tiles/opened-door.jpg');
             expect(service['placeItemBack']).toHaveBeenCalledWith(tile);
         });
 
@@ -353,9 +353,9 @@ describe('MapEditService', () => {
 
         it('should not change the tile image for an invalid tile type', () => {
             service.currentSelectedType = 'INVALID' as TileTypes;
-            const tile: Tile = { type: TileTypes.Generic, image: 'assets/tuile-base.png', position: { x: 3, y: 3 }, id: '3;3', hasObject: false };
+            const tile: Tile = { type: TileTypes.Generic, image: 'assets/tiles/generic.jpg', position: { x: 3, y: 3 }, id: '3;3', hasObject: false };
             service['changeTileAttributes'](tile);
-            expect(tile.image).toBe('assets/tuile-base.png');
+            expect(tile.image).toBe('assets/tiles/generic.jpg');
             expect(tile.type).toBe(service.currentSelectedType);
         });
     });

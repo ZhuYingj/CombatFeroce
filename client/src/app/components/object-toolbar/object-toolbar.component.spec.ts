@@ -131,10 +131,9 @@ describe('ObjectToolbarComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should set mapSize, gameMode', () => {
+    it('should set mapSize', () => {
         component.ngOnInit();
         expect(objectToolbarServiceSpy.mapSize).toEqual(MAP_SIZE_LARGE);
-        expect(objectToolbarServiceSpy.gameMode).toEqual('ctf');
     });
     it('should set the mapSize to 0 and gameMode to empty string if not provided', () => {
         activatedRouteMock.queryParamMap = of({

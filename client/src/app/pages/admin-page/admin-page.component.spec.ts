@@ -93,8 +93,8 @@ describe('AdminPageComponent', () => {
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/edit'], {
             queryParams: {
                 gameId: selectedGame.id,
-                gameMode: selectedGame.mode,
-                gameSize: selectedGame.size,
+                gamemode: selectedGame.mode,
+                gamesize: selectedGame.size,
             },
         });
     });
