@@ -99,7 +99,7 @@ describe('GameController', () => {
         const response = await supertest(expressApp).get('/api/games?role=admin');
 
         expect(response.status).to.equal(StatusCodes.INTERNAL_SERVER_ERROR);
-        expect(response.body).to.have.property('message', 'Error fetching games');
+        expect(response.body).to.have.property('message', 'Erreur lors de la récupération des jeux');
         expect(response.body).to.have.property('error');
     });
 
