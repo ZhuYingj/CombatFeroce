@@ -46,5 +46,6 @@ export class StatisticsPageComponent implements AfterViewInit, OnInit {
 
     ngOnDestroy(): void {
         this.statisticsService.resetStats();
+        this.inGameService.clearData();
       }
 }

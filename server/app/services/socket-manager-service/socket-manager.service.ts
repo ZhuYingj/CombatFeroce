@@ -257,25 +257,8 @@ export class SocketManager {
                 this.statisticsService.stopTimer(infos.lobbyCode);
                 this.sio.to(infos.lobbyCode).emit('endGameStats', this.statisticsService.lobbiesStats.get(infos.lobbyCode).globalStats, this.statisticsService.lobbiesStats.get(infos.lobbyCode).playersStats);
                 console.log('endGameStats', this.statisticsService.lobbiesStats.get(infos.lobbyCode).globalStats, this.statisticsService.lobbiesStats.get(infos.lobbyCode).playersStats);
-                const PLAYERS = this.lobbies[infos.lobbyCode];
-                for (const player of PLAYERS) {
-                    if (!player.name.startsWith('JV')) {
-                        const socketToKick = this.playerSocketList[infos.lobbyCode][player.name];
-                        this.sio.sockets.sockets.get(socketToKick)?.leave(infos.lobbyCode);
-
-                        delete this.socketAssociatedLobby[socketToKick];
-                        delete this.playerSocketList[infos.lobbyCode][player.name];
-                    }
-                }
-
-                delete this.lobbies[infos.lobbyCode];
-                delete this.playerSocketList[infos.lobbyCode];
-                delete this.usedAvatarsByLobby[infos.lobbyCode];
-
-                this.lobbiesService.deleteLobby(infos.lobbyCode);
-                this.classicGameService.cleanupAfterGameOver(infos.lobbyCode);
-            
             });
+            
             socket.on('changePlayerAnimation', (infos: { lobbyCode: string, tile: Tile, animation: string }) => {
                 this.sio.to(infos.lobbyCode).emit('changeAnimation', { tile: infos.tile, animation: infos.animation });
             });
@@ -464,15 +447,8 @@ export class SocketManager {
             const ONLY_AI_PLAYERS = this.classicGameService.gameLobbies[lobbyCode].lobby.players.every((p) => p.name.startsWith('JV'));
             
             if (ONLY_AI_PLAYERS || this.classicGameService.gameLobbies[lobbyCode].lobby.players.length <= 1) {
-                delete this.classicGameService.gameLobbies[lobbyCode];
-                clearInterval(this.classicGameService.countdowns[lobbyCode].timeout);
-                delete this.classicGameService.countdowns[lobbyCode];
+                this.classicGameService.cleanupAfterGameOver(lobbyCode);
                 this.lobbiesService.deleteLobby(lobbyCode);
-                if (this.classicGameService.battleTimeouts[lobbyCode]) {
-                    clearInterval(this.classicGameService.battleTimeouts[lobbyCode].timeout);
-                }
-                delete this.classicGameService.battleTimeouts[lobbyCode];
-                delete this.classicGameService.battles[lobbyCode];
             }
         }
         const socketToKick = this.playerSocketList[lobbyCode][player.name];
