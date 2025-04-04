@@ -23,39 +23,7 @@ export class ViewOnlyTileComponent implements OnInit, OnDestroy{
     inGameService = inject(InGameService);
     socketClientService = inject(SocketClientService);
     private dialog = inject(MatDialog);
-    get isInBattle(): boolean {
-        const selfInCombat = this.inGameService.inCombatPlayers.some(
-            (player) => player.name === this.inGameService.selfPlayer?.name
-        );
-        if (!selfInCombat) return false;
-        return this.inGameService.inCombatPlayers.some(
-            (player) => player.name === this.tile?.player?.name
-        );
-    }
-    get healthValue(): number {
-        if (this.tile?.player?.name === this.inGameService.selfPlayer?.name) {
-            return this.inGameService.selfPlayer?.stats?.health ?? 0;
-        }
-    
-        const opponent = this.inGameService.inCombatPlayers.find(
-            (player) => player.name === this.tile?.player?.name
-        );
-        
-        return opponent?.stats?.health ?? 0;
-    }
-    
-    get maxHealthValue(): number {
-        if (this.tile?.player?.name === this.inGameService.selfPlayer?.name) {
-            return this.inGameService.selfPlayer?.stats.maxHealth ?? DEFAULT_MAX_HEALTH;
-        }
-    
-        const opponent = this.inGameService.inCombatPlayers.find(
-            (player) => player.name === this.tile?.player?.name
-        );
-    
-        return opponent?.stats.maxHealth ?? DEFAULT_MAX_HEALTH;
-    }
-    
+
     ngOnInit() {
         this.socketClientService.on('damageResult', (result: { damage: number; defender: FormPlayer }) => {
            if (result.damage > 0 && this.tile?.player?.name === result.defender.name) {
@@ -67,6 +35,36 @@ export class ViewOnlyTileComponent implements OnInit, OnDestroy{
         });
     }
 
+    get isInBattle(): boolean {
+        const selfInCombat = this.inGameService.inCombatPlayers.some(
+            (player) => player.name === this.inGameService.selfPlayer?.name
+        );
+        if (!selfInCombat) return false;
+        return this.inGameService.inCombatPlayers.some(
+            (player) => player.name === this.tile?.player?.name
+        );
+    }
+
+    get healthValue(): number {
+        if (this.tile?.player?.name === this.inGameService.selfPlayer?.name) {
+            return this.inGameService.selfPlayer?.stats?.health ?? 0;
+        }
+        const opponent = this.inGameService.inCombatPlayers.find(
+            (player) => player.name === this.tile?.player?.name
+        );
+        return opponent?.stats?.health ?? 0;
+    }
+    
+    get maxHealthValue(): number {
+        if (this.tile?.player?.name === this.inGameService.selfPlayer?.name) {
+            return this.inGameService.selfPlayer?.stats.maxHealth ?? DEFAULT_MAX_HEALTH;
+        }
+        const opponent = this.inGameService.inCombatPlayers.find(
+            (player) => player.name === this.tile?.player?.name
+        );
+        return opponent?.stats.maxHealth ?? DEFAULT_MAX_HEALTH;
+    }
+
     ngOnDestroy() {
         this.socketClientService.off('damageResult');
     }
@@ -75,6 +73,7 @@ export class ViewOnlyTileComponent implements OnInit, OnDestroy{
         event.preventDefault();
         this.rightClick.emit(this.tile);
     }
+
     openInfoDialog() {
         this.dialog.open(TileInfoDialogComponent, {
             data: this.tile,
