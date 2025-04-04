@@ -94,7 +94,6 @@ describe('PlayGamePageComponent', () => {
     let inGameServiceSpy: SpyObj<InGameService>;
     let dialogSpy: SpyObj<MatDialog>;
     let lobbyServiceSpy: SpyObj<LobbyService>;
-    //let snackBarSpy: SpyObj<MatSnackBar>;
 
     beforeEach(async () => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'send', 'off']);
@@ -114,7 +113,6 @@ describe('PlayGamePageComponent', () => {
         ]);
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['kickPlayer']);
-        //snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open', 'dismiss']);
         await TestBed.configureTestingModule({
             imports: [PlayGamePageComponent],
             providers: [
@@ -123,7 +121,6 @@ describe('PlayGamePageComponent', () => {
                 { provide: Router, useValue: routerSpy },
                 { provide: MatDialog, useValue: dialogSpy },
                 { provide: LobbyService, useValue: lobbyServiceSpy },
-                //{ provide: MatSnackBar, useValue: snackBarSpy },
                 provideRouter(routes),
             ],
         }).compileComponents();
@@ -218,16 +215,7 @@ describe('PlayGamePageComponent', () => {
     });
     it('should send send stats with debuff when on ice', () => {
         if (inGameServiceSpy.lobby)
-            inGameServiceSpy.lobby.game.map = [
-                {
-                    id: '0;0',
-                    position: { x: 0, y: 0 },
-                    type: TileTypes.Ice,
-                    hasObject: false,
-                    image: '',
-                    player: ENEMY_MOCK,
-                },
-            ];
+            inGameServiceSpy.lobby.game.map = [{ id: '0;0', position: { x: 0, y: 0 }, type: TileTypes.Ice, hasObject: false, image: '', player: ENEMY_MOCK }];
         inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, ENEMY_MOCK];
         component.attack();
         expect(socketServiceSpy.send).toHaveBeenCalled();
