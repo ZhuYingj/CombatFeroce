@@ -45,3 +45,38 @@
     object-fit: cover;
     overflow: visible !important;
 }
+
+.health-bar {
+    overflow: hidden;
+    position: absolute;
+    bottom: 80%;
+    left: 12.5%;
+    width: 75%;
+    height: 10px;
+    border-radius: 6px;
+    border: 1px solid #ffaa00;
+}
+
+.health-bar::-webkit-progress-value {
+    background-color: rgb(0, 163, 0);
+    border-radius: 4px;
+    transition: width 0.2s ease-out;
+}
+
+.damage-indicator {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgb(255, 0, 0);
+    text-shadow: 2px 2px 5px black;
+    font-weight: bold;
+    font-size: 8px;
+    z-index: 9999;
+    animation: fade-out 2.5s ease-out forwards;
+}
+
+@keyframes fade-out {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}

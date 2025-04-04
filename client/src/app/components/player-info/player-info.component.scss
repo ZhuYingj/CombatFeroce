@@ -70,6 +70,7 @@
 .health-bar::-webkit-progress-value {
     background-color: rgb(0, 163, 0);
     border-radius: 4px;
+    transition: width 0.2s ease-out;
 }
 
 .health-value {
