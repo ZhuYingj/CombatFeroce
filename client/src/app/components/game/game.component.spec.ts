@@ -79,10 +79,13 @@ describe('GameComponent', () => {
     });
 
     it('should call toggleVisibility and GameService.updateGameVisibilityById() when visibility-icon is clicked', () => {
+        const fakeEvent = { stopPropagation: () => {} };
+        spyOn(fakeEvent, 'stopPropagation');
         spyOn(component, 'toggleVisibility').and.callThrough();
         const updatedIsVisible = !component.game.isVisible;
-        visibilityButton.triggerEventHandler('click', null);
+        visibilityButton.triggerEventHandler('click', fakeEvent);
         expect(component.toggleVisibility).toHaveBeenCalled();
+        expect(fakeEvent.stopPropagation).toHaveBeenCalled();
         expect(gameServiceSpy.updateGameVisibilityById).toHaveBeenCalledWith(component.game.id, { isVisible: updatedIsVisible });
     });
 
