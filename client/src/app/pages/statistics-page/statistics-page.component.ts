@@ -6,7 +6,6 @@ import { HomeButtonComponent } from '@app/components/home-button/home-button.com
 import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 import { GlobalStats } from '@common/interfaces/global-stats';
 import { PlayerStats } from '@common/interfaces/players-stats';
-import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-statistics-page',
@@ -17,8 +16,7 @@ import { Router } from '@angular/router';
 export class StatisticsPageComponent implements AfterViewInit, OnInit {
     @ViewChild(MatSort) sort: MatSort;
     statisticsService = inject(StatisticsService);
-    route = inject(Router);
-
+    public windowRef = window;
     globalStatsDataSource: MatTableDataSource<GlobalStats>;
     playersDataSource: MatTableDataSource<PlayerStats>;
   
@@ -29,13 +27,8 @@ export class StatisticsPageComponent implements AfterViewInit, OnInit {
         }
     }
     
-    leaveLobby() {
-        this.route.navigate(['/home']);
-    }
-    
     ngAfterViewInit() {
         this.playersDataSource.sort = this.sort;
         this.globalStatsDataSource.sort = this.sort;
     }
-
 }

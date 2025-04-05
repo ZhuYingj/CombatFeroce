@@ -1,6 +1,5 @@
-import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
-//import { PREP_TIME, TURN_TIME } from '@common/constants/constants';
 import { ClassicGameService } from '@app/services/classic-game-service/classic-game.service';
+import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 import { BATTLE_TIME, ZERO_EVADE_TIME } from '@common/constants/constants';
 import { AVATARS } from '@common/constants/form-player-constants';

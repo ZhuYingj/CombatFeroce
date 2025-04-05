@@ -1,4 +1,6 @@
-<app-home-button (homeButtonClicked)="leaveLobby()"></app-home-button> 
+<app-home-button
+  (homeButtonClicked)="windowRef.location.reload()">
+</app-home-button>
 <main>
     <p class="header-item">Statistiques de fin de partie</p>
     <div class="statistics-container">
