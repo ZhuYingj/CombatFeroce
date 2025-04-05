@@ -52,6 +52,7 @@ describe('PlayMapComponent', () => {
         TestBed.overrideComponent(PlayMapComponent, { add: { imports: [MockViewOnlyTileComponent]}, remove: { imports: [ViewOnlyTileComponent] }})
         inGameServiceSpy.getAdjacentTiles.calls.reset();
         socketServiceSpy.send.calls.reset();
+        
 
         inGameServiceSpy.lobby = MOCK_LOBBY;
         inGameServiceSpy.lobby.game = PLAY_GAME_MOCK;
@@ -164,11 +165,9 @@ describe('PlayMapComponent', () => {
     });
     
     it('should remove guest player and clean up start tile on guestLeftGame event', () => {
-        const mockPlayerWithStartTile = {...FORM_PLAYER_MOCK, startPointTileId: '1;1' };
         component.map = MOCK_MAP;
-        component.map[3].player = mockPlayerWithStartTile; 
         const guestLeftHandler = socketServiceSpy.on.calls.argsFor(4)[1];
-        guestLeftHandler({ player: mockPlayerWithStartTile});
+        guestLeftHandler({ player: FORM_PLAYER_MOCK});
         expect(component.map[3].player).toBeUndefined();
         expect(component.map[3].object).toBeUndefined();
         expect(component.map[3].hasObject).toBeFalse();

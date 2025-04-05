@@ -31,6 +31,7 @@ export const FORM_PLAYER_MOCK: FormPlayer = {
     },
     dice4Value: DiceValue.Defense,
     dice6Value: DiceValue.Attack,
+    startPointTileId: '1;1',
 };
 
 export const FORM_PLAYER_MOCK_2: FormPlayer = {
