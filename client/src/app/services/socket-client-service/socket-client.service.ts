@@ -32,7 +32,6 @@ export class SocketClientService {
         this.socket.on('endGameStats', (globalStats: GlobalStats, playerStats: PlayerStats[]) => {
             this.statisticsService.stats = globalStats;
             this.statisticsService.playerStats = playerStats;
-            console.log('Received endGameStats:', globalStats);
         });
 
     }
