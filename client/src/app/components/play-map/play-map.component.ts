@@ -1,7 +1,14 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatGridListModule } from '@angular/material/grid-list';
+import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-info-dialog.component';
+import { ViewOnlyTileComponent } from '@app/components/view-only-tile/view-only-tile.component';
+import { PathTileImage } from '@app/enums/tile-type-path-enum';
+import { GameLogService } from '@app/services/game-log.service/game-log.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { TileTypes } from '@common/enums/tile-type';
+import { changePlayerAnimation, FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
 import { getCostTile, Tile } from '@common/interfaces/tile';
 import { ViewOnlyTileComponent } from '@app/components/view-only-tile/view-only-tile.component';
@@ -93,7 +100,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             if (player){
                 changePlayerAnimation(player, infos.animation);
             }
-            if (this.inGameService.lobby){
+            if (this.inGameService.lobby) {
                 this.inGameService.lobby.game.map = this.map;
             }
         });
