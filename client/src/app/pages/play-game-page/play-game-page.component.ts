@@ -17,7 +17,7 @@ import { GameLogService } from '@app/services/game-log.service/game-log.service'
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { DEFAULT_MAX_HEALTH, MAX_BATTLES_WON, TIMEOUT_TIME } from '@common/constants/constants';
+import { COUNTDOWN, DEFAULT_MAX_HEALTH, MAX_BATTLES_WON, TIMEOUT_TIME } from '@common/constants/constants';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
@@ -42,7 +42,8 @@ import { Subscription } from 'rxjs';
 export class PlayGamePageComponent implements OnInit, OnDestroy {
     socketClientService = inject(SocketClientService);
     timeLeft: number;
-    firstTurn: boolean;
+    firstTurn: boolean = true;
+    gameDone: boolean = false;
     playerListSubscription: Subscription;
     dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
@@ -77,8 +78,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        this.firstTurn = true;
-
         this.inGameService.transformRandomObjects(this.inGameService.lobby!.game);
         this.resetBattlesWon();
         this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
@@ -202,10 +201,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
         });
         this.socketClientService.on('gameWinner', (info: { lobbyCode: string; winnerName: string }) => {
+            this.gameDone = true;
             this.snackBar.open(`Le gagnant est: ${info.winnerName}`, 'Fermer');
             setTimeout(() => {
                 this.router.navigate(['/statistics'], { queryParams: { lobbyCode: info.lobbyCode } });
-            }, TIMEOUT_TIME);
+            }, COUNTDOWN);
         });
 
         this.handleGuestLeftGame();

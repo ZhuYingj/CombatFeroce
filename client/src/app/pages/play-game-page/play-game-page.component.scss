@@ -12,7 +12,6 @@
     align-items: center;
     justify-content: center;
     position: absolute;
-    gap: 25px;
     top: 0;
     left: 0;
     width: 100%;
@@ -20,6 +19,7 @@
     backdrop-filter: blur(8px);
     background: rgba(0, 0, 0, 0.5);
     z-index: 1000;
+    gap: 40px
 }
 
 .countdown-text {
