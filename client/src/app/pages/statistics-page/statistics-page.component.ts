@@ -1,13 +1,12 @@
 import { AfterViewInit, Component, inject, OnInit, ViewChild } from '@angular/core';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { ActivatedRoute } from '@angular/router';
 import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 import { GlobalStats } from '@common/interfaces/global-stats';
 import { PlayerStats } from '@common/interfaces/players-stats';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-statistics-page',
@@ -17,9 +16,8 @@ import { PlayerStats } from '@common/interfaces/players-stats';
 })
 export class StatisticsPageComponent implements AfterViewInit, OnInit {
     @ViewChild(MatSort) sort: MatSort;
-    private route = inject(ActivatedRoute);
     statisticsService = inject(StatisticsService);
-    inGameService = inject(InGameService);
+    route = inject(Router);
 
     globalStatsDataSource: MatTableDataSource<GlobalStats>;
     playersDataSource: MatTableDataSource<PlayerStats>;
@@ -32,15 +30,12 @@ export class StatisticsPageComponent implements AfterViewInit, OnInit {
     }
     
     leaveLobby() {
-        window.location.reload();
+        this.route.navigate(['/home']);
     }
-
+    
     ngAfterViewInit() {
         this.playersDataSource.sort = this.sort;
         this.globalStatsDataSource.sort = this.sort;
     }
 
-    getQueryParam(param: string): string {
-        return this.route.snapshot.queryParams[param];
-    }
 }
