@@ -136,6 +136,18 @@ describe('CharacterFormComponent', () => {
         expect(inGameServiceSpy.usedAvatars).toEqual(mockUsedAvatarAfterFilter);
     }));
 
+    it('should try to select a default avatar on init in join lobby page', fakeAsync(() => {
+        const mockUsedAvatar = [1, 3];
+        inGameServiceSpy.isJoinLobbyPage = true;
+        component.selectedAvatar = null;
+        component['hasSelectedDefaultAvatar'] = false;
+        socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {
+            if (event === 'avatarListUpdated') action(mockUsedAvatar);
+        });
+        component.ngOnInit();
+        expect(component['hasSelectedDefaultAvatar']).toBe(true);
+    }));
+
     it('should handle virtualPlayerAdded event with a list of used avatar from the server and with a selected avatar', () => {
         socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {
             if (event === 'virtualPlayerAdded') action(mockUsedAvatar);
@@ -145,5 +157,23 @@ describe('CharacterFormComponent', () => {
         component.selectedAvatar = 1;
         component.ngOnInit();
         expect(inGameServiceSpy.usedAvatars).toEqual(mockUsedAvatarAfterFilter);
+    });
+
+    it('should increment defaultAvatar if it is already used in usedAvatars on init', () => {
+        component['hasSelectedDefaultAvatar'] = false;
+        spyOn(component, 'selectAvatar');
+        inGameServiceSpy.usedAvatars = [0];
+        component['selectDefaultAvatar']();
+        expect(component.selectAvatar).toHaveBeenCalledWith(1);
+    });
+
+    it('should open snackbar if all avatars are used in usedAvatars on init', () => {
+        component['hasSelectedDefaultAvatar'] = false;
+        spyOn(component, 'selectAvatar');
+        spyOn(component['snackBar'], 'open');
+        inGameServiceSpy.usedAvatars = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+        component['selectDefaultAvatar']();
+        expect(component.selectAvatar).not.toHaveBeenCalled();
+        expect(component['snackBar'].open).toHaveBeenCalled();
     });
 });
