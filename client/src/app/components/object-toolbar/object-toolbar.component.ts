@@ -31,7 +31,6 @@ export class ObjectToolbarComponent implements OnInit {
         this.route.queryParamMap.subscribe((params) => {
             this.objectToolbarService.mapSize = Number(params.get(GAME_SIZE)) || 0;
             this.objectToolbarService.gameMode = params.get(GAME_MODE) || '';
-            console.log(this.objectToolbarService.gameMode);
 
             this.objectToolbarService.numberOfObjects = this.mapObjectManager.calculateNumberOfRandomItems(this.objectToolbarService.mapSize);
 

@@ -50,12 +50,10 @@
             @if(isInBattle){
                 <div class="battle">
                     <div class="dices">
-                        <ul>
-                            <li>Temps restant du combat: {{battleTimeLeft}}s</li>
-                            <li>Tentatives d'évasion restantes: {{inGameService.evadeAttemptsRemaining}}</li>
-                            <li>Résultat dé attaque: {{attackerDiceRoll}}</li>
-                            <li>Résultat dé défense: {{defenderDiceRoll}}</li>
-                        </ul>
+                        <p><span>Temps restant du combat</span><span>{{battleTimeLeft}}s</span></p>
+                        <p><span>Évasions restantes</span><span>{{inGameService.evadeAttemptsRemaining}}</span></p>
+                        <p><span>Résultat dé attaque</span><span>{{attackerDiceRoll}}</span></p>
+                        <p><span>Résultat dé défense</span><span>{{defenderDiceRoll}}</span></p>
                     </div>
                     <div class="actions">
                         <button mat-fab extended

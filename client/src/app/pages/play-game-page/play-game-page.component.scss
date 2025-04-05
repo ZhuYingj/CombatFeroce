@@ -111,7 +111,36 @@ app-chat-box {
 }
 
 .dices {
-    border: 2px solid black;
+    height: auto;
+    border: 2px solid #ffaa00;
+    backdrop-filter: blur(5px);
+    font-family: 'Press Start 2P', cursive;
+    box-shadow: 0 0 25px rgba(255, 170, 0, 0.5);
+    position: relative;
+    padding: 1em;
+    font-family: 'Press Start 2P';
+    font-size: 0.8rem;
+}
+
+p {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(42, 35, 82, 0.8);
+    border: 2px solid #ffaa00;
+    border-radius: 5px;
+    width: 100%;
+    text-align: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin: 2.5px 0;
+    span {
+        color: #ffaa00;
+        font-size: 0.7em;
+    }
+    span + span {
+        color: white;
+        font-size: 0.9rem;
+    }
 }
 
 .inActionMode{

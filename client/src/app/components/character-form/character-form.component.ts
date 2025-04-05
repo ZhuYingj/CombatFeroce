@@ -4,11 +4,13 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { ADDED_STAT_VALUE, AVATARS, DEFAULT_VALUE } from '@common/constants/form-player-constants';
+import { TIMEOUT_TIME } from '@common/constants/constants';
+import { ADDED_STAT_VALUE, AVATARS, DEFAULT_VALUE, NB_AVATAR } from '@common/constants/form-player-constants';
 import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Subscription } from 'rxjs';
@@ -36,9 +38,11 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
 
     private name: string = '';
     private bonusValue: string | null | undefined = '';
+    private hasSelectedDefaultAvatar = false;
     private inGameService = inject(InGameService);
     private socketService = inject(SocketClientService);
     private gameDataFormService = inject(GameDataFormService);
+    private snackBar = inject(MatSnackBar);
     private nameStatusSubscription: Subscription;
     private formStatusSubscription: Subscription;
 
@@ -50,6 +54,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         this.nameStatusSubscription = this.nameForm.controls['name'].statusChanges.subscribe(() => {
             this.name = this.nameForm.get('name')?.value || '';
         });
+        this.nameForm.get('name')?.markAsTouched();
 
         this.formStatusSubscription = this.nameForm.statusChanges.subscribe(() => {
             this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
@@ -65,14 +70,22 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
 
         if (this.inGameService.isJoinLobbyPage) {
             this.socketService.on('avatarListUpdated', (usedAvatars: number[]) => {
+                const oldUsedAvatars = this.inGameService.usedAvatars;
                 this.inGameService.usedAvatars = [...usedAvatars];
+                if(oldUsedAvatars.length === NB_AVATAR && usedAvatars.length === NB_AVATAR - 1)  this.snackBar.open("Un avatar vient de se libérer !", 'Fermer', { duration: TIMEOUT_TIME});
                 if (this.selectedAvatar !== null && this.selectedAvatar !== undefined)
                     this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter((avatar) => avatar !== this.selectedAvatar);
+                if (this.selectedAvatar === null && !this.hasSelectedDefaultAvatar) {
+                    this.selectDefaultAvatar();
+                    this.hasSelectedDefaultAvatar = true;
+                }
             });
             this.socketService.on('virtualPlayerAdded', (usedAvatars: number[]) => {
                 this.inGameService.usedAvatars = usedAvatars;
                 if (this.selectedAvatar) this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter((avatar) => avatar !== this.selectedAvatar);
             });
+        } else {
+            this.selectAvatar(0);
         }
     }
 
@@ -114,6 +127,19 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         this.dice6Value = tempValue;
         if(this.gameDataFormService.formInfo) 
             this.gameDataFormService.formInfo = {...this.gameDataFormService.formInfo, dice4Value: this.dice4Value, dice6Value: this.dice6Value};
+    }
+
+    private selectDefaultAvatar() {
+        let defaultAvatar = 0;
+        while (this.usedAvatars.includes(defaultAvatar) && defaultAvatar < this.avatars.length) {
+            defaultAvatar++;
+        }
+    
+        if (defaultAvatar < this.avatars.length) {
+            this.selectAvatar(defaultAvatar);
+        } else {
+            this.snackBar.open("Il n'y a pas d'avatars disponible en ce moment", 'Fermer', { duration: TIMEOUT_TIME});
+        }
     }
 
     private updateGameDataForm() {
