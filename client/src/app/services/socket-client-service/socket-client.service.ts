@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { GlobalStats } from '@common/interfaces/global-stats';
+import { PlayerStats } from '@common/interfaces/players-stats';
 import { io, Socket } from 'socket.io-client';
 import { environment } from 'src/environments/environment';
 import { StatisticsService } from '../statistics-service/statistics.service';
-import { PlayerStats } from '@common/interfaces/players-stats';
 
 @Injectable({
     providedIn: 'root',
