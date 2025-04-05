@@ -1,8 +1,14 @@
 <div class="background">
-    @if(timeLeft > 30) {
+    @if(timeLeft > 30 && !gameDone) {
         <div class="pre-countdown">
             <img src="../../../assets/logo.png">
             <label class="countdown-text">{{ firstTurn ? 'La partie débute dans' : 'Prochain tour dans' }} {{ timeLeft - 30 }}</label>
+        </div>
+    } @else if(gameDone) {
+        <div class="pre-countdown">
+            <img src="../../../assets/logo.png">
+            <label class="countdown-text">Partie terminée !</label>
+            <label class="countdown-text">Redirection dans {{ timeLeft - 30 }}</label>
         </div>
     }
     <div class="container">
