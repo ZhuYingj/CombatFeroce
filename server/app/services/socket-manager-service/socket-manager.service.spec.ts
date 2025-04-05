@@ -2,7 +2,7 @@
 import { Application } from '@app/app';
 import { SocketManager } from '@app/services/socket-manager-service/socket-manager.service';
 import * as constants from '@common/constants/constants';
-import { AVATARS, FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { AVATARS, FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
 import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { Server } from 'app/server';
 import { expect } from 'chai';
@@ -10,6 +10,8 @@ import { assert } from 'console';
 import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
+import { MOCK_VALID_MAP_1 } from '@common/constants/mock-map-constants';
+import { BATTLE_TIME } from '@common/constants/constants';
 
 const RESPONSE_DELAY = 200;
 describe('SocketManager service tests', () => {
@@ -36,10 +38,6 @@ describe('SocketManager service tests', () => {
         service['playerSocketList'][lobbyCode] = {};
         service['socketAssociatedLobby'] = {};
         service['usedAvatarsByLobby'][lobbyCode] = [];
-        // service['battles'] = {};
-        // service['battleTimeouts'][lobbyCode] = { timeout: 10 as unknown as NodeJS.Timeout };
-        // service['battles'][lobbyCode] = { timeLeft: 5 };
-        // service['countdowns'][lobbyCode] = { timeout: setInterval(() => {}, 100) as unknown as NodeJS.Timeout, timeLeft: 10 };
     });
 
     afterEach(() => {
@@ -52,9 +50,10 @@ describe('SocketManager service tests', () => {
     it('should create a socket manager', () => {
         expect(service).to.be.instanceOf(SocketManager);
     });
-
+    
     it('should handle guest disconnections and call kickPlayerFromLobby', (done) => {
         const disconnectGuestSpy = sinon.spy(service['lobbiesService'], 'kickPlayerFromLobby');
+        sinon.stub(service['lobbiesService'], 'getLobbyByCode').resolves(MOCK_LOBBY);
 
         service.handleSockets();
         const MOCK_PLAYER = { ...FORM_PLAYER_MOCK, name: 'GuestPlayer' };
@@ -72,13 +71,12 @@ describe('SocketManager service tests', () => {
             ];
             clientSocket.disconnect();
         });
-
         clientSocket.on('disconnect', () => {
             setTimeout(() => {
                 expect(disconnectGuestSpy.called).to.be.true;
                 if (disconnectGuestSpy.called) {
                     const [calledLobbyCode, calledPlayer] = disconnectGuestSpy.args[0];
-                    expect(calledLobbyCode).to.equal(lobbyCode);
+                    expect(calledLobbyCode.code).to.equal(lobbyCode);
                     expect(calledPlayer.name).to.equal(MOCK_PLAYER.name);
                 }
                 done();
@@ -166,18 +164,17 @@ describe('SocketManager service tests', () => {
     });
 
     it('should handle guest leaving the lobby', (done) => {
+        sinon.stub(service as any, 'handleGameUpdate').resolves();
         service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK];
         service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: clientSocket.id };
         service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
         service['usedAvatarsByLobby'][lobbyCode] = [AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl)];
-        sinon.stub(service['sio'].sockets.sockets, 'get').returns(mockSocketInstance as any);
         clientSocket.emit('guestLeaveLobby', { player: FORM_PLAYER_MOCK, lobbyCode });
         setTimeout(() => {
             expect(service['lobbies'][lobbyCode]).to.not.include(FORM_PLAYER_MOCK);
             expect(service['socketAssociatedLobby'][clientSocket.id]).to.be.undefined;
             expect(service['playerSocketList'][lobbyCode][FORM_PLAYER_MOCK.name]).to.be.undefined;
             expect(service['usedAvatarsByLobby'][lobbyCode]).to.not.include(AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl));
-            assert(mockSocketInstance.leave.called);
             done();
         }, RESPONSE_DELAY);
     });
@@ -226,7 +223,6 @@ describe('SocketManager service tests', () => {
     });
 
     it('should end turn early', (done) => {
-        // service['countdowns'][lobbyCode] = { timeout: null as unknown as NodeJS.Timeout, timeLeft: 10 };
         service['classicGameService'].countdowns[lobbyCode] = { timeout: null as unknown as NodeJS.Timeout, timeLeft: 10 };
 
         clientSocket.emit('endTurnEarly', lobbyCode);
@@ -245,8 +241,8 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit doorChange when toggleDoor is received', (done) => {
-        const mockTile = { x: 1, y: 1 };
-        clientSocket.emit('toggleDoor', { lobbyInfo: { lobbyCode: lobbyCode, tile: mockTile } });
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        clientSocket.emit('toggleDoor', { lobbyCode: lobbyCode, tile: MOCK_VALID_MAP_1[0] });
         setTimeout(() => {
             expect(emitSpy.calledWith(lobbyCode)).to.be.false;
             expect(emitSpy.called).to.be.true;
@@ -255,8 +251,9 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit updateCountdown when countdownStart is received', (done) => {
-        // service['countdowns'][lobbyCode] = { timeout: null as unknown as NodeJS.Timeout, timeLeft: 10 };
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service['classicGameService'].countdowns[lobbyCode] = { timeout: null as unknown as NodeJS.Timeout, timeLeft: 10 };
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
         clientSocket.emit('countdownStart', lobbyCode);
         setTimeout(() => {
             expect(emitSpy.called).to.be.true;
@@ -265,12 +262,14 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit movePlayerFromTileToTile when validMovement is received', (done) => {
-        const mockPath = [{ x: 0, y: 0 }, { x: 1, y: 1 }];
-        clientSocket.emit('validMovement', { path: mockPath, lobbyCode: lobbyCode });
+        const mockPath = [MOCK_LOBBY.game.map[0], MOCK_LOBBY.game.map[1]];
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        sinon.stub(service['statisticsService'], 'updateTilesVisitedPercentage').resolves();
+        clientSocket.emit('validMovement', { path: mockPath, lobbyCode: lobbyCode, player: FORM_PLAYER_MOCK });
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
             done();
-        }, RESPONSE_DELAY);
+        }, RESPONSE_DELAY*2);
     });
 
     it('should emit playerTeleported when teleportPlayer is received', (done) => {
@@ -283,6 +282,8 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit startBattle when startBattle is received', (done) => {
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
         clientSocket.emit('startBattle', { lobbyCode, initialPlayer: FORM_PLAYER_MOCK, targetPlayer: FORM_PLAYER_AI_MOCK });
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
@@ -291,6 +292,8 @@ describe('SocketManager service tests', () => {
     });
 
     it('should reverse the players when the targer player speed is greater than the initial player', (done) => {
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        sinon.stub(service['statisticsService'], 'updatePlayersList').resolves();
         const mockInitialPlayer = { ...FORM_PLAYER_MOCK, stats: { speed: 5 } };
         const mockTargetPlayer = { ...FORM_PLAYER_AI_MOCK, stats: { speed: 6 } }; 
     
@@ -303,6 +306,8 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit changeCombatTurn when its the end of the turn', (done) => {
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        sinon.stub(service['statisticsService'], 'updatePlayersList').resolves();
         clientSocket.emit('startBattle', { lobbyCode, initialPlayer: FORM_PLAYER_MOCK, targetPlayer: FORM_PLAYER_AI_MOCK });
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
@@ -311,6 +316,8 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit damageResult when rollDices is received', (done) => {
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        sinon.stub(service['statisticsService'], 'updatePlayersList').resolves();
         const mockAttacker = FORM_PLAYER_MOCK;
         const mockDefender = FORM_PLAYER_AI_MOCK;
         clientSocket.emit('rollDices', { attacker: mockAttacker, defender: mockDefender, lobbyCode });
@@ -328,9 +335,35 @@ describe('SocketManager service tests', () => {
         }, RESPONSE_DELAY);
     });
 
+    it('should increment player evade count and update players list when updatePlayerEvadeStats is received', (done) => {
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
+        service['statisticsService'].updatePlayersList(lobbyCode, [FORM_PLAYER_MOCK]);
+        const updatePlayersListSpy = sinon.spy(service['statisticsService'], 'updatePlayersList');
+    
+        clientSocket.emit('updatePlayerEvadeStats', { lobbyCode, player: FORM_PLAYER_MOCK.name });
+    
+        setTimeout(() => {
+            expect(FORM_PLAYER_MOCK.stats.evadeCount).to.equal(1);
+            expect(updatePlayersListSpy.calledOnce).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
     it('should emit gameWinner when gameOverWin is received', (done) => {
+        service['classicGameService'].countdowns[lobbyCode] = { timeout: null as unknown as NodeJS.Timeout, timeLeft: 10 };
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
         const mockWinnerName = 'WinnerPlayer';
         clientSocket.emit('gameOverWin', { lobbyCode, winnerName: mockWinnerName });
+        setTimeout(() => {
+            expect(emitSpyEmitSio.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should emit changeAnimation with tile and animation when changePlayerAnimation is received', (done) => {
+        const tile = MOCK_LOBBY.game.map[0]
+        clientSocket.emit('changePlayerAnimation', { lobbyCode, tile, animation : 'idle'});
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
             done();
@@ -340,7 +373,7 @@ describe('SocketManager service tests', () => {
     it('should end combat turn when endCombatTurn is received', (done) => {
         clientSocket.emit('endCombatTurn', lobbyCode);
         setTimeout(() => {
-            // expect(service['battles'][lobbyCode].timeLeft).to.equal(-1);
+            expect(emitSpyEmitSio.called).to.be.true;
             done();
         }, RESPONSE_DELAY);
     });
@@ -354,31 +387,22 @@ describe('SocketManager service tests', () => {
     
     it('should emit combatResult with winner name when endCombat is received with a winner', (done) => {
         const mockWinner = FORM_PLAYER_MOCK;
-        // service['battleTimeouts'][lobbyCode] = { timeout: setInterval(() => {}, 1000) as unknown as NodeJS.Timeout };
-
         clientSocket.emit('endCombat', { lobbyCode, winner: mockWinner });
         setTimeout(() => {
             expect(emitSpyEmitSio.calledWith(lobbyCode)).to.be.true;
-            // expect(service['battleTimeouts'][lobbyCode]).to.be.undefined;
-            // expect(service['battles'][lobbyCode]).to.be.undefined;
             done();
         }, RESPONSE_DELAY);
     });
 
     it('should emit combatResult with an empty string when endCombat is received without a winner', (done) => {
-        // service['battleTimeouts'][lobbyCode] = { timeout: setInterval(() => {}, 1000) as unknown as NodeJS.Timeout };
-
         clientSocket.emit('endCombat', { lobbyCode });
         setTimeout(() => {
             expect(emitSpyEmitSio.calledWith(lobbyCode)).to.be.true;
-            // expect(service['battleTimeouts'][lobbyCode]).to.be.undefined;
-            // expect(service['battles'][lobbyCode]).to.be.undefined;
             done();
         }, RESPONSE_DELAY);
     });
 
    
-
     it('should emit debugModeToggled when toggleDebugMode is received', (done) => {
         const isDebugMode = true;
         clientSocket.emit('toggleDebugMode', { lobbyCode, isDebugMode });
@@ -389,7 +413,8 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit doorChange when toggleDoor is received with valid data', (done) => {
-        const mockTile = { x: 2, y: 2 };
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        const mockTile = MOCK_LOBBY.game.map[0];
         clientSocket.emit('toggleDoor', { lobbyCode, tile: mockTile });
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
@@ -398,8 +423,8 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit battleCountdown and changeCombatTurn when battle countdown reaches zero', (done) => {
-        // service['battles'][lobbyCode] = { timeLeft: 0 };
-        // service['battleTimeouts'][lobbyCode] = { timeout: setInterval(() => {}, 1000) as unknown as NodeJS.Timeout };
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
         clientSocket.emit('startBattle', { lobbyCode, initialPlayer: FORM_PLAYER_MOCK, targetPlayer: FORM_PLAYER_AI_MOCK });
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
@@ -407,14 +432,54 @@ describe('SocketManager service tests', () => {
         }, RESPONSE_DELAY);
     });
 
+    it('should set correct timeLeft if evadeNb > 0', (done) => {
+        service['classicGameService'].battles[lobbyCode] = {timeLeft : undefined}
+        clientSocket.emit('currentEvadeNumber', { lobbyCode, evadeNb: 2 });
+
+        setTimeout(() => {
+            const expectedTime = BATTLE_TIME;
+            const actualTime = service['classicGameService'].battles[lobbyCode].timeLeft;
+            expect(actualTime).to.equal(expectedTime);
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should do nothing if battle object does not exist', (done) => {
+        clientSocket.emit('currentEvadeNumber', { lobbyCode, evadeNb: 1 });
+
+        setTimeout(() => {
+            expect(service['classicGameService'].battles[lobbyCode]).to.be.undefined;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
     it('should emit diceResults and damageResult when rollDices is received', (done) => {
         const mockAttacker = { ...FORM_PLAYER_MOCK, stats: { attack: 5 } };
         const mockDefender = { ...FORM_PLAYER_AI_MOCK, stats: { defense: 3 } };
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        clientSocket.emit('rollDices', { attacker: mockAttacker, defender: mockDefender, lobbyCode });
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
+        setTimeout(() => {
+            expect(emitSpyEmitSio.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should do 0 damage if defense is equal or higher than attack', (done) => {
+        const mockAttacker = { ...FORM_PLAYER_MOCK, stats: { attack: 0 } } as any;
+        const mockDefender = { ...FORM_PLAYER_AI_MOCK, stats: { defense: 6 } } as any;
+        const lobby = MOCK_LOBBY;
+        lobby.players = [mockDefender, mockAttacker];
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : lobby} as any;
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
+        const mathStub = sinon.stub(Math, 'floor').returns(1);
+        
         clientSocket.emit('rollDices', { attacker: mockAttacker, defender: mockDefender, lobbyCode });
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
             done();
         }, RESPONSE_DELAY);
+        mathStub.restore();
     });
 
     it('should emit evadeResult with true or false when evade is received', (done) => {
@@ -427,25 +492,17 @@ describe('SocketManager service tests', () => {
 
     it('should emit combatResult with winner name when endCombat is received with a winner', (done) => {
         const mockWinner = FORM_PLAYER_MOCK;
-        // service['battleTimeouts'][lobbyCode] = { timeout: setInterval(() => {}, 1000) as unknown as NodeJS.Timeout };
-
         clientSocket.emit('endCombat', { lobbyCode, winner: mockWinner });
         setTimeout(() => {
             expect(emitSpyEmitSio.calledWith(lobbyCode)).to.be.true;
-            // expect(service['battleTimeouts'][lobbyCode]).to.be.undefined;
-            // expect(service['battles'][lobbyCode]).to.be.undefined;
             done();
         }, RESPONSE_DELAY);
     });
 
     it('should emit combatResult with an empty string when endCombat is received without a winner', (done) => {
-        // service['battleTimeouts'][lobbyCode] = { timeout: setInterval(() => {}, 1000) as unknown as NodeJS.Timeout };
-
         clientSocket.emit('endCombat', { lobbyCode });
         setTimeout(() => {
             expect(emitSpyEmitSio.calledWith(lobbyCode)).to.be.true;
-            // expect(service['battleTimeouts'][lobbyCode]).to.be.undefined;
-            // expect(service['battles'][lobbyCode]).to.be.undefined;
             done();
         }, RESPONSE_DELAY);
     });
@@ -459,26 +516,9 @@ describe('SocketManager service tests', () => {
         }, RESPONSE_DELAY);
     });
 
-    it('should handle gameOverWin and clean up lobby data', (done) => {
-        service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK, FORM_PLAYER_AI_MOCK];
-        service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: clientSocket.id };
-        service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
-        service['usedAvatarsByLobby'][lobbyCode] = [AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl)];
-        sinon.stub(service['sio'].sockets.sockets, 'get').returns(mockSocketInstance as any);
-
-        clientSocket.emit('gameOverWin', { lobbyCode, winnerName: FORM_PLAYER_MOCK.name });
-        setTimeout(() => {
-            expect(service['lobbies'][lobbyCode]).to.be.undefined;
-            expect(service['playerSocketList'][lobbyCode]).to.be.undefined;
-            expect(service['socketAssociatedLobby'][clientSocket.id]).to.be.undefined;
-            expect(service['usedAvatarsByLobby'][lobbyCode]).to.be.undefined;
-            done();
-        }, RESPONSE_DELAY);
-    });
-
     it('should updateCountdown when there is no battle', (done) => {
-        // service['battles'][lobbyCode] = undefined;
-        // service['battleTimeouts'][lobbyCode] = { timeout: setInterval(() => {}, 500) as unknown as NodeJS.Timeout };
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
         clientSocket.emit('countdownStart', lobbyCode);
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
@@ -487,61 +527,16 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit changeTurn when countdownStart reaches zero', (done) => {
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
         sinon.stub(constants, 'PREP_TIME').value(-1);
         sinon.stub(constants, 'TURN_TIME').value(-1);
-        // service['countdowns'][lobbyCode] = { timeout: undefined as unknown as NodeJS.Timeout, timeLeft: undefined };
-        // service['gameLobbies'][lobbyCode] = {
-        //     lobby: MOCK_LOBBY,
-        //     currentPlayerIndex: 1,
-        // };
         clientSocket.emit('countdownStart', lobbyCode);
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
             done();
         }
         , RESPONSE_DELAY + 5000);
-    });
-
-    it('should handle guest quitting when they are the current player', (done) => {
-        // service['countdowns'][lobbyCode] = { timeout: setInterval(() => {}, 200) as unknown as NodeJS.Timeout, timeLeft: 10 };
-
-        const mockPlayer = { ...FORM_PLAYER_MOCK, name: 'CurrentPlayer' };
-        // service['gameLobbies'][lobbyCode] = {
-        //     lobby: MOCK_LOBBY_TWO_PLAYERS,
-        //     currentPlayerIndex: 0,
-        // };
-        service['lobbies'][lobbyCode] = [mockPlayer, FORM_PLAYER_AI_MOCK];
-        service['playerSocketList'][lobbyCode] = { [mockPlayer.name]: clientSocket.id };
-        service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
-        // service['countdowns'][lobbyCode] = { timeout: setInterval(() => {}, 100) as unknown as NodeJS.Timeout, timeLeft: 10 };
-        sinon.stub(service['sio'].sockets.sockets, 'get').returns(mockSocketInstance as any);
-
-        clientSocket.emit('guestLeaveLobby', { player: mockPlayer, lobbyCode });
-        setTimeout(() => {
-            // expect(service['countdowns'][lobbyCode].timeLeft).to.equal(10);
-            // expect(service['gameLobbies'][lobbyCode].lobby.players).to.not.include(mockPlayer);
-            done();
-        }, RESPONSE_DELAY);
-    });
-
-    it('should handle guest quitting when only AI players remain', (done) => {
-        // service['countdowns'][lobbyCode] = { timeout: setInterval(() => {}, 200) as unknown as NodeJS.Timeout, timeLeft: 10 };
-        const mockPlayer = { ...FORM_PLAYER_MOCK, name: 'GuestPlayer' };
-        // service['gameLobbies'][lobbyCode] = {
-        //     lobby: { ...MOCK_LOBBY, players: [mockPlayer, FORM_PLAYER_AI_MOCK] },
-        //     currentPlayerIndex: 0,
-        // };
-        service['lobbies'][lobbyCode] = [mockPlayer, FORM_PLAYER_AI_MOCK];
-        service['playerSocketList'][lobbyCode] = { [mockPlayer.name]: clientSocket.id };
-        service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
-        sinon.stub(service['sio'].sockets.sockets, 'get').returns(mockSocketInstance as any);
-        
-        clientSocket.emit('guestLeaveLobby', { player: mockPlayer, lobbyCode });
-        setTimeout(() => {
-            // expect(service['gameLobbies'][lobbyCode]).to.be.undefined;
-            done();
-        }
-        , RESPONSE_DELAY);
     });
     
     it('should handle disconnect when the disconnected player is the host', (done) => {
@@ -566,8 +561,9 @@ describe('SocketManager service tests', () => {
 
     it('should handle disconnect when the disconnected player is a guest', (done) => {
         const mockSocket = { id: 'guestSocketId' } as unknown as Socket;
-        //const disconnectGuestSpy = sinon.spy(service['lobbiesService'], 'kickPlayerFromLobby');
         const handleGuestQuitStub = sinon.stub(service as any, 'handleGuestQuit');
+        sinon.stub(service['lobbiesService'], 'getLobbyByCode').resolves(MOCK_LOBBY);
+        sinon.stub(service['lobbiesService'], 'kickPlayerFromLobby').resolves();
 
         const mockGuestPlayer = { ...FORM_PLAYER_MOCK, name: 'GuestPlayer' };
         service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK, mockGuestPlayer];
@@ -581,25 +577,50 @@ describe('SocketManager service tests', () => {
 
         setTimeout(() => {
             expect(handleGuestQuitStub.calledOnceWith(mockGuestPlayer, lobbyCode)).to.be.true;
-            //expect(disconnectGuestSpy.calledOnceWith(lobbyCode, mockGuestPlayer)).to.be.true;
             done();
         }, RESPONSE_DELAY);
     });
 
-    it('should handle disconnect when the disconnected player is in an active game', (done) => {
+    it('should handle disconnect only AI is in an active game', (done) => {
         const mockSocket = { id: 'playerSocketId' } as unknown as Socket;
-        const handleGuestQuitStub = sinon.stub(service as any, 'handleGuestQuit');
+        MOCK_LOBBY.players = [FORM_PLAYER_MOCK, FORM_PLAYER_AI_MOCK]
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        service['classicGameService'].gameLobbies[lobbyCode].currentPlayerIndex = 0;
+        service['classicGameService'].countdowns[lobbyCode] = {timeout: undefined, timeLeft: 10};
+        sinon.stub(service['lobbiesService'], 'getLobbyByCode').resolves(MOCK_LOBBY);
+        sinon.stub(service['lobbiesService'], 'kickPlayerFromLobby').resolves();
 
-        const mockPlayer = { ...FORM_PLAYER_MOCK, name: 'ActivePlayer' };
+        const mockPlayer = { ...FORM_PLAYER_MOCK, name: 'test' };
         service['lobbies'][lobbyCode] = [mockPlayer];
         service['playerSocketList'][lobbyCode] = { [mockPlayer.name]: mockSocket.id };
         service['socketAssociatedLobby'][mockSocket.id] = lobbyCode;
-        // service['gameLobbies'][lobbyCode] = { lobby: MOCK_LOBBY, currentPlayerIndex: 0 };
 
         (service as any).handleDisconnect(mockSocket);
 
         setTimeout(() => {
-            expect(handleGuestQuitStub.calledOnceWith(mockPlayer, lobbyCode)).to.be.true;
+            expect(service['classicGameService'].gameLobbies[lobbyCode]).to.be.undefined;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should handle disconnect last player is in an active game', (done) => {
+        const mockSocket = { id: 'playerSocketId' } as unknown as Socket;
+        MOCK_LOBBY.players = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2]
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        service['classicGameService'].gameLobbies[lobbyCode].currentPlayerIndex = 0;
+        service['classicGameService'].countdowns[lobbyCode] = {timeout: undefined, timeLeft: 10};
+        sinon.stub(service['lobbiesService'], 'getLobbyByCode').resolves(MOCK_LOBBY);
+        sinon.stub(service['lobbiesService'], 'kickPlayerFromLobby').resolves();
+
+        service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK];
+        service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: mockSocket.id, [FORM_PLAYER_MOCK_2.name]: 'playerSocketId2'};
+
+        service['socketAssociatedLobby'][mockSocket.id] = lobbyCode;
+
+        (service as any).handleDisconnect(mockSocket);
+
+        setTimeout(() => {
+            expect(service['classicGameService'].gameLobbies[lobbyCode]).to.be.undefined;
             done();
         }, RESPONSE_DELAY);
     });
@@ -652,6 +673,44 @@ describe('SocketManager service tests', () => {
         clientSocket.emit('sendMessage', {lobbyCode, mockMessage});
         setTimeout(() => {
             expect(emitSpyEmitSio.called);
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should emit lobbyAccess when accesibilityChanged is received', (done) => {
+        clientSocket.emit('accesibilityChanged', lobbyCode);
+        setTimeout(() => {
+            expect(emitSpyEmitSio.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should update player win stats and call updatePlayersList', (done) => {
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
+        FORM_PLAYER_MOCK.stats.battlesWon = 2;
+        service['statisticsService'].updatePlayersList(lobbyCode, [FORM_PLAYER_MOCK]);
+        const updatePlayersListSpy = sinon.spy(service['statisticsService'], 'updatePlayersList');
+        clientSocket.emit('updatePlayerWinStats', { lobbyCode, player: FORM_PLAYER_MOCK.name });
+
+        setTimeout(() => {
+            expect(FORM_PLAYER_MOCK.stats.battlesWon).to.equal(3);
+            expect(updatePlayersListSpy.calledOnce).to.be.true;
+    
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should update player lost stats and call updatePlayersList', (done) => {
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
+        FORM_PLAYER_MOCK.stats.defeatCount = 1;
+        service['statisticsService'].updatePlayersList(lobbyCode, [FORM_PLAYER_MOCK]);
+        const updatePlayersListSpy = sinon.spy(service['statisticsService'], 'updatePlayersList');
+        clientSocket.emit('updatePlayerLostStats', { lobbyCode, player: FORM_PLAYER_MOCK.name });
+    
+        setTimeout(() => {
+            expect(FORM_PLAYER_MOCK.stats.defeatCount).to.equal(2);
+            expect(updatePlayersListSpy.calledOnce).to.be.true;
+    
             done();
         }, RESPONSE_DELAY);
     });

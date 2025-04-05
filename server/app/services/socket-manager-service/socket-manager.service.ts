@@ -128,20 +128,19 @@ export class SocketManager {
                         clearInterval(timeout);
                         return;
                     }
-
-                    // Find the player in the lobby
+                    
                     const player = this.classicGameService.gameLobbies[info.lobbyCode].lobby.players.find(
                         (p) => p.name === info.player.name,
                     ); 
-
+                    
                     this.classicGameService.gameLobbies[info.lobbyCode].lobby.game.map.forEach((tile) => {
                         if (tile.position.x === info.path[index].position.x && tile.position.y === info.path[index].position.y  && !tile.visited) {
                             tile.visited = true;
-
+                            
                             if (player) {
                                 player.stats.tilesVisitedCount = (player.stats.tilesVisitedCount || 0) + 1; // Fallback to 0 if undefined
                             }
-
+                            
                             const genericTilesCount = this.classicGameService.gameLobbies[info.lobbyCode].lobby.game.map.filter(
                                 (t) => t.type === TileTypes.Generic,
                             ).length;
@@ -172,11 +171,8 @@ export class SocketManager {
 
             socket.on('startBattle', (infos: { lobbyCode: string; initialPlayer: FormPlayer; targetPlayer: FormPlayer }) => {
                 this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players.forEach((player) => {
-                    if (player.name === infos.initialPlayer.name) {
-                        player.stats.battleCount = (player.stats.battleCount || 0) + 1; // Fallback to 0 if undefined
-                    }
-                    if (player.name === infos.targetPlayer.name) {
-                        player.stats.battleCount = (player.stats.battleCount || 0) + 1; // Fallback to 0 if undefined
+                    if (player.name === infos.initialPlayer.name || player.name === infos.targetPlayer.name) {
+                        player.stats.battleCount = (player.stats.battleCount || 0) + 1;
                     }
                 });
                 this.statisticsService.updatePlayersList(infos.lobbyCode, this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players);
@@ -256,7 +252,6 @@ export class SocketManager {
                 this.sio.to(infos.lobbyCode).emit('gameWinner', infos);
                 this.statisticsService.stopTimer(infos.lobbyCode);
                 this.sio.to(infos.lobbyCode).emit('endGameStats', this.statisticsService.lobbiesStats.get(infos.lobbyCode).globalStats, this.statisticsService.lobbiesStats.get(infos.lobbyCode).playersStats);
-                console.log('endGameStats', this.statisticsService.lobbiesStats.get(infos.lobbyCode).globalStats, this.statisticsService.lobbiesStats.get(infos.lobbyCode).playersStats);
             });
             
             socket.on('changePlayerAnimation', (infos: { lobbyCode: string, tile: Tile, animation: string }) => {
@@ -336,13 +331,13 @@ export class SocketManager {
             this.handleGuestQuit(DISCONNECTED_PLAYER_OBJECT, lobbyCode);
             return;
         }
-
+        
         if (this.playerSocketList[lobbyCode][hostPlayer.name] === socket.id) {
             this.handleHostQuit(lobbyCode);
             this.lobbiesService.deleteLobby(lobbyCode);
             return;
         }
-
+        
         for (const player in this.playerSocketList[lobbyCode]) {
             if (this.playerSocketList[lobbyCode][player] === socket.id) {
                 const playerDisconnected = this.lobbies[lobbyCode].find((p) => p.name === player);
