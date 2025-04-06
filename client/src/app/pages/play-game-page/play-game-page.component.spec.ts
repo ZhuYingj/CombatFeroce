@@ -14,7 +14,7 @@ import { GameItem } from '@app/interfaces/game-item';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { TIMEOUT_TIME } from '@common/constants/constants';
+import { COUNTDOWN, TIMEOUT_TIME } from '@common/constants/constants';
 import { DEFAULT_VALUE, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
 import { MOCK_LOBBY, MOCK_LOBBY_TWO_PLAYERS, MOCK_TILE_ICE, MOCK_TILE_NO_PLAYER } from '@common/constants/mock-constants';
 import { PLAYER_ON_ICE } from '@common/constants/mock-map-constants';
@@ -355,7 +355,7 @@ describe('PlayGamePageComponent', () => {
             if (event === 'gameWinner') action({lobbyCode: '0000', winnerName: 'test'});
         });
         component.ngOnInit();
-        tick(TIMEOUT_TIME);
+        tick(COUNTDOWN);
         fixture.detectChanges();
         fixture.whenStable().then(() => {
             expect(component['snackBar'].open).toHaveBeenCalledWith('Le gagnant est: test', 'Fermer');
@@ -451,11 +451,6 @@ describe('PlayGamePageComponent', () => {
     it('should perform cleanup after abandonned game', () => {
         lobbyServiceSpy.kickPlayer.and.returnValue(of(MOCK_LOBBY));
         (component as any).cleanup();
-        expect(socketServiceSpy.send).toHaveBeenCalled();
-        expect(socketServiceSpy.off).toHaveBeenCalledWith('updateCountDown');
-        expect(socketServiceSpy.off).toHaveBeenCalledWith('changeTurn');
-        expect(socketServiceSpy.off).toHaveBeenCalledWith('initializePlayerOrder');
-        expect(socketServiceSpy.off).toHaveBeenCalledWith('guestLeftGame');
         expect(inGameServiceSpy.clearData).toHaveBeenCalled();
         expect(routerSpy.navigate).toHaveBeenCalledOnceWith(['/home']);
     });

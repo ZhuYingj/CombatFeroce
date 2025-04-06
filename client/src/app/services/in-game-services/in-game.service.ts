@@ -26,7 +26,6 @@ export class InGameService {
     currentActivePlayer: FormPlayer;
     socketClientService = inject(SocketClientService);
     private objectToolbarService = inject(ObjectToolbarService);
-    
 
     inCombatPlayers: FormPlayer[] = [];
     isInAction: boolean = false;
@@ -49,7 +48,6 @@ export class InGameService {
     get isInCombat(): boolean{
         return this.inCombatPlayers.some(player=>player.name === this.selfPlayer?.name);
     }
-
 
     transformRandomObjects(game: Game): Tile[] {
         const map = game.map;
@@ -210,6 +208,8 @@ export class InGameService {
         this.playerOrder = [];
         this.selfPlayer = null;
         this.messages = [];
+        this.remainingActions = 1;
+        this.evadeAttemptsRemaining= 2;
     }
 
     initializeTurnOrder(): void {

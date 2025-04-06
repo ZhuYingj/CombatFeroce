@@ -339,17 +339,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 },
             });
         }
-        this.socketClientService.off('updateCountDown');
-        this.socketClientService.off('changeTurn');
-        this.socketClientService.off('changeCombatTurn');
-        this.socketClientService.off('battleCountdown');
-        this.socketClientService.off('initializePlayerOrder');
-        this.socketClientService.off('guestLeftGame');
-        this.socketClientService.off('diceResults');
-        this.socketClientService.off('damageResult');
-        this.socketClientService.off('combatResult');
-        this.socketClientService.off('evadeResult');
-        this.socketClientService.off('gameWinner');
         this.router.navigate(['/home']);
     }
 }
