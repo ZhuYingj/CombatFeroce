@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif&display=swap');
 .chat-container {
   width: 350px;
   height: 400px;
@@ -6,9 +7,15 @@
   display: flex;
   flex-direction: column;
   border: 2px solid #ffaa00;
-  background-color: #f9f9f9;
+  background-color: rgba(42, 35, 82, 0.8);
+  backdrop-filter: blur(5px);
   overflow: hidden;
   box-sizing: border-box;
+}
+
+* {
+  font-family: 'Roboto Serif', sans-serif;
+  font-size: 14px;
 }
 
 .chat-messages {
@@ -21,8 +28,8 @@
 }
 
 .time {
-  font-size: 0.8em;
-  color: #b3b3b3;
+  font-size: 12px;
+  color: #ffffff;
   text-align: right;
   margin-top: 5px;
 }
@@ -36,14 +43,14 @@
 
 .self-message {
   align-self: flex-end;
-  background-color: #2a2352cc;
-  color: white;
+  background-color: rgb(255, 170, 0, 0.7);
+  color: rgba(42, 35, 82);
 }
 
 .other-message {
   align-self: flex-start;
-  background-color: #ddd;
-  color: black;
+  background-color: rgba(255, 255, 255, 0.6);
+  color: #2a2352;
 }
 
 .sender {
@@ -54,24 +61,26 @@
 .chat-input {
   display: flex;
   padding: 10px;
-  border-top: 1px solid #ccc;
-  background: white;
+  border-top: 2px solid #ffaa00;
+  background: rgba(255, 255, 255, 0.9);
 }
 
 .chat-input input {
   flex-grow: 1;
   padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 5%;
+  border: 2px solid #ffaa00;
+  border-radius: 5px;
   outline: none;
+  color: #2a2352;
+  background: #fff;
 }
 
 .chat-input button {
   margin-left: 10px;
-  border: none;
-  background-color: #2a2352cc;
+  border: 2px solid #ffaa00;
+  background-color: rgba(42, 35, 82, 0.8);
   color: white;
-  border-radius: 5%;
+  border-radius: 5px;
   transition: 0.3s ease-in-out;
   cursor: pointer;
 }
@@ -81,9 +90,11 @@
 }
 
 .player-name {
-  background-color: #2a2352cc;
+  background-color: rgba(42, 35, 82, 0.8);
   color: white;
   text-align: center;
   font-weight: bold;
   font-size: 16px;
+  padding: 5px;
+  border-bottom: 2px solid #ffaa00;
 }
