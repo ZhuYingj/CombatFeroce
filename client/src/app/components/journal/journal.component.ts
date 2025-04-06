@@ -1,5 +1,6 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { GameLogService } from '@app/services/game-log.service/game-log.service';
+import { Component, inject } from '@angular/core';
+import { GameLogService, JournalEntry } from '@app/services/game-log.service/game-log.service';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
 
 @Component({
   selector: 'app-journal',
@@ -7,22 +8,19 @@ import { GameLogService } from '@app/services/game-log.service/game-log.service'
   templateUrl: './journal.component.html',
   styleUrl: './journal.component.scss'
 })
-export class JournalComponent implements OnInit {
-  filter: 'all' | 'mine' = 'all';
-
+export class JournalComponent {
+  inGameService = inject(InGameService);
   gameLogService = inject(GameLogService);
 
-  ngOnInit() {
-    // const timestamp = new Date();
-    // const formattedTimestamp = timestamp.toLocaleTimeString('en-US', { hour12: false });
-    // this.gameLogService.addEntry({
-    //   timestamp: formattedTimestamp,
-    //   message: 'Game started',
-    //   players: ['Player1', 'Player2']
-    // });
-  }
+  filter: 'all' | 'mine' = 'all';
+  playerName: string = this.inGameService.selfPlayer?.name || '';
 
   setFilter(type: 'all' | 'mine') {
     this.filter = type;
   }
+
+  getFilteredEntries(): JournalEntry[] {
+    return this.gameLogService.getEntries(this.filter, this.filter === 'mine' ? this.playerName : undefined);
+  }
+
 }

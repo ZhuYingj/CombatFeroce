@@ -5,7 +5,7 @@
 </div>
 
 <div class="journal-entries">
-    @for(entry of gameLogService.getEntries(filter); track entry.timestamp) {
+    @for(entry of getFilteredEntries(); track entry.timestamp) {
         <div class="journal-entry">
             <span class="timestamp">{{ entry.timestamp }}</span>
             @if (entry.players) {

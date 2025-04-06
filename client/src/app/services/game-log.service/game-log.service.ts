@@ -30,6 +30,7 @@ export class GameLogService {
     this.addEntry({
       timestamp,
       message: `${playerNames[0]} commence le combat avec ${playerNames[1]}`,
+      players: playerNames,
     });
   }
 
@@ -38,6 +39,7 @@ export class GameLogService {
     this.addEntry({
       timestamp,
       message: `${winner} a gagné le combat contre ${loser}`,
+      players: [winner, loser],
     });
   }
 
@@ -62,6 +64,7 @@ export class GameLogService {
     this.addEntry({
       timestamp,
       message: `${playerName} a quitté la partie`,
+      players: [playerName],
     });
   }
 
