@@ -8,7 +8,10 @@
     position: relative;
     padding: 1em;
     font-family: 'Press Start 2P';
-    font-size: 0.8rem;
+}
+
+* {
+    font-size: 0.7rem;
 }
 
 p {
@@ -24,10 +27,8 @@ p {
     margin: 2.5px 0;
     span {
         color: #ffaa00;
-        font-size: 0.7em;
     }
     span + span {
         color: white;
-        font-size: 0.9rem;
     }
 }
