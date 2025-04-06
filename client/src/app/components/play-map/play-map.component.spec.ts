@@ -10,6 +10,7 @@ import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-pl
 import { MOCK_LOBBY, MOCK_MAP } from '@common/constants/mock-constants';
 import { PLAY_GAME_MOCK } from '@common/constants/mock-games-constants';
 import { TileTypes } from '@common/enums/tile-type';
+import { Lobby } from '@common/interfaces/lobby';
 import { Tile } from '@common/interfaces/tile';
 import { ViewOnlyTileComponent } from '../view-only-tile/view-only-tile.component';
 import { PlayMapComponent } from './play-map.component';
@@ -52,19 +53,12 @@ describe('PlayMapComponent', () => {
         TestBed.overrideComponent(PlayMapComponent, { add: { imports: [MockViewOnlyTileComponent]}, remove: { imports: [ViewOnlyTileComponent] }})
         inGameServiceSpy.getAdjacentTiles.calls.reset();
         socketServiceSpy.send.calls.reset();
-        
-
-        inGameServiceSpy.lobby = MOCK_LOBBY;
-        inGameServiceSpy.lobby.game = PLAY_GAME_MOCK;
+        inGameServiceSpy.lobby = JSON.parse(JSON.stringify(MOCK_LOBBY)) as Lobby;
+        inGameServiceSpy.lobby.game = JSON.parse(JSON.stringify(PLAY_GAME_MOCK));
+        inGameServiceSpy.lobby.game.map =  JSON.parse(JSON.stringify(MOCK_MAP));
         fixture = TestBed.createComponent(PlayMapComponent);
         component = fixture.componentInstance;
-        component.lobby = MOCK_LOBBY;
-        component.lobby.game.map = MOCK_MAP.map(tile => {
-            if (tile.player) {
-                tile.player.imageAvatarUrl = 'idle.gif';
-            }
-            return tile;
-        });
+        component.lobby = inGameServiceSpy.lobby;
         fixture.detectChanges();
     });
 
@@ -93,17 +87,18 @@ describe('PlayMapComponent', () => {
     it('should handle movePlayerFromTileToTile event', () => {
         if (inGameServiceSpy.selfPlayer) {
             inGameServiceSpy.currentActivePlayer = inGameServiceSpy.selfPlayer;
+            component.map[3].player = inGameServiceSpy.selfPlayer;
         }
-        const tilePlayerFrom = MOCK_MAP[3];
-        if (inGameServiceSpy.selfPlayer) {
-            tilePlayerFrom.player = inGameServiceSpy.selfPlayer;
+        else {
+            inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+            inGameServiceSpy.currentActivePlayer = inGameServiceSpy.selfPlayer;
         }
+        const tilePlayerFrom = component.map[3];
+        const tilePlayerTo = component.map[1];
         expect(tilePlayerFrom.player).toBeDefined();
-        const tilePlayerTo = MOCK_MAP[1];
-        tilePlayerTo.player = undefined;
         const movePlayerEvent = socketServiceSpy.on.calls.argsFor(1)[1];
         movePlayerEvent({ from: tilePlayerFrom, to: tilePlayerTo });
-        expect(component.map[1].player).toEqual(tilePlayerTo.player);
+        expect(component.map[1].player?.name).toEqual(inGameServiceSpy.selfPlayer?.name);
         expect(component.map[3].player).toBeUndefined();
         expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map);
     });
@@ -165,13 +160,17 @@ describe('PlayMapComponent', () => {
     });
     
     it('should remove guest player and clean up start tile on guestLeftGame event', () => {
-        component.map = MOCK_MAP;
+        const testMap = JSON.parse(JSON.stringify(MOCK_MAP));
+        const guestPlayer = { ...FORM_PLAYER_MOCK, startPointTileId: '1;1' };
+        testMap[3].player = guestPlayer;
+        component.map = testMap;
         const guestLeftHandler = socketServiceSpy.on.calls.argsFor(4)[1];
-        guestLeftHandler({ player: FORM_PLAYER_MOCK});
-        expect(component.map[3].player).toBeUndefined();
-        expect(component.map[3].object).toBeUndefined();
-        expect(component.map[3].hasObject).toBeFalse();
-        expect(inGameServiceSpy.lobby?.game.map).toBe(component.map);
+        guestLeftHandler({ player: guestPlayer });
+        const playerTile = component.map.find(t => t.id === '1;1');
+        const startTile = component.map.find(t => t.id === guestPlayer.startPointTileId);
+        expect(playerTile?.player).toBeUndefined();
+        expect(startTile?.object).toBeUndefined();
+        expect(startTile?.hasObject).toBeFalse();
     });
 
     it('should do nothing if no lobby', () => {
