@@ -107,6 +107,10 @@ app-play-map {
     margin-left: auto;
 }
 
+.debugMode {
+    color: red;
+}
+
 .right-col {
     display: flex;
     flex-direction: column;
@@ -137,7 +141,7 @@ app-chat-box {
     position: relative;
     padding: 1em;
     font-family: 'Press Start 2P';
-    font-size: 0.7rem;
+    font-size: 9px;
 }
 
 p {
@@ -153,20 +157,16 @@ p {
     margin: 2.5px 0;
     span {
         color: #ffaa00;
-        font-size: 0.7em;
+        font-size: 9px;
     }
     span + span {
         color: white;
-        font-size: 0.7rem;
+        font-size: 9px;
     }
 }
 
 .inActionMode{
     background-color: red;
-}
-
-.debugMode {
-    color: red !important;
 }
 
 .battle {

@@ -66,6 +66,11 @@
                     </button>
                 </div>
             </div>
+            <div class="debugMode">
+                @if(this.inGameService.isDebugMode){
+                    <p>Mode déboggage</p>
+                }
+            </div>
         </div>
 
         <div class="right-column">
@@ -85,12 +90,6 @@
                         <p><span>Résultat dé défense</span><span>{{defenderDiceRoll}}</span></p>
                     </div>
                 </div>
-            }
-        </div>
-        
-        <div class="debugMode">
-            @if(this.inGameService.isDebugMode){
-                <p>Mode déboggage</p>
             }
         </div>
     </div>
