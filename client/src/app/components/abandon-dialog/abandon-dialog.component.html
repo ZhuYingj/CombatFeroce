@@ -3,7 +3,7 @@
     Êtes-vous sûr de vouloir abandonner la partie?
 </mat-dialog-content>
 <mat-dialog-actions>
-    <button mat-button mat-dialog-close cdkFocusInitial (click)="this.abandonEvent.emit()">
+    <button mat-button mat-dialog-close cdkFocusInitial class="confirm-abandon-button"(click)="this.abandonEvent.emit()">
         <mat-icon>logout</mat-icon>
         Oui
     </button>

@@ -25,11 +25,12 @@ export class ChatBoxComponent implements OnInit, OnDestroy{
   ngOnInit() {
       this.socketService.on('message', (message: Message) => {
           this.inGameService.messages.push(message);
+          this.scrollAfterMessage();
       });
   }
 
   sendMessage() {
-    if (this.newMessage.trim()) {
+    if (this.newMessage.trim()) 
         if(this.inGameService.selfPlayer) {
             const message: Message = {
                 sender: this.inGameService.selfPlayer?.name,
@@ -39,7 +40,13 @@ export class ChatBoxComponent implements OnInit, OnDestroy{
             this.socketService.send('sendMessage', {lobbyCode: this.inGameService.lobby?.code, message: message});
             this.newMessage = '';
         }
-    }
+  }
+
+  scrollAfterMessage() {
+    setTimeout(() => {
+      const chatContainer = document.querySelector('.chat-messages');
+      if (chatContainer) chatContainer.scrollTop = chatContainer.scrollHeight;
+    });
   }
 
   ngOnDestroy() {

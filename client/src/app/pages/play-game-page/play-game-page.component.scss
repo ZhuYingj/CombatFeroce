@@ -58,13 +58,21 @@
     color: white;
 }
 
+.middle-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+}
+
 .map-container {
     display: flex;
-    width: 95vh;
-    height: 95vh;
+    width: 85vh;
+    height: 85vh;
     flex-shrink: 0;
     background-color: black;
-    border: 0.5vh solid #ffaa00;
+    border: 2px solid #ffaa00;
     align-items: center;
     justify-content: center;
     position: relative;
@@ -81,6 +89,26 @@ app-play-map {
     position: absolute;
     top: 0;
     left: 0;
+}
+
+.action-container {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.actions, .controls{
+    display: flex;
+    gap: 20px;
+}
+
+.ff {
+    position: relative;
+    margin-left: auto;
+}
+
+.debugMode {
+    color: red;
 }
 
 .right-col {
@@ -104,12 +132,6 @@ app-chat-box {
     width: 100% !important;
 }
 
-.ff {
-    position: absolute;
-    top: 0;
-    right: 0;
-}
-
 .dices {
     height: auto;
     border: 2px solid #ffaa00;
@@ -119,7 +141,7 @@ app-chat-box {
     position: relative;
     padding: 1em;
     font-family: 'Press Start 2P';
-    font-size: 0.8rem;
+    font-size: 9px;
 }
 
 p {
@@ -135,20 +157,16 @@ p {
     margin: 2.5px 0;
     span {
         color: #ffaa00;
-        font-size: 0.7em;
+        font-size: 9px;
     }
     span + span {
         color: white;
-        font-size: 0.9rem;
+        font-size: 9px;
     }
 }
 
 .inActionMode{
     background-color: red;
-}
-
-.debugMode {
-    color: red !important;
 }
 
 .battle {

@@ -12,7 +12,6 @@ import { changePlayerAnimation, FormPlayer } from '@common/interfaces/form-playe
 import { Lobby } from '@common/interfaces/lobby';
 import { getCostTile, Tile } from '@common/interfaces/tile';
 
-
 @Component({
     selector: 'app-play-map',
     imports: [MatGridListModule, ViewOnlyTileComponent],

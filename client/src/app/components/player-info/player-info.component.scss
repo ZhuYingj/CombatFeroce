@@ -9,7 +9,10 @@
     backdrop-filter: blur(5px);
     box-shadow: 0 0 15px rgba(255, 170, 0, 0.4);
     font-family: 'Press Start 2P';
-    font-size: 0.8rem;
+}
+
+* {
+    font-size: 9px;
 }
 
 .header {
@@ -30,7 +33,7 @@
     width: 8vh;
     height: 8vh;
     border-radius: 50%;
-    border: 3px solid #ffaa00;
+    border: 2px solid #ffaa00;
     object-fit: cover;
 }
 
@@ -41,7 +44,7 @@
 }
 
 .stat-item {
-    padding: 0.4rem;
+    padding: 0.2rem;
     background: rgba(42, 35, 82, 0.8);
     border: 2px solid #ffaa00;
     border-radius: 8px;
@@ -49,12 +52,10 @@
 
 .stat-label {
     color: #ffaa00;
-    font-size: 0.7em;
 }
 
 .stat-value {
     color: white;
-    font-size: 0.9rem;
     text-shadow: 1px 1px 0 #000;
 }
 
@@ -75,7 +76,6 @@
 
 .health-value {
     color: #ffaa00;
-    font-size: 0.7rem;
     text-align: right;
     margin-top: 0.3rem;
 }

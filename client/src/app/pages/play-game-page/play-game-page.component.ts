@@ -186,11 +186,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.inGameService.selfPlayer.stats.health = this.inGameService.selfPlayer.stats.maxHealth ?? DEFAULT_MAX_HEALTH;
             }
             this.inGameService.isInAction = false;
-            const looserName = this.inGameService.inCombatPlayers.find((player) => player.name !== winnerName)?.name;
-            console.log('looserName', looserName);
-            if (looserName) {
-                this.gameLogService.addEndCombatEntry(winnerName, looserName);
-            }
             this.inGameService.evadeAttemptsRemaining = 2;
             this.inGameService.inCombatPlayers = [];
         });
@@ -349,17 +344,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 },
             });
         }
-        this.socketClientService.off('updateCountDown');
-        this.socketClientService.off('changeTurn');
-        this.socketClientService.off('changeCombatTurn');
-        this.socketClientService.off('battleCountdown');
-        this.socketClientService.off('initializePlayerOrder');
-        this.socketClientService.off('guestLeftGame');
-        this.socketClientService.off('diceResults');
-        this.socketClientService.off('damageResult');
-        this.socketClientService.off('combatResult');
-        this.socketClientService.off('evadeResult');
-        this.socketClientService.off('gameWinner');
         this.router.navigate(['/home']);
     }
 }
