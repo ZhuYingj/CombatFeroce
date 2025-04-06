@@ -32,7 +32,20 @@
                 </app-play-map>
             </div>
             <div class="action-container">
-                @if(isInBattle){ 
+                <div class="controls">
+                    <button mat-fab extended (click)="startAction()"
+                    [disabled]="actionEndTurnButtonsDisabled"
+                    [class.inActionMode]="this.inGameService.isInAction">
+                        <mat-icon>check</mat-icon>
+                        Action
+                    </button>
+                    <button mat-fab extended (click)="endTurn()"
+                    [disabled]="actionEndTurnButtonsDisabled">
+                        <mat-icon>done_all</mat-icon>
+                        Finir le tour
+                    </button>
+                </div>
+                @if(isInBattle){
                     <div class="actions">
                         <button mat-fab extended
                         [disabled]="inGameService.activeCombatPlayer.name !== inGameService.selfPlayer?.name" (click)="attack()">
@@ -62,20 +75,6 @@
             <div class="game-info">
                 <app-game-info [lobby]="this.inGameService.lobby!" 
                 [currentActivePlayer]="this.activePlayerName" [timeRemaining]="timeLeft"></app-game-info>
-            </div>
-            
-            <div class="controls">
-                <button mat-fab extended (click)="startAction()"
-                [disabled]="actionEndTurnButtonsDisabled"
-                [class.inActionMode]="this.inGameService.isInAction">
-                    <mat-icon>check</mat-icon>
-                    Action
-                </button>
-                <button mat-fab extended (click)="endTurn()"
-                [disabled]="actionEndTurnButtonsDisabled">
-                    <mat-icon>done_all</mat-icon>
-                    Finir le tour
-                </button>
             </div>
             @if(isInBattle){
                 <div class="battle">
