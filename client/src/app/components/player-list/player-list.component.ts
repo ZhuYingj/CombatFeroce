@@ -13,7 +13,6 @@ import { Lobby } from '@common/interfaces/lobby';
 export class PlayerListComponent implements OnInit, OnDestroy {
     @Input() lobby: Lobby;
     @Input() currentTurnPlayer: FormPlayer;
-    player: FormPlayer;
     readonly inGameService = inject(InGameService);
     private readonly socketService = inject(SocketClientService);
 

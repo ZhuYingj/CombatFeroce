@@ -3,7 +3,6 @@ import { GameItem } from '@app/interfaces/game-item';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
-import { Point } from '@common/interfaces/point';
 import { Tile } from '@common/interfaces/tile';
 
 const MAX_ITEM_COUNT = 8;
@@ -32,8 +31,6 @@ export class ObjectToolbarService {
 
     gameMode: string = '';
     mapSize: number = 0;
-
-    position: Point;
 
     currentDescription: string | null = null;
 
