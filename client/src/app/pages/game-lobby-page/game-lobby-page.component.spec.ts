@@ -6,8 +6,9 @@ import { HomeButtonComponent } from '@app/components/home-button/home-button.com
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_LOBBY } from '@common/constants/mock-constants';
+import { AiType } from '@common/enums/form-player-enum';
 import { of, throwError } from 'rxjs';
 import { GameLobbyPageComponent } from './game-lobby-page.component';
 import SpyObj = jasmine.SpyObj;
@@ -27,6 +28,8 @@ describe('GameLobbyPageComponent', () => {
     let socketServiceSpy: SpyObj<SocketClientService>;
     let lobbyServiceSpy: SpyObj<LobbyService>;
     let routerSpy: SpyObj<Router>;
+    const aiPlayer = {...FORM_PLAYER_AI_MOCK, type: AiType.Agressif};
+    const lobbyMockEvent = {...MOCK_LOBBY, players: [aiPlayer]};
 
     beforeEach(async () => {
         inGameServiceSpy = jasmine.createSpyObj('InGameService', ['addPlayerToGame', 'clearData']);
@@ -37,12 +40,14 @@ describe('GameLobbyPageComponent', () => {
             'kickPlayer',
             'deleteLobby',
             'addVirtualPlayer',
+            'updateAiType',
         ]);
         lobbyServiceSpy.updateLobbyAccesibility.and.returnValue(of(MOCK_LOBBY));
         lobbyServiceSpy.getLobbyAccesibility.and.returnValue(of(true));
         lobbyServiceSpy.kickPlayer.and.returnValue(of(MOCK_LOBBY));
         lobbyServiceSpy.deleteLobby.and.returnValue(of());
         lobbyServiceSpy.addVirtualPlayer.and.returnValue(of(MOCK_LOBBY));
+        lobbyServiceSpy.updateAiType.and.returnValue(of(aiPlayer));
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
         await TestBed.configureTestingModule({
@@ -268,5 +273,25 @@ describe('GameLobbyPageComponent', () => {
         });
         component.ngOnInit();
         expect(inGameServiceSpy.usedAvatars).toEqual(usedAvatarsMock);
+    });
+
+    it('should change aiType on event', () => {
+        inGameServiceSpy.lobby = lobbyMockEvent;
+        socketServiceSpy.on.and.callFake((event: string, action: Function) => {
+            if (event === 'aiTypeChanged') action(aiPlayer);
+        });
+        component.ngOnInit();
+        expect(inGameServiceSpy.lobby?.players[0].type).toBe(aiPlayer.type);
+    });
+
+    it('should not update AiType if it is the same', () => {
+        component.changeVirtualPlayerType(aiPlayer, AiType.Agressif);
+        expect(lobbyServiceSpy.updateAiType).not.toHaveBeenCalled();
+    });
+
+    it('should update AiType if new type is different', () => {
+        inGameServiceSpy.lobby = lobbyMockEvent;
+        component.changeVirtualPlayerType(aiPlayer, AiType.Defensive);
+        expect(lobbyServiceSpy.updateAiType).toHaveBeenCalledWith(lobbyMockEvent.code, aiPlayer, AiType.Defensive);
     });
 });
