@@ -17,7 +17,7 @@
                         {{ player.name }}
                     </span>
                 </div>
-                @if (player.name.startsWith('JV')) {
+                @if (player.name.startsWith('JV') && this.isHost) {
                     <mat-form-field>
                       <mat-label>Type</mat-label>
                       <mat-select (selectionChange)="changeVirtualPlayerType(player, $event.value)" [value]="player.type">
