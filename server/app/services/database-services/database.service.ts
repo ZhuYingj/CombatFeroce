@@ -1,6 +1,6 @@
+import { environment } from '@app/environments/environment';
 import { Db, MongoClient } from 'mongodb';
 import { Service } from 'typedi';
-import { environment } from '../../../../client/src/environments/environment';
 
 @Service()
 export class DatabaseService {
