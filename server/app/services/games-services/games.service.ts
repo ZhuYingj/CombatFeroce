@@ -32,13 +32,13 @@ export class GamesService {
         return await this.gamesCollection.findOne({ name: gameName });
     }
 
-    async getGamebyId(gameId: string) {
+    async getGameById(gameId: string) {
         return await this.gamesCollection.findOne({ id: gameId });
     }
 
     async addGame(game: Game) {
         try {
-            const gameExists = await this.getGamebyId(game.id);
+            const gameExists = await this.getGameById(game.id);
             if (gameExists) {
                 throw new Error('Game already exists');
             }

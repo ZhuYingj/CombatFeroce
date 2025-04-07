@@ -1,3 +1,5 @@
+import { GameItem } from '../../client/src/app/interfaces/game-item';
+
 export interface FormPlayer {
     name: string;
     imageAvatarUrl: string;
@@ -6,6 +8,7 @@ export interface FormPlayer {
     dice6Value: string;
     isAffectedByIce?: boolean;
     startPointTileId?: string;
+    inventory?: GameItem[];
 }
 
 export interface Stats {

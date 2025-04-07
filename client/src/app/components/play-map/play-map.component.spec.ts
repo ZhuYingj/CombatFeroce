@@ -357,9 +357,9 @@ describe('PlayMapComponent', () => {
 
     it('should return true when inGameService.isInAction is true', () => {
         inGameServiceSpy.isInAction = true;
-        expect(component.getisPlayerAction()).toBe(true);
+        expect(component.getIsPlayerAction()).toBe(true);
         inGameServiceSpy.isInAction = false;
-        expect(component.getisPlayerAction()).toBe(false);
+        expect(component.getIsPlayerAction()).toBe(false);
     });
 
     it('should call findShortestPath and update shortestPath', () => {

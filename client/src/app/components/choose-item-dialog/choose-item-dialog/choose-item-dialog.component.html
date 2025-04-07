@@ -1,0 +1,12 @@
+<div class="dialog-container">
+    <p>Votre inventaire est plein</p>
+    <p>Choisissez un objet à rejeter pour prendre le nouvel item :</p>
+
+    <div class="inventory-list">
+        @for (item of data.inventory; track item.id) {
+            <button class="drop-button" (click)="dropItem(item.id)">
+                Jeter {{ item.name }}
+            </button>
+        }
+    </div>
+</div>

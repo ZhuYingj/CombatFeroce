@@ -20,7 +20,7 @@
                 </app-player-info>
             </div>
             <div class="inventory">
-                <app-inventory></app-inventory>
+                <app-inventory [inventory]="inGameService.selfPlayer?.inventory ?? []"></app-inventory>
             </div>
             <app-chat-box (typingStatus)="updateTypingStatus($event)"></app-chat-box>
         </div>

@@ -60,7 +60,7 @@ describe('GameController', () => {
         gamesService = createStubInstance(GamesService);
         gamesService.getAllGames.resolves(baseGames);
         gamesService.getAllPublicGames.resolves(baseGames.filter((g) => g.isVisible));
-        gamesService.getGamebyId.resolves(baseGames[1]);
+        gamesService.getGameById.resolves(baseGames[1]);
         gamesService.getGameValidity.resolves(true);
         gamesService.updateGameVisibilityById.resolves(true);
         gamesService.deleteGame.resolves();
@@ -113,12 +113,12 @@ describe('GameController', () => {
     });
 
     it('should return 404 if game is not found', async () => {
-        gamesService.getGamebyId.resolves(null);
+        gamesService.getGameById.resolves(null);
         return supertest(expressApp).get('/api/games/fakeId').expect(StatusCodes.NOT_FOUND);
     });
 
-    it('should return server error if getGamebyId throws an error', async () => {
-        gamesService.getGamebyId.rejects(new Error('Database error'));
+    it('should return server error if getGameById throws an error', async () => {
+        gamesService.getGameById.rejects(new Error('Database error'));
 
         const response = await supertest(expressApp).get(`/api/games/${baseGames[1].id}`);
         expect(response.status).to.equal(StatusCodes.INTERNAL_SERVER_ERROR);
@@ -144,12 +144,12 @@ describe('GameController', () => {
     });
 
     it('should add a new game if cant find game', async () => {
-        gamesService.getGamebyId.resolves(undefined);
+        gamesService.getGameById.resolves(undefined);
         return supertest(expressApp).post('/api/games').send(baseGames[0]).set('Accept', 'application/json').expect(StatusCodes.CREATED);
     });
 
     it('should update an existing game', async () => {
-        gamesService.getGamebyId.resolves(baseGames[1]);
+        gamesService.getGameById.resolves(baseGames[1]);
         gamesService.updateGame.resolves();
 
         const response = await supertest(expressApp).post('/api/games').send(baseGames[0]).set('Accept', 'application/json');
@@ -157,8 +157,8 @@ describe('GameController', () => {
         expect(response.status).to.equal(StatusCodes.OK);
     });
 
-    it('should return server error if getGamebyId throws an error', async () => {
-        gamesService.getGamebyId.rejects(new Error('Database error'));
+    it('should return server error if getGameById throws an error', async () => {
+        gamesService.getGameById.rejects(new Error('Database error'));
 
         const response = await supertest(expressApp).post('/api/games').send(baseGames[0]).set('Accept', 'application/json');
         expect(response.status).to.equal(StatusCodes.INTERNAL_SERVER_ERROR);

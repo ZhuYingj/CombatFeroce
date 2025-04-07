@@ -13,6 +13,7 @@ import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
+import { ChooseItemDialogComponent } from '@app/components/choose-item-dialog/choose-item-dialog/choose-item-dialog.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
@@ -197,8 +198,39 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.router.navigate(['/statistics'], { queryParams: { lobbyCode: info.lobbyCode } });
             }, COUNTDOWN);
         });
-
+        this.socketClientService.on('playerCollectedItem', (data: { playerName: any; updatedInventory: any; updatedTile: any }) => {
+            const { playerName, updatedInventory, updatedTile } = data;
+                    if (playerName === this.inGameService.selfPlayer?.name) {
+                if (this.inGameService.selfPlayer) {
+                    this.inGameService.selfPlayer.inventory = updatedInventory;
+                }
+            }
+        
+            const tileToUpdate = this.inGameService.lobby?.game.map.find(t => t.id === updatedTile.id);
+            if (tileToUpdate) {
+                tileToUpdate.object = updatedTile.object;
+                tileToUpdate.hasObject = updatedTile.hasObject;
+            }
+        });
+        this.socketClientService.on('chooseItemToDrop', (data: { newItem: any; inventory: any; tile: any }) => {
+            const { newItem, inventory, tile } = data;            
+            this.dialog.open(ChooseItemDialogComponent, {
+                data: { newItem, inventory, tile },
+            }).afterClosed().subscribe((droppedItemId: number | undefined) => {
+                if (droppedItemId !== undefined) {
+                    this.socketClientService.send('dropItem', {
+                        playerName: this.inGameService.selfPlayer?.name,
+                        droppedItemId, 
+                        newItem,       
+                        tile,         
+                        lobbyCode: this.inGameService.lobby?.code,
+                    });
+                }
+            });
+        }
+        );            
         this.handleGuestLeftGame();
+        
     }
     
     startAction(): void {

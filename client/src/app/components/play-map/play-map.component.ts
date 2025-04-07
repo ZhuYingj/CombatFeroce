@@ -112,7 +112,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         .some((t) => t.type === TileTypes.DoorClosed || t.type === TileTypes.DoorOpen || t.player || t.type === TileTypes.Ice)
     }
 
-    getisPlayerAction() {
+    getIsPlayerAction() {
         return this.inGameService.isInAction;
     }
     getDebugMode() {
