@@ -52,8 +52,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     defenderDiceRoll: number;
     private snackBar = inject(MatSnackBar);
     private router = inject(Router);
-
-    constructor(private matIconReg: MatIconRegistry) {}
+    private matIconReg = inject(MatIconRegistry);
 
     get activePlayerName(): string {
         if (this.inGameService.currentActivePlayer) {
