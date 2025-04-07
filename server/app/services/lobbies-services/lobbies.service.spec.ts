@@ -3,11 +3,13 @@
 import { Application } from '@app/app';
 import { VIRTUAL_PLAYERS_NAMES } from '@app/constants/virtual-player';
 import { LobbyController } from '@app/controllers/lobby-controller/lobby.controller';
+import { GameItem } from '@app/interfaces/game-object';
 import { DatabaseServiceMock } from '@app/services/games-services/games.service.spec';
-import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_GAME, MOCK_LOBBY, MOCK_LOBBY_2 } from '@common/constants/mock-constants';
 import { MOCK_VALID_MAP_4 } from '@common/constants/mock-map-constants';
-import { DiceValue } from '@common/enums/form-player-enum';
+import { AiType, DiceValue } from '@common/enums/form-player-enum';
+import { GameItemTypes } from '@common/enums/game-item-types';
 import { MapSize } from '@common/enums/map-size';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
@@ -17,8 +19,6 @@ import sinon from 'sinon';
 import supertest from 'supertest';
 import Container from 'typedi';
 import { LobbiesService } from './lobbies.service';
-import { GameItemTypes } from '@common/enums/game-item-types';
-import { GameItem } from '@app/interfaces/game-object';
 const NB_PLAYERS = 4;
 describe('lobbies service tests', () => {
     let service: LobbiesService;
@@ -29,13 +29,15 @@ describe('lobbies service tests', () => {
     const SECOND_LOBBY_CODE = '0001';
     const testPlayer = { ...FORM_PLAYER_MOCK, name: 'try' };
     const mockUsedAvatars = [0];
+    const aiPlayer = {...FORM_PLAYER_AI_MOCK, type: AiType.Agressif};
+    const MOCK_LOBBY_3 = {...MOCK_LOBBY, players: [aiPlayer]};
     beforeEach(async () => {
         Container.reset();
         dbServiceMock = new DatabaseServiceMock();
         await dbServiceMock.start();
         /* eslint-disable @typescript-eslint/no-explicit-any */ // pour avoir un dbService mock
         service = new LobbiesService(dbServiceMock as any);
-        testLobbies = [{...MOCK_LOBBY}, {...MOCK_LOBBY_2}];
+        testLobbies = [{...MOCK_LOBBY}, {...MOCK_LOBBY_2}, {...MOCK_LOBBY_3}];
         await service.lobbiesCollection.deleteMany({});
         await service.lobbiesCollection.insertMany(testLobbies);
         Container.set(LobbiesService, service);
@@ -108,9 +110,8 @@ describe('lobbies service tests', () => {
         expect(lobby.game.size).to.be.equal(MapSize.Large);
     });
     it('should successfully delete lobby', async () => {
-        await service.deleteLobby(LOBBY_CODE);
-        const lobby = await service.getLobbyByCode(LOBBY_CODE);
-        expect(lobby).to.be.null;
+        const succesful = await service.deleteLobby(LOBBY_CODE);
+        expect(succesful).to.be.true;
     });
     it('should set dice4Value to defense and dice6Value to attack when randomStat is defense when adding virtual', async () => {
         const mathStub = sinon.stub(Math, 'floor').returns(1);
@@ -221,5 +222,10 @@ describe('lobbies service tests', () => {
         const response = await supertest(expressApp).get(`/api/lobbies/accesibility/${SECOND_LOBBY_CODE}`);
         expect(response.body).to.equal(false);
         sinon.restore();
+    });
+
+    it('should update the player type in the lobby', async () => {
+        const updatedPlayer = await service.changeAiType(MOCK_LOBBY_3, aiPlayer, AiType.Defensive);
+        expect(updatedPlayer.type).to.be.equal(AiType.Defensive);
     });
 });

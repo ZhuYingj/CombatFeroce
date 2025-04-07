@@ -143,5 +143,18 @@ export class LobbyController {
                 res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
             }
         });
+
+        this.router.patch('/changeTypeAi', async (req: Request, res: Response) => {
+            try {
+                const lobbyCode = req.body.lobbyCode;
+                const aiPlayer = req.body.player;
+                const newType = req.body.type;
+                const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
+                const updatedAi = await this.lobbiesService.changeAiType(lobby, aiPlayer, newType);
+                res.status(StatusCodes.OK).json(updatedAi);
+            } catch (error) {
+                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
+            }
+        });
     }
 }

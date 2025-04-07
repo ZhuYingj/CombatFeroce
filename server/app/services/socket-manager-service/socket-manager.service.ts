@@ -89,6 +89,14 @@ export class SocketManager {
                 await this.handleKickPlayer(player, lobbyCode);
             });
 
+            socket.on('aiTypeChanged', ({ lobbyCode, player }) => {
+                const playerIndex = this.lobbies[lobbyCode].findIndex(p => p.name === player.name);
+                if(playerIndex !== -1) {
+                    this.lobbies[lobbyCode][playerIndex].type = player.type;
+                    this.sio.to(lobbyCode).emit('aiTypeChanged', this.lobbies[lobbyCode][playerIndex]);
+                }
+            });
+
             socket.on('hostStartsGame', (lobby: Lobby) => {
                 this.sio.to(lobby.code).emit('navigateToPlayScreen');
             });

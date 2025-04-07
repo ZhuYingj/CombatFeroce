@@ -2,7 +2,7 @@ import { VIRTUAL_PLAYERS_NAMES } from '@app/constants/virtual-player';
 import { DatabaseService } from '@app/services/database-services/database.service';
 import { MIN_PLAYERS } from '@common/constants/constants';
 import { AVATARS, DEFAULT_VALUE } from '@common/constants/form-player-constants';
-import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
+import { AiType, BonusValue, DiceValue } from '@common/enums/form-player-enum';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { MapSize } from '@common/enums/map-size';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
@@ -176,6 +176,7 @@ export class LobbiesService {
         const virtualPlayer: FormPlayer = {
             name: randomName,
             imageAvatarUrl: randomAvatar,
+            type: AiType.Agressif,
             stats,
             dice4Value,
             dice6Value,
@@ -192,6 +193,20 @@ export class LobbiesService {
             { returnDocument: 'after' },
         );
         return Boolean(updatedGame);
+    }
+
+    async changeAiType(lobby: Lobby, player: FormPlayer, type: string) {
+        player.type = type;
+        await this.lobbiesCollection.findOneAndUpdate(
+            { code: lobby.code, 'players.name': player.name },
+            {
+                $set: {
+                    'players.$.type': type,
+                },
+            },
+            { returnDocument: 'after' },
+        );
+        return player;
     }
 
     private assignPlayerToStartTile(lobby: Lobby, player: FormPlayer) {

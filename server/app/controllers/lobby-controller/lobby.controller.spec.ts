@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */ // pour avoir un mock d'interface vide
 import { Application } from '@app/app';
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
-import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_GAME, MOCK_LOBBY } from '@common/constants/mock-constants';
+import { AiType } from '@common/enums/form-player-enum';
 import { Lobby } from '@common/interfaces/lobby';
 import { expect } from 'chai';
 import { StatusCodes } from 'http-status-codes';
@@ -36,6 +37,8 @@ describe('LobbyController', () => {
     ];
     const newAccesibility = { isLocked: true };
     const lobbyCode = MOCK_LOBBY.code;
+    const aiPlayer = {...FORM_PLAYER_AI_MOCK, type: AiType.Agressif};
+    const lobbyMockEvent = {...MOCK_LOBBY, players: [aiPlayer]};
     let lobbiesService: SinonStubbedInstance<LobbiesService>;
     let expressApp: Express.Application;
 
@@ -228,5 +231,24 @@ describe('LobbyController', () => {
     it('should return server error if there is an error while adding virtual player', async () => {
         lobbiesService.getLobbyByCode.rejects(new Error('Database error'));
         return supertest(expressApp).patch('/api/lobbies/addVirtualPlayer').send({ lobbyCode }).expect(StatusCodes.INTERNAL_SERVER_ERROR);
+    });
+
+    it('should change type of ai player', async() => {
+        lobbiesService.getLobbyByCode.resolves(lobbyMockEvent);
+        lobbiesService.changeAiType.resolves(aiPlayer);
+        return supertest(expressApp).patch('/api/lobbies/changeTypeAi').send({
+            lobbyCode: lobbyMockEvent.code,
+            player: aiPlayer,
+            type: AiType.Defensive
+        }).expect(StatusCodes.OK);
+    });
+
+    it('should return internet server error code if an error occurs while getting lobby and changing type of ai player', async () => {
+        lobbiesService.getLobbyByCode.rejects(new Error('Database error'));
+        return supertest(expressApp).patch('/api/lobbies/changeTypeAi').send({
+            lobbyCode: lobbyMockEvent.code,
+            player: aiPlayer,
+            type: AiType.Defensive
+        }).expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
 });

@@ -12,3 +12,8 @@ export enum TypeDiceValue {
     DiceSixValue = 'dice6Value',
     DiceFourValue = 'dice4Value',
 }
+
+export enum AiType {
+    Defensive = 'defensif',
+    Agressif = 'aggresif',
+}

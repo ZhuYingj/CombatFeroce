@@ -6,6 +6,7 @@ export interface FormPlayer {
     dice6Value: string;
     isAffectedByIce?: boolean;
     startPointTileId?: string;
+    type?: string;
 }
 
 export interface Stats {

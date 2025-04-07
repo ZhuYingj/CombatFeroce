@@ -1,6 +1,9 @@
 import { NgClass } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { MatOptionModule } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
@@ -16,7 +19,7 @@ import { FormPlayer } from '@common/interfaces/form-player';
 const snackBarDuration = 3000;
 @Component({
     selector: 'app-game-lobby-page',
-    imports: [HomeButtonComponent, AppMaterialModule, NgClass, ChatBoxComponent],
+    imports: [HomeButtonComponent, AppMaterialModule, NgClass, ChatBoxComponent, MatSelectModule, MatFormFieldModule, MatOptionModule],
     templateUrl: './game-lobby-page.component.html',
     styleUrl: './game-lobby-page.component.scss',
 })
@@ -64,11 +67,18 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
         this.socketService.on('avatarListUpdated', (usedAvatars: number[]) => {
             this.inGameService.usedAvatars = [...usedAvatars];
         });
+
+        this.socketService.on('aiTypeChanged', (player: FormPlayer) => {
+            if(this.inGameService.lobby) {
+                const playerIndex = this.inGameService.lobby.players.findIndex(p => p.name === player.name);
+                if (playerIndex !== -1) this.inGameService.lobby.players[playerIndex].type = player.type;
+            }
+        });
     }
 
     toggleLock() {
         if (this.inGameService.lobby?.players.length !== this.inGameService.lobby?.maxPlayers && this.inGameService.lobby?.code && this.isHost) {
-            this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby?.code, { isLocked: !this.inGameService.lobby?.isLocked }).subscribe({
+            this.lobbyService.updateLobbyAccesibility(this.inGameService.lobby.code, { isLocked: !this.inGameService.lobby.isLocked }).subscribe({
                 next: () => {
                     if (this.inGameService.lobby) {
                         this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
@@ -84,10 +94,10 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
 
     kickPlayer() {
         if (this.selectedPlayer && this.inGameService.lobby?.code) {
-            this.lobbyService.kickPlayer(this.inGameService.lobby?.code, this.selectedPlayer).subscribe({
+            this.lobbyService.kickPlayer(this.inGameService.lobby.code, this.selectedPlayer).subscribe({
                 next: (response) => {
                     this.inGameService.lobby = response;
-                    this.socketService.send('kickPlayer', { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby?.code });
+                    this.socketService.send('kickPlayer', { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby.code });
                     this.selectedPlayer = null;
                 },
                 error: (err) => {
@@ -101,7 +111,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
         if (this.isHost) {
             this.socketService.send('hostQuit', this.inGameService.lobby?.code);
             if (this.inGameService.lobby)
-                this.lobbyService.deleteLobby(this.inGameService.lobby?.code).subscribe({
+                this.lobbyService.deleteLobby(this.inGameService.lobby.code).subscribe({
                     next: () => {
                         this.inGameService.clearData();
                     },
@@ -111,7 +121,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
                 });
         } else {
             if (this.inGameService.selfPlayer && this.inGameService.lobby?.code)
-                this.lobbyService.kickPlayer(this.inGameService.lobby?.code, this.inGameService.selfPlayer).subscribe({
+                this.lobbyService.kickPlayer(this.inGameService.lobby.code, this.inGameService.selfPlayer).subscribe({
                     next: () => {
                         this.socketService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
                         this.inGameService.clearData();
@@ -137,6 +147,21 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
         }
     }
 
+    changeVirtualPlayerType(player: FormPlayer, type: string) {
+        if(player.type === type) return;
+        if(this.inGameService.lobby) {
+            this.lobbyService.updateAiType(this.inGameService.lobby.code, player, type).subscribe({
+                next: (response) => {
+                    if(this.inGameService.lobby) {
+                        const playerIndex = this.inGameService.lobby.players.findIndex(p => p.name === response.name);
+                        this.inGameService.lobby.players[playerIndex].type = response.type;
+                        this.socketService.send('aiTypeChanged', {lobbyCode: this.inGameService.lobby.code, player: response});
+                    }
+                },
+            });
+        }
+    }
+
     ngOnDestroy() {
         this.socketService.off('updatePlayerList');
         this.socketService.off('kickedFromLobby');
@@ -144,6 +169,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
         this.socketService.off('navigateToPlayScreen');
         this.socketService.off('lobbyAccess');
         this.socketService.off('avatarListUpdated');
+        this.socketService.off('aiTypeChanged');
     }
 
     startGame() {
