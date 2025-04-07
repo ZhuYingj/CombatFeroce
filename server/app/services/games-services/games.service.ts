@@ -32,13 +32,13 @@ export class GamesService {
         return await this.gamesCollection.findOne({ name: gameName });
     }
 
-    async getGamebyId(gameId: string) {
+    async getGameById(gameId: string) {
         return await this.gamesCollection.findOne({ id: gameId });
     }
 
     async addGame(game: Game) {
         try {
-            const gameExists = await this.getGamebyId(game.id);
+            const gameExists = await this.getGameById(game.id);
             if (gameExists) {
                 throw new Error('Game already exists');
             }
@@ -107,7 +107,6 @@ export class GamesService {
     private validateMapStructure(game: Game, errors: string[]) {
         let terrainCount = 0;
         let hasFlag = false;
-        // let startpoints = 0;
         let itemCount = 0;
 
         for (let i = 0; i < game.map.length; i++) {

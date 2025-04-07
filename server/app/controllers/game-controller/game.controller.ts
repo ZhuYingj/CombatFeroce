@@ -36,7 +36,7 @@ export class GameController {
 
         this.router.get('/:id', async (req: Request, res: Response) => {
             try {
-                const game = await this.gamesService.getGamebyId(req.params.id);
+                const game = await this.gamesService.getGameById(req.params.id);
                 if (game) {
                     return res.status(StatusCodes.OK).json(game);
                 } else {
@@ -61,7 +61,7 @@ export class GameController {
         this.router.post('/', async (req: Request, res: Response) => {
             try {
                 const game: Game = req.body;
-                if (await this.gamesService.getGamebyId(game.id)) {
+                if (await this.gamesService.getGameById(game.id)) {
                     const updatedGame = await this.gamesService.updateGame(game);
                     return res.status(StatusCodes.OK).json(updatedGame);
                 } else {

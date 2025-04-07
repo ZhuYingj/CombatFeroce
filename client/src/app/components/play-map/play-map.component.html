@@ -3,8 +3,8 @@
         @for (case of map; track case.id){
         <mat-grid-tile (click)="onTileClick(case)" (mouseenter)="onTileHover(case)" (mouseleave)="clearPath()">
             <app-view-only-tile id="{{ case.id }}" [tile]="case" (rightClick)="onRightClick(case)"
-                [class.validMovement]="!getDebugMode() && isMyTurn && isValidMovement(case) && !getisPlayerAction()"
-                [class.isShortestPath]="!getDebugMode() && isMyTurn && isValidMovement(case) && isShortestPath(case) && !getisPlayerAction()"></app-view-only-tile>
+                [class.validMovement]="!getDebugMode() && isMyTurn && isValidMovement(case) && !getIsPlayerAction()"
+                [class.isShortestPath]="!getDebugMode() && isMyTurn && isValidMovement(case) && isShortestPath(case) && !getIsPlayerAction()"></app-view-only-tile>
         </mat-grid-tile>
         }
     </mat-grid-list>
