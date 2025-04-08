@@ -1,6 +1,6 @@
 import { STEPPER_GLOBAL_OPTIONS } from '@angular/cdk/stepper';
 import { NgClass } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, inject, OnDestroy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatStepperModule } from '@angular/material/stepper';
 import { Router } from '@angular/router';
@@ -16,6 +16,7 @@ import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { AVATARS } from '@common/constants/form-player-constants';
 import { SocketEvents } from '@common/enums/socket-event';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-game-page',
@@ -27,10 +28,11 @@ import { SocketEvents } from '@common/enums/socket-event';
     }],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class GamePageComponent {
+export class GamePageComponent implements OnDestroy{
     reloadEvent = new EventEmitter<void>();
     currentTabIndex = FIRST_TAB_INDEX;
     gameDataForm = inject(GameDataFormService);
+    private createLobbySubscription: Subscription;
     private dialog = inject(MatDialog);
     private lobbyService = inject(LobbyService);
     private router = inject(Router);
@@ -73,7 +75,7 @@ export class GamePageComponent {
     private async createAndNavigateToLobby() {
         const isGameValid = await this.gameDataForm.isGameAvailable();
         if (isGameValid && this.gameDataForm.formInfo && this.gameDataForm.selectedGame) {
-            this.lobbyService.createLobby(this.gameDataForm.formInfo, this.gameDataForm.selectedGame).subscribe({
+            this.createLobbySubscription = this.lobbyService.createLobby(this.gameDataForm.formInfo, this.gameDataForm.selectedGame).subscribe({
                 next: (response) => {
                     this.inGameService.lobby = response;
                     if (this.gameDataForm.formInfo) {
@@ -86,5 +88,9 @@ export class GamePageComponent {
                 },
             });
         }
+    }
+
+    ngOnDestroy() {
+        this.createLobbySubscription?.unsubscribe();
     }
 }
