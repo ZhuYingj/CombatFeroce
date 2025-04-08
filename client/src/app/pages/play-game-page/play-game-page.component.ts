@@ -76,16 +76,36 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        this.inGameService.transformRandomObjects(this.inGameService.lobby!.game);
+        this.setupInitialGameState();
+        this.registerSocketEvents();
+        this.handleGuestLeftGame();
+    }
+
+    private setupInitialGameState(): void {
+        const game = this.inGameService.lobby!.game;
+        this.inGameService.transformRandomObjects(game);
         this.resetBattlesWon();
-        this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
         this.inGameService.resetPlayerStats();
         this.inGameService.calculateRemainingMovement();
         this.inGameService.setIceEffect();
         this.inGameService.getStartPointTile();
+        this.matIconReg.setDefaultFontSetClass('material-symbols-outlined');
+    }
+    
+    private registerSocketEvents(): void {
+        this.registerTurnAndCountdownEvents();
+        this.registerBattleEvents();
+        this.registerDamageEvents();
+        this.registerCombatResultEvents();
+        this.registerEvadeEvents();
+        this.registerVictoryEvents();
+    }
+
+    private registerTurnAndCountdownEvents() : void {
         this.socketClientService.on(SocketEvents.UpdateCountdown, (time: number) => {
             this.timeLeft = time;
         });
+
         this.socketClientService.on(SocketEvents.ChangeTurn, (player: FormPlayer) => {
             this.inGameService.currentActivePlayer = player;
             this.openSnackBarPlayerTurn(player.name);
@@ -94,6 +114,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.remainingActions = 1;
             this.firstTurn = false;
         });
+
         this.socketClientService.on(SocketEvents.InitializePlayerOrder, (lobby: Lobby) => {
             this.inGameService.lobby = lobby;
             this.inGameService.initializeTurnOrder();
@@ -102,6 +123,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
         });
+    } 
+
+    registerBattleEvents() : void {
         this.socketClientService.on(SocketEvents.StartBattle, (players: FormPlayer[]) => {
             this.inGameService.inCombatPlayers = players;
             this.inGameService.activeCombatPlayer = players[0];
@@ -110,6 +134,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     player.stats.battleCount++;
                 }});
         });
+
         this.socketClientService.on(SocketEvents.ChangeCombatTurn, () => {
             if (this.inGameService.activeCombatPlayer.name === this.inGameService.inCombatPlayers[0].name) {
                 this.inGameService.activeCombatPlayer = this.inGameService.inCombatPlayers[1];
@@ -120,16 +145,21 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.socketClientService.send(SocketEvents.CurrentEvadeNumber, {lobbyCode: this.inGameService.lobby?.code, evadeNb: this.inGameService.evadeAttemptsRemaining});
             }
         });
+
         this.socketClientService.on(SocketEvents.BattleCountdown, (timeLeft: number) => {
             this.battleTimeLeft = timeLeft;
             if (this.battleTimeLeft === 0 && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
                 this.attack();
             } 
         });
+    }
+
+    registerDamageEvents() : void {
         this.socketClientService.on(SocketEvents.DiceResults, (results: { damageRoll: number; defenseRoll: number }) => {
             this.attackerDiceRoll = results.damageRoll;
             this.defenderDiceRoll = results.defenseRoll;
         });
+
         this.socketClientService.on(SocketEvents.DamageResult, (result: { damage: number; defender: FormPlayer }) => {
             if (result.damage > 0 && result.defender.name === this.inGameService.selfPlayer?.name) {
                 this.changePlayerAnimation('hurt.gif');
@@ -145,6 +175,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 }
             }
         });
+    }
+
+    registerCombatResultEvents() : void {
         this.socketClientService.on(SocketEvents.CombatResult, (winnerName: string) => {
             if (winnerName === '') {
                 this.snackBar.open('Évasion réussie', 'Fermer');
@@ -184,12 +217,18 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.evadeAttemptsRemaining = 2;
             this.inGameService.inCombatPlayers = [];
         });
+    }
+
+    registerEvadeEvents() : void {
         this.socketClientService.on(SocketEvents.EvadeResult, (result: boolean) => {
             if (result && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
                 this.socketClientService.send(SocketEvents.UpdatePlayerEvadeStats, { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });                
                 this.socketClientService.send(SocketEvents.EndCombat, { lobbyCode: this.inGameService.lobby?.code });
             }
         });
+    }
+
+    registerVictoryEvents() : void {
         this.socketClientService.on(SocketEvents.GameWinner, (info: { lobbyCode: string; winnerName: string }) => {
             this.gameDone = true;
             this.snackBar.open(`Le gagnant est: ${info.winnerName}`, 'Fermer');
@@ -197,10 +236,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.router.navigate(['/statistics'], { queryParams: { lobbyCode: info.lobbyCode } });
             }, COUNTDOWN);
         });
-
-        this.handleGuestLeftGame();
     }
-    
+
     startAction(): void {
         this.changePlayerAnimation('doing.gif');
         this.inGameService.isInAction = !this.inGameService.isInAction;

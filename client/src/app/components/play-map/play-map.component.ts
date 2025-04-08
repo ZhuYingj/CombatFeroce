@@ -32,6 +32,18 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     ngOnInit() {
         this.map = this.lobby.game.map;
         this.changeAvatarsToGif();
+        this.registerSocketHandlers();
+    }
+
+    registerSocketHandlers() : void {
+        this.handlePlayerTeleported();
+        this.handlePlayerMoved();
+        this.handleDoorChanged();
+        this.handleAnimationChange();
+        this.handleGuestLeft();
+    }
+
+    handlePlayerTeleported() : void {
         this.socketService.on(SocketEvents.PlayerTeleported, (fromTo: { from: Tile; to: Tile }) => {
             const toTile = this.map.find((e) => e.id === fromTo.to.id);
             const fromTile = this.map.find((e) => e.id === fromTo.from.id);
@@ -45,7 +57,9 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 this.inGameService.lobby.game.map = this.map;
             }
         });
+    };
 
+    handlePlayerMoved() : void {
         this.socketService.on(SocketEvents.MovePlayerFromTileToTile, (fromTo: { from: Tile; to: Tile }) => {
             const toTile = this.map.find((e) => e.id === fromTo.to.id);
             const fromTile = this.map.find((e) => e.id === fromTo.from.id);
@@ -66,7 +80,9 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 this.inGameService.lobby.game.map = this.map;
             }
         });
+    }
 
+    handleDoorChanged() : void {
         this.socketService.on(SocketEvents.DoorChange, (tile: Tile) => {
             const tileToChange = this.map.find((t) => t.id === tile.id);
             if (tileToChange) {
@@ -83,6 +99,9 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 this.inGameService.lobby.game.map = this.map;
             }
         });
+    }
+
+    handleAnimationChange() : void {
         this.socketService.on(SocketEvents.ChangeAnimation, (infos: {tile: Tile, animation: string}) => {
             const player = this.map.find((t)=> t.id === infos.tile.id)?.player;
             if (player){
@@ -92,7 +111,9 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 this.inGameService.lobby.game.map = this.map;
             }
         });
+    }
 
+    handleGuestLeft() : void {
         this.socketService.on(SocketEvents.GuestLeftGame, ({ player }: { player: FormPlayer }) => {
             if (!this.inGameService.lobby) return;
             const currentPlayerTile = this.map.find((t) => t.player?.name === player.name);
