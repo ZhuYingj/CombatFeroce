@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { GameItem } from '@app/interfaces/game-item';
+import { GameItem } from '@common/interfaces/game-item';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { EditGameService } from '@app/services/edit-game-services/edit-game.service';
 import { GameService } from '@app/services/game-services/game.service';

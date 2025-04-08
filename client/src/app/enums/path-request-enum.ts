@@ -1,5 +1,5 @@
 export enum LobbyPath {
-    Api = 'api/lobbies/',
+    Api = '/api/lobbies/',
     AddVirtualPlayer = 'addVirtualPlayer',
     Accesibility = 'accesibility/',
     Join = 'join/',
@@ -9,7 +9,7 @@ export enum LobbyPath {
 }
 
 export enum GamePath {
-    Api = 'api/games/',
+    Api = '/api/games/',
     Validity = 'validity/',
     ValidateGame = 'validateGame',
 }
