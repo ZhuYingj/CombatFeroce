@@ -1,3 +1,5 @@
+import { EVADE_CHANCE, MAX_ATTACK, MIN_ATTACK, RANDOM_VALUE } from '@app/constants/in-game';
+import { SERVER_TICK, TICK_RATE } from '@app/constants/server';
 import { ClassicGameService } from '@app/services/classic-game-service/classic-game.service';
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { StatisticsService } from '@app/services/statistics-service/statistics.service';
@@ -10,12 +12,6 @@ import { Tile } from '@common/interfaces/tile';
 import * as http from 'http';
 import * as io from 'socket.io';
 
-const EVADE_CHANCE = 0.3;
-const MIN_ATTACK = 4;
-const MAX_ATTACK = 6;
-const RANDOM_VALUE = 0.5;
-const SERVER_TICK = 50;
-const TICK_RATE = 1000/SERVER_TICK;
 export class SocketManager {
     private sio: io.Server;
     private lobbiesService: LobbiesService;

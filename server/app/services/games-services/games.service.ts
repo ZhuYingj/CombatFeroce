@@ -1,16 +1,10 @@
+import { LARGE_MAP_ITEMS, LARGE_MAP_START_POINTS, MEDIUM_MAP_ITEMS, MEDIUM_MAP_START_POINTS, SMALL_MAP_ITEMS, SMALL_MAP_START_POINTS } from '@app/constants/game-info';
 import { DatabaseService } from '@app/services/database-services/database.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { MapSize } from '@common/enums/map-size';
 import { TileTypes } from '@common/enums/tile-type';
 import { Game } from '@common/interfaces/game';
 import { Service } from 'typedi';
-
-const SMALL_MAP_ITEMS = 2;
-const MEDIUM_MAP_ITEMS = 4;
-const LARGE_MAP_ITEMS = 6;
-const SMALL_MAP_START_POINTS = 2;
-const MEDIUM_MAP_START_POINTS = 4;
-const LARGE_MAP_START_POINTS = 6;
 
 @Service()
 export class GamesService {

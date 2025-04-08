@@ -1,10 +1,8 @@
-import { Service } from 'typedi';
+import { PERCENTAGE_MULTIPLIER, SECONDS_IN_A_MINUTE, TIMER_INTERVAL } from '@app/constants/timer';
 import { FormPlayer } from '@common/interfaces/form-player';
-import { Tile } from '@common/interfaces/tile';
 import { LobbyStats } from '@common/interfaces/lobby-stats';
-const PERCENTAGE_MULTIPLIER = 100;
-const TIMER_INTERVAL = 1000;
-const SECONDS_IN_A_MINUTE = 60;
+import { Tile } from '@common/interfaces/tile';
+import { Service } from 'typedi';
 
 @Service()
 export class StatisticsService {

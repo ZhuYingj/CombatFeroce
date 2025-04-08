@@ -3,13 +3,11 @@ import { Component, inject, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
+import { GAME_MODE, GAME_SIZE } from '@app/constants/game-query-constants';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { MapObjectManagerService } from '@app/services/map-object-manager-services/map-object-manager.service';
 import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
-
-const GAME_SIZE = 'gamesize';
-const GAME_MODE = 'gamemode';
 
 @Component({
     selector: 'app-object-toolbar',

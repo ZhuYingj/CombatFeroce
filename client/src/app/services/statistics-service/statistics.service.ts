@@ -1,27 +1,8 @@
 import { Injectable } from '@angular/core';
+import { DISPLAYED_COLUMNS, GLOBAL_DISPLAYED_COLUMNS } from '@app/constants/statistics-constants';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { GlobalStats } from '@common/interfaces/global-stats';
 import { PlayerStats } from '@common/interfaces/players-stats';
-
-const DISPLAYED_COLUMNS: string[] = [
-    'name',
-    'battleCount',
-    'victoryCount',
-    'defeatCount',
-    'evadeCount',
-    'totalHealthLost',
-    'totalDamageDealt',
-    'totalItemsPicked',
-    'percentageTilesVisited',
-];
-
-const GLOBAL_DISPLAYED_COLUMNS: string[] = [
-    'gameDuration',
-    'totalTurns',
-    'globalPercentageTilesVisited',
-    'percentageDoorUsed',
-    'numberOfPlayersWithFlag',
-];
 
 @Injectable({
     providedIn: 'root',
