@@ -26,6 +26,7 @@ import { Lobby } from '@common/interfaces/lobby';
 import { of, Subscription } from 'rxjs';
 import { PlayGamePageComponent } from './play-game-page.component';
 import SpyObj = jasmine.SpyObj;
+import { GameLogService } from '@app/services/game-log.service/game-log.service';
 
 const routes: Routes = [];
 const ENEMY_STATS = {
@@ -38,7 +39,7 @@ const ENEMY_STATS = {
 };
 const ENEMY_MOCK: FormPlayer = {
     name: 'enemy',
-    imageAvatarUrl: '',
+    imageAvatarUrl: '/static.png',
     stats: ENEMY_STATS,
     dice4Value: 'attack',
     dice6Value: 'defense',
@@ -94,6 +95,7 @@ describe('PlayGamePageComponent', () => {
     let inGameServiceSpy: SpyObj<InGameService>;
     let dialogSpy: SpyObj<MatDialog>;
     let lobbyServiceSpy: SpyObj<LobbyService>;
+    let gameLogServiceSpy: SpyObj<GameLogService>;
 
     beforeEach(async () => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'send', 'off']);
@@ -113,6 +115,7 @@ describe('PlayGamePageComponent', () => {
         ]);
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['kickPlayer']);
+        gameLogServiceSpy = jasmine.createSpyObj('GameLogService', ['addStartGameEntry', 'addStartCombatEntry', 'addAttakerDiceRollEntry', 'addDefenderDiceRollEntry', 'addEndGameEntry', 'addCombatResultEntry', 'addEvadeAttemptEntry', 'addEvadeSuccesEntry', 'addPlayerQuittedEntry']);
         await TestBed.configureTestingModule({
             imports: [PlayGamePageComponent],
             providers: [
@@ -121,6 +124,7 @@ describe('PlayGamePageComponent', () => {
                 { provide: Router, useValue: routerSpy },
                 { provide: MatDialog, useValue: dialogSpy },
                 { provide: LobbyService, useValue: lobbyServiceSpy },
+                { provide: GameLogService, useValue: gameLogServiceSpy },
                 provideRouter(routes),
             ],
         }).compileComponents();
@@ -132,7 +136,7 @@ describe('PlayGamePageComponent', () => {
         });
         fixture = TestBed.createComponent(PlayGamePageComponent);
         component = fixture.debugElement.componentInstance;
-        inGameServiceSpy.lobby = MOCK_LOBBY;
+        inGameServiceSpy.lobby = MOCK_LOBBY_TWO_PLAYERS;
         inGameServiceSpy.inCombatPlayers = [];
         inGameServiceSpy.selfPlayer = { ...FORM_PLAYER_MOCK };
         spyOn(component['snackBar'], 'open');
@@ -141,7 +145,7 @@ describe('PlayGamePageComponent', () => {
     });
 
     afterEach(() => {
-        inGameServiceSpy.lobby = MOCK_LOBBY;
+        inGameServiceSpy.lobby = MOCK_LOBBY_TWO_PLAYERS;
         inGameServiceSpy.inCombatPlayers = [];
         inGameServiceSpy.selfPlayer = { ...FORM_PLAYER_MOCK };
     });
@@ -304,6 +308,8 @@ describe('PlayGamePageComponent', () => {
         expect(component.attack).toHaveBeenCalled();
     });
     it('should set dices to received amounts when received diceResults', () => {
+        inGameServiceSpy.activeCombatPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
             if (event === 'diceResults') action({ damageRoll: 2, defenseRoll: 5 });
         });
@@ -312,6 +318,8 @@ describe('PlayGamePageComponent', () => {
         expect(component.defenderDiceRoll).toEqual(5);
     });
     it('should update self HP when taking damage', () => {
+        inGameServiceSpy.activeCombatPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         if (inGameServiceSpy.selfPlayer) inGameServiceSpy.selfPlayer.stats.health = 6;
         socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
             if (event === 'damageResult') action({ damage: 2, defender: FORM_PLAYER_MOCK });
@@ -320,6 +328,7 @@ describe('PlayGamePageComponent', () => {
         expect(inGameServiceSpy.selfPlayer?.stats.health).toEqual(4);
     });
     it('should proc combat won event when HP falls to 0', () => {
+        inGameServiceSpy.activeCombatPlayer = FORM_PLAYER_MOCK;
         inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         if (inGameServiceSpy.selfPlayer) inGameServiceSpy.selfPlayer.stats.health = 2;
         socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
@@ -333,6 +342,7 @@ describe('PlayGamePageComponent', () => {
         const player2 = { ...FORM_PLAYER_MOCK_2 };
         inGameServiceSpy.selfPlayer = player1;
         inGameServiceSpy.inCombatPlayers = [player1, player2];
+        inGameServiceSpy.activeCombatPlayer = player1;
         socketServiceSpy.on.and.callFake((event: string, action: (result: any) => void) => {
             if (event === 'damageResult') action({ damage: 3, defender: player2 });
         });
@@ -351,6 +361,7 @@ describe('PlayGamePageComponent', () => {
         expect(true).toBeTruthy();
     });
     it('should navigate to homepage when game is over with winner', fakeAsync(() => {
+        inGameServiceSpy.playerOrder = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         socketServiceSpy.on.and.callFake((event: string, action: (result: any) => void) => {
             if (event === 'gameWinner') action({lobbyCode: '0000', winnerName: 'test'});
         });

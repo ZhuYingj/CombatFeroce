@@ -4,6 +4,7 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-info-dialog.component';
 import { ViewOnlyTileComponent } from '@app/components/view-only-tile/view-only-tile.component';
 import { PathTileImage } from '@app/enums/tile-type-path-enum';
+import { GameLogService } from '@app/services/game-log.service/game-log.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { SocketEvents } from '@common/enums/socket-event';
@@ -28,6 +29,8 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     private inGameService: InGameService = inject(InGameService);
     private socketService: SocketClientService = inject(SocketClientService);
     private dialog: MatDialog = inject(MatDialog);
+    gameLogService = inject(GameLogService);
+
 
     ngOnInit() {
         this.map = this.lobby.game.map;
@@ -89,9 +92,12 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 if (tileToChange.type === TileTypes.DoorClosed) {
                     tileToChange.type = TileTypes.DoorOpen;
                     tileToChange.image = PathTileImage.OpenedDoor;
+                    this.gameLogService.addToggledDoorEntry(true);
                 } else if (tileToChange.type === TileTypes.DoorOpen) {
                     tileToChange.type = TileTypes.DoorClosed;
                     tileToChange.image = PathTileImage.ClosedDoor;
+                    this.gameLogService.addToggledDoorEntry(false);
+
                 }
             }
             this.inGameService.isInAction = false;
