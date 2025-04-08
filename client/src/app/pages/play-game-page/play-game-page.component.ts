@@ -99,14 +99,15 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         });
         this.socketClientService.on('initializePlayerOrder', (lobby: Lobby) => {
             this.inGameService.lobby = lobby;
+            if (this.inGameService.selfPlayer) {
+                this.inGameService.selfPlayer.baseStats = this.inGameService.selfPlayer.stats;
+            }
             this.inGameService.initializeTurnOrder();
             for (const player of this.inGameService.playerOrder) {
                 player.stats.battlesWon = 0;
             }
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
-            if (this.inGameService.selfPlayer) {
-                this.inGameService.selfPlayer.baseStats = this.inGameService.selfPlayer.stats;
-            }
+           
         });
         this.socketClientService.on('startBattle', (players: FormPlayer[]) => {
             this.inGameService.inCombatPlayers = players;
@@ -123,6 +124,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.inGameService.activeCombatPlayer = this.inGameService.inCombatPlayers[0];
             }
             if (this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
+                if (this.inGameService.selfPlayer.inventory?.find(item => item.id === 6)) {
+                    this.inGameService.evadeAttemptsRemaining++;
+                }
                 this.socketClientService.send('currentEvadeNumber', {lobbyCode: this.inGameService.lobby?.code, evadeNb: this.inGameService.evadeAttemptsRemaining});
             }
         });
@@ -207,15 +211,15 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             const { playerName, updatedInventory, updatedTile, newItem } = data;
         
             if (playerName === this.inGameService.selfPlayer?.name) {
-                this.inGameService.selfPlayer.inventory = updatedInventory?.filter(item => !!item) ?? [];
-                if (this.inGameService.selfPlayer?.stats && this.inGameService.selfPlayer.stats.totalItemsPicked !== undefined) {
-                    this.inGameService.selfPlayer.stats.totalItemsPicked++;
-                }
+                this.inGameService.selfPlayer.inventory = updatedInventory?.filter(item => !!item) ?? [];                
+                    if (this.inGameService.selfPlayer?.stats) {
+                        if (this.inGameService.selfPlayer?.stats?.totalItemsPicked !== undefined) {
+                            this.inGameService.selfPlayer.stats.totalItemsPicked++;
+                        }
+                    }
+                
                 this.applyAllItemEffects(this.inGameService.selfPlayer, this.inGameService.activeCombatPlayer);
             }
-            // if(newItem){
-            //     this.applyItemEffect(newItem, this.inGameService.selfPlayer!, this.inGameService.activeCombatPlayer);
-            // }
             const tileToUpdate = this.inGameService.lobby?.game.map.find(t => t.id === updatedTile.id);
             if (tileToUpdate) {
                 tileToUpdate.object = updatedTile.object;
@@ -254,6 +258,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         player.stats.speed = base.speed;
         player.stats.health = base.health;
         player.hasCrystal = false;
+        this.inGameService.evadeAttemptsRemaining = 2;
+
     }
     
     
@@ -274,22 +280,22 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 player.stats.speed -= 1;
                 break;
             case 3: // Clé 
-                if (this.inGameService.selfPlayer?.stats.battlesWon !== undefined && opponent.stats.battlesWon !== undefined && this.inGameService.selfPlayer.stats.battlesWon > opponent.stats.battlesWon) {
+                if (player.stats.battlesWon !== undefined &&
+                    opponent?.stats?.battlesWon !== undefined &&
+                    opponent.stats.battlesWon > player.stats.battlesWon) {
                     player.stats.attack += 1;
                 }
                 break;
             case 4: // Épée
-                if (this.inGameService.startPointTile?.type === TileTypes.Water) {
+                const currentTile = this.inGameService.lobby?.game.map.find(
+                    (t) => t.player?.name === player.name
+                );
+                if (currentTile?.type === TileTypes.Water) {
                     player.stats.attack += 2;
                 }
                 break;
             case 5: // Crystal
                 player.hasCrystal = true;
-                break;
-            case 6: // Piège
-                if (player.stats.evadeCount !== undefined) {
-                    player.stats.evadeCount += 1;
-                }
                 break;
             default:
                 break; 

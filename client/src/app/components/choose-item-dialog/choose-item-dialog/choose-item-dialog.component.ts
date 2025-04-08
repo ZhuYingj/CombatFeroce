@@ -14,6 +14,10 @@ export class ChooseItemDialogComponent {
     @Inject(MAT_DIALOG_DATA) public data: { inventory: GameItem[], newItem: GameItem }
   ) {}
 
+  ngOnInit(){
+    this.data.inventory = this.data.inventory.filter(item => !!item);
+  }
+    
   dropItem(itemId: number){
     this.dialogRef.close(itemId);
   }
