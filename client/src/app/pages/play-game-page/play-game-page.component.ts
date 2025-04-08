@@ -208,6 +208,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         
             if (playerName === this.inGameService.selfPlayer?.name) {
                 this.inGameService.selfPlayer.inventory = updatedInventory?.filter(item => !!item) ?? [];
+                if (this.inGameService.selfPlayer?.stats && this.inGameService.selfPlayer.stats.totalItemsPicked !== undefined) {
+                    this.inGameService.selfPlayer.stats.totalItemsPicked++;
+                }
                 this.applyAllItemEffects(this.inGameService.selfPlayer, this.inGameService.activeCombatPlayer);
             }
             // if(newItem){
