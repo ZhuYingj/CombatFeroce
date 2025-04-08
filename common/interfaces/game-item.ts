@@ -1,5 +1,5 @@
-import { GameItemTypes } from '@common/enums/game-item-types';
-import { Point } from '@common/interfaces/point';
+import { GameItemTypes } from '../enums/game-item-types'
+import { Point } from './point';
 
 export interface GameItem {
     id: number;

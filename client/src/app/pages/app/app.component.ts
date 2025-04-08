@@ -9,7 +9,7 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
     imports: [RouterOutlet],
 })
 export class AppComponent implements OnInit {
-    socketService = inject(SocketClientService);
+    private socketService = inject(SocketClientService);
 
     get socketId() {
         return this.socketService.socket.id ?? '';
@@ -19,7 +19,7 @@ export class AppComponent implements OnInit {
         this.connect();
     }
 
-    connect() {
+    private connect() {
         if (!this.socketService.isSocketAlive()) {
             this.socketService.connect();
         }

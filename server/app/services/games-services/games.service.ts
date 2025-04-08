@@ -1,16 +1,10 @@
+import { LARGE_MAP_ITEMS, LARGE_MAP_START_POINTS, MEDIUM_MAP_ITEMS, MEDIUM_MAP_START_POINTS, SMALL_MAP_ITEMS, SMALL_MAP_START_POINTS } from '@app/constants/game-info';
 import { DatabaseService } from '@app/services/database-services/database.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { MapSize } from '@common/enums/map-size';
 import { TileTypes } from '@common/enums/tile-type';
 import { Game } from '@common/interfaces/game';
 import { Service } from 'typedi';
-
-const SMALL_MAP_ITEMS = 2;
-const MEDIUM_MAP_ITEMS = 4;
-const LARGE_MAP_ITEMS = 6;
-const SMALL_MAP_START_POINTS = 2;
-const MEDIUM_MAP_START_POINTS = 4;
-const LARGE_MAP_START_POINTS = 6;
 
 @Service()
 export class GamesService {
@@ -32,13 +26,13 @@ export class GamesService {
         return await this.gamesCollection.findOne({ name: gameName });
     }
 
-    async getGamebyId(gameId: string) {
+    async getGameById(gameId: string) {
         return await this.gamesCollection.findOne({ id: gameId });
     }
 
     async addGame(game: Game) {
         try {
-            const gameExists = await this.getGamebyId(game.id);
+            const gameExists = await this.getGameById(game.id);
             if (gameExists) {
                 throw new Error('Game already exists');
             }
@@ -107,7 +101,6 @@ export class GamesService {
     private validateMapStructure(game: Game, errors: string[]) {
         let terrainCount = 0;
         let hasFlag = false;
-        // let startpoints = 0;
         let itemCount = 0;
 
         for (let i = 0; i < game.map.length; i++) {

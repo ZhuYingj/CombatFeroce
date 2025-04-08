@@ -110,10 +110,10 @@ describe('PlayerListComponent', () => {
     it('should return the number of battles won by a player', () => {
         /* eslint-disable-next-line @typescript-eslint/no-magic-numbers */
         inGameServiceSpy.playerOrder = mockPlayers;
-        expect(component.getPlayerbattlesWon('test')).toBe(1);
+        expect(component.getPlayerBattlesWon('test')).toBe(1);
     });
     it('should return 0 battles won by a player if the player doesnt exist', () => {
         inGameServiceSpy.playerOrder = mockPlayers;
-        expect(component.getPlayerbattlesWon('unknown')).toBe(0);
+        expect(component.getPlayerBattlesWon('unknown')).toBe(0);
     });
 });

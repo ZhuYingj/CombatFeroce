@@ -10,7 +10,7 @@ import { InventoryComponent } from '@app/components/inventory/inventory.componen
 import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
-import { GameItem } from '@app/interfaces/game-item';
+import { GameItem } from '@common/interfaces/game-item';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
@@ -189,13 +189,13 @@ describe('PlayGamePageComponent', () => {
         dialogSpy.open.and.returnValue(dialogRefMock as MatDialogRef<AbandonDialogComponent>);
         component.forfeit();
         abandonEvent.emit();
-        expect(component.dialog.open).toHaveBeenCalled();
+        expect(component['dialog'].open).toHaveBeenCalled();
     });
     it('should unsubscribe playerListSubscription on destroy', () => {
-        component.playerListSubscription = new Subscription();
-        spyOn(component.playerListSubscription, 'unsubscribe');
+        component['playerListSubscription'] = new Subscription();
+        spyOn(component['playerListSubscription'], 'unsubscribe');
         component.ngOnDestroy();
-        expect(component.playerListSubscription.unsubscribe).toHaveBeenCalled();
+        expect(component['playerListSubscription'].unsubscribe).toHaveBeenCalled();
     });
     it('should return activePlayer turn', () => {
         inGameServiceSpy.currentActivePlayer = FORM_PLAYER_MOCK;

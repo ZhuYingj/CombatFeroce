@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { GameItem } from '@app/interfaces/game-item';
+import { GameItem } from '@common/interfaces/game-item';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { TileTypes } from '@common/enums/tile-type';
 import { Tile } from '@common/interfaces/tile';
@@ -8,12 +8,11 @@ import { Tile } from '@common/interfaces/tile';
     providedIn: 'root',
 })
 export class DragDropService {
-    currentDraggedItem: GameItem | null = null;
 
-    mapEditService: MapEditService = inject(MapEditService);
+    private mapEditService: MapEditService = inject(MapEditService);
 
     onDragStart(event: DragEvent, item: GameItem, originTile: Tile | undefined = undefined) {
-        this.currentDraggedItem = item;
+
         event.dataTransfer?.setData('gameItem', JSON.stringify(item));
         if (originTile) {
             event.dataTransfer?.setData('originTile', originTile.id);

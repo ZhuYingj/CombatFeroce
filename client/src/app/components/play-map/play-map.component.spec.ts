@@ -183,17 +183,17 @@ describe('PlayMapComponent', () => {
 
     it('should return true if the tile is in the shortest path', () => {
         const tile = MOCK_MAP[0];
-        component.shortestPath = [tile];
+        component['shortestPath'] = [tile];
         expect(component.isShortestPath(tile)).toBeTrue();
     });
     it('should return false if the tile is not in the shortest path', () => {
         const tile = MOCK_MAP[0];
-        component.shortestPath = [];
+        component['shortestPath'] = [];
         expect(component.isShortestPath(tile)).toBeFalse();
     });
     it('should clear the shortest path when the mouse leaves', () => {
         component.clearPath();
-        expect(component.shortestPath).toEqual([]);
+        expect(component['shortestPath']).toEqual([]);
     });
     it('should return true if the tile is a valid movement', () => {
         const tile = MOCK_MAP[0];
@@ -357,9 +357,9 @@ describe('PlayMapComponent', () => {
 
     it('should return true when inGameService.isInAction is true', () => {
         inGameServiceSpy.isInAction = true;
-        expect(component.getisPlayerAction()).toBe(true);
+        expect(component.getIsPlayerAction()).toBe(true);
         inGameServiceSpy.isInAction = false;
-        expect(component.getisPlayerAction()).toBe(false);
+        expect(component.getIsPlayerAction()).toBe(false);
     });
 
     it('should call findShortestPath and update shortestPath', () => {

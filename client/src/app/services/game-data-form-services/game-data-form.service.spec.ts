@@ -90,11 +90,11 @@ describe('GameDataFormService', () => {
 
     it('should handle error when deleteGame request was not succesful', () => {
         const errorMessage = 'Game not deleted';
-        spyOn(service.dialog, 'open');
+        spyOn(service['dialog'], 'open');
         service.selectedGame = game;
         gameServiceSpy.deleteGame.and.returnValue(throwError(() => new Error(errorMessage)));
         service.deleteSelectedGame();
-        expect(service.dialog.open).toHaveBeenCalledWith(PopupDialogComponent, { data: 'Le jeu a déjà été supprimé' });
+        expect(service['dialog'].open).toHaveBeenCalledWith(PopupDialogComponent, { data: 'Le jeu a déjà été supprimé' });
     });
 
     it('should clear selected game and emit reload event if game is successfully deleted', () => {

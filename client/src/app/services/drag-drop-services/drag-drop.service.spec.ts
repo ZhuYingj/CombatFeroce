@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { GameItem } from '@app/interfaces/game-item';
+import { GameItem } from '@common/interfaces/game-item';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
@@ -58,7 +58,6 @@ describe('DragDropService', () => {
             imagePath: 'aaa',
         };
         service.onDragStart(mockDragEnd, mockObject2, mockTile);
-        expect(service.currentDraggedItem).toEqual(mockObject2);
         expect(mockDragEnd.dataTransfer?.getData('originTile')).toBeTruthy();
     });
 
@@ -130,7 +129,6 @@ describe('DragDropService', () => {
 
         service.onDragStart(mockDrag, mockObject, mockTile);
 
-        expect(service.currentDraggedItem).toBe(mockObject);
         expect(mockDrag.dataTransfer?.getData('gameItem')).toBe(JSON.stringify(mockObject));
         expect(mockDrag.dataTransfer?.getData('originTile')).toBe(mockTile.id);
     });
@@ -139,7 +137,6 @@ describe('DragDropService', () => {
         const mockDrag = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
 
         service.onDragStart(mockDrag, mockObject);
-        expect(service.currentDraggedItem).toBe(mockObject);
         expect(mockDrag.dataTransfer?.getData('gameItem')).toBe(JSON.stringify(mockObject));
         expect(mockDrag.dataTransfer?.getData('originTile')).toBe('');
     });

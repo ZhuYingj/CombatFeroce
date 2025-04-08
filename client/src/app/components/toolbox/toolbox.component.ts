@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TileTypes } from '@common/enums/tile-type';
-import { ToolboxSelectTileComponent } from './toolbox-select-tile/toolbox-select-tile.component';
+import { ToolboxSelectTileComponent } from '../toolbox-select-tile/toolbox-select-tile.component';
 
 @Component({
     selector: 'app-toolbox',

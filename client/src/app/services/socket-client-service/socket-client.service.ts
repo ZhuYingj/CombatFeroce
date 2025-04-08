@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { SocketEvents } from '@common/enums/socket-event';
 import { GlobalStats } from '@common/interfaces/global-stats';
 import { PlayerStats } from '@common/interfaces/players-stats';
 import { io, Socket } from 'socket.io-client';
@@ -22,14 +23,14 @@ export class SocketClientService {
     connect(): void {
         this.socket = io(environment.serverUrl, { transports: ['websocket'], upgrade: false, reconnection: true });
         this.router.navigate(['/home']);
-        this.socket.on('connect', () => {
+        this.socket.on(SocketEvents.Connect, () => {
             this.router.navigate(['/home']);
         });
         this.configureStatsSocketFeatures();
     }
 
     configureStatsSocketFeatures(): void {
-        this.socket.on('endGameStats', (globalStats: GlobalStats, playerStats: PlayerStats[]) => {
+        this.socket.on(SocketEvents.EndGameStats, (globalStats: GlobalStats, playerStats: PlayerStats[]) => {
             this.statisticsService.stats = globalStats;
             this.statisticsService.playerStats = playerStats;
         });

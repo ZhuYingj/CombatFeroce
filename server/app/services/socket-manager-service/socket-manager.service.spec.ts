@@ -2,16 +2,17 @@
 import { Application } from '@app/app';
 import { SocketManager } from '@app/services/socket-manager-service/socket-manager.service';
 import * as constants from '@common/constants/constants';
+import { BATTLE_TIME } from '@common/constants/constants';
 import { AVATARS, FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
 import { MOCK_LOBBY } from '@common/constants/mock-constants';
+import { MOCK_VALID_MAP_1 } from '@common/constants/mock-map-constants';
+import { AiType } from '@common/enums/form-player-enum';
 import { Server } from 'app/server';
 import { expect } from 'chai';
 import { assert } from 'console';
 import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
-import { MOCK_VALID_MAP_1 } from '@common/constants/mock-map-constants';
-import { BATTLE_TIME } from '@common/constants/constants';
 
 const RESPONSE_DELAY = 200;
 describe('SocketManager service tests', () => {
@@ -193,6 +194,16 @@ describe('SocketManager service tests', () => {
         }, RESPONSE_DELAY);
     });
 
+    it('should emit aiTypeChanged when event is received', (done) => {
+        const player = {...FORM_PLAYER_AI_MOCK, type: AiType.Agressif};
+        service['lobbies'][lobbyCode] = [player];
+        clientSocket.emit('aiTypeChanged', {lobbyCode, player});
+        setTimeout(() => {
+            expect(emitSpyEmitSio.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
     it('should emit navigateToPlayScreen when hostStartsGame is received', (done) => {
         clientSocket.emit('hostStartsGame', lobbyCode);
         server['socketManager']['sio'].emit('hostStartsGame', lobbyCode);
@@ -209,7 +220,7 @@ describe('SocketManager service tests', () => {
         service['usedAvatarsByLobby'][lobbyCode] = [AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl)];
         clientSocket.emit('getPlayerOrder', lobbyCode);
         setTimeout(() => {
-            expect(emitSpy.called).to.be.true;
+            expect(emitSpyEmitSio.called).to.be.true;
             done();
         }, RESPONSE_DELAY);
     });

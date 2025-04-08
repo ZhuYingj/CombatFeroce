@@ -1,6 +1,7 @@
 import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { SocketEvents } from '@common/enums/socket-event';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
 
@@ -13,19 +14,18 @@ import { Lobby } from '@common/interfaces/lobby';
 export class PlayerListComponent implements OnInit, OnDestroy {
     @Input() lobby: Lobby;
     @Input() currentTurnPlayer: FormPlayer;
-    player: FormPlayer;
     readonly inGameService = inject(InGameService);
     private readonly socketService = inject(SocketClientService);
 
     ngOnInit(): void {
-        this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
+        this.socketService.on(SocketEvents.UpdatePlayerList, (playerList: FormPlayer[]) => {
             if (this.inGameService.lobby) {
                 this.inGameService.lobby.players = playerList;
             }
         });
     }
 
-    getPlayerbattlesWon(playerName: string): number {
+    getPlayerBattlesWon(playerName: string): number {
         const player = this.inGameService.playerOrder.filter((player) => player.name === playerName && player.stats.battlesWon)[0];
         return player?.stats.battlesWon ?? 0;
     }
@@ -44,6 +44,6 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
-        this.socketService.off('updatePlayerList');
+        this.socketService.off(SocketEvents.UpdatePlayerList);
     }
 }

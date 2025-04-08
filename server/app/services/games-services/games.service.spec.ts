@@ -121,7 +121,7 @@ describe('GamesService', () => {
     });
 
     it('should get a game by id', async () => {
-        const game = await gamesService.getGamebyId(testGames[0].id);
+        const game = await gamesService.getGameById(testGames[0].id);
         expect(game).to.deep.equal(testGames[0]);
     });
 
@@ -132,7 +132,7 @@ describe('GamesService', () => {
 
     it('should add a new game', async () => {
         await gamesService.addGame(NEW_GAME);
-        const game = await gamesService.getGamebyId(NEW_GAME.id);
+        const game = await gamesService.getGameById(NEW_GAME.id);
         expect(game).to.deep.equal(NEW_GAME);
     });
 
@@ -180,14 +180,14 @@ describe('GamesService', () => {
 
     it('should update a game', async () => {
         await gamesService.updateGame(UPDATED_GAME);
-        const game = await gamesService.getGamebyId(UPDATED_GAME.id);
+        const game = await gamesService.getGameById(UPDATED_GAME.id);
         expect(game.id).to.equal(UPDATED_GAME.id);
         expect(game.name).to.equal(UPDATED_GAME.name);
     });
 
     it('should not update a game that does not exist', async () => {
         await gamesService.updateGame(UPDATED_GAME_2);
-        const game = await gamesService.getGamebyId(UPDATED_GAME_2.id);
+        const game = await gamesService.getGameById(UPDATED_GAME_2.id);
         expect(game).to.be.equal(null);
     });
 

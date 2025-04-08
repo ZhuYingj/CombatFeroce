@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { GamePath } from '@app/enums/path-request-enum';
 import { Game } from '@common/interfaces/game';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -8,7 +9,7 @@ import { environment } from 'src/environments/environment';
     providedIn: 'root',
 })
 export class GameService {
-    private readonly apiUrl = environment.serverUrl + '/api/games/';
+    private readonly apiUrl = environment.serverUrl + GamePath.Api;
     private http = inject(HttpClient);
 
     getGames(isAdmin: boolean): Observable<Game[]> {
@@ -17,7 +18,7 @@ export class GameService {
     }
 
     getGameValidity(gameId: string, isAdmin: boolean = false): Observable<boolean> {
-        return this.http.get<boolean>(this.apiUrl + 'validity/' + gameId, {
+        return this.http.get<boolean>(this.apiUrl + GamePath.Validity + gameId, {
             headers: { xIsAdmin: String(isAdmin) },
         });
     }
@@ -43,6 +44,6 @@ export class GameService {
     }
 
     validateGame(game: Partial<Game>): Observable<{ valid: boolean; errorMessages?: string[] }> {
-        return this.http.post<{ valid: boolean; errorMessages?: string[] }>(this.apiUrl + 'validateGame', game);
+        return this.http.post<{ valid: boolean; errorMessages?: string[] }>(this.apiUrl + GamePath.ValidateGame, game);
     }
 }

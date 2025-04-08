@@ -23,7 +23,12 @@ export class GameValidityService {
 
     private async checkGameNameExists(game: Game, errors: string[]): Promise<void> {
         const gameNameExists = await this.gamesService.getGameByName(game.name);
-        if (gameNameExists && (game.id === '' || (game.name && game.name === gameNameExists.name && game.id !== gameNameExists.id))) {
+        if (!gameNameExists) return;
+
+        const isNewGame = game.id === '';
+        const isSameNameDifferentId = game.name === gameNameExists.name && game.id !== gameNameExists.id;
+        
+        if (isNewGame || isSameNameDifferentId) {
             errors.push(' Un jeu avec ce nom existe déjà');
         }
     }

@@ -15,7 +15,7 @@ import { v4 as uuidv4 } from 'uuid';
 })
 export class EditGameService implements OnDestroy {
     @Output() gameSaved = new EventEmitter<void>();
-    mapEditService = inject(MapEditService);
+    private mapEditService = inject(MapEditService);
 
     currentGame: Game = {
         name: '',

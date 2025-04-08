@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { JournalComponent } from '@app/components/journal/journal.component';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { SocketEvents } from '@common/enums/socket-event';
 import { Message } from '@common/interfaces/message';
 
 @Component({
@@ -22,13 +23,12 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
     activeTab: string = 'chat';
     private datePipe = inject(DatePipe);
     private socketService = inject(SocketClientService);
-
-    ngOnInit() {
-        this.socketService.on('message', (message: Message) => {
-            this.inGameService.messages.push(message);
-            this.scrollAfterMessage();
-        });
-    }
+  ngOnInit() {
+      this.socketService.on(SocketEvents.Message, (message: Message) => {
+          this.inGameService.messages.push(message);
+          this.scrollAfterMessage();
+      });
+  }
 
     sendMessage() {
         if (this.newMessage.trim())
@@ -38,10 +38,10 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
                     text: this.newMessage,
                     time: this.datePipe.transform(new Date(), 'HH:mm:ss'),
                 };
-                this.socketService.send('sendMessage', { lobbyCode: this.inGameService.lobby?.code, message });
-                this.newMessage = '';
-            }
-    }
+                this.socketService.send(SocketEvents.SendMessage, {lobbyCode: this.inGameService.lobby?.code, message: message});
+            this.newMessage = '';
+        }
+  }
 
     scrollAfterMessage() {
         setTimeout(() => {

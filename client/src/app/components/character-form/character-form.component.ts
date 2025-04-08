@@ -12,6 +12,7 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 import { TIMEOUT_TIME } from '@common/constants/constants';
 import { ADDED_STAT_VALUE, AVATARS, DEFAULT_VALUE, NB_AVATAR } from '@common/constants/form-player-constants';
 import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
+import { SocketEvents } from '@common/enums/socket-event';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Subscription } from 'rxjs';
 
@@ -69,7 +70,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         });
 
         if (this.inGameService.isJoinLobbyPage) {
-            this.socketService.on('avatarListUpdated', (usedAvatars: number[]) => {
+            this.socketService.on(SocketEvents.AvatarListUpdated, (usedAvatars: number[]) => {
                 const oldUsedAvatars = this.inGameService.usedAvatars;
                 this.inGameService.usedAvatars = [...usedAvatars];
                 if(oldUsedAvatars.length === NB_AVATAR && usedAvatars.length === NB_AVATAR - 1)  this.snackBar.open("Un avatar vient de se libérer !", 'Fermer', { duration: TIMEOUT_TIME});
@@ -80,7 +81,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
                     this.hasSelectedDefaultAvatar = true;
                 }
             });
-            this.socketService.on('virtualPlayerAdded', (usedAvatars: number[]) => {
+            this.socketService.on(SocketEvents.VirtualPlayerAdded, (usedAvatars: number[]) => {
                 this.inGameService.usedAvatars = usedAvatars;
                 if (this.selectedAvatar) this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter((avatar) => avatar !== this.selectedAvatar);
             });
@@ -97,7 +98,7 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
             this.nameForm.controls['selectedAvatar'].setValue(index);
             setTimeout(() => document.getElementById('background')?.focus(), 0);
             if (this.inGameService.isJoinLobbyPage)
-                this.socketService.send('selectAvatar', { index, lobbyCode: this.inGameService.lobby?.code, oldIndex });
+                this.socketService.send(SocketEvents.SelectAvatar, { index, lobbyCode: this.inGameService.lobby?.code, oldIndex });
         }
     }
 
@@ -115,8 +116,8 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         if (this.nameStatusSubscription) this.nameStatusSubscription.unsubscribe();
         if (this.formStatusSubscription) this.formStatusSubscription.unsubscribe();
         if (this.socketService.isSocketAlive()) {
-            this.socketService.off('updatePlayerList');
-            this.socketService.off('virtualPlayerAdded');
+            this.socketService.off(SocketEvents.UpdatePlayerList);
+            this.socketService.off(SocketEvents.VirtualPlayerAdded);
         }
     }
 
