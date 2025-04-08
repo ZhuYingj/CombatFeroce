@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { LobbyPath } from '@app/enums/path-request-enum';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
@@ -10,7 +11,7 @@ import { environment } from 'src/environments/environment';
     providedIn: 'root',
 })
 export class LobbyService {
-    private readonly apiUrl = environment.serverUrl + '/api/lobbies/';
+    private readonly apiUrl = environment.serverUrl + LobbyPath.Api;
     private http = inject(HttpClient);
 
     getLobbies(): Observable<Lobby[]> {
@@ -22,7 +23,7 @@ export class LobbyService {
     }
 
     getLobbyAccesibility(lobbyCode: string): Observable<boolean> {
-        return this.http.get<boolean>(this.apiUrl + 'accesibility/' + lobbyCode);
+        return this.http.get<boolean>(this.apiUrl + LobbyPath.Accesibility + lobbyCode);
     }
 
     createLobby(players: FormPlayer, game: Game): Observable<Lobby> {
@@ -34,22 +35,22 @@ export class LobbyService {
     }
 
     addVirtualPlayer(lobbyCode: string, usedAvatars : number[]): Observable<Lobby> {
-        return this.http.patch<Lobby>(this.apiUrl + 'addVirtualPlayer', { lobbyCode, usedAvatars});
+        return this.http.patch<Lobby>(this.apiUrl + LobbyPath.AddVirtualPlayer, { lobbyCode, usedAvatars});
     }
 
     joinLobby(lobbyCode: string, player: FormPlayer): Observable<Lobby> {
-        return this.http.patch<Lobby>(this.apiUrl + 'join/' + lobbyCode, player);
+        return this.http.patch<Lobby>(this.apiUrl + LobbyPath.Join + lobbyCode, player);
     }
 
     kickPlayer(lobbyCode: string, player: FormPlayer): Observable<Lobby> {
-        return this.http.patch<Lobby>(this.apiUrl + 'kick/' + lobbyCode, player);
+        return this.http.patch<Lobby>(this.apiUrl + LobbyPath.Kick + lobbyCode, player);
     }
 
     updateLobbyAccesibility(lobbyCode: string, accesibility: Partial<{ [key: string]: boolean }>): Observable<Lobby> {
-        return this.http.patch<Lobby>(this.apiUrl + 'lock/' + lobbyCode, accesibility);
+        return this.http.patch<Lobby>(this.apiUrl + LobbyPath.Lock + lobbyCode, accesibility);
     }
 
     updateAiType(lobbyCode: string, player: FormPlayer, type: string) : Observable<FormPlayer> {
-        return this.http.patch<FormPlayer>(this.apiUrl + 'changeTypeAi', {lobbyCode, player, type});
+        return this.http.patch<FormPlayer>(this.apiUrl + LobbyPath.ChangeTypeAi, {lobbyCode, player, type});
     }
 }
