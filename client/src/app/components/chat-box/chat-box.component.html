@@ -1,8 +1,9 @@
-<div class="tab-container">
-    <button (click)="activeTab = 'chat'" [class.active]="activeTab === 'chat'">Chat</button>
-    <button (click)="activeTab = 'journal'" [class.active]="activeTab === 'journal'">Journal</button>
-</div>
-
+@if (showTabs) {
+    <div class="tab-container">
+        <button (click)="activeTab = 'chat'" [class.active]="activeTab === 'chat'">Chat</button>
+        <button (click)="activeTab = 'journal'" [class.active]="activeTab === 'journal'">Journal</button>
+    </div>
+}
 @if (activeTab === 'chat') {
     <div class="chat-container">
         <div class = "player-name">{{inGameService.selfPlayer?.name}}</div>

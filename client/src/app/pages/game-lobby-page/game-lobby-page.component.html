@@ -45,8 +45,8 @@
 </div>
 <div class = "background">
     <app-home-button (homeButtonClicked)="deleteLobby()"></app-home-button> 
-    <app-chat-box></app-chat-box>
-    <div class = "action-container">
+    <app-chat-box [showTabs]="false"></app-chat-box>
+        <div class = "action-container">
         <div class="lock-container" [hidden]="!this.isHost">
             <span>{{ this.inGameService.lobby?.isLocked ? "Jeu verrouillé" : "Jeu déverrouillé" }}</span>
             <button mat-icon-button class="lock-button" (click)="toggleLock()">

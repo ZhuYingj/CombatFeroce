@@ -77,6 +77,50 @@ export class GameLogService {
     });
   }
 
+  addEvadeAttemptEntry(playerName: string) {
+    const timestamp = this.formatedDate();
+    this.addEntry({
+      timestamp,
+      message: `${playerName} a tenté d'éviter une attaque`,
+      players: [playerName],
+    });
+  }
+
+  addEvadeSuccesEntry(playerName: string) {
+    const timestamp = this.formatedDate();
+    this.addEntry({
+      timestamp,
+      message: `${playerName} a évité une attaque`,
+      players: [playerName],
+    });
+  }
+
+  addAttakerDiceRollEntry(playerName: string, diceValue: number) {
+    const timestamp = this.formatedDate();
+    this.addEntry({
+      timestamp,
+      message: `L'attaquant ${playerName} a lancé le dé et a obtenu ${diceValue}`,
+      players: [playerName],
+    });
+  }
+
+  addDefenderDiceRollEntry(playerName: string, diceValue: number) {
+    const timestamp = this.formatedDate();
+    this.addEntry({
+      timestamp,
+      message: `Le defendeur ${playerName} a lancé le dé et a obtenu ${diceValue}`,
+      players: [playerName],
+    });
+  }
+
+  addCombatResultEntry(damage: number) {
+    const timestamp = this.formatedDate();
+    this.addEntry({
+      timestamp,
+      message: `Le combat a causé ${damage} de dégâts`,
+    });
+  }
+
   formatedDate(): string {
     return new Date().toLocaleTimeString('en-US', { hour12: false });
   }

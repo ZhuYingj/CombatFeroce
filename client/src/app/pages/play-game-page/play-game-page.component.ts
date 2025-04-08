@@ -133,9 +133,14 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.on('diceResults', (results: { damageRoll: number; defenseRoll: number }) => {
             this.attackerDiceRoll = results.damageRoll;
             this.defenderDiceRoll = results.defenseRoll;
+            if (this.inGameService.selfPlayer) {
+                this.gameLogService.addAttakerDiceRollEntry(this.inGameService.selfPlayer?.name, this.attackerDiceRoll);
+                this.gameLogService.addDefenderDiceRollEntry(this.inGameService.activeCombatPlayer.name, this.defenderDiceRoll);
+            }            
         });
         this.socketClientService.on('damageResult', (result: { damage: number; defender: FormPlayer }) => {
             if (result.damage > 0 && result.defender.name === this.inGameService.selfPlayer?.name) {
+                this.gameLogService.addCombatResultEntry(result.damage);
                 this.changePlayerAnimation('hurt.gif');
                 this.inGameService.selfPlayer.stats.health -= result.damage;
                 if (this.inGameService.selfPlayer.stats.health <= 0) {
@@ -143,6 +148,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     this.socketClientService.send('endCombat', { lobbyCode: this.inGameService.lobby?.code, winner: winnerPlayer });
                 }
             } else if (result.damage > 0 && result.defender.name !== this.inGameService.selfPlayer?.name) {
+                this.gameLogService.addCombatResultEntry(result.damage);
                 const otherPlayer = this.inGameService.inCombatPlayers.find(player => player.name !== this.inGameService.selfPlayer?.name);
                 if (otherPlayer) {
                     otherPlayer.stats.health -= result.damage;
@@ -161,7 +167,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                         this.inGameService.selfPlayer.stats.battlesWon++;
                         
                         if (this.inGameService.selfPlayer.stats.battlesWon >= MAX_BATTLES_WON) {
-                            this.gameLogService.addEndGameEntry(this.inGameService.playerOrder.map((player) => player.name));
                             this.socketClientService.send('gameOverWin', { lobbyCode: this.inGameService.lobby?.code, winnerName });
                         }
                     }
@@ -173,6 +178,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     this.changePlayerAnimation('idle.gif');
                     this.movePlayerBackToStart();
                     this.socketClientService.send('updatePlayerLostStats', { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
+                    
                     this.snackBar.open('Vous avez perdu le combat', 'Fermer');
                     
                     setTimeout(() => { this.snackBar.dismiss(); }, TIMEOUT_TIME);
@@ -190,13 +196,18 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.inGameService.inCombatPlayers = [];
         });
         this.socketClientService.on('evadeResult', (result: boolean) => {
+            if (this.inGameService.selfPlayer) {
+                this.gameLogService.addEvadeAttemptEntry(this.inGameService.selfPlayer?.name);
+            }
             if (result && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
-                this.socketClientService.send('updatePlayerEvadeStats', { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });                
+                this.socketClientService.send('updatePlayerEvadeStats', { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
+                this.gameLogService.addEvadeSuccesEntry(this.inGameService.selfPlayer?.name);
                 this.socketClientService.send('endCombat', { lobbyCode: this.inGameService.lobby?.code });
             }
         });
         this.socketClientService.on('gameWinner', (info: { lobbyCode: string; winnerName: string }) => {
             this.gameDone = true;
+            this.gameLogService.addEndGameEntry(this.inGameService.playerOrder.map((player) => player.name));
             this.snackBar.open(`Le gagnant est: ${info.winnerName}`, 'Fermer');
             setTimeout(() => {
                 this.router.navigate(['/statistics'], { queryParams: { lobbyCode: info.lobbyCode } });

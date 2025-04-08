@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, EventEmitter, inject, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
@@ -15,6 +15,8 @@ import { JournalComponent } from '@app/components/journal/journal.component';
 })
 export class ChatBoxComponent implements OnInit, OnDestroy{
   @Output() typingStatus = new EventEmitter<boolean>();
+  @Input() showTabs: boolean = true;
+
   inGameService = inject(InGameService);
   newMessage: string = '';
   private datePipe = inject(DatePipe);
