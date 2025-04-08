@@ -3,6 +3,7 @@ import { Component, EventEmitter, inject, OnDestroy, OnInit, Output } from '@ang
 import { FormsModule } from '@angular/forms';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
+import { SocketEvents } from '@common/enums/socket-event';
 import { Message } from '@common/interfaces/message';
 
 @Component({
@@ -20,7 +21,7 @@ export class ChatBoxComponent implements OnInit, OnDestroy{
   private socketService = inject(SocketClientService);
 
   ngOnInit() {
-      this.socketService.on('message', (message: Message) => {
+      this.socketService.on(SocketEvents.Message, (message: Message) => {
           this.inGameService.messages.push(message);
           this.scrollAfterMessage();
       });
@@ -34,7 +35,7 @@ export class ChatBoxComponent implements OnInit, OnDestroy{
                 text: this.newMessage,
                 time: this.datePipe.transform(new Date(), 'HH:mm:ss'),
             }
-            this.socketService.send('sendMessage', {lobbyCode: this.inGameService.lobby?.code, message: message});
+            this.socketService.send(SocketEvents.SendMessage, {lobbyCode: this.inGameService.lobby?.code, message: message});
             this.newMessage = '';
         }
   }

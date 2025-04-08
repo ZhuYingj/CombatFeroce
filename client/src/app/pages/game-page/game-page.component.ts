@@ -15,6 +15,7 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { AVATARS } from '@common/constants/form-player-constants';
+import { SocketEvents } from '@common/enums/socket-event';
 
 @Component({
     selector: 'app-game-page',
@@ -80,7 +81,7 @@ export class GamePageComponent {
                         const avatarIndex = AVATARS.indexOf(this.inGameService.selfPlayer.imageAvatarUrl);
                         if (avatarIndex !== -1) this.inGameService.usedAvatars.push(avatarIndex);
                     }
-                    this.socketService.send('createLobby', { organisator: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby.code });
+                    this.socketService.send(SocketEvents.CreateLobby, { organisator: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby.code });
                     this.router.navigate(['/lobby']);
                 },
             });

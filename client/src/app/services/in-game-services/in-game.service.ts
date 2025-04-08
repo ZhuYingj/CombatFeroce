@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { GameItem } from '@app/interfaces/game-item';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
+import { SocketEvents } from '@common/enums/socket-event';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
@@ -163,7 +164,7 @@ export class InGameService {
 
     toggleDebugMode(): void {
         if (this.lobby?.host !== this.selfPlayer?.name || this.isTyping === true) return;
-        this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode: !this.isDebugMode });
+        this.socketClientService.send(SocketEvents.ToggleDebugMode, { lobbyCode: this.lobby?.code, isDebugMode: !this.isDebugMode });
     }
 
     resetPlayerStats(): void {
@@ -220,7 +221,7 @@ export class InGameService {
     }
 
     private handleUpdateGame() {
-        this.socketClientService.on('updateGame', (updatedGame: Lobby) => {
+        this.socketClientService.on(SocketEvents.UpdateGame, (updatedGame: Lobby) => {
             this.lobby = updatedGame;
             this.numberOfPlayers = updatedGame.players.length;
             this.lobby.game.map.forEach((tile) => {
@@ -232,7 +233,7 @@ export class InGameService {
     }
 
     private handleDebugUpdates() {
-        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
+        this.socketClientService.on(SocketEvents.DebugModeToggled, (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
             this.isDebugMode = data.isDebugMode;
         });
     }

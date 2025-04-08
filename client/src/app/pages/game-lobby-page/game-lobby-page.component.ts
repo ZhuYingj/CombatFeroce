@@ -14,6 +14,7 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { AVATARS } from '@common/constants/form-player-constants';
+import { SocketEvents } from '@common/enums/socket-event';
 import { FormPlayer } from '@common/interfaces/form-player';
 
 const snackBarDuration = 3000;
@@ -35,7 +36,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.isHost = this.inGameService.lobby?.host === this.inGameService.selfPlayer?.name;
-        this.socketService.on('updatePlayerList', (playerList: FormPlayer[]) => {
+        this.socketService.on(SocketEvents.UpdatePlayerList, (playerList: FormPlayer[]) => {
             if (this.inGameService.lobby) {
                 this.inGameService.lobby.players = playerList;
                 this.lobbyService.getLobbyAccesibility(this.inGameService.lobby.code).subscribe({
@@ -46,29 +47,29 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
             }
         });
 
-        this.socketService.on('kickedFromLobby', (data: { message: string }) => {
+        this.socketService.on(SocketEvents.KickedFromLobby, (data: { message: string }) => {
             this.handleLobbyExit(data.message);
         });
 
-        this.socketService.on('hostQuit', (data: { message: string }) => {
+        this.socketService.on(SocketEvents.HostQuit, (data: { message: string }) => {
             if (!this.isHost) this.handleLobbyExit(data.message);
         });
 
-        this.socketService.on('navigateToPlayScreen', () => {
+        this.socketService.on(SocketEvents.NavigateToPlayScreen, () => {
             this.router.navigate(['/play']);
         });
 
-        this.socketService.on('lobbyAccess', () => {
+        this.socketService.on(SocketEvents.LobbyAccess, () => {
             if(this.inGameService.lobby) {
                 if(!this.isHost) this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
             }
         });
 
-        this.socketService.on('avatarListUpdated', (usedAvatars: number[]) => {
+        this.socketService.on(SocketEvents.AvatarListUpdated, (usedAvatars: number[]) => {
             this.inGameService.usedAvatars = [...usedAvatars];
         });
 
-        this.socketService.on('aiTypeChanged', (player: FormPlayer) => {
+        this.socketService.on(SocketEvents.AiTypeChanged, (player: FormPlayer) => {
             if(this.inGameService.lobby) {
                 const playerIndex = this.inGameService.lobby.players.findIndex(p => p.name === player.name);
                 if (playerIndex !== -1) this.inGameService.lobby.players[playerIndex].type = player.type;
@@ -82,7 +83,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
                 next: () => {
                     if (this.inGameService.lobby) {
                         this.inGameService.lobby.isLocked = !this.inGameService.lobby.isLocked;
-                        this.socketService.send('accesibilityChanged', this.inGameService.lobby.code);
+                        this.socketService.send(SocketEvents.AccesibilityChanged, this.inGameService.lobby.code);
                     }
                 },
                 error: (err) => {
@@ -97,7 +98,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
             this.lobbyService.kickPlayer(this.inGameService.lobby.code, this.selectedPlayer).subscribe({
                 next: (response) => {
                     this.inGameService.lobby = response;
-                    this.socketService.send('kickPlayer', { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby.code });
+                    this.socketService.send(SocketEvents.KickPlayer, { player: this.selectedPlayer, lobbyCode: this.inGameService.lobby.code });
                     this.selectedPlayer = null;
                 },
                 error: (err) => {
@@ -109,7 +110,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
 
     deleteLobby() {
         if (this.isHost) {
-            this.socketService.send('hostQuit', this.inGameService.lobby?.code);
+            this.socketService.send(SocketEvents.HostQuit, this.inGameService.lobby?.code);
             if (this.inGameService.lobby)
                 this.lobbyService.deleteLobby(this.inGameService.lobby.code).subscribe({
                     next: () => {
@@ -123,7 +124,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
             if (this.inGameService.selfPlayer && this.inGameService.lobby?.code)
                 this.lobbyService.kickPlayer(this.inGameService.lobby.code, this.inGameService.selfPlayer).subscribe({
                     next: () => {
-                        this.socketService.send('guestLeaveLobby', { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
+                        this.socketService.send(SocketEvents.GuestLeaveLobby, { player: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby?.code });
                         this.inGameService.clearData();
                     },
                     error: (err) => {
@@ -141,7 +142,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
                     const lastPlayerAvatar = response.players[response.players.length - 1].imageAvatarUrl;
                     const avatarIndex = AVATARS.indexOf(lastPlayerAvatar);
                     if (avatarIndex !== -1) this.usedAvatars.push(avatarIndex);
-                    this.socketService.send('virtualPlayerAdded', { lobbyCode: response.code, players: response.players});
+                    this.socketService.send(SocketEvents.VirtualPlayerAdded, { lobbyCode: response.code, players: response.players});
                 },
             });
         }
@@ -155,7 +156,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
                     if(this.inGameService.lobby) {
                         const playerIndex = this.inGameService.lobby.players.findIndex(p => p.name === response.name);
                         this.inGameService.lobby.players[playerIndex].type = response.type;
-                        this.socketService.send('aiTypeChanged', {lobbyCode: this.inGameService.lobby.code, player: response});
+                        this.socketService.send(SocketEvents.AiTypeChanged, {lobbyCode: this.inGameService.lobby.code, player: response});
                     }
                 },
             });
@@ -163,20 +164,20 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
-        this.socketService.off('updatePlayerList');
-        this.socketService.off('kickedFromLobby');
-        this.socketService.off('hostQuit');
-        this.socketService.off('navigateToPlayScreen');
-        this.socketService.off('lobbyAccess');
-        this.socketService.off('avatarListUpdated');
-        this.socketService.off('aiTypeChanged');
+        this.socketService.off(SocketEvents.UpdatePlayerList);
+        this.socketService.off(SocketEvents.KickedFromLobby);
+        this.socketService.off(SocketEvents.HostQuit);
+        this.socketService.off(SocketEvents.NavigateToPlayScreen);
+        this.socketService.off(SocketEvents.LobbyAccess);
+        this.socketService.off(SocketEvents.AvatarListUpdated);
+        this.socketService.off(SocketEvents.AiTypeChanged);
     }
 
     startGame() {
-        this.socketService.send('hostStartsGame', this.inGameService.lobby);
+        this.socketService.send(SocketEvents.HostStartsGame, this.inGameService.lobby);
         this.router.navigate(['/play']);
-        this.socketService.send('getPlayerOrder', this.inGameService.lobby);
-        this.socketService.send('countdownStart', this.inGameService.lobby?.code);
+        this.socketService.send(SocketEvents.GetPlayerOrder, this.inGameService.lobby);
+        this.socketService.send(SocketEvents.CountdownStart, this.inGameService.lobby?.code);
     }
 
     get usedAvatars() {
