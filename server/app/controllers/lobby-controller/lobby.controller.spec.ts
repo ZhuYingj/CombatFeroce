@@ -11,6 +11,8 @@ import { ObjectId, WithId } from 'mongodb';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
 import supertest from 'supertest';
 import { Container } from 'typedi';
+import { LobbyController } from './lobby.controller';
+import sinon from 'sinon';
 
 describe('LobbyController', () => {
     const baseLobbies: WithId<Lobby>[] = [
@@ -41,10 +43,17 @@ describe('LobbyController', () => {
     const lobbyMockEvent = {...MOCK_LOBBY, players: [aiPlayer]};
     let lobbiesService: SinonStubbedInstance<LobbiesService>;
     let expressApp: Express.Application;
+    let lobbyController: LobbyController;
+    let mockRes: Partial<Response>;
+    mockRes = {
+        status: sinon.stub().returnsThis(),
+        json: sinon.stub(),
+    } as any;
 
     beforeEach(async () => {
         lobbiesService = createStubInstance(LobbiesService);
         lobbiesService.getAllLobbies.resolves(baseLobbies);
+        lobbyController = new LobbyController(lobbiesService as any);
         const app = Container.get(Application);
         // eslint-disable-next-line dot-notation
         Object.defineProperty(app['lobbiesController'], 'lobbiesService', { value: lobbiesService });
@@ -251,4 +260,17 @@ describe('LobbyController', () => {
             type: AiType.Defensive
         }).expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
+
+    it('should return 200 OK with lobby when successful', async () => {
+        lobbiesService.getLobbyByCode.resolves(lobbyMockEvent);  
+        await (lobbyController as any).handleLobbyResult(
+            lobbyMockEvent.code,
+            true,
+            mockRes as Response,
+            ''
+        );
+        sinon.assert.calledOnceWithExactly(mockRes.status as unknown as sinon.SinonStub, StatusCodes.OK);
+        sinon.assert.calledOnceWithExactly(mockRes.json as sinon.SinonStub, lobbyMockEvent);
+    });
+
 });
