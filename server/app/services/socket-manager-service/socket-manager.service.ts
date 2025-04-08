@@ -228,11 +228,7 @@ export class SocketManager {
             });
 
             socket.on(SocketEvents.EndCombat, (infos: { lobbyCode: string; winner?: FormPlayer }) => {
-                if (infos.winner) {
-                    this.sio.to(infos.lobbyCode).emit(SocketEvents.CombatResult, infos.winner.name);
-                } else {
-                    this.sio.to(infos.lobbyCode).emit(SocketEvents.CombatResult, '');
-                }
+                this.sio.to(infos.lobbyCode).emit(SocketEvents.CombatResult, infos.winner ? infos.winner.name : '');
                 this.classicGameService.endCombat(infos.lobbyCode);
             });
 
