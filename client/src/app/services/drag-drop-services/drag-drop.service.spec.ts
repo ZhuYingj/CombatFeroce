@@ -58,7 +58,6 @@ describe('DragDropService', () => {
             imagePath: 'aaa',
         };
         service.onDragStart(mockDragEnd, mockObject2, mockTile);
-        expect(service.currentDraggedItem).toEqual(mockObject2);
         expect(mockDragEnd.dataTransfer?.getData('originTile')).toBeTruthy();
     });
 
@@ -130,7 +129,6 @@ describe('DragDropService', () => {
 
         service.onDragStart(mockDrag, mockObject, mockTile);
 
-        expect(service.currentDraggedItem).toBe(mockObject);
         expect(mockDrag.dataTransfer?.getData('gameItem')).toBe(JSON.stringify(mockObject));
         expect(mockDrag.dataTransfer?.getData('originTile')).toBe(mockTile.id);
     });
@@ -139,7 +137,6 @@ describe('DragDropService', () => {
         const mockDrag = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
 
         service.onDragStart(mockDrag, mockObject);
-        expect(service.currentDraggedItem).toBe(mockObject);
         expect(mockDrag.dataTransfer?.getData('gameItem')).toBe(JSON.stringify(mockObject));
         expect(mockDrag.dataTransfer?.getData('originTile')).toBe('');
     });

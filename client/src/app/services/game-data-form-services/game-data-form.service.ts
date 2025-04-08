@@ -12,11 +12,11 @@ import { firstValueFrom } from 'rxjs';
     providedIn: 'root',
 })
 export class GameDataFormService {
-    dialog = inject(MatDialog);
     reloadEvent = new EventEmitter<void>();
     selectedGame: Game | null = null;
     formInfo: FormPlayer | null = null;
     isAdmin: boolean = false;
+    private dialog = inject(MatDialog);
     private router = inject(Router);
     private gameService = inject(GameService);
 

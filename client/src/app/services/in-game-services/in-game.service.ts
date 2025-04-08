@@ -24,7 +24,7 @@ export class InGameService {
 
     playerOrder: FormPlayer[] = [];
     currentActivePlayer: FormPlayer;
-    socketClientService = inject(SocketClientService);
+    private socketClientService = inject(SocketClientService);
     private objectToolbarService = inject(ObjectToolbarService);
 
     inCombatPlayers: FormPlayer[] = [];

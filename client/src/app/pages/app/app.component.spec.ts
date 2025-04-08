@@ -43,8 +43,8 @@ describe('AppComponent', () => {
         /* eslint-disable-next-line @typescript-eslint/no-empty-function */
         socketServiceMock.connect.and.callFake(() => {});
         socketServiceMock.isSocketAlive.and.returnValue(true);
-        component.connect();
-        expect(component.socketService.connect).toHaveBeenCalled();
+        component['connect']();
+        expect(component['socketService'].connect).toHaveBeenCalled();
     });
 
     it('should return empty string if socket id is undefined', () => {

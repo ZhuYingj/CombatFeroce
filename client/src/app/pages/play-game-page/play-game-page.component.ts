@@ -39,17 +39,17 @@ import { Subscription } from 'rxjs';
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class PlayGamePageComponent implements OnInit, OnDestroy {
-    socketClientService = inject(SocketClientService);
     timeLeft: number;
     firstTurn: boolean = true;
     gameDone: boolean = false;
-    playerListSubscription: Subscription;
-    dialog: MatDialog = inject(MatDialog);
     inGameService = inject(InGameService);
     lobbyService = inject(LobbyService);
     battleTimeLeft: number;
     attackerDiceRoll: number;
     defenderDiceRoll: number;
+    private playerListSubscription: Subscription;
+    private socketClientService = inject(SocketClientService);
+    private dialog: MatDialog = inject(MatDialog);
     private snackBar = inject(MatSnackBar);
     private router = inject(Router);
     private matIconReg = inject(MatIconRegistry);

@@ -8,12 +8,11 @@ import { Tile } from '@common/interfaces/tile';
     providedIn: 'root',
 })
 export class DragDropService {
-    currentDraggedItem: GameItem | null = null;
 
-    mapEditService: MapEditService = inject(MapEditService);
+    private mapEditService: MapEditService = inject(MapEditService);
 
     onDragStart(event: DragEvent, item: GameItem, originTile: Tile | undefined = undefined) {
-        this.currentDraggedItem = item;
+
         event.dataTransfer?.setData('gameItem', JSON.stringify(item));
         if (originTile) {
             event.dataTransfer?.setData('originTile', originTile.id);

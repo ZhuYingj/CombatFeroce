@@ -23,7 +23,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     @Input() validTiles: Tile[];
     @Input() isMyTurn: boolean;
     map: Tile[];
-    shortestPath: Tile[] = [];
+    private shortestPath: Tile[] = [];
     private inGameService: InGameService = inject(InGameService);
     private socketService: SocketClientService = inject(SocketClientService);
     private dialog: MatDialog = inject(MatDialog);
