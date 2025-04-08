@@ -53,7 +53,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     defenderDiceRoll: number;
     private snackBar = inject(MatSnackBar);
     private router = inject(Router);
-    gameLogService = inject(GameLogService);
+    private gameLogService = inject(GameLogService);
 
     constructor(private matIconReg: MatIconRegistry) {}
 
@@ -121,7 +121,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.inGameService.activeCombatPlayer = this.inGameService.inCombatPlayers[0];
             }
             if (this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
-                this.socketClientService.send('currentEvadeNumber', {lobbyCode: this.inGameService.lobby?.code, evadeNb: this.inGameService.evadeAttemptsRemaining});
+                this.socketClientService.send('currentEvadeNumber', {
+                        lobbyCode: this.inGameService.lobby?.code, 
+                        evadeNb: this.inGameService.evadeAttemptsRemaining
+                    });
             }
         });
         this.socketClientService.on('battleCountdown', (timeLeft: number) => {
@@ -139,8 +142,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }            
         });
         this.socketClientService.on('damageResult', (result: { damage: number; defender: FormPlayer }) => {
+            if (result.damage > 0 ) {
+                this.gameLogService.addCombatResultEntry(this.inGameService.activeCombatPlayer.name, result.defender.name, result.damage);
+            }
+
             if (result.damage > 0 && result.defender.name === this.inGameService.selfPlayer?.name) {
-                this.gameLogService.addCombatResultEntry(result.damage);
                 this.changePlayerAnimation('hurt.gif');
                 this.inGameService.selfPlayer.stats.health -= result.damage;
                 if (this.inGameService.selfPlayer.stats.health <= 0) {
@@ -148,8 +154,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     this.socketClientService.send('endCombat', { lobbyCode: this.inGameService.lobby?.code, winner: winnerPlayer });
                 }
             } else if (result.damage > 0 && result.defender.name !== this.inGameService.selfPlayer?.name) {
-                this.gameLogService.addCombatResultEntry(result.damage);
-                const otherPlayer = this.inGameService.inCombatPlayers.find(player => player.name !== this.inGameService.selfPlayer?.name);
+                const otherPlayer = this.inGameService.inCombatPlayers.find((player) => player.name !== this.inGameService.selfPlayer?.name);
                 if (otherPlayer) {
                     otherPlayer.stats.health -= result.damage;
                 }
@@ -162,7 +167,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             } else {
                 if (this.inGameService.selfPlayer?.name === winnerName) {
                     this.snackBar.open('Vous avez remporté le combat', 'Fermer');
-                    this.socketClientService.send('updatePlayerWinStats', { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
+                    this.socketClientService.send('updatePlayerWinStats', { 
+                        lobbyCode: this.inGameService.lobby?.code, 
+                        player: this.inGameService.selfPlayer?.name 
+                    });
                     if (this.inGameService.selfPlayer?.stats.battlesWon !== undefined) {
                         this.inGameService.selfPlayer.stats.battlesWon++;
                         
@@ -177,7 +185,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     }
                     this.changePlayerAnimation('idle.gif');
                     this.movePlayerBackToStart();
-                    this.socketClientService.send('updatePlayerLostStats', { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
+                    this.socketClientService.send('updatePlayerLostStats', { 
+                        lobbyCode: this.inGameService.lobby?.code, 
+                        player: this.inGameService.selfPlayer?.name 
+                    });
                     
                     this.snackBar.open('Vous avez perdu le combat', 'Fermer');
                     
@@ -200,7 +211,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.gameLogService.addEvadeAttemptEntry(this.inGameService.selfPlayer?.name);
             }
             if (result && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
-                this.socketClientService.send('updatePlayerEvadeStats', { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
+                this.socketClientService.send('updatePlayerEvadeStats', { 
+                    lobbyCode: this.inGameService.lobby?.code,
+                    player: this.inGameService.selfPlayer?.name });
                 this.gameLogService.addEvadeSuccesEntry(this.inGameService.selfPlayer?.name);
                 this.socketClientService.send('endCombat', { lobbyCode: this.inGameService.lobby?.code });
             }

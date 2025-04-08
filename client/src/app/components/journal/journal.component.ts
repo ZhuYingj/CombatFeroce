@@ -1,26 +1,26 @@
 import { Component, inject } from '@angular/core';
-import { GameLogService, JournalEntry } from '@app/services/game-log.service/game-log.service';
+import { GameLogService } from '@app/services/game-log.service/game-log.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { JournalEntry } from '@common/interfaces/journal-entry';
 
 @Component({
-  selector: 'app-journal',
-  imports: [],
-  templateUrl: './journal.component.html',
-  styleUrl: './journal.component.scss'
+    selector: 'app-journal',
+    imports: [],
+    templateUrl: './journal.component.html',
+    styleUrl: './journal.component.scss',
 })
 export class JournalComponent {
-  inGameService = inject(InGameService);
-  gameLogService = inject(GameLogService);
+    inGameService = inject(InGameService);
+    gameLogService = inject(GameLogService);
 
-  filter: 'all' | 'mine' = 'all';
-  playerName: string = this.inGameService.selfPlayer?.name || '';
+    filter: 'all' | 'mine' = 'all';
+    playerName: string = this.inGameService.selfPlayer?.name || '';
 
-  setFilter(type: 'all' | 'mine') {
-    this.filter = type;
-  }
+    setFilter(type: 'all' | 'mine') {
+        this.filter = type;
+    }
 
-  getFilteredEntries(): JournalEntry[] {
-    return this.gameLogService.getEntries(this.filter, this.filter === 'mine' ? this.playerName : undefined);
-  }
-
+    getFilteredEntries(): JournalEntry[] {
+        return this.gameLogService.getEntries(this.filter, this.filter === 'mine' ? this.playerName : undefined);
+    }
 }

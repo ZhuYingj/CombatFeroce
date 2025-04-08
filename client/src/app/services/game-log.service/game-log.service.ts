@@ -1,133 +1,122 @@
 import { Injectable } from '@angular/core';
-// import { JournalEntry } from '../models/journal-entry.model';
-
-export interface JournalEntry {
-    timestamp: string;
-    message: string;
-    players?: string[]; // Joueurs impliqués
-  }
+import { JournalEntry } from '@common/interfaces/journal-entry';
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root',
 })
 export class GameLogService {
-  private entries: JournalEntry[] = [];
+    private entries: JournalEntry[] = [];
 
-  addEntry(entry: JournalEntry) {
-    this.entries.push(entry);
-  }
+    addEntry(entry: JournalEntry) {
+        this.entries.push(entry);
+    }
 
-  addStartGameEntry() {
-    const timestamp = this.formatedDate();
-    this.addEntry({
-      timestamp,
-      message: 'Debut de la partie',
-    });
-  }
+    addStartGameEntry() {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: 'Debut de la partie',
+        });
+    }
 
-  addStartCombatEntry(playerNames: string[]) {
-    const timestamp = this.formatedDate();
-    this.addEntry({
-      timestamp,
-      message: `${playerNames[0]} commence le combat avec ${playerNames[1]}`,
-      players: playerNames,
-    });
-  }
+    addStartCombatEntry(playerNames: string[]) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `${playerNames[0]} commence le combat avec ${playerNames[1]}`,
+        });
+    }
 
-  addEndCombatEntry(winner: string, loser: string) {
-    const timestamp = this.formatedDate();
-    this.addEntry({
-      timestamp,
-      message: `${winner} a gagné le combat contre ${loser}`,
-      players: [winner, loser],
-    });
-  }
+    addEndCombatEntry(winner: string, loser: string) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `${winner} a gagné le combat contre ${loser}`,
+        });
+    }
 
-  addToggledDoorEntry(isToggledOn: boolean) {
-    const timestamp = this.formatedDate();
-    this.addEntry({
-      timestamp,
-      message: isToggledOn ? 'Une porte a été ouverte' : 'Une porte a été fermée',
-    });
-  }
+    addToggledDoorEntry(isToggledOn: boolean) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: isToggledOn ? 'Une porte a été ouverte' : 'Une porte a été fermée',
+        });
+    }
 
-  addToggledDebugModeEntry(isDebugMode: boolean) {
-    const timestamp = this.formatedDate();
-    this.addEntry({
-      timestamp,
-      message: isDebugMode ? 'Mode debug activé' : 'Mode debug désactivé',
-    });
-  }
+    addToggledDebugModeEntry(isDebugMode: boolean) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: isDebugMode ? 'Mode debug activé' : 'Mode debug désactivé',
+        });
+    }
 
-  addPlayerQuittedEntry(playerName: string) {
-    const timestamp = this.formatedDate();
-    this.addEntry({
-      timestamp,
-      message: `${playerName} a quitté la partie`,
-      players: [playerName],
-    });
-  }
+    addPlayerQuittedEntry(playerName: string) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `${playerName} a quitté la partie`,
+        });
+    }
 
-  addEndGameEntry(activePlayerNames: string[]) {
-    const timestamp = this.formatedDate();
-    this.addEntry({
-      timestamp,
-      message: `La partie est terminee : ${activePlayerNames.join(', ')}`,
-      players: activePlayerNames,
-    });
-  }
+    addEndGameEntry(activePlayerNames: string[]) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `La partie est terminee : ${activePlayerNames.join(', ')}`,
+        });
+    }
 
-  addEvadeAttemptEntry(playerName: string) {
-    const timestamp = this.formatedDate();
-    this.addEntry({
-      timestamp,
-      message: `${playerName} a tenté d'éviter une attaque`,
-      players: [playerName],
-    });
-  }
+    addEvadeAttemptEntry(playerName: string) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `${playerName} a tenté d'éviter une attaque`,
+            players: [playerName],
+        });
+    }
 
-  addEvadeSuccesEntry(playerName: string) {
-    const timestamp = this.formatedDate();
-    this.addEntry({
-      timestamp,
-      message: `${playerName} a évité une attaque`,
-      players: [playerName],
-    });
-  }
+    addEvadeSuccesEntry(playerName: string) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `${playerName} a évité une attaque`,
+            players: [playerName],
+        });
+    }
 
-  addAttakerDiceRollEntry(playerName: string, diceValue: number) {
-    const timestamp = this.formatedDate();
-    this.addEntry({
-      timestamp,
-      message: `L'attaquant ${playerName} a lancé le dé et a obtenu ${diceValue}`,
-      players: [playerName],
-    });
-  }
+    addAttakerDiceRollEntry(playerName: string, diceValue: number) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `L'attaquant ${playerName} a lancé le dé et a obtenu ${diceValue}`,
+            players: [playerName],
+        });
+    }
 
-  addDefenderDiceRollEntry(playerName: string, diceValue: number) {
-    const timestamp = this.formatedDate();
-    this.addEntry({
-      timestamp,
-      message: `Le defendeur ${playerName} a lancé le dé et a obtenu ${diceValue}`,
-      players: [playerName],
-    });
-  }
+    addDefenderDiceRollEntry(playerName: string, diceValue: number) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `Le defendeur ${playerName} a lancé le dé et a obtenu ${diceValue}`,
+            players: [playerName],
+        });
+    }
 
-  addCombatResultEntry(damage: number) {
-    const timestamp = this.formatedDate();
-    this.addEntry({
-      timestamp,
-      message: `Le combat a causé ${damage} de dégâts`,
-    });
-  }
+    addCombatResultEntry(attackerName: string, defenderName: string, damage: number) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `${attackerName} combat a causé ${damage} de dégâts à ${defenderName}`,
+            players: [attackerName, defenderName],
+        });
+    }
 
-  formatedDate(): string {
-    return new Date().toLocaleTimeString('en-US', { hour12: false });
-  }
+    formatedDate(): string {
+        return new Date().toLocaleTimeString('en-US', { hour12: false });
+    }
 
-  getEntries(filter: 'all' | 'mine', playerName?: string): JournalEntry[] {
-    return filter === 'all'
-      ? this.entries
-      : this.entries.filter(entry => entry.players?.includes(playerName || ''));
-  }
+    getEntries(filter: 'all' | 'mine', playerName?: string): JournalEntry[] {
+        return filter === 'all' ? this.entries : this.entries.filter((entry) => entry.players?.includes(playerName || ''));
+    }
 }
