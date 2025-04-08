@@ -41,7 +41,7 @@ export class InGameService {
 
     items: GameItem[] = this.objectToolbarService.items;
 
-    gameLogService = inject(GameLogService);
+    private gameLogService = inject(GameLogService);
 
     constructor() {
         this.handleUpdateGame();

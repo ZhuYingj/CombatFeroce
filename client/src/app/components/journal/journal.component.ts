@@ -10,11 +10,11 @@ import { JournalEntry } from '@common/interfaces/journal-entry';
     styleUrl: './journal.component.scss',
 })
 export class JournalComponent {
-    inGameService = inject(InGameService);
-    gameLogService = inject(GameLogService);
+    private inGameService = inject(InGameService);
+    private gameLogService = inject(GameLogService);
 
     filter: 'all' | 'mine' = 'all';
-    playerName: string = this.inGameService.selfPlayer?.name || '';
+    private playerName: string = this.inGameService.selfPlayer?.name || '';
 
     setFilter(type: 'all' | 'mine') {
         this.filter = type;
