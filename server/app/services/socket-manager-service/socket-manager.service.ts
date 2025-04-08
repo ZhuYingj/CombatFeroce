@@ -159,15 +159,17 @@ export class SocketManager {
                                 this.sio.to(this.playerSocketList[info.lobbyCode][player.name])
                                     .emit('chooseItemToDrop', { newItem: to.object, inventory: player.inventory, tile: to });
                             } else {
-                                player.inventory.push(to.object);
+                                const collectedItem = to.object; 
+                                player.inventory.push(collectedItem);
                                 to.hasObject = false;
                                 to.object = undefined;
-                    
+                                
                                 this.sio.to(info.lobbyCode).emit('playerCollectedItem', {
                                     playerName: player.name,
                                     updatedInventory: player.inventory,
                                     updatedTile: to,
-                                });
+                                    newItem: collectedItem, 
+                                });                                
                             }
                         
                         }
@@ -196,6 +198,7 @@ export class SocketManager {
                     playerName,
                     updatedInventory: player.inventory,
                     updatedTile: tile,
+                    newItem:newItem,
                 });
             });
             

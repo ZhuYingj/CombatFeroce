@@ -14,7 +14,7 @@ export class ChooseItemDialogComponent {
     @Inject(MAT_DIALOG_DATA) public data: { inventory: GameItem[], newItem: GameItem }
   ) {}
 
-  dropItem(itemId: number) {
-    this.dialogRef.close(itemId); 
+  dropItem(itemId: number){
+    this.dialogRef.close(itemId);
   }
 }

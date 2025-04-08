@@ -4,10 +4,6 @@ import { InGameLobby } from "@common/interfaces/lobby";
 
 
 
-// const EVADE_CHANCE = 0.3;
-// const MIN_ATTACK = 4;
-// const MAX_ATTACK = 6;
-// const RANDOM_VALUE = 0.5;
 export class ClassicGameService {
     gameLobbies: { [code: string]: InGameLobby };
     countdowns: { [code: string]: { timeout: NodeJS.Timeout; timeLeft: number } };

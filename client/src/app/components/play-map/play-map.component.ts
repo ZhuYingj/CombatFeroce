@@ -55,7 +55,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                     this.inGameService.selfPlayer?.name === this.inGameService.currentActivePlayer.name &&
                     this.inGameService.selfPlayer.stats.movement
                 ) {
-                    this.inGameService.selfPlayer.stats.movement -= getCostTile(toTile);
+                    this.inGameService.selfPlayer.stats.movement -= getCostTile(toTile, this.inGameService.selfPlayer);
                     if (!this.inGameService.selfPlayer.stats.movement && !this.isActionAvailable(toTile)) {
                         this.socketService.send('endTurnEarly', this.inGameService.lobby?.code);
                     }
@@ -68,6 +68,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
 
         this.socketService.on('doorChange', (tile: Tile) => {
             const tileToChange = this.map.find((t) => t.id === tile.id);
+            if (tileToChange?.hasObject) return;
             if (tileToChange) {
                 if (tileToChange.type === TileTypes.DoorClosed) {
                     tileToChange.type = TileTypes.DoorOpen;

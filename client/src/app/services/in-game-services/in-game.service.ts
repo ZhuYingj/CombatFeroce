@@ -101,7 +101,7 @@ export class InGameService {
                 for (const neighbor of this.getAdjacentTiles(tile, this.lobby?.game.map)) {
                     if (!this.canMoveToTile(neighbor)) continue;
 
-                    const cost = getCostTile(neighbor);
+                    const cost = getCostTile(neighbor, this.selfPlayer!);
                     const remainingMovement = movementLeft - cost;
 
                     if (remainingMovement >= 0 && remainingMovement > (visited.get(neighbor.id) ?? -Infinity)) {
@@ -142,7 +142,7 @@ export class InGameService {
             for (const neighbor of this.getAdjacentTiles(tile, map)) {
                 if (!this.canMoveToTile(neighbor)) continue;
 
-                const newCost = (costSoFar.get(tile.id) ?? Infinity) + getCostTile(neighbor);
+                const newCost = (costSoFar.get(tile.id) ?? Infinity) + getCostTile(neighbor,this.selfPlayer!);
 
                 if (newCost < (costSoFar.get(neighbor.id) ?? Infinity)) {
                     costSoFar.set(neighbor.id, newCost);

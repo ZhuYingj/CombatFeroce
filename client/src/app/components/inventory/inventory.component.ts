@@ -11,9 +11,11 @@ import { GameItem } from '@app/interfaces/game-item';
 export class InventoryComponent {
     @Input() inventory: GameItem[] = [];
     
-    getItemIcon(item: GameItem): string {
-        return item.imagePath;
+    getItemIcon(item: GameItem | null | undefined): string | null {
+        return item?.imagePath ?? null;
     }
+    
+    
 
 
 }

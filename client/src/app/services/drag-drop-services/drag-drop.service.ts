@@ -13,7 +13,6 @@ export class DragDropService {
     mapEditService: MapEditService = inject(MapEditService);
 
     onDragStart(event: DragEvent, item: GameItem, originTile: Tile | undefined = undefined) {
-        this.currentDraggedItem = item;
         event.dataTransfer?.setData('gameItem', JSON.stringify(item));
         if (originTile) {
             event.dataTransfer?.setData('originTile', originTile.id);

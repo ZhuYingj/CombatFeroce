@@ -22,6 +22,8 @@ import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
 import { Subscription } from 'rxjs';
+import { GameItem } from '@app/interfaces/game-item';
+import { Tile } from '@common/interfaces/tile';
 
 @Component({
     selector: 'app-play-game-component',
@@ -102,6 +104,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 player.stats.battlesWon = 0;
             }
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
+            if (this.inGameService.selfPlayer) {
+                this.inGameService.selfPlayer.baseStats = this.inGameService.selfPlayer.stats;
+            }
         });
         this.socketClientService.on('startBattle', (players: FormPlayer[]) => {
             this.inGameService.inCombatPlayers = players;
@@ -198,20 +203,25 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.router.navigate(['/statistics'], { queryParams: { lobbyCode: info.lobbyCode } });
             }, COUNTDOWN);
         });
-        this.socketClientService.on('playerCollectedItem', (data: { playerName: any; updatedInventory: any; updatedTile: any }) => {
-            const { playerName, updatedInventory, updatedTile } = data;
-                    if (playerName === this.inGameService.selfPlayer?.name) {
-                if (this.inGameService.selfPlayer) {
-                    this.inGameService.selfPlayer.inventory = updatedInventory;
-                }
-            }
+        this.socketClientService.on('playerCollectedItem', (data: { playerName: string; updatedInventory: GameItem[]; updatedTile: Tile; newItem: GameItem }) => {
+            const { playerName, updatedInventory, updatedTile, newItem } = data;
         
+            if (playerName === this.inGameService.selfPlayer?.name) {
+                this.inGameService.selfPlayer.inventory = updatedInventory?.filter(item => !!item) ?? [];
+                this.applyAllItemEffects(this.inGameService.selfPlayer, this.inGameService.activeCombatPlayer);
+            }
+            // if(newItem){
+            //     this.applyItemEffect(newItem, this.inGameService.selfPlayer!, this.inGameService.activeCombatPlayer);
+            // }
             const tileToUpdate = this.inGameService.lobby?.game.map.find(t => t.id === updatedTile.id);
             if (tileToUpdate) {
                 tileToUpdate.object = updatedTile.object;
                 tileToUpdate.hasObject = updatedTile.hasObject;
             }
+            
+            console.log(newItem);
         });
+        
         this.socketClientService.on('chooseItemToDrop', (data: { newItem: any; inventory: any; tile: any }) => {
             const { newItem, inventory, tile } = data;            
             this.dialog.open(ChooseItemDialogComponent, {
@@ -232,7 +242,56 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.handleGuestLeftGame();
         
     }
+    resetPlayerEffects(player: FormPlayer): void {
+        const base = player.baseStats;
+        if (!base) return;
     
+        player.stats.attack = base.attack;
+        player.stats.defense = base.defense;
+        player.stats.speed = base.speed;
+        player.stats.health = base.health;
+        player.hasCrystal = false;
+    }
+    
+    
+    applyAllItemEffects(player: FormPlayer,opponent: FormPlayer) {
+        this.resetPlayerEffects(player);
+        for (const item of player.inventory ?? []) {
+            this.applyItemEffect(item, player,opponent);
+        }
+    }
+    applyItemEffect(item: GameItem, player: FormPlayer,opponent: FormPlayer): void {
+        switch (item.id) {
+            case 1: // Potion
+                player.stats.speed += 2;
+                player.stats.health -= 1;
+                break;
+            case 2: // Bouclier
+                player.stats.defense += 2;                  
+                player.stats.speed -= 1;
+                break;
+            case 3: // Clé 
+                if (this.inGameService.selfPlayer?.stats.battlesWon !== undefined && opponent.stats.battlesWon !== undefined && this.inGameService.selfPlayer.stats.battlesWon > opponent.stats.battlesWon) {
+                    player.stats.attack += 1;
+                }
+                break;
+            case 4: // Épée
+                if (this.inGameService.startPointTile?.type === TileTypes.Water) {
+                    player.stats.attack += 2;
+                }
+                break;
+            case 5: // Crystal
+                player.hasCrystal = true;
+                break;
+            case 6: // Piège
+                if (player.stats.evadeCount !== undefined) {
+                    player.stats.evadeCount += 1;
+                }
+                break;
+            default:
+                break; 
+            }
+    }  
     startAction(): void {
         this.changePlayerAnimation('doing.gif');
         this.inGameService.isInAction = !this.inGameService.isInAction;

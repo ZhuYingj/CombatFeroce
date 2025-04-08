@@ -9,6 +9,8 @@ export interface FormPlayer {
     isAffectedByIce?: boolean;
     startPointTileId?: string;
     inventory?: GameItem[];
+    hasCrystal?: boolean;
+    baseStats?: Stats;
 }
 
 export interface Stats {

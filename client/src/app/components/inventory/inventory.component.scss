@@ -32,7 +32,18 @@
     background: rgba(42, 35, 82, 0.8);
     backdrop-filter: blur(2px);
     transition: all 0.3s ease;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
+
+.item1 img, .item2 img {
+    width: 70%;
+    height: auto;
+    object-fit: contain;
+}
+
 
 p {
     margin-top: 1vh;
