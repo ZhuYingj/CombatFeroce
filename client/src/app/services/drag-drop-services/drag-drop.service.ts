@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { GameItem } from '@app/interfaces/game-item';
+import { GameItem } from '@common/interfaces/game-item';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { TileTypes } from '@common/enums/tile-type';
 import { Tile } from '@common/interfaces/tile';

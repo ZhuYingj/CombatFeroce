@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { MAX_ITEM_COUNT } from '@app/constants/map-edit-constants';
-import { GameItem } from '@app/interfaces/game-item';
+import { GameItem } from '@common/interfaces/game-item';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { MapEditService } from '@app/services/map-edit-services/map-edit.service';
 import { GameItemTypes } from '@common/enums/game-item-types';

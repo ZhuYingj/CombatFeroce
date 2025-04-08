@@ -1,5 +1,5 @@
-import { Tile } from '@common/interfaces/tile';
-import { GameItem } from '../../client/src/app/interfaces/game-item';
+import { Tile } from '../interfaces/tile';
+import { GameItem } from '../interfaces/game-item';
 import { GameItemTypes } from '../enums/game-item-types';
 import { TileTypes } from '../enums/tile-type';
 import { FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from './form-player-constants';

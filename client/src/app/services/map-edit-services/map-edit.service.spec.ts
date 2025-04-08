@@ -4,7 +4,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { PathTileImage } from '@app/enums/tile-type-path-enum';
-import { GameItem } from '@app/interfaces/game-item';
+import { GameItem } from '@common/interfaces/game-item';
 import { GameService } from '@app/services/game-services/game.service';
 import { MapObjectManagerService } from '@app/services/map-object-manager-services/map-object-manager.service';
 import { GameItemTypes } from '@common/enums/game-item-types';

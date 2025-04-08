@@ -3,13 +3,13 @@
 import { Application } from '@app/app';
 import { VIRTUAL_PLAYERS_NAMES } from '@app/constants/virtual-player';
 import { LobbyController } from '@app/controllers/lobby-controller/lobby.controller';
-import { GameItem } from '@app/interfaces/game-object';
 import { DatabaseServiceMock } from '@app/services/games-services/games.service.spec';
 import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_GAME, MOCK_LOBBY, MOCK_LOBBY_2 } from '@common/constants/mock-constants';
 import { MOCK_VALID_MAP_4 } from '@common/constants/mock-map-constants';
 import { AiType, DiceValue } from '@common/enums/form-player-enum';
 import { GameItemTypes } from '@common/enums/game-item-types';
+import { GameItem } from '@common/interfaces/game-item';
 import { MapSize } from '@common/enums/map-size';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
