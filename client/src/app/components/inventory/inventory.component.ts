@@ -15,7 +15,4 @@ export class InventoryComponent {
         return item?.imagePath ?? null;
     }
     
-    
-
-
 }
