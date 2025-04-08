@@ -117,9 +117,11 @@ export class InGameService {
 
     getAdjacentTiles(tile: Tile, map: Tile[]): Tile[] {
         const { x, y } = tile.position;
-        return map.filter(
-            (t) => (t.position.x === x && Math.abs(t.position.y - y) === 1) || (t.position.y === y && Math.abs(t.position.x - x) === 1),
-        );
+        return map.filter(({ position }) => {
+            const dx = Math.abs(position.x - x);
+            const dy = Math.abs(position.y - y);
+            return (dx === 1 && dy === 0) || (dx === 0 && dy === 1);
+        });
     }
 
     findShortestPath(player: FormPlayer, destination: Tile, map: Tile[]): Tile[] {
