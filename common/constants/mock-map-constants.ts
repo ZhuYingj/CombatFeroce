@@ -175,7 +175,26 @@ export const MOCK_VALID_MAP_4: Tile[] = [
         image: '',
         id: '1;0',
     },
-]
+];
+
+export const MOCK_VALID_MAP_5: Tile[] = [
+    ...MOCK_VALID_MAP_1,
+    {
+        type: TileTypes.Generic,
+        position: { x: 2, y: 0 },
+        hasObject: true,
+       object: {
+            id: 1,
+            name: 'Potion de vitesse',
+            type: GameItemTypes.Attribute,
+            description: 'Une potion permettant de te donner de la vitesse!',
+            affectsAttribute: true,
+            imagePath: 'assets/items/potion.png',
+        },
+        image: '',
+        id: '2;0',
+    },
+];
 
 export const TEST_MAP: Tile[] = [
     { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
@@ -434,6 +453,10 @@ export const PLAYER_ON_ICE: Tile[] = [
     { type: TileTypes.Ice, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' , player: FORM_PLAYER_MOCK},
     { type: TileTypes.Generic, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
     { type: TileTypes.Ice, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' },
+];
+
+export const PLAYER_ON_WATER: Tile[] = [
+    { type: TileTypes.Water, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' , player: FORM_PLAYER_MOCK},
 ];
 
 export const PLAYER_NOT_ON_ICE: Tile[] = [

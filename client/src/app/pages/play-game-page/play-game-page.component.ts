@@ -7,13 +7,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { AbandonDialogComponent } from '@app/components/abandon-dialog/abandon-dialog.component';
 import { ChatBoxComponent } from '@app/components/chat-box/chat-box.component';
+import { ChooseItemDialogComponent } from '@app/components/choose-item-dialog/choose-item-dialog/choose-item-dialog.component';
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
 import { InventoryComponent } from '@app/components/inventory/inventory.component';
 import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
-import { ChooseItemDialogComponent } from '@app/components/choose-item-dialog/choose-item-dialog/choose-item-dialog.component';
+import { GameItem } from '@app/interfaces/game-item';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
@@ -21,9 +22,8 @@ import { COUNTDOWN, DEFAULT_MAX_HEALTH, MAX_BATTLES_WON, TIMEOUT_TIME } from '@c
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Lobby } from '@common/interfaces/lobby';
-import { Subscription } from 'rxjs';
-import { GameItem } from '@app/interfaces/game-item';
 import { Tile } from '@common/interfaces/tile';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-play-game-component',
@@ -263,7 +263,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.applyItemEffect(item, player,opponent);
         }
     }
-    private applyItemEffect(item: GameItem, player: FormPlayer,opponent: FormPlayer): void {
+    private applyItemEffect(item: GameItem, player: FormPlayer, opponent: FormPlayer): void {
         switch (item.id) {
             case 1: // Potion
                 player.stats.speed += 2;

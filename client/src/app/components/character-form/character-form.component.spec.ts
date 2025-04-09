@@ -3,7 +3,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK, NB_AVATAR } from '@common/constants/form-player-constants';
+import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
 import { CharacterFormComponent } from './character-form.component';
 /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les methodes privées
@@ -64,12 +64,12 @@ describe('CharacterFormComponent', () => {
     });
 
     it('should update selectedAvatar attribute when an avatar is selected and socket sends', () => {
-        const random = Math.floor(Math.random() * NB_AVATAR);
+        //const random = Math.floor(Math.random() * NB_AVATAR);
         inGameServiceSpy.isJoinLobbyPage = true;
-        component.selectAvatar(random);
-        expect(component.selectedAvatar).toBe(random);
+        component.selectAvatar(1);
+        expect(component.selectedAvatar).toBe(1);
         expect(socketServiceSpy.send).toHaveBeenCalled();
-        expect(component.nameForm.get('selectedAvatar')?.value).toBe(random);
+        expect(component.nameForm.get('selectedAvatar')?.value).toBe(1);
     });
 
     it('should set dice6Value to defense to attaque when dice4Value is attack', () => {
