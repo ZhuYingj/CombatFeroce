@@ -3,10 +3,13 @@ import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TileTypes } from '@common/enums/tile-type';
 import { Tile } from '@common/interfaces/tile';
 import { TileInfoDialogComponent } from './tile-info-dialog.component';
+import { InGameService } from '@app/services/in-game-services/in-game.service';
+import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 
 describe('TileInfoDialogComponent', () => {
     let component: TileInfoDialogComponent;
     let fixture: ComponentFixture<TileInfoDialogComponent>;
+    let inGameServiceSpy: jasmine.SpyObj<InGameService>;
 
     const BASE_TILE: Tile = {
         id: '1',
@@ -15,11 +18,15 @@ describe('TileInfoDialogComponent', () => {
         hasObject: false,
         image: 'nothing',
     };
-
+    inGameServiceSpy = jasmine.createSpyObj('InGameService', ['getCostTile']);
+    inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
     const componentSetup = async (tileType: TileTypes) => {
         await TestBed.configureTestingModule({
           imports: [TileInfoDialogComponent],
-          providers: [{ provide: MAT_DIALOG_DATA, useValue: { ...BASE_TILE, type: tileType } }],
+          providers: [
+            { provide: InGameService, useValue: inGameServiceSpy },
+            { provide: MAT_DIALOG_DATA, useValue: { ...BASE_TILE, type: tileType } }
+          ],
         }).compileComponents();
         fixture = TestBed.createComponent(TileInfoDialogComponent);
         component = fixture.componentInstance;

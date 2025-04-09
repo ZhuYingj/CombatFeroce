@@ -19,4 +19,9 @@ describe('InventoryComponent', () => {
     it('should create', () => {
         expect(component).toBeTruthy();
     });
+
+    it('should return null if item is null or undefined', () => {
+        expect(component.getItemIcon(null)).toBeNull();
+        expect(component.getItemIcon(undefined)).toBeNull();
+    });
 });

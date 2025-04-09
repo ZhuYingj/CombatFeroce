@@ -13,7 +13,12 @@ describe('DragDropService', () => {
     let mapEditServiceSpy: SpyObj<MapEditService>;
     let gameServiceSpy: SpyObj<GameService>;
     let mockObject: GameItem;
+    let mockDragEnd: DragEvent;
+    let mockDragStart: DragEvent;
+
     beforeEach(() => {
+        mockDragEnd = new DragEvent('dragend', { dataTransfer: new DataTransfer() });
+        mockDragStart = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
         mockObject = {
             id: 1,
             name: 'aa',
@@ -35,55 +40,33 @@ describe('DragDropService', () => {
     });
 
     it('should not set originTile if undefined', () => {
-        const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
-        const mockObject2: GameItem = {
-            id: 1,
-            name: 'aa',
-            type: GameItemTypes.Attribute,
-            description: 'aaa',
-            imagePath: 'aaa',
-        };
-        service.onDragStart(mockDragEnd, mockObject2, undefined);
-        expect(mockDragEnd.dataTransfer?.getData('originTile')).toBeFalsy();
+        service.onDragStart(mockDragStart, mockObject, undefined);
+        expect(mockDragStart.dataTransfer?.getData('originTile')).toBeFalsy();
     });
 
     it('should set currentDraggedItem and update dataTransfer on drag start', () => {
-        const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
         const mockTile: Tile = { id: 's', type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
-        const mockObject2: GameItem = {
-            id: 1,
-            name: 'aa',
-            type: GameItemTypes.Attribute,
-            description: 'aaa',
-            imagePath: 'aaa',
-        };
-        service.onDragStart(mockDragEnd, mockObject2, mockTile);
-        expect(mockDragEnd.dataTransfer?.getData('originTile')).toBeTruthy();
+        service.onDragStart(mockDragStart, mockObject, mockTile);
+        expect(mockDragStart.dataTransfer?.getData('originTile')).toBeTruthy();
     });
 
     it('should transfer object to tile if dropped from toolbar (not another tile) on valid tile', () => {
-        const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
-
-        mockDragEnd.dataTransfer?.setData('gameItem', JSON.stringify(mockObject));
+        mockDragStart.dataTransfer?.setData('gameItem', JSON.stringify(mockObject));
         const mockTile: Tile = { id: 's', type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
-        service.onDrop(mockDragEnd, mockTile);
+        service.onDrop(mockDragStart, mockTile);
         expect(mockTile.hasObject).toBeTrue();
         expect(mockTile.object).toBeTruthy();
     });
 
     it('should not transfer object to tile if dropped from toolbar (not another tile) on invalid tile', () => {
-        const mockDragEnd = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
-
-        mockDragEnd.dataTransfer?.setData('gameItem', JSON.stringify(mockObject));
+        mockDragStart.dataTransfer?.setData('gameItem', JSON.stringify(mockObject));
         const mockTile: Tile = { id: 's', type: TileTypes.Wall, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
-        service.onDrop(mockDragEnd, mockTile);
+        service.onDrop(mockDragStart, mockTile);
         expect(mockTile.hasObject).toBeFalse();
         expect(mockTile.object).toBeFalsy();
     });
 
     it('should transfer from originTile if target tile is valid', () => {
-        const mockDragEnd = new DragEvent('dragend', { dataTransfer: new DataTransfer() });
-
         const mockTile: Tile = { id: 's', type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
         const mockOrigin: Tile = { id: 'ss', type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: mockObject };
         mockDragEnd.dataTransfer?.setData('gameItem', JSON.stringify(mockObject));
@@ -97,8 +80,6 @@ describe('DragDropService', () => {
         expect(mockOrigin.object).toBeFalsy();
     });
     it('should not transfer from originTile if target tile is invalid', () => {
-        const mockDragEnd = new DragEvent('dragend', { dataTransfer: new DataTransfer() });
-
         const mockTile: Tile = { id: 's', type: TileTypes.Wall, position: { x: 0, y: 0 }, hasObject: false, image: 'aaa' };
         const mockOrigin: Tile = { id: 'ss', type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: mockObject };
         mockDragEnd.dataTransfer?.setData('gameItem', JSON.stringify(mockObject));
@@ -124,27 +105,21 @@ describe('DragDropService', () => {
     });
 
     it('should save drag data on drag start', () => {
-        const mockDrag = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
         const mockTile: Tile = { id: 'ss', type: TileTypes.Generic, position: { x: 0, y: 1 }, hasObject: true, image: 'aaa', object: mockObject };
-
-        service.onDragStart(mockDrag, mockObject, mockTile);
-
-        expect(mockDrag.dataTransfer?.getData('gameItem')).toBe(JSON.stringify(mockObject));
-        expect(mockDrag.dataTransfer?.getData('originTile')).toBe(mockTile.id);
+        service.onDragStart(mockDragStart, mockObject, mockTile);
+        expect(mockDragStart.dataTransfer?.getData('gameItem')).toBe(JSON.stringify(mockObject));
+        expect(mockDragStart.dataTransfer?.getData('originTile')).toBe(mockTile.id);
     });
 
     it('should not have an origin tile if none is provided', () => {
-        const mockDrag = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
-
-        service.onDragStart(mockDrag, mockObject);
-        expect(mockDrag.dataTransfer?.getData('gameItem')).toBe(JSON.stringify(mockObject));
-        expect(mockDrag.dataTransfer?.getData('originTile')).toBe('');
+        service.onDragStart(mockDragStart, mockObject);
+        expect(mockDragStart.dataTransfer?.getData('gameItem')).toBe(JSON.stringify(mockObject));
+        expect(mockDragStart.dataTransfer?.getData('originTile')).toBe('');
     });
 
     it('should call preventDefault when drag over', () => {
-        const mockDrag = new DragEvent('dragstart', { dataTransfer: new DataTransfer() });
-        spyOn(mockDrag, 'preventDefault');
-        service.onDragOver(mockDrag);
-        expect(mockDrag.preventDefault).toHaveBeenCalled();
+        spyOn(mockDragStart, 'preventDefault');
+        service.onDragOver(mockDragStart);
+        expect(mockDragStart.preventDefault).toHaveBeenCalled();
     });
 });

@@ -40,7 +40,6 @@ export class GameController {
                 return game ?
                 res.status(StatusCodes.OK).json(game)
                 : res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Jeu non trouvé' });
-                
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
             }
