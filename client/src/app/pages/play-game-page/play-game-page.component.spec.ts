@@ -30,6 +30,7 @@ import { PlayGamePageComponent } from './play-game-page.component';
 import SpyObj = jasmine.SpyObj;
 import { GameLogService } from '@app/services/game-log.service/game-log.service';
 
+
 const routes: Routes = [];
 const ENEMY_STATS = {
     health: 4,
@@ -571,22 +572,22 @@ describe('PlayGamePageComponent', () => {
         it ('potion item 1', () => {
             player1.baseStats = {...player1.stats};
             component['applyItemEffect'](MOCK_ITEMS[0], player1, player2);
-            expect( player1.stats.speed).toEqual( player1.baseStats.speed + 2);
-            expect( player1.stats.health).toEqual( player1.baseStats.health -1);
+            expect(player1.stats.speed).toEqual( player1.baseStats.speed + 2);
+            expect(player1.stats.health).toEqual( player1.baseStats.health -1);
         });
         
         it ('shield item 2', () => {
             player1.baseStats = {...player1.stats};
             component['applyItemEffect'](MOCK_ITEMS[1], player1,player2);  
-            expect( player1.stats.defense).toEqual( player1.baseStats.defense + 2);
-            expect( player1.stats.speed).toEqual( player1.baseStats.speed -1);
+            expect(player1.stats.defense).toEqual( player1.baseStats.defense + 2);
+            expect(player1.stats.speed).toEqual( player1.baseStats.speed -1);
         });
         it ('key item 3', () => {
             player1.baseStats = {...player1.stats};
             player1.stats.battlesWon = 0;
             player2.stats.battlesWon = 2;
             component['applyItemEffect'](MOCK_ITEMS[2], player1, player2);
-            expect( player1.stats.attack).toEqual( player1.baseStats.attack + 1);
+            expect(player1.stats.attack).toEqual( player1.baseStats.attack + 1);
         });
         it ('sword item 4', () => {
             player1.baseStats = {...player1.stats};

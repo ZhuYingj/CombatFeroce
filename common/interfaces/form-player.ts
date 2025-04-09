@@ -1,4 +1,4 @@
-import { GameItem } from '../../client/src/app/interfaces/game-item';
+import { GameItem } from '@common/interfaces/game-item';
 
 export interface FormPlayer {
     name: string;

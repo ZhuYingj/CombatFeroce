@@ -153,7 +153,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             } else if (this.inGameService.activeCombatPlayer.name === this.inGameService.inCombatPlayers[1].name) {
                 this.inGameService.activeCombatPlayer = this.inGameService.inCombatPlayers[0];
             }
-            if (this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
+            if (this.inGameService.selfPlayer?.name === this.inGameService.inCombatPlayers[0].name) {
+                if (this.inGameService.selfPlayer.inventory?.find(item => item.id === 6)) {
+                    this.inGameService.evadeAttemptsRemaining++;
+                }
                 this.socketClientService.send(SocketEvents.CurrentEvadeNumber, {lobbyCode: this.inGameService.lobby?.code, evadeNb: this.inGameService.evadeAttemptsRemaining});
             }
         });

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChooseItemDialogComponent } from './choose-item-dialog.component';
 import SpyObj = jasmine.SpyObj;
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { GameItem } from '@app/interfaces/game-item';
+import { GameItem } from '@common/interfaces/game-item';
 describe('ChooseItemDialogComponent', () => {
   let component: ChooseItemDialogComponent;
   let fixture: ComponentFixture<ChooseItemDialogComponent>;

@@ -1,4 +1,4 @@
-import { GameItem } from '@common/interfaces/game-object';
+import { GameItem } from '@common/interfaces/game-item';
 import { EVADE_CHANCE, MAX_ATTACK, MIN_ATTACK, RANDOM_VALUE } from '@app/constants/in-game';
 import { SERVER_TICK, TICK_RATE } from '@app/constants/server';
 import { ClassicGameService } from '@app/services/classic-game-service/classic-game.service';

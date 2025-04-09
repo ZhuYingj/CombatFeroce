@@ -1,4 +1,4 @@
-import { GameItem } from "../../client/src/app/interfaces/game-item";
+import { GameItem } from "../interfaces/game-item";
 import { GameItemTypes } from "../enums/game-item-types";
 
 export const ITEMS: GameItem[] = [

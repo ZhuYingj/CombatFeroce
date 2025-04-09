@@ -13,8 +13,6 @@ import { assert } from 'console';
 import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
-import { MOCK_VALID_MAP_1 } from '@common/constants/mock-map-constants';
-import { BATTLE_TIME } from '@common/constants/constants';
 import { GameItemTypes } from '@common/enums/game-item-types';
 
 const RESPONSE_DELAY = 200;
