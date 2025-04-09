@@ -1,3 +1,4 @@
+import { GameItem } from '@app/interfaces/game-object';
 import { ClassicGameService } from '@app/services/classic-game-service/classic-game.service';
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { StatisticsService } from '@app/services/statistics-service/statistics.service';
@@ -128,7 +129,6 @@ export class SocketManager {
                         clearInterval(timeout);
                         return;
                     }
-                    
                     const player = this.classicGameService.gameLobbies[info.lobbyCode].lobby.players.find(
                         (p) => p.name === info.player.name,
                     ); 
@@ -152,12 +152,12 @@ export class SocketManager {
                     if (to.hasObject && !(to.object?.type===GameItemTypes.StartPoint)) {
                         const player = this.classicGameService.gameLobbies[info.lobbyCode].lobby.players.find(p => p.name === info.player.name);
                         if (player){
-                            if (!player.inventory){
+                            if (!player.inventory) {
                                 player.inventory = [];
                             }
                             if (player.inventory.length >= 2) {
                                 this.sio.to(this.playerSocketList[info.lobbyCode][player.name])
-                                    .emit('chooseItemToDrop', { newItem: to.object, inventory: player.inventory, tile: to });
+                                .emit('chooseItemToDrop', { newItem: to.object, inventory: player.inventory, tile: to });
                             } else {
                                 const collectedItem = to.object; 
                                 player.inventory.push(collectedItem);
@@ -171,7 +171,6 @@ export class SocketManager {
                                     newItem: collectedItem, 
                                 });                                
                             }
-                        
                         }
                         clearInterval(timeout);
                         return;
@@ -180,25 +179,24 @@ export class SocketManager {
                     index++;
                 }, MOVE_DELAY);
             });
-            socket.on('dropItem', ({ tile, droppedItemId, newItem, playerName, lobbyCode }) => {
-                const player = this.classicGameService.gameLobbies[lobbyCode].lobby.players.find(p => p.name === playerName);
+            socket.on('dropItem', (info: { tile : Tile, droppedItemId : number, newItem : GameItem, playerName : string, lobbyCode : string}) => {
+                const player = this.classicGameService.gameLobbies[info.lobbyCode].lobby.players.find(p => p.name === info.playerName);
                 if (!player) return;
-            
-                const droppedItemIndex = player.inventory.findIndex(i => i.id === droppedItemId);
+                const droppedItemIndex = player.inventory.findIndex(i => i.id === info.droppedItemId);
                 if (droppedItemIndex === -1) return;
-            
+                
                 const [droppedItem] = player.inventory.splice(droppedItemIndex, 1);
-            
-                player.inventory.push(newItem);
-            
-                tile.object = droppedItem;
-                tile.hasObject = true;
-            
-                this.sio.to(lobbyCode).emit('playerCollectedItem', {
-                    playerName,
+                
+                player.inventory.push(info.newItem);
+                
+                info.tile.object = droppedItem;
+                info.tile.hasObject = true;
+                
+                this.sio.to(info.lobbyCode).emit('playerCollectedItem', {
+                    playerName : info.playerName,
                     updatedInventory: player.inventory,
-                    updatedTile: tile,
-                    newItem:newItem,
+                    updatedTile: info.tile,
+                    newItem: info.newItem,
                 });
             });
             
