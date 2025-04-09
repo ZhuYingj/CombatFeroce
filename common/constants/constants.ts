@@ -12,3 +12,5 @@ export const FADE_OUT_DAMAGE = 2500;
 export const COUNTDOWN = 4000;
 
 export const DEFAULT_MAX_HEALTH = 4;
+
+export const VIRTUAL_PLAYER_RESPONSE_TIME = 8000;
