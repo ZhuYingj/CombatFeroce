@@ -123,7 +123,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             } else if (this.inGameService.activeCombatPlayer.name === this.inGameService.inCombatPlayers[1].name) {
                 this.inGameService.activeCombatPlayer = this.inGameService.inCombatPlayers[0];
             }
-            if (this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
+            if (this.inGameService.selfPlayer?.name === this.inGameService.inCombatPlayers[0].name) {
                 if (this.inGameService.selfPlayer.inventory?.find(item => item.id === 6)) {
                     this.inGameService.evadeAttemptsRemaining++;
                 }
@@ -212,13 +212,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         
             if (playerName === this.inGameService.selfPlayer?.name) {
                 this.inGameService.selfPlayer.inventory = updatedInventory?.filter(item => !!item) ?? [];                
-                    if (this.inGameService.selfPlayer?.stats) {
-                        if (this.inGameService.selfPlayer?.stats?.totalItemsPicked !== undefined) {
-                            this.inGameService.selfPlayer.stats.totalItemsPicked++;
-                        }
-                    }
                 
-                this.applyAllItemEffects(this.inGameService.selfPlayer, this.inGameService.activeCombatPlayer);
+                this.applyAllItemEffects(this.inGameService.selfPlayer, this.inGameService.inCombatPlayers[1]);
             }
             const tileToUpdate = this.inGameService.lobby?.game.map.find(t => t.id === updatedTile.id);
             if (tileToUpdate) {
@@ -229,7 +224,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             console.log(newItem);
         });
         
-        this.socketClientService.on('chooseItemToDrop', (data: { newItem: any; inventory: any; tile: any }) => {
+        this.socketClientService.on('chooseItemToDrop', (data: { newItem: GameItem; inventory: GameItem[]; tile: Tile}) => {
             const { newItem, inventory, tile } = data;            
             this.dialog.open(ChooseItemDialogComponent, {
                 data: { newItem, inventory, tile },
@@ -249,27 +244,26 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.handleGuestLeftGame();
         
     }
-    resetPlayerEffects(player: FormPlayer): void {
+
+    private resetPlayerEffects(player: FormPlayer): void {
         const base = player.baseStats;
         if (!base) return;
-    
         player.stats.attack = base.attack;
         player.stats.defense = base.defense;
         player.stats.speed = base.speed;
         player.stats.health = base.health;
         player.hasCrystal = false;
         this.inGameService.evadeAttemptsRemaining = 2;
-
     }
     
     
-    applyAllItemEffects(player: FormPlayer,opponent: FormPlayer) {
+    private applyAllItemEffects(player: FormPlayer,opponent: FormPlayer) {
         this.resetPlayerEffects(player);
         for (const item of player.inventory ?? []) {
             this.applyItemEffect(item, player,opponent);
         }
     }
-    applyItemEffect(item: GameItem, player: FormPlayer,opponent: FormPlayer): void {
+    private applyItemEffect(item: GameItem, player: FormPlayer,opponent: FormPlayer): void {
         switch (item.id) {
             case 1: // Potion
                 player.stats.speed += 2;

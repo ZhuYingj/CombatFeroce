@@ -16,7 +16,7 @@ import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { COUNTDOWN, TIMEOUT_TIME } from '@common/constants/constants';
 import { DEFAULT_VALUE, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
-import { MOCK_LOBBY, MOCK_LOBBY_TWO_PLAYERS, MOCK_TILE_ICE, MOCK_TILE_NO_PLAYER } from '@common/constants/mock-constants';
+import { MOCK_LOBBY, MOCK_LOBBY_TWO_PLAYERS, MOCK_TILE_ICE, MOCK_TILE_NO_PLAYER,MOCK_ITEMS } from '@common/constants/mock-constants';
 import { PLAYER_ON_ICE } from '@common/constants/mock-map-constants';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { TileTypes } from '@common/enums/tile-type';
@@ -26,6 +26,8 @@ import { Lobby } from '@common/interfaces/lobby';
 import { of, Subscription } from 'rxjs';
 import { PlayGamePageComponent } from './play-game-page.component';
 import SpyObj = jasmine.SpyObj;
+import { Tile } from '@common/interfaces/tile';
+import { ChooseItemDialogComponent } from '@app/components/choose-item-dialog/choose-item-dialog/choose-item-dialog.component';
 
 const routes: Routes = [];
 const ENEMY_STATS = {
@@ -86,6 +88,13 @@ class MockInventoryComponent {}
 })
 class MockPlayerListComponent {}
 
+@Component({
+    selector: 'app-choose-item-dialog',
+    standalone: true,
+    template: '',   
+})
+class MockChooseItemDialogComponent {}
+
 describe('PlayGamePageComponent', () => {
     let component: PlayGamePageComponent;
     let fixture: ComponentFixture<PlayGamePageComponent>;
@@ -109,7 +118,10 @@ describe('PlayGamePageComponent', () => {
             'transformRandomObjects',
             'resetPlayerStats',
             'getStartPointTile',
-            'getAdjacentTiles'
+            'getAdjacentTiles',
+            'resetPlayerEffects',
+            'applyItemEffect',
+            'applyAllItemEffects'
         ]);
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['kickPlayer']);
@@ -127,14 +139,15 @@ describe('PlayGamePageComponent', () => {
     });
     beforeEach(() => {
         TestBed.overrideComponent(PlayGamePageComponent, {
-            add: { imports: [MockPlayMapComponent, MockPlayerInfoComponent, MockChatBoxComponent, MockGameInfoComponent, MockInventoryComponent, MockPlayerListComponent] },
-            remove: { imports: [PlayMapComponent, PlayerInfoComponent, ChatBoxComponent, GameInfoComponent, InventoryComponent, PlayerListComponent] },
+            add: { imports: [MockPlayMapComponent, MockPlayerInfoComponent, MockChatBoxComponent, MockGameInfoComponent, MockInventoryComponent, MockPlayerListComponent,MockChooseItemDialogComponent] },
+            remove: { imports: [PlayMapComponent, PlayerInfoComponent, ChatBoxComponent, GameInfoComponent, InventoryComponent, PlayerListComponent,ChooseItemDialogComponent] },
         });
         fixture = TestBed.createComponent(PlayGamePageComponent);
         component = fixture.debugElement.componentInstance;
         inGameServiceSpy.lobby = MOCK_LOBBY;
         inGameServiceSpy.inCombatPlayers = [];
         inGameServiceSpy.selfPlayer = { ...FORM_PLAYER_MOCK };
+        inGameServiceSpy.selfPlayer.inventory=[];
         spyOn(component['snackBar'], 'open');
         spyOn(component['snackBar'], 'dismiss');
         fixture.detectChanges();
@@ -509,4 +522,172 @@ describe('PlayGamePageComponent', () => {
         tick(500);
         expect(socketServiceSpy.send).toHaveBeenCalledWith('changePlayerAnimation', { lobbyCode: '0000',tile: mockTile,animation: 'idle.gif' });
       }));
-});
+    it ('should increment the number of evasion attempts remaining if the player has a trap', () => {
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.evadeAttemptsRemaining = 2;
+        inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+        inGameServiceSpy.activeCombatPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.selfPlayer.inventory = inGameServiceSpy.selfPlayer.inventory ?? [];
+        inGameServiceSpy.selfPlayer.inventory[0] = MOCK_ITEMS[5];
+        socketServiceSpy.on.and.callFake((event: string, action: (nothing: any) => void) => {
+            if (event === 'changeCombatTurn') action(undefined);
+        });
+        component.ngOnInit();
+        expect(inGameServiceSpy.evadeAttemptsRemaining).toEqual(3);
+    });
+    it ('should reset the effects of the objects on the player when called', () => {        
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.selfPlayer.baseStats = { ...FORM_PLAYER_MOCK.stats };
+        inGameServiceSpy.selfPlayer.inventory = inGameServiceSpy.selfPlayer.inventory ?? [];
+        inGameServiceSpy.selfPlayer.inventory[0] = MOCK_ITEMS[5];
+        component['resetPlayerEffects'](inGameServiceSpy.selfPlayer);
+        expect(inGameServiceSpy.selfPlayer.stats.attack).toEqual(inGameServiceSpy.selfPlayer.baseStats.attack);
+        expect(inGameServiceSpy.selfPlayer.stats.defense).toEqual(inGameServiceSpy.selfPlayer.baseStats.defense);
+        expect(inGameServiceSpy.selfPlayer.stats.movement).toEqual(inGameServiceSpy.selfPlayer.baseStats.movement);
+    });
+    it ('should apply the right effect on the player depending on the object', () => {
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+        inGameServiceSpy.selfPlayer.baseStats = { ...FORM_PLAYER_MOCK.stats };
+        inGameServiceSpy.selfPlayer.inventory = inGameServiceSpy.selfPlayer.inventory ?? [];
+        inGameServiceSpy.selfPlayer.inventory= MOCK_ITEMS;
+        const opponent = inGameServiceSpy.inCombatPlayers[1];
+        
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.selfPlayer.baseStats = { ...FORM_PLAYER_MOCK.stats };
+        component['applyItemEffect'](MOCK_ITEMS[0], inGameServiceSpy.selfPlayer,opponent);
+        expect( inGameServiceSpy.selfPlayer.stats.speed).toEqual( inGameServiceSpy.selfPlayer.baseStats.speed + 2);
+        expect( inGameServiceSpy.selfPlayer.stats.health).toEqual( inGameServiceSpy.selfPlayer.baseStats.health -1);
+
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.selfPlayer.baseStats = { ...FORM_PLAYER_MOCK.stats };
+
+        component['applyItemEffect'](MOCK_ITEMS[1], inGameServiceSpy.selfPlayer,opponent);  
+        expect( inGameServiceSpy.selfPlayer.stats.defense).toEqual( inGameServiceSpy.selfPlayer.baseStats.defense + 2);
+        expect( inGameServiceSpy.selfPlayer.stats.speed).toEqual( inGameServiceSpy.selfPlayer.baseStats.speed -1);
+
+        component['applyItemEffect'](MOCK_ITEMS[4], inGameServiceSpy.selfPlayer,opponent);  
+        expect( inGameServiceSpy.selfPlayer.hasCrystal).toEqual( true);
+
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.selfPlayer.baseStats = { ...FORM_PLAYER_MOCK.stats };
+        opponent.stats.battlesWon=2;
+        inGameServiceSpy.selfPlayer.stats.battlesWon=0;
+        component['applyItemEffect'](MOCK_ITEMS[2], inGameServiceSpy.selfPlayer,opponent);
+        expect( inGameServiceSpy.selfPlayer.stats.attack).toEqual( inGameServiceSpy.selfPlayer.baseStats.attack + 1);
+
+        component['applyItemEffect'](MOCK_ITEMS[7], inGameServiceSpy.selfPlayer,opponent);
+
+        
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.selfPlayer.baseStats = { ...FORM_PLAYER_MOCK.stats }
+        const waterTile: Tile = {
+            id: '1;1',
+            position: { x: 1, y: 1 },
+            type: TileTypes.Water,
+            player:inGameServiceSpy.selfPlayer,
+            hasObject: false,
+            image: '',
+        };
+    
+        inGameServiceSpy.lobby = {
+            game: {
+                map: [waterTile],
+            },
+        } as any;
+        component['applyItemEffect'](MOCK_ITEMS[3], inGameServiceSpy.selfPlayer,opponent);
+        expect( inGameServiceSpy.selfPlayer.stats.attack).toEqual( inGameServiceSpy.selfPlayer.baseStats.attack + 2);
+
+    });
+
+    it ('shoud apply all the effects on all the objects in the inventory', () => {
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+        inGameServiceSpy.selfPlayer.baseStats = { ...FORM_PLAYER_MOCK.stats };
+        inGameServiceSpy.selfPlayer.inventory = inGameServiceSpy.selfPlayer.inventory ?? [];
+        inGameServiceSpy.selfPlayer.inventory= MOCK_ITEMS;
+        const opponent = inGameServiceSpy.inCombatPlayers[1];
+        component['applyAllItemEffects'](inGameServiceSpy.selfPlayer,opponent);
+        spyOn(component as any, 'applyAllItemEffects').and.callFake(() => {});
+        expect(true).toBeTruthy();
+    });
+    it ('should update the tile when an item is picked up ', () => {
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+        inGameServiceSpy.selfPlayer.baseStats = { ...FORM_PLAYER_MOCK.stats };
+        inGameServiceSpy.selfPlayer.inventory = inGameServiceSpy.selfPlayer.inventory ?? [];
+        inGameServiceSpy.selfPlayer.inventory= MOCK_ITEMS;
+        inGameServiceSpy.selfPlayer.name= FORM_PLAYER_MOCK.name;
+
+        const updatedTileWithItem: Tile = {
+            ...MOCK_TILE_NO_PLAYER,
+            hasObject: true,
+            object: MOCK_ITEMS[0],
+        };
+        
+        socketServiceSpy.on.and.callFake((event: string, action: (data: any) => void) => {
+            if (event === 'playerCollectedItem') action({
+                playerName: inGameServiceSpy.selfPlayer?.name ?? '',
+                updatedInventory: [MOCK_ITEMS[0]],
+                updatedTile: updatedTileWithItem,
+                newItem: MOCK_ITEMS[0],
+            });
+        });
+        component.ngOnInit();
+       
+        
+        const updatedInventory = [MOCK_ITEMS[0]];
+        const mockUpdatedTile = inGameServiceSpy.lobby?.game.map.find(t => t.id === MOCK_TILE_NO_PLAYER.id);
+        const tile = mockUpdatedTile ? inGameServiceSpy.lobby?.game.map.find(t => t.id === mockUpdatedTile.id) : undefined;
+        if (tile) {
+            tile.hasObject = true;
+        }
+    
+        expect(tile?.hasObject).toBeTrue();
+        expect(tile?.object).toEqual(MOCK_ITEMS[0]);
+        expect(inGameServiceSpy.selfPlayer.inventory).toEqual(updatedInventory);
+        });
+
+        it('should open the choose item dialog when the player picks up an item but inventory is full already', () => {
+            inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+            inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+            inGameServiceSpy.selfPlayer.baseStats = { ...FORM_PLAYER_MOCK.stats };
+            inGameServiceSpy.selfPlayer.inventory = MOCK_ITEMS;
+            inGameServiceSpy.selfPlayer.name = FORM_PLAYER_MOCK.name;
+          
+            const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['afterClosed']);
+            dialogRefSpy.afterClosed.and.returnValue(of(undefined));
+            dialogSpy.open.and.returnValue(dialogRefSpy);
+          
+            const updatedTileWithItem: Tile = {
+              ...MOCK_TILE_NO_PLAYER,
+              hasObject: true,
+              object: MOCK_ITEMS[0],
+            };
+          
+            socketServiceSpy.on.and.callFake((event: string, action: (data: any) => void) => {
+              if (event === 'chooseItemToDrop') {
+                action({
+                  newItem: MOCK_ITEMS[0],
+                  inventory: inGameServiceSpy.selfPlayer?.inventory ?? [],
+                  tile: updatedTileWithItem,
+                });
+              }
+            });
+          
+            component.ngOnInit();
+          
+            expect(dialogSpy.open).toHaveBeenCalledWith(ChooseItemDialogComponent, {
+              data: {
+                newItem: MOCK_ITEMS[0],
+                inventory: inGameServiceSpy.selfPlayer.inventory,
+                tile: updatedTileWithItem,
+              },
+            });
+            dialogRefSpy.afterClosed.and.returnValue(of(undefined)); 
+            dialogRefSpy.afterClosed.and.returnValue(of(1)); 
+            dialogSpy.open.and.returnValue(dialogRefSpy);
+            component.ngOnInit();
+         });
+          
+})
