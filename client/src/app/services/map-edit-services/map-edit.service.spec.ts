@@ -455,10 +455,19 @@ describe('MapEditService', () => {
             expect(startPointMockItem.isPlaced).toBeTrue();
         });
 
-        it('should unmark normal object as placed', () => {
-            service.markAsPlaced(normalMockItem);
-            service.unMarkAsPlaced(normalMockItem);
-            expect(normalMockItem.isPlaced).toBeFalse();
+        it('should unmark random object placed', () => {
+            service.markAsPlaced(randomMockItem);
+            mockMapObjectManager.placedRandomObjects = 1;
+            service.unMarkAsPlaced(randomMockItem);
+            expect(randomMockItem.isPlaced).toBeFalse();
+            expect(service['placedObjects'].has(normalMockItem.id)).toBeFalse();
+        });
+
+        it('should unmark startpoint object placed', () => {
+            service.markAsPlaced(startPointMockItem);
+            mockMapObjectManager.placedRandomObjects = 1;
+            service.unMarkAsPlaced(startPointMockItem);
+            expect(startPointMockItem.isPlaced).toBeFalse();
             expect(service['placedObjects'].has(normalMockItem.id)).toBeFalse();
         });
 

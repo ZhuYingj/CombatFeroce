@@ -114,10 +114,9 @@ export class ObjectToolbarService {
         if (!droppedItemData) return;
         const droppedItem: GameItem = JSON.parse(droppedItemData);
 
-        this.mapEditService.unMarkAsPlaced(droppedItem);
-
         const originTileId = event.dataTransfer?.getData('originTile');
         if (originTileId) {
+            this.mapEditService.unMarkAsPlaced(droppedItem);
             const originTile = this.mapEditService.map.find((t) => t.id === originTileId);
             if (originTile) {
                 originTile.hasObject = false;
