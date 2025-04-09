@@ -2,8 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MIN_PLAYERS } from '@common/constants/constants';
-import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_GAME, MOCK_LOBBY } from '@common/constants/mock-constants';
+import { AiType } from '@common/enums/form-player-enum';
 import { Lobby } from '@common/interfaces/lobby';
 import { LobbyService } from './lobby.service';
 
@@ -131,5 +132,19 @@ describe('LobbyService', () => {
         const req = httpMock.expectOne(`${service['apiUrl']}lock/${MOCK_LOBBY.code}`);
         expect(req.request.method).toBe('PATCH');
         req.flush(mockResponseLobby);
+    });
+
+    it('should update AI type for virtual player', () => {
+        const player = {...FORM_PLAYER_MOCK, type: AiType.Agressif};
+        const updatedPlayer = { ...player, type: AiType.Defensive };
+        service.updateAiType(MOCK_LOBBY.code, FORM_PLAYER_AI_MOCK, AiType.Defensive).subscribe((response) => {
+            expect(response).toEqual(updatedPlayer);
+        });
+
+        const req = httpMock.expectOne(`${service['apiUrl']}changeTypeAi`);
+        expect(req.request.method).toBe('PATCH');
+        expect(req.request.body.type).toEqual(updatedPlayer.type);
+
+        req.flush(updatedPlayer);
     });
 });

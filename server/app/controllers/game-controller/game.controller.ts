@@ -37,11 +37,9 @@ export class GameController {
         this.router.get('/:id', async (req: Request, res: Response) => {
             try {
                 const game = await this.gamesService.getGameById(req.params.id);
-                if (game) {
-                    return res.status(StatusCodes.OK).json(game);
-                } else {
-                    return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Jeu non trouvé' });
-                }
+                return game ?
+                res.status(StatusCodes.OK).json(game)
+                : res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Jeu non trouvé' });
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
             }
@@ -78,13 +76,12 @@ export class GameController {
                 const gameId = req.params.id;
                 const newVisibility = req.body;
                 const isSucessful = await this.gamesService.updateGameVisibilityById(gameId, newVisibility);
-                if (!isSucessful) {
-                    res.status(StatusCodes.NOT_FOUND).json({ message: 'Jeu non trouvé' });
-                } else {
-                    res.status(StatusCodes.OK).json({ message: 'La visibilité du jeu a été changée correctement !' });
-                }
+                return isSucessful ?
+                res.status(StatusCodes.OK).json({ message: 'La visibilité du jeu a été changée correctement !' }) :
+                res.status(StatusCodes.NOT_FOUND).json({ message: 'Jeu non trouvé' });
+                
             } catch (error) {
-                res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
+                return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
             }
         });
 
@@ -100,11 +97,10 @@ export class GameController {
         this.router.delete('/:id', async (req: Request, res: Response) => {
             try {
                 const deleted = await this.gamesService.deleteGame(req.params.id);
-                if (deleted) {
-                    return res.status(StatusCodes.OK).json(deleted);
-                } else {
-                    return res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Jeu non trouvé' });
-                }
+                return deleted ?
+                res.status(StatusCodes.OK).json(deleted) :
+                res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Jeu non trouvé' });
+                
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ success: false, error: error.message });
             }
@@ -113,11 +109,9 @@ export class GameController {
         this.router.post('/validateGame', async (req: Request, res: Response) => {
             const game = req.body;
             const errorMessages = await this.gameValidityService.validateGame(game);
-            if (errorMessages.length > 0) {
-                return res.status(StatusCodes.ACCEPTED).json({ valid: false, errorMessages });
-            } else {
-                return res.status(StatusCodes.OK).json({ valid: true });
-            }
+            return errorMessages.length > 0 ?
+            res.status(StatusCodes.ACCEPTED).json({ valid: false, errorMessages }) :
+            res.status(StatusCodes.OK).json({ valid: true });
         });
     }
 }

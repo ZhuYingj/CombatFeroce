@@ -2,8 +2,6 @@ import { BATTLE_TIME, PREP_TIME, TURN_TIME } from "@common/constants/constants";
 import { FormPlayer } from "@common/interfaces/form-player";
 import { InGameLobby } from "@common/interfaces/lobby";
 
-
-
 export class ClassicGameService {
     gameLobbies: { [code: string]: InGameLobby };
     countdowns: { [code: string]: { timeout: NodeJS.Timeout; timeLeft: number } };

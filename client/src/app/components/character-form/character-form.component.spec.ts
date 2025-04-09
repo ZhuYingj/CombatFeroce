@@ -6,6 +6,7 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 import { ADDED_STAT_VALUE, DEFAULT_VALUE, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { BonusValue, DiceValue } from '@common/enums/form-player-enum';
 import { CharacterFormComponent } from './character-form.component';
+
 /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les methodes privées
 /* eslint-disable @typescript-eslint/no-magic-numbers */ // Pour les index et tests
 describe('CharacterFormComponent', () => {
@@ -127,6 +128,7 @@ describe('CharacterFormComponent', () => {
 
     it('should handle avatarListUpdated event with a list of used avatar from the server and with a selected avatar', fakeAsync(() => {
         component.selectAvatar(1);
+        inGameServiceSpy.usedAvatars = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
         const mockUsedAvatarAfterFilter = [2, 3];
         inGameServiceSpy.isJoinLobbyPage = true;
         socketServiceSpy.on.and.callFake((event: string, action: (usedAvatars: any) => void) => {

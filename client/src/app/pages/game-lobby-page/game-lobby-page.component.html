@@ -10,12 +10,22 @@
                 @else {
                     <span class="empty-icon" [ngClass]="{'JV': player.name.startsWith('JV')}">
                         <span class="material-symbols-outlined robot-icon">robot_2</span>
-                    </span>}
+                    </span>
+                }
                 <div class="name-tag">
                     <span class='guest-info' [ngClass]="{'self-player-info': player.name === inGameService.selfPlayer?.name}">
                         {{ player.name }}
                     </span>
                 </div>
+                @if (player.name.startsWith('JV') && this.isHost) {
+                    <mat-form-field>
+                      <mat-label>Type</mat-label>
+                      <mat-select (selectionChange)="changeVirtualPlayerType(player, $event.value)" [value]="player.type">
+                        <mat-option value="aggresif">Aggresif</mat-option>
+                        <mat-option value="defensif">Défensif</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                }
             </div>
             <div class="avatar-container">
                 <img [src]="player.imageAvatarUrl.replace('static.png', 'idle.gif')">
@@ -45,8 +55,8 @@
 </div>
 <div class = "background">
     <app-home-button (homeButtonClicked)="deleteLobby()"></app-home-button> 
-    <app-chat-box></app-chat-box>
-    <div class = "action-container">
+    <app-chat-box [showTabs]="false"></app-chat-box>
+        <div class = "action-container">
         <div class="lock-container" [hidden]="!this.isHost">
             <span>{{ this.inGameService.lobby?.isLocked ? "Jeu verrouillé" : "Jeu déverrouillé" }}</span>
             <button mat-icon-button class="lock-button" (click)="toggleLock()">

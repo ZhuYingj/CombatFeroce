@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
-import { GameItem } from '@app/interfaces/game-item';
+import { GameItem } from '@common/interfaces/game-item';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
+import { SocketEvents } from '@common/enums/socket-event';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
@@ -9,6 +10,7 @@ import { Lobby } from '@common/interfaces/lobby';
 import { Message } from '@common/interfaces/message';
 import { getCostTile, Tile } from '@common/interfaces/tile';
 import { ObjectToolbarService } from '../object-toolbar-services/object-toolbar.service';
+import { GameLogService } from '../game-log.service/game-log.service';
 
 @Injectable({
     providedIn: 'root',
@@ -24,7 +26,7 @@ export class InGameService {
 
     playerOrder: FormPlayer[] = [];
     currentActivePlayer: FormPlayer;
-    socketClientService = inject(SocketClientService);
+    private socketClientService = inject(SocketClientService);
     private objectToolbarService = inject(ObjectToolbarService);
 
     inCombatPlayers: FormPlayer[] = [];
@@ -39,6 +41,8 @@ export class InGameService {
     isTyping: boolean = false;
 
     items: GameItem[] = this.objectToolbarService.items;
+
+    private gameLogService = inject(GameLogService);
 
     constructor() {
         this.handleUpdateGame();
@@ -116,9 +120,11 @@ export class InGameService {
 
     getAdjacentTiles(tile: Tile, map: Tile[]): Tile[] {
         const { x, y } = tile.position;
-        return map.filter(
-            (t) => (t.position.x === x && Math.abs(t.position.y - y) === 1) || (t.position.y === y && Math.abs(t.position.x - x) === 1),
-        );
+        return map.filter(({ position }) => {
+            const dx = Math.abs(position.x - x);
+            const dy = Math.abs(position.y - y);
+            return (dx === 1 && dy === 0) || (dx === 0 && dy === 1);
+        });
     }
 
     findShortestPath(player: FormPlayer, destination: Tile, map: Tile[]): Tile[] {
@@ -163,7 +169,7 @@ export class InGameService {
 
     toggleDebugMode(): void {
         if (this.lobby?.host !== this.selfPlayer?.name || this.isTyping === true) return;
-        this.socketClientService.send('toggleDebugMode', { lobbyCode: this.lobby?.code, isDebugMode: !this.isDebugMode });
+        this.socketClientService.send(SocketEvents.ToggleDebugMode, { lobbyCode: this.lobby?.code, isDebugMode: !this.isDebugMode });
     }
 
     resetPlayerStats(): void {
@@ -220,7 +226,7 @@ export class InGameService {
     }
 
     private handleUpdateGame() {
-        this.socketClientService.on('updateGame', (updatedGame: Lobby) => {
+        this.socketClientService.on(SocketEvents.UpdateGame, (updatedGame: Lobby) => {
             this.lobby = updatedGame;
             this.numberOfPlayers = updatedGame.players.length;
             this.lobby.game.map.forEach((tile) => {
@@ -232,8 +238,9 @@ export class InGameService {
     }
 
     private handleDebugUpdates() {
-        this.socketClientService.on('debugModeToggled', (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
+        this.socketClientService.on(SocketEvents.DebugModeToggled, (data: { lobbyCode: string; isDebugMode: boolean; message: string }) => {
             this.isDebugMode = data.isDebugMode;
+            this.gameLogService.addToggledDebugModeEntry(data.isDebugMode);
         });
     }
 

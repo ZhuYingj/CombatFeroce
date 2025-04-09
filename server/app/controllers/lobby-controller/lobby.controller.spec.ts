@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */ // pour avoir un mock d'interface vide
 import { Application } from '@app/app';
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
-import { FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
 import { MOCK_GAME, MOCK_LOBBY } from '@common/constants/mock-constants';
+import { AiType } from '@common/enums/form-player-enum';
 import { Lobby } from '@common/interfaces/lobby';
 import { expect } from 'chai';
 import { StatusCodes } from 'http-status-codes';
@@ -10,6 +11,8 @@ import { ObjectId, WithId } from 'mongodb';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
 import supertest from 'supertest';
 import { Container } from 'typedi';
+import { LobbyController } from './lobby.controller';
+import sinon from 'sinon';
 
 describe('LobbyController', () => {
     const baseLobbies: WithId<Lobby>[] = [
@@ -36,12 +39,21 @@ describe('LobbyController', () => {
     ];
     const newAccesibility = { isLocked: true };
     const lobbyCode = MOCK_LOBBY.code;
+    const aiPlayer = {...FORM_PLAYER_AI_MOCK, type: AiType.Agressif};
+    const lobbyMockEvent = {...MOCK_LOBBY, players: [aiPlayer]};
     let lobbiesService: SinonStubbedInstance<LobbiesService>;
     let expressApp: Express.Application;
+    let lobbyController: LobbyController;
+    let mockRes: Partial<Response>;
+    mockRes = {
+        status: sinon.stub().returnsThis(),
+        json: sinon.stub(),
+    } as any;
 
     beforeEach(async () => {
         lobbiesService = createStubInstance(LobbiesService);
         lobbiesService.getAllLobbies.resolves(baseLobbies);
+        lobbyController = new LobbyController(lobbiesService as any);
         const app = Container.get(Application);
         // eslint-disable-next-line dot-notation
         Object.defineProperty(app['lobbiesController'], 'lobbiesService', { value: lobbiesService });
@@ -229,4 +241,36 @@ describe('LobbyController', () => {
         lobbiesService.getLobbyByCode.rejects(new Error('Database error'));
         return supertest(expressApp).patch('/api/lobbies/addVirtualPlayer').send({ lobbyCode }).expect(StatusCodes.INTERNAL_SERVER_ERROR);
     });
+
+    it('should change type of ai player', async() => {
+        lobbiesService.getLobbyByCode.resolves(lobbyMockEvent);
+        lobbiesService.changeAiType.resolves(aiPlayer);
+        return supertest(expressApp).patch('/api/lobbies/changeTypeAi').send({
+            lobbyCode: lobbyMockEvent.code,
+            player: aiPlayer,
+            type: AiType.Defensive
+        }).expect(StatusCodes.OK);
+    });
+
+    it('should return internet server error code if an error occurs while getting lobby and changing type of ai player', async () => {
+        lobbiesService.getLobbyByCode.rejects(new Error('Database error'));
+        return supertest(expressApp).patch('/api/lobbies/changeTypeAi').send({
+            lobbyCode: lobbyMockEvent.code,
+            player: aiPlayer,
+            type: AiType.Defensive
+        }).expect(StatusCodes.INTERNAL_SERVER_ERROR);
+    });
+
+    it('should return 200 OK with lobby when successful', async () => {
+        lobbiesService.getLobbyByCode.resolves(lobbyMockEvent);  
+        await (lobbyController as any).handleLobbyResult(
+            lobbyMockEvent.code,
+            true,
+            mockRes as Response,
+            ''
+        );
+        sinon.assert.calledOnceWithExactly(mockRes.status as unknown as sinon.SinonStub, StatusCodes.OK);
+        sinon.assert.calledOnceWithExactly(mockRes.json as sinon.SinonStub, lobbyMockEvent);
+    });
+
 });

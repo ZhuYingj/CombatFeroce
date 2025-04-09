@@ -1,4 +1,4 @@
-import { GameItem } from '../../client/src/app/interfaces/game-item';
+import { GameItem } from './game-item';
 import { TileTypes } from '../enums/tile-type';
 import { Point } from './point';
 import { FormPlayer } from './form-player';

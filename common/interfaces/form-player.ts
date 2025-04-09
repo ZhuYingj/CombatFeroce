@@ -11,6 +11,8 @@ export interface FormPlayer {
     inventory?: GameItem[];
     hasCrystal?: boolean;
     baseStats?: Stats;
+    type?: string;
+
 }
 
 export interface Stats {

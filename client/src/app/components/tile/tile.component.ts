@@ -1,6 +1,6 @@
 import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { GameItem } from '@app/interfaces/game-item';
+import { GameItem } from '@common/interfaces/game-item';
 import { DragDropService } from '@app/services/drag-drop-services/drag-drop.service';
 import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
 import { Tile } from '@common/interfaces/tile';

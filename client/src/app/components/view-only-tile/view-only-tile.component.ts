@@ -5,6 +5,7 @@ import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-i
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { DEFAULT_MAX_HEALTH, FADE_OUT_DAMAGE } from '@common/constants/constants';
+import { SocketEvents } from '@common/enums/socket-event';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Tile } from '@common/interfaces/tile';
 
@@ -25,7 +26,7 @@ export class ViewOnlyTileComponent implements OnInit, OnDestroy{
     private dialog = inject(MatDialog);
 
     ngOnInit() {
-        this.socketClientService.on('damageResult', (result: { damage: number; defender: FormPlayer }) => {
+        this.socketClientService.on(SocketEvents.DamageResult, (result: { damage: number; defender: FormPlayer }) => {
            if (result.damage > 0 && this.tile?.player?.name === result.defender.name) {
                 this.damageDealt = result.damage;
                 setTimeout(() => {
@@ -66,7 +67,7 @@ export class ViewOnlyTileComponent implements OnInit, OnDestroy{
     }
 
     ngOnDestroy() {
-        this.socketClientService.off('damageResult');
+        this.socketClientService.off(SocketEvents.DamageResult);
     }
 
     onRightClick(event: MouseEvent) {

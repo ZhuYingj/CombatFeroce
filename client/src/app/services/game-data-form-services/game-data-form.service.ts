@@ -1,23 +1,23 @@
-import { EventEmitter, inject, Injectable } from '@angular/core';
+import { EventEmitter, inject, Injectable, OnDestroy } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { NavigationStart, Router } from '@angular/router';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
+import { POPUP_DELETED_ERROR_MESSAGE } from '@app/constants/game-page-constants';
 import { GameService } from '@app/services/game-services/game.service';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
-import { firstValueFrom } from 'rxjs';
-
-const POPUP_DELETED_ERROR_MESSAGE = 'Le jeu a déjà été supprimé';
+import { firstValueFrom, Subscription } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
-export class GameDataFormService {
-    dialog = inject(MatDialog);
+export class GameDataFormService implements OnDestroy{
     reloadEvent = new EventEmitter<void>();
     selectedGame: Game | null = null;
     formInfo: FormPlayer | null = null;
     isAdmin: boolean = false;
+    private deleteGameSubscription: Subscription;
+    private dialog = inject(MatDialog);
     private router = inject(Router);
     private gameService = inject(GameService);
 
@@ -37,7 +37,7 @@ export class GameDataFormService {
 
     deleteSelectedGame() {
         if (this.selectedGame) {
-            this.gameService.deleteGame(this.selectedGame.id).subscribe({
+            this.deleteGameSubscription = this.gameService.deleteGame(this.selectedGame.id).subscribe({
                 next: () => {
                     this.selectedGame = null;
                     this.reloadEvent.emit();
@@ -64,5 +64,9 @@ export class GameDataFormService {
             }
         }
         return false;
+    }
+
+    ngOnDestroy(): void {
+        this.deleteGameSubscription?.unsubscribe();
     }
 }
