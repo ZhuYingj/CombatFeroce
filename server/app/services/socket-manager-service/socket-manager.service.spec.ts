@@ -13,6 +13,7 @@ import { assert } from 'console';
 import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
+import { GameItemTypes } from '@common/enums/game-item-types';
 
 const RESPONSE_DELAY = 200;
 describe('SocketManager service tests', () => {
@@ -32,7 +33,7 @@ describe('SocketManager service tests', () => {
         service = server['socketManager'];
         clientSocket = ioClient(urlString);
         // eslint-disable-next-line import/no-named-as-default-member
-        sinon.stub(console, 'log');
+        //sinon.stub(console, 'log');
         emitSpy = sinon.spy(clientSocket, 'emit');
         emitSpyEmitSio = sinon.spy(service['sio'], 'to');
         service['lobbies'][lobbyCode] = [];
@@ -276,6 +277,45 @@ describe('SocketManager service tests', () => {
         const mockPath = [MOCK_LOBBY.game.map[0], MOCK_LOBBY.game.map[1]];
         service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         sinon.stub(service['statisticsService'], 'updateTilesVisitedPercentage').resolves();
+        clientSocket.emit('validMovement', { path: mockPath, lobbyCode: lobbyCode, player: FORM_PLAYER_MOCK });
+        setTimeout(() => {
+            expect(emitSpyEmitSio.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY*2);
+    });
+    
+    it('should update player inventory when picked object', (done) => {
+        MOCK_LOBBY.game.map[1].hasObject = true;
+        MOCK_LOBBY.game.map[1].object = {type: GameItemTypes.Attribute} as any;
+        const mockPath = [MOCK_LOBBY.game.map[0], MOCK_LOBBY.game.map[1]];
+        FORM_PLAYER_MOCK.inventory = undefined;
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        sinon.stub(service['statisticsService'], 'updateTilesVisitedPercentage').resolves();
+        clientSocket.emit('validMovement', { path: mockPath, lobbyCode: lobbyCode, player: FORM_PLAYER_MOCK });
+        setTimeout(() => {
+            expect(FORM_PLAYER_MOCK.inventory[0].name).to.be.equal(MOCK_LOBBY.game.map[1].object.name);
+            done();
+        }, RESPONSE_DELAY*2);
+    });
+
+    it('should modify player inventory when dropped item', (done) => {
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        FORM_PLAYER_MOCK.inventory = [{type: GameItemTypes.Attribute, id: 1} as any];
+        clientSocket.emit('dropItem', { tile: MOCK_LOBBY.game.map[0], droppedItemId: 1, newItem: {type: GameItemTypes.Condition} as any, playerName: FORM_PLAYER_MOCK.name, lobbyCode: lobbyCode});
+        setTimeout(() => {
+            expect(FORM_PLAYER_MOCK.inventory[0].type).to.be.equal('condition');;
+            done();
+        }, RESPONSE_DELAY*2);
+    });
+
+
+    it('should emit chooseItemToDrop if player inventory is full', (done) => {
+        MOCK_LOBBY.game.map[1].hasObject = true;
+        MOCK_LOBBY.game.map[1].object = {type: GameItemTypes.Attribute} as any;
+        const mockPath = [MOCK_LOBBY.game.map[0], MOCK_LOBBY.game.map[1]];
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        sinon.stub(service['statisticsService'], 'updateTilesVisitedPercentage').resolves();
+        FORM_PLAYER_MOCK.inventory = [{type: GameItemTypes.Attribute} as any, {type: GameItemTypes.Condition} as any];
         clientSocket.emit('validMovement', { path: mockPath, lobbyCode: lobbyCode, player: FORM_PLAYER_MOCK });
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;

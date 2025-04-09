@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+
+.container {
+    font-family: 'Press Start 2P', cursive;
+    background-color: rgba(20, 18, 38, 0.95);
+    padding: 2vh 3vw;
+    text-align: center;
+    color: #fff;
+    box-shadow: 0 0 20px rgba(255, 170, 0, 0.6);
+}
+
+h2, h3 {
+    font-size: 13px; 
+    margin-bottom: 12px;
+    color: #ffaa00;
+    font-family: 'Press Start 2P', cursive;
+}
+
+p {
+    font-size: 10px; 
+    margin: 6px 0;
+    color: #ffffff;
+    font-family: 'Press Start 2P', cursive;
+}
+
+img {
+    width: 48px;
+    height: 48px;
+    margin-top: 8px;
+    border: 2px solid #ffaa00;
+    border-radius: 6px;
+    background-color: #2a2352;
+    padding: 2px;
+}
+
+

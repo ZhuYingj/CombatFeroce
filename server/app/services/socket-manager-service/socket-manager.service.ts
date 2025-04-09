@@ -1,3 +1,4 @@
+import { GameItem } from '@common/interfaces/game-item';
 import { EVADE_CHANCE, MAX_ATTACK, MIN_ATTACK, RANDOM_VALUE } from '@app/constants/in-game';
 import { SERVER_TICK, TICK_RATE } from '@app/constants/server';
 import { ClassicGameService } from '@app/services/classic-game-service/classic-game.service';
@@ -5,6 +6,7 @@ import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 import { BATTLE_TIME, ZERO_EVADE_TIME } from '@common/constants/constants';
 import { AVATARS } from '@common/constants/form-player-constants';
+import { GameItemTypes } from '@common/enums/game-item-types';
 import { SocketEvents } from '@common/enums/socket-event';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
@@ -132,7 +134,6 @@ export class SocketManager {
                         clearInterval(timeout);
                         return;
                     }
-                    
                     const player = this.classicGameService.gameLobbies[info.lobbyCode].lobby.players.find(
                         (p) => p.name === info.player.name,
                     ); 
@@ -151,14 +152,64 @@ export class SocketManager {
                             this.statisticsService.updateTilesVisitedPercentage(info.lobbyCode, genericTilesCount);
                         }
                     });
-                    this.sio.to(info.lobbyCode).emit(SocketEvents.MovePlayerFromTileToTile, { from: info.path[index], to: info.path[index + 1] });
+
+                    this.sio.to(info.lobbyCode).emit('movePlayerFromTileToTile', { from: info.path[index], to: info.path[index + 1] });
+                    const to = info.path[index + 1];
+                    if (to.hasObject && !(to.object?.type===GameItemTypes.StartPoint)) {
+                        const player = this.classicGameService.gameLobbies[info.lobbyCode].lobby.players.find(p => p.name === info.player.name);
+                        if (player){
+                            if (!player.inventory) {
+                                player.inventory = [];
+                            }
+                            if (player.inventory.length >= 2) {
+                                this.sio.to(this.playerSocketList[info.lobbyCode][player.name])
+                                .emit('chooseItemToDrop', { newItem: to.object, inventory: player.inventory, tile: to });
+                            } else {
+                                const collectedItem = to.object; 
+                                player.inventory.push(collectedItem);
+                                to.hasObject = false;
+                                to.object = undefined;
+                                
+                                this.sio.to(info.lobbyCode).emit('playerCollectedItem', {
+                                    playerName: player.name,
+                                    updatedInventory: player.inventory,
+                                    updatedTile: to,
+                                    newItem: collectedItem, 
+                                });                                
+                            }
+                        }
+                        clearInterval(timeout);
+                        return;
+                    }
+
                     index++;
                 }, MOVE_DELAY);
             });
+            socket.on('dropItem', (info: { tile : Tile, droppedItemId : number, newItem : GameItem, playerName : string, lobbyCode : string}) => {
+                const player = this.classicGameService.gameLobbies[info.lobbyCode].lobby.players.find(p => p.name === info.playerName);
+                if (!player) return;
+                const droppedItemIndex = player.inventory.findIndex(i => i.id === info.droppedItemId);
+                if (droppedItemIndex === -1) return;
+                
+                const [droppedItem] = player.inventory.splice(droppedItemIndex, 1);
+                
+                player.inventory.push(info.newItem);
+                
+                info.tile.object = droppedItem;
+                info.tile.hasObject = true;
+                
+                this.sio.to(info.lobbyCode).emit('playerCollectedItem', {
+                    playerName : info.playerName,
+                    updatedInventory: player.inventory,
+                    updatedTile: info.tile,
+                    newItem: info.newItem,
+                });
+            });
+            
 
             socket.on(SocketEvents.EndTurnEarly, (lobbyCode: string) => {
                 if (this.classicGameService.countdowns[lobbyCode].timeLeft) {
-                this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
+                    this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
                 }
             });
 
@@ -311,8 +362,8 @@ export class SocketManager {
     }
 
     private async handleDisconnect(socket: io.Socket) {
-        // eslint-disable-next-line no-console
-        // nous voulons garder une trace des connexions des utilisateurs 
+        // eslint-disable-next-line no-console 
+        // Pour nous permettre de savoir si le joueur est deconnecté
         console.log(`Deconnexion de l'utilisateur avec id : ${socket.id}`);
         const lobbyCode = this.socketAssociatedLobby[socket.id];
         if (!lobbyCode) return;

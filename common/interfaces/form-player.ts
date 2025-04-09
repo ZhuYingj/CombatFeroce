@@ -1,3 +1,5 @@
+import { GameItem } from '@common/interfaces/game-item';
+
 export interface FormPlayer {
     name: string;
     imageAvatarUrl: string;
@@ -6,7 +8,11 @@ export interface FormPlayer {
     dice6Value: string;
     isAffectedByIce?: boolean;
     startPointTileId?: string;
+    inventory?: GameItem[];
+    hasCrystal?: boolean;
+    baseStats?: Stats;
     type?: string;
+
 }
 
 export interface Stats {

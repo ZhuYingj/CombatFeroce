@@ -12,7 +12,6 @@ export class DragDropService {
     private mapEditService: MapEditService = inject(MapEditService);
 
     onDragStart(event: DragEvent, item: GameItem, originTile: Tile | undefined = undefined) {
-
         event.dataTransfer?.setData('gameItem', JSON.stringify(item));
         if (originTile) {
             event.dataTransfer?.setData('originTile', originTile.id);

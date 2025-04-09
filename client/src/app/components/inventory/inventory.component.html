@@ -1,7 +1,23 @@
 <div class="container">
     <p>Inventaire</p>
     <div class="item-container">
-        <div class="item1"></div>
-        <div class="item2"></div>
+        @if (inventory.length === 0) {
+            <div class="item1"></div>
+            <div class="item2"></div>
+        } @else {
+            @if (inventory.length === 1) {
+                <div class="item1">
+                    <img [src]="getItemIcon(inventory[0])" alt="item" />
+                </div>
+                <div class="item2"></div>
+            } @else {
+                <div class="item1">
+                    <img [src]="getItemIcon(inventory[0])" alt="item" />
+                </div>
+                <div class="item2">
+                    <img [src]="getItemIcon(inventory[1])" alt="item" />
+                </div>
+            }
+        }
     </div>
 </div>

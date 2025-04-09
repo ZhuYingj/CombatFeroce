@@ -18,6 +18,7 @@ import {
 import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, MOCK_MAP_RANDOM_ITEM } from '@common/constants/mock-map-constants';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { TileTypes } from '@common/enums/tile-type';
+import { FormPlayer } from '@common/interfaces/form-player';
 import { Tile } from '@common/interfaces/tile';
 import { InGameService } from './in-game.service';
 import SpyObj = jasmine.SpyObj;
@@ -152,9 +153,10 @@ describe('InGameService', () => {
     });
 
     it('should set the ice effect if player is on ice', () => {
-        service.selfPlayer = { ...FORM_PLAYER_MOCK };
-        service.selfPlayer.isAffectedByIce = false;
+        service.selfPlayer = { ...FORM_PLAYER_MOCK_2, isAffectedByIce: false} as FormPlayer;
+        //service.selfPlayer.isAffectedByIce = false;
         service.lobby = { ...MOCK_LOBBY_PLAYER_ON_ICE };
+        service.lobby.game.map[0].player = FORM_PLAYER_MOCK_2;
         service.setIceEffect();
         expect(service.selfPlayer.stats.attack).toEqual(DEFAULT_VALUE - ADDED_STAT_VALUE);
         expect(service.selfPlayer.stats.defense).toEqual(DEFAULT_VALUE - ADDED_STAT_VALUE);
