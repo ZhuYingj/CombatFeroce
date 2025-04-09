@@ -1,4 +1,3 @@
-import { GameItem } from '@common/interfaces/game-item';
 import { EVADE_CHANCE, MAX_ATTACK, MIN_ATTACK, RANDOM_VALUE } from '@app/constants/in-game';
 import { SERVER_TICK, TICK_RATE } from '@app/constants/server';
 import { ClassicGameService } from '@app/services/classic-game-service/classic-game.service';
@@ -10,6 +9,7 @@ import { GameItemTypes } from '@common/enums/game-item-types';
 import { SocketEvents } from '@common/enums/socket-event';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
+import { GameItem } from '@common/interfaces/game-item';
 import { Lobby } from '@common/interfaces/lobby';
 import { Tile } from '@common/interfaces/tile';
 import * as http from 'http';
@@ -153,7 +153,7 @@ export class SocketManager {
                         }
                     });
 
-                    this.sio.to(info.lobbyCode).emit('movePlayerFromTileToTile', { from: info.path[index], to: info.path[index + 1] });
+                    this.sio.to(info.lobbyCode).emit(SocketEvents.MovePlayerFromTileToTile, { from: info.path[index], to: info.path[index + 1] });
                     const to = info.path[index + 1];
                     if (to.hasObject && !(to.object?.type===GameItemTypes.StartPoint)) {
                         const player = this.classicGameService.gameLobbies[info.lobbyCode].lobby.players.find(p => p.name === info.player.name);
@@ -163,14 +163,14 @@ export class SocketManager {
                             }
                             if (player.inventory.length >= 2) {
                                 this.sio.to(this.playerSocketList[info.lobbyCode][player.name])
-                                .emit('chooseItemToDrop', { newItem: to.object, inventory: player.inventory, tile: to });
+                                .emit(SocketEvents.ChooseItemToDrop, { newItem: to.object, inventory: player.inventory, tile: to });
                             } else {
                                 const collectedItem = to.object; 
                                 player.inventory.push(collectedItem);
                                 to.hasObject = false;
                                 to.object = undefined;
                                 
-                                this.sio.to(info.lobbyCode).emit('playerCollectedItem', {
+                                this.sio.to(info.lobbyCode).emit(SocketEvents.PlayerCollectedItem, {
                                     playerName: player.name,
                                     updatedInventory: player.inventory,
                                     updatedTile: to,
@@ -185,7 +185,7 @@ export class SocketManager {
                     index++;
                 }, MOVE_DELAY);
             });
-            socket.on('dropItem', (info: { tile : Tile, droppedItemId : number, newItem : GameItem, playerName : string, lobbyCode : string}) => {
+            socket.on(SocketEvents.DropItem, (info: { tile : Tile, droppedItemId : number, newItem : GameItem, playerName : string, lobbyCode : string}) => {
                 const player = this.classicGameService.gameLobbies[info.lobbyCode].lobby.players.find(p => p.name === info.playerName);
                 if (!player) return;
                 const droppedItemIndex = player.inventory.findIndex(i => i.id === info.droppedItemId);
@@ -198,7 +198,7 @@ export class SocketManager {
                 info.tile.object = droppedItem;
                 info.tile.hasObject = true;
                 
-                this.sio.to(info.lobbyCode).emit('playerCollectedItem', {
+                this.sio.to(info.lobbyCode).emit(SocketEvents.PlayerCollectedItem, {
                     playerName : info.playerName,
                     updatedInventory: player.inventory,
                     updatedTile: info.tile,
