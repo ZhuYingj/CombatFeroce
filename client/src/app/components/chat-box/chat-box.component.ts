@@ -18,17 +18,26 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
     @Output() typingStatus = new EventEmitter<boolean>();
     @Input() showTabs: boolean = true;
 
-    inGameService = inject(InGameService);
     newMessage: string = '';
     activeTab: string = 'chat';
+    private inGameService = inject(InGameService);
     private datePipe = inject(DatePipe);
     private socketService = inject(SocketClientService);
-  ngOnInit() {
-      this.socketService.on(SocketEvents.Message, (message: Message) => {
-          this.inGameService.messages.push(message);
-          this.scrollAfterMessage();
-      });
-  }
+
+    get selfPlayerName() {
+        return this.inGameService.selfPlayer?.name;
+    }
+
+    get messages() {
+        return this.inGameService.messages;
+    }
+
+    ngOnInit() {
+        this.socketService.on(SocketEvents.Message, (message: Message) => {
+            this.inGameService.messages.push(message);
+            this.scrollAfterMessage();
+        });
+    }
 
     sendMessage() {
         if (this.newMessage.trim())

@@ -17,12 +17,20 @@ import { Subscription } from 'rxjs';
 })
 export class GameComponent implements OnInit, OnDestroy {
     @Input() game!: Game;
-    gameDataForm = inject(GameDataFormService);
+    private gameDataForm = inject(GameDataFormService);
     private dialog = inject(MatDialog);
     private gameService = inject(GameService);
-
     private updateGameSubscription?: Subscription;
     private toggleVisibilitySubscription?: Subscription;
+
+    get selectedGameId() {
+        return this.gameDataForm.selectedGame?.id;
+    }
+
+    get isAdmin() {
+        return this.gameDataForm.isAdmin;
+    }
+
     ngOnInit() {
         this.updateMapPreview();
     }
