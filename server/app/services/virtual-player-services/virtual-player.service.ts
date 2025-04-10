@@ -1,24 +1,20 @@
-import { GameItemTypes } from "@common/enums/game-item-types";
+import { VIRTUAL_PLAYER_RESPONSE_TIME } from "@common/constants/constants";
 import { SocketEvents } from "@common/enums/socket-event";
 import { TileTypes } from "@common/enums/tile-type";
 import { FormPlayer } from "@common/interfaces/form-player";
-import { Tile } from "@common/interfaces/tile";
-import * as http from 'http';
+import { getCostTile, Tile } from "@common/interfaces/tile";
 import * as io from 'socket.io';
 import { ClassicGameService } from "../classic-game-service/classic-game.service";
-import { StatisticsService } from "../statistics-service/statistics.service";
 
 export class VirtualPlayerService {
     private sio: io.Server;
     private classicGameService: ClassicGameService;
-    private statisticsService: StatisticsService;
+    //private statisticsService: StatisticsService;
 
-    constructor(server: http.Server, classicGameService: ClassicGameService) {
-        this.sio = new io.Server(server, {
-            cors: { origin: '*', methods: ['GET', 'POST'] },
-        });
+    constructor(sio: io.Server, classicGameService: ClassicGameService) {
+        this.sio = sio;
         this.classicGameService = classicGameService;
-        this.statisticsService = new StatisticsService();
+        //this.statisticsService = new StatisticsService();
     }
 
     //info: { path: Tile[]; lobbyCode: string; player: FormPlayer}
@@ -47,16 +43,153 @@ export class VirtualPlayerService {
         // 		else if defense item in sight
         // 			pick it up
         // 		else move towards defense item
-        const path = this.virtualPlayerPath();
-        if (path)
-            this.sendValidMovements(lobbyCode, path, player);
+        setTimeout(() => {
+            /*+
+            const map = this.classicGameService.gameLobbies[lobbyCode].lobby.game.map;
+ 
+            if (this.getReachableTiles(lobbyCode, player).some((e) => e.id === tile.id)) {
+                let shortestPath: Tile[] = [];
+                if (this.inGameService.selfPlayer) {
+                    shortestPath = this.inGameService.findShortestPath(this.inGameService.selfPlayer, tile, this.map);
+                }
+
+                if (tile.type === TileTypes.Ice && !this.inGameService.selfPlayer?.isAffectedByIce && this.inGameService.selfPlayer) {
+                    this.inGameService.selfPlayer.stats.attack -= 2;
+                    this.inGameService.selfPlayer.stats.defense -= 2;
+                    this.inGameService.selfPlayer.isAffectedByIce = true;
+                }
+
+                if (initialTile?.type === TileTypes.Ice && tile.type !== TileTypes.Ice && player) {
+                    this.inGameService.selfPlayer.isAffectedByIce = false;
+                    this.inGameService.selfPlayer.stats.attack += 2;
+                    this.inGameService.selfPlayer.stats.defense += 2;
+                }
+            }*/
+
+           const path = this.virtualPlayerPath(lobbyCode, player);
+           if (path)
+                this.sendValidMovements(lobbyCode, path, player);
+        }, VIRTUAL_PLAYER_RESPONSE_TIME);
         return;
     }
 
-    private virtualPlayerPath(): Tile[] {
+    getAdjacentTiles(tile: Tile, map: Tile[]): Tile[] {
+        const { x, y } = tile.position;
+        return map.filter(({ position }) => {
+            const dx = Math.abs(position.x - x);
+            const dy = Math.abs(position.y - y);
+            return (dx === 1 && dy === 0) || (dx === 0 && dy === 1);
+        });
+    }
 
-        //return Tile[];
-        return [];
+    getReachableTiles(lobbyCode: string, player: FormPlayer): Tile[] {
+        const reachableTiles: Tile[] = [];
+        const priorityQueue: { tile: Tile; movementLeft: number }[] = [];
+        const visited = new Map<string, number>();
+        const map = this.classicGameService.gameLobbies[lobbyCode].lobby.game.map;
+
+        const startTile = map.find((tile) => tile.player?.name === player.name);
+        if (!startTile) return [];
+
+        priorityQueue.push({ tile: startTile, movementLeft: player.stats.movement ?? 0 });
+        visited.set(startTile.id, 0);
+
+        while (priorityQueue.length > 0) {
+            priorityQueue.sort((a, b) => b.movementLeft - a.movementLeft);
+            const popped = priorityQueue.pop();
+            if (!popped) continue;
+            const { tile, movementLeft } = popped;
+
+            if (movementLeft < (visited.get(tile.id) ?? Infinity)) continue;
+
+            reachableTiles.push(tile);
+            if (map) {
+                for (const neighbor of this.getAdjacentTiles(tile, map)) {
+                    if (!this.canMoveToTile(neighbor)) continue;
+
+                    const cost = getCostTile(neighbor, player!);
+                    const remainingMovement = movementLeft - cost;
+
+                    if (remainingMovement >= 0 && remainingMovement > (visited.get(neighbor.id) ?? -Infinity)) {
+                        priorityQueue.push({ tile: neighbor, movementLeft: remainingMovement });
+                        visited.set(neighbor.id, remainingMovement);
+                    }
+                }
+            }
+        }
+        return reachableTiles;
+    }
+    
+    private virtualPlayerPath(lobbyCode: string, player: FormPlayer): Tile[] {
+
+        const reachableTiles = this.getReachableTiles(lobbyCode, player);
+        
+        const targetPlayer = this.findTargetPlayerInReachableTiles(reachableTiles, player);
+
+        if (!targetPlayer) return [];
+    
+        const targetTile = this.findTileForPlayer(targetPlayer, lobbyCode);
+        return this.findShortestPath(player, targetTile, this.classicGameService.gameLobbies[lobbyCode].lobby.game.map);
+    }
+
+    private findTargetPlayerInReachableTiles(reachableTiles: Tile[], player: FormPlayer): FormPlayer | undefined {
+        for (const tile of reachableTiles) {
+            if (tile.player && tile.player.name !== player.name) {
+                return tile.player;
+            }
+        }
+        return undefined;
+    }
+    
+    private findTileForPlayer(player: FormPlayer, lobbyCode: string): Tile | undefined {
+        const map = this.classicGameService.gameLobbies[lobbyCode].lobby.game.map;
+        return map.find((tile) => tile.player?.name === player.name);
+    }
+
+    findShortestPath(player: FormPlayer, destination: Tile, map: Tile[]): Tile[] {
+        const startTile = map.find((tile) => tile.player?.name === player.name);
+        if (!startTile) return [];
+
+        const cameFrom = new Map<string, Tile>();
+        const costSoFar = new Map<string, number>();
+        const priorityQueue: { tile: Tile; cost: number }[] = [];
+
+        priorityQueue.push({ tile: startTile, cost: 0 });
+        costSoFar.set(startTile.id, 0);
+
+        while (priorityQueue.length > 0) {
+            priorityQueue.sort((a, b) => a.cost - b.cost);
+            const popped = priorityQueue.shift();
+            if (!popped) continue;
+            const { tile } = popped;
+
+            if (tile.id === destination.id) break;
+            for (const neighbor of this.getAdjacentTiles(tile, map)) {
+                if (!this.canMoveToTile(neighbor)) continue;
+
+                const newCost = (costSoFar.get(tile.id) ?? Infinity) + getCostTile(neighbor,player!);
+
+                if (newCost < (costSoFar.get(neighbor.id) ?? Infinity)) {
+                    costSoFar.set(neighbor.id, newCost);
+                    cameFrom.set(neighbor.id, tile);
+                    priorityQueue.push({ tile: neighbor, cost: newCost });
+                }
+            }
+        }
+
+        const path: Tile[] = [];
+        let current: Tile | undefined = destination;
+        while (current && current.id !== startTile.id) {
+            path.unshift(current);
+            current = cameFrom.get(current.id);
+        }
+        
+        if (current && current.id === startTile.id) {
+            path.unshift(startTile);
+        }
+
+        path.pop();
+        return path;
     }
 
     private sendValidMovements(lobbyCode: string, path: Tile[], player: FormPlayer) {
@@ -68,6 +201,7 @@ export class VirtualPlayerService {
                 clearInterval(timeout);
                 return;
             }
+            /*
             const selfPLayer = this.classicGameService.gameLobbies[lobbyCode].lobby.players.find(
                 (p) => p.name === player.name,
             ); 
@@ -85,9 +219,10 @@ export class VirtualPlayerService {
                     ).length;
                     this.statisticsService.updateTilesVisitedPercentage(lobbyCode, genericTilesCount);
                 }
-            });
+            });*/
 
             this.sio.to(lobbyCode).emit(SocketEvents.MovePlayerFromTileToTile, { from: path[index], to: path[index + 1] });
+            /*            
             const to = path[index + 1];
             if (to.hasObject && !(to.object?.type === GameItemTypes.StartPoint)) {
                 const selfPLayer = this.classicGameService.gameLobbies[lobbyCode].lobby.players.find(p => p.name === player.name);
@@ -111,8 +246,12 @@ export class VirtualPlayerService {
                 }
                 clearInterval(timeout);
                 return;
-            }
+            } */
             index++;
         }, MOVE_DELAY);
+    }
+
+    private canMoveToTile(tile: Tile): boolean {
+        return tile.type !== TileTypes.Wall && tile.type !== TileTypes.DoorClosed;
     }
 };

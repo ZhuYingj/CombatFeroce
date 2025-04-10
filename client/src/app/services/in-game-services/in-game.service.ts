@@ -1,16 +1,16 @@
 import { inject, Injectable } from '@angular/core';
-import { GameItem } from '@common/interfaces/game-item';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { SocketEvents } from '@common/enums/socket-event';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
+import { GameItem } from '@common/interfaces/game-item';
 import { Lobby } from '@common/interfaces/lobby';
 import { Message } from '@common/interfaces/message';
 import { getCostTile, Tile } from '@common/interfaces/tile';
-import { ObjectToolbarService } from '../object-toolbar-services/object-toolbar.service';
 import { GameLogService } from '../game-log.service/game-log.service';
+import { ObjectToolbarService } from '../object-toolbar-services/object-toolbar.service';
 
 @Injectable({
     providedIn: 'root',

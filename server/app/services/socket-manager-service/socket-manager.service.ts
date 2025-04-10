@@ -13,7 +13,6 @@ import { FormPlayer } from '@common/interfaces/form-player';
 import { GameItem } from '@common/interfaces/game-item';
 import { Lobby } from '@common/interfaces/lobby';
 import { Tile } from '@common/interfaces/tile';
-import * as http from 'http';
 import * as io from 'socket.io';
 
 export class SocketManager {
@@ -28,10 +27,8 @@ export class SocketManager {
     private statisticsService: StatisticsService;
     private virtualPlayerService: VirtualPlayerService;
 
-    constructor(server: http.Server, lobbiesService: LobbiesService, classicGameService: ClassicGameService, virtualPlayerService: VirtualPlayerService) {
-        this.sio = new io.Server(server, {
-            cors: { origin: '*', methods: ['GET', 'POST'] },
-        });
+    constructor(sio: io.Server, lobbiesService: LobbiesService, classicGameService: ClassicGameService, virtualPlayerService: VirtualPlayerService) {
+        this.sio = sio;
         this.lobbies = {};
         this.playerSocketList = {};
         this.usedAvatarsByLobby = {};
@@ -126,10 +123,11 @@ export class SocketManager {
                         if (CURRENT_PLAYER.name.startsWith('JV') && !aiTurn) {
                             aiTurn = true;
                             const responseTime = VIRTUAL_PLAYER_RESPONSE_TIME;
+                            CURRENT_PLAYER.stats.movement = CURRENT_PLAYER.stats.speed;
+                            this.virtualPlayerService.simulateTurn(lobbyCode, CURRENT_PLAYER);
                             setTimeout(() => {
-                                this.virtualPlayerService.simulateTurn(lobbyCode, CURRENT_PLAYER);
                                 this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
-                            }, responseTime);
+                            }, responseTime * 2);
                         }
                     } else {
                         const nextTurnIndex = this.classicGameService.resetCountdown(lobbyCode);

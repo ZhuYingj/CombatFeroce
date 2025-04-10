@@ -2,6 +2,7 @@ import { Application } from '@app/app';
 import { SocketManager } from '@app/services/socket-manager-service/socket-manager.service';
 import * as http from 'http';
 import { AddressInfo } from 'net';
+import * as io from 'socket.io';
 import { Service } from 'typedi';
 import { ClassicGameService } from './services/classic-game-service/classic-game.service';
 import { DatabaseService } from './services/database-services/database.service';
@@ -33,13 +34,18 @@ export class Server {
         this.databaseService = new DatabaseService();
         this.lobbiesService = new LobbiesService(this.databaseService);
         this.classicGameService = new ClassicGameService();
-        this.virtualPlayerService = new VirtualPlayerService(this.server, this.classicGameService);
+
+        const socketServer = new io.Server(this.server, {
+            cors: { origin: '*', methods: ['GET', 'POST'] },
+        });
+
+        this.virtualPlayerService = new VirtualPlayerService(socketServer, this.classicGameService);
+        this.socketManager = new SocketManager(socketServer, this.lobbiesService, this.classicGameService, this.virtualPlayerService);
 
         this.server.listen(Server.appPort);
         this.server.on('error', (error: NodeJS.ErrnoException) => this.onError(error));
         this.server.on('listening', () => this.onListening());
 
-        this.socketManager = new SocketManager(this.server, this.lobbiesService, this.classicGameService, this.virtualPlayerService);
         this.socketManager.handleSockets();
     }
 
