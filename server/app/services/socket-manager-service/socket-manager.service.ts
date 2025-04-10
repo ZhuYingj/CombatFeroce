@@ -126,7 +126,7 @@ export class SocketManager {
                             CURRENT_PLAYER.stats.movement = CURRENT_PLAYER.stats.speed;
                             this.virtualPlayerService.simulateTurn(lobbyCode, CURRENT_PLAYER);
                             setTimeout(() => {
-                                this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
+                                if(this.classicGameService.countdowns[lobbyCode]) this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
                             }, responseTime * 2);
                         }
                     } else {

@@ -65,10 +65,11 @@ export class VirtualPlayerService {
                     this.inGameService.selfPlayer.stats.defense += 2;
                 }
             }*/
-
-           const path = this.virtualPlayerPath(lobbyCode, player);
-           if (path)
-                this.sendValidMovements(lobbyCode, path, player);
+            if(this.classicGameService.gameLobbies[lobbyCode]) {
+                const path = this.virtualPlayerPath(lobbyCode, player);
+                if (path)
+                     this.sendValidMovements(lobbyCode, path, player);
+            }
         }, VIRTUAL_PLAYER_RESPONSE_TIME);
         return;
     }
