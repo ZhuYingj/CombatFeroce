@@ -4,7 +4,7 @@ import { ClassicGameService } from '@app/services/classic-game-service/classic-g
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 import { VirtualPlayerService } from '@app/services/virtual-player-services/virtual-player.service';
-import { BATTLE_TIME, VIRTUAL_PLAYER_RESPONSE_TIME, ZERO_EVADE_TIME } from '@common/constants/constants';
+import { BATTLE_TIME, ZERO_EVADE_TIME } from '@common/constants/constants';
 import { AVATARS } from '@common/constants/form-player-constants';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { SocketEvents } from '@common/enums/socket-event';
@@ -112,14 +112,15 @@ export class SocketManager {
                 this.statisticsService.updatePlayersList(lobbyCode, this.classicGameService.gameLobbies[lobbyCode].lobby.players);
 
                 this.classicGameService.initializeLobbyTurns(lobbyCode);
-                let aiTurn = false;
+                //let aiTurn = false;
                 this.classicGameService.countdowns[lobbyCode].timeout = setInterval(() => {
                     if (this.classicGameService.countdowns[lobbyCode].timeLeft >= 0) {
-                        const CURRENT_PLAYER = this.classicGameService.gameLobbies[lobbyCode].lobby.players[this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex];
+                       // const CURRENT_PLAYER = this.classicGameService.gameLobbies[lobbyCode].lobby.players[this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex];
                         if (!this.classicGameService.battles[lobbyCode]){
                             this.classicGameService.countdowns[lobbyCode].timeLeft--;
                             this.sio.to(lobbyCode).emit(SocketEvents.UpdateCountdown, (this.classicGameService.countdowns[lobbyCode].timeLeft/TICK_RATE | 0));
                         }
+                        /*
                         if (CURRENT_PLAYER.name.startsWith('JV') && !aiTurn) {
                             aiTurn = true;
                             const responseTime = VIRTUAL_PLAYER_RESPONSE_TIME;
@@ -127,13 +128,13 @@ export class SocketManager {
                             this.virtualPlayerService.simulateTurn(lobbyCode, CURRENT_PLAYER);
                             setTimeout(() => {
                                 if(this.classicGameService.countdowns[lobbyCode]) this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
-                            }, responseTime * 2);
-                        }
+                            }, responseTime * 1.5);
+                        } */
                     } else {
                         const nextTurnIndex = this.classicGameService.resetCountdown(lobbyCode);
                         this.statisticsService.incrementTurns(lobbyCode);
                         this.sio.to(lobbyCode).emit(SocketEvents.ChangeTurn, this.classicGameService.gameLobbies[lobbyCode].lobby.players[nextTurnIndex]);
-                        aiTurn = false;
+                        //aiTurn = false;
                     }
                 }, SERVER_TICK);
             });
@@ -247,12 +248,20 @@ export class SocketManager {
                 const players = this.classicGameService.startBattle(infos.lobbyCode, infos.initialPlayer, infos.targetPlayer);
                 this.sio.to(infos.lobbyCode).emit(SocketEvents.StartBattle, players);
                 this.classicGameService.remainingCombatAction[infos.lobbyCode] = { actionNb: 2 };
+                this.virtualPlayerService.currentActivePlayer = infos.initialPlayer;
+                this.virtualPlayerService.inCombatPlayers = players;
                 this.classicGameService.battleTimeouts[infos.lobbyCode].timeout = setInterval(() => {
                     if (this.classicGameService.battles[infos.lobbyCode].timeLeft >= 0) {
                         this.classicGameService.battles[infos.lobbyCode].timeLeft--;
                         this.sio.to(infos.lobbyCode).emit(SocketEvents.BattleCountdown, (this.classicGameService.battles[infos.lobbyCode].timeLeft/TICK_RATE) | 0);
-                        
+                        if(this.virtualPlayerService.currentActivePlayer.type)
+                            this.virtualPlayerService.simulateTurn( infos.lobbyCode, infos.initialPlayer, infos.targetPlayer );
                     } else {
+                        this.virtualPlayerService.currentActivePlayer = 
+                        this.virtualPlayerService.currentActivePlayer.name === this.virtualPlayerService.inCombatPlayers[0].name
+                        ? this.virtualPlayerService.inCombatPlayers[1]
+                        : this.virtualPlayerService.inCombatPlayers[0];
+                        this.virtualPlayerService.aiTurn = false;
                         this.sio.to(infos.lobbyCode).emit(SocketEvents.ChangeCombatTurn);
                     }
                 }, SERVER_TICK);
@@ -283,10 +292,23 @@ export class SocketManager {
                     }
                 });
                 this.statisticsService.updatePlayersList(players.lobbyCode, this.classicGameService.gameLobbies[players.lobbyCode].lobby.players);
+                
+                if(players.defender.type) {
+                    const aiPlayer = this.virtualPlayerService.inCombatPlayers.find((player) => player.type);
+                    aiPlayer.stats.health -= result;
+                    if(players.defender.type && aiPlayer.stats.health <= 0) {
+                        this.sio.to(players.lobbyCode).emit(SocketEvents.CombatResult, players.attacker.name);
+                        this.classicGameService.endCombat(players.lobbyCode);
+                    }
+                }
                 this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
             });
 
             socket.on(SocketEvents.EndCombatTurn, (lobbycode: string) => {
+                this.virtualPlayerService.currentActivePlayer = 
+                        this.virtualPlayerService.currentActivePlayer.name === this.virtualPlayerService.inCombatPlayers[0].name
+                        ? this.virtualPlayerService.inCombatPlayers[1]
+                        : this.virtualPlayerService.inCombatPlayers[0];
                 this.sio.to(lobbycode).emit(SocketEvents.ChangeCombatTurn);
             });
 
