@@ -8,13 +8,13 @@ import * as io from 'socket.io';
 import { ClassicGameService } from "../classic-game-service/classic-game.service";
 
 export class VirtualPlayerService {
-    private sio: io.Server;
-    private classicGameService: ClassicGameService;
     inCombatPlayers: FormPlayer[] = [];
     currentActivePlayer: FormPlayer;
     aiTurn: boolean = false;
     inCombat: boolean = false;
-
+    private sio: io.Server;
+    private classicGameService: ClassicGameService;
+    private lobbyCode: string;
     //private statisticsService: StatisticsService;
 
     constructor(sio: io.Server, classicGameService: ClassicGameService) {
@@ -25,7 +25,8 @@ export class VirtualPlayerService {
 
     //info: { path: Tile[]; lobbyCode: string; player: FormPlayer}
 
-    simulateTurn(lobbyCode: string, initialPlayer: FormPlayer, targetPlayer: FormPlayer) {
+    simulateTurn(code: string, initialPlayer: FormPlayer, targetPlayer: FormPlayer) {
+        this.lobbyCode = code;
         //         JV agressif:
         // ownTurn
         // if virtualPLayer.type === 'agressive'
@@ -52,15 +53,15 @@ export class VirtualPlayerService {
         if(false) {
 
             setTimeout(() => {
-                if(this.classicGameService.gameLobbies[lobbyCode]) {
-                    const path = this.virtualPlayerPath(lobbyCode, targetPlayer);
+                if(this.classicGameService.gameLobbies[this.lobbyCode]) {
+                    const path = this.virtualPlayerPath(targetPlayer);
                     if (path)
-                         this.sendValidMovements(lobbyCode, path, initialPlayer);
+                         this.sendValidMovements(path, initialPlayer);
                 }
             }, VIRTUAL_PLAYER_RESPONSE_TIME);
         }
         
-        this.attackInCombat(lobbyCode)
+        this.attackInCombat();
         return;
     }
 
@@ -73,11 +74,11 @@ export class VirtualPlayerService {
         });
     }
 
-    getReachableTiles(lobbyCode: string, player: FormPlayer): Tile[] {
+    getReachableTiles(player: FormPlayer): Tile[] {
         const reachableTiles: Tile[] = [];
         const priorityQueue: { tile: Tile; movementLeft: number }[] = [];
         const visited = new Map<string, number>();
-        const map = this.classicGameService.gameLobbies[lobbyCode].lobby.game.map;
+        const map = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map;
 
         const startTile = map.find((tile) => tile.player?.name === player.name);
         if (!startTile) return [];
@@ -111,16 +112,16 @@ export class VirtualPlayerService {
         return reachableTiles;
     }
     
-    private virtualPlayerPath(lobbyCode: string, player: FormPlayer): Tile[] {
+    private virtualPlayerPath(player: FormPlayer): Tile[] {
 
-        const reachableTiles = this.getReachableTiles(lobbyCode, player);
+        const reachableTiles = this.getReachableTiles(player);
         
         const targetPlayer = this.findTargetPlayerInReachableTiles(reachableTiles, player);
 
         if (!targetPlayer) return [];
     
-        const targetTile = this.findTileForPlayer(targetPlayer, lobbyCode);
-        return this.findShortestPath(player, targetTile, this.classicGameService.gameLobbies[lobbyCode].lobby.game.map);
+        const targetTile = this.findTileForPlayer(targetPlayer);
+        return this.findShortestPath(player, targetTile, this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map);
     }
 
     private findTargetPlayerInReachableTiles(reachableTiles: Tile[], player: FormPlayer): FormPlayer | undefined {
@@ -132,8 +133,8 @@ export class VirtualPlayerService {
         return undefined;
     }
     
-    private findTileForPlayer(player: FormPlayer, lobbyCode: string): Tile | undefined {
-        const map = this.classicGameService.gameLobbies[lobbyCode].lobby.game.map;
+    private findTileForPlayer(player: FormPlayer): Tile | undefined {
+        const map = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map;
         return map.find((tile) => tile.player?.name === player.name);
     }
 
@@ -183,7 +184,7 @@ export class VirtualPlayerService {
         return path;
     }
 
-    private sendValidMovements(lobbyCode: string, path: Tile[], player: FormPlayer) {
+    private sendValidMovements(path: Tile[], player: FormPlayer) {
     //socket.on(SocketEvents.ValidMovement, (info: { path: Tile[]; lobbyCode: string; player: FormPlayer}) => {
         let index = 0;
         const MOVE_DELAY = 150;
@@ -212,7 +213,7 @@ export class VirtualPlayerService {
                 }
             });*/
 
-            this.sio.to(lobbyCode).emit(SocketEvents.MovePlayerFromTileToTile, { from: path[index], to: path[index + 1] });
+            this.sio.to(this.lobbyCode).emit(SocketEvents.MovePlayerFromTileToTile, { from: path[index], to: path[index + 1] });
             /*            
             const to = path[index + 1];
             if (to.hasObject && !(to.object?.type === GameItemTypes.StartPoint)) {
@@ -246,13 +247,13 @@ export class VirtualPlayerService {
         return tile.type !== TileTypes.Wall && tile.type !== TileTypes.DoorClosed;
     }
 
-    private attackInCombat (lobbyCode: string) {
-        if (this.currentActivePlayer.name.startsWith("JV") && !this.aiTurn && this.classicGameService.battles[lobbyCode].timeLeft) {
+    private attackInCombat () {
+        if (this.currentActivePlayer.type && !this.aiTurn && this.classicGameService.battles[this.lobbyCode].timeLeft) {
             this.aiTurn = true;
             setTimeout(() => {
                 const enemy = this.inCombatPlayers.find((player) => player.name !== this.currentActivePlayer.name);
 
-                const enemyTileType = this.classicGameService.gameLobbies[lobbyCode].lobby.game.map.find((tile) => tile.player?.name === enemy.name)?.type;
+                const enemyTileType = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find((tile) => tile.player?.name === enemy.name)?.type;
                 let players: {
                     attacker: FormPlayer;
                     defender: FormPlayer;
@@ -267,14 +268,14 @@ export class VirtualPlayerService {
                     players = {
                         attacker: this.currentActivePlayer,
                         defender: enemyClone,
-                        lobbyCode: lobbyCode,
+                        lobbyCode: this.lobbyCode,
                         isDebug: false,
                     };
                 } else {
                     players = {
                         attacker: this.currentActivePlayer,
                         defender: enemy,
-                        lobbyCode: lobbyCode,
+                        lobbyCode: this.lobbyCode,
                         isDebug: false,
                     };
                 }
@@ -292,8 +293,8 @@ export class VirtualPlayerService {
                 });
                 //this.statisticsService.updatePlayersList(players.lobbyCode, this.classicGameService.gameLobbies[players.lobbyCode].lobby.players);
                 
-                if(this.classicGameService.battles[lobbyCode].timeLeft > 0) {
-                    this.classicGameService.battles[lobbyCode].timeLeft = 0;
+                if(this.classicGameService.battles[this.lobbyCode].timeLeft > 0) {
+                    this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
                 }
                 this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
             }, 2000);
@@ -301,19 +302,14 @@ export class VirtualPlayerService {
         }
     }
 
-        private calculateDiceRoll(attacker: FormPlayer, defender: FormPlayer, lobbyCode: string, isDebug: boolean): number {
-            const attackerD4 = attacker.dice4Value;
-            const defenderD4 = defender.dice4Value;
-    
-            const attackerValue = attackerD4 === 'attack' ? MIN_ATTACK : MAX_ATTACK;
-            const defenderValue = defenderD4 === 'attack' ? MAX_ATTACK : MIN_ATTACK;
-    
-            const damageRoll = isDebug ? attackerValue : Math.floor(Math.random() * attackerValue) + 1;
-            const defenseRoll = isDebug ? 1 : Math.floor(Math.random() * defenderValue) + 1;
-            this.sio.to(lobbyCode).emit(SocketEvents.DiceResults, { damageRoll, defenseRoll });
-            const damage = attacker.stats.attack + damageRoll;
-            const defense = defender.stats.defense + defenseRoll;
-    
-            return damage - defense;
-        }
+    private calculateDiceRoll(attacker: FormPlayer, defender: FormPlayer, lobbyCode: string, isDebug: boolean): number {
+        const attackerValue = attacker.dice4Value === 'attack' ? MIN_ATTACK : MAX_ATTACK;
+        const defenderValue = defender.dice4Value === 'attack' ? MAX_ATTACK : MIN_ATTACK;
+        const damageRoll = isDebug ? attackerValue : Math.floor(Math.random() * attackerValue) + 1;
+        const defenseRoll = isDebug ? 1 : Math.floor(Math.random() * defenderValue) + 1;
+        this.sio.to(lobbyCode).emit(SocketEvents.DiceResults, { damageRoll, defenseRoll });
+        const damage = attacker.stats.attack + damageRoll;
+        const defense = defender.stats.defense + defenseRoll;
+        return damage - defense;
+    }
 };
