@@ -116,7 +116,7 @@ export class SocketManager {
                 this.classicGameService.countdowns[lobbyCode].timeout = setInterval(() => {
                     if (this.classicGameService.countdowns[lobbyCode].timeLeft >= 0) {
                        const CURRENT_PLAYER = this.classicGameService.gameLobbies[lobbyCode].lobby.players[this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex];
-                        if (!this.classicGameService.battles[lobbyCode]){
+                        if (!this.classicGameService.battles[lobbyCode]) {
                             this.classicGameService.countdowns[lobbyCode].timeLeft--;
                             this.sio.to(lobbyCode).emit(SocketEvents.UpdateCountdown, (this.classicGameService.countdowns[lobbyCode].timeLeft/TICK_RATE | 0));
                         }
