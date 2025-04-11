@@ -134,6 +134,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
            
         });
+
+        this.socketClientService.on(SocketEvents.InitializeTeams, (teams: { blueTeam: FormPlayer[], redTeam: FormPlayer[] }) => {
+            this.inGameService.blueTeam = teams.blueTeam;
+            this.inGameService.redTeam = teams.redTeam;
+        });
     } 
 
     registerBattleEvents() : void {

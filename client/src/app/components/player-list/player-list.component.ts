@@ -46,4 +46,10 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     ngOnDestroy() {
         this.socketService.off(SocketEvents.UpdatePlayerList);
     }
+    isBlueTeam(player: FormPlayer){
+        return this.inGameService.blueTeam.some(p => p.name === player.name);
+    }
+    isRedTeam(player: FormPlayer) {
+        return this.inGameService.redTeam.some(p => p.name === player.name);
+    }
 }

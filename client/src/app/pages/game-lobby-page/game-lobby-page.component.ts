@@ -15,6 +15,7 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { AVATARS } from '@common/constants/form-player-constants';
+import { GameMode } from '@common/enums/game-mode';
 import { SocketEvents } from '@common/enums/socket-event';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Subscription } from 'rxjs';
@@ -187,6 +188,12 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     }
 
     startGame() {
+        if (this.inGameService.lobby 
+            && this.inGameService.lobby.game.mode === GameMode.Ctf
+            && this.inGameService.lobby.players.length % 2 !== 0) {
+                this.snackBar.open('Le nombre de joueurs doit être pair en mode CTF.', 'Fermer', { duration: SNACK_BAR_DURATION });
+                return;
+        }
         this.socketService.send(SocketEvents.HostStartsGame, this.inGameService.lobby);
         this.router.navigate(['/play']);
         this.socketService.send(SocketEvents.GetPlayerOrder, this.inGameService.lobby);
@@ -198,7 +205,7 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
     }
 
     private handleLobbyExit(message: string) {
-        this.snackBar.open(message, 'Fermer', {duration: SNACK_BAR_DURATION});
+        this.snackBar.open(message, 'Fermer', { duration: SNACK_BAR_DURATION });
         this.inGameService.clearData();
         this.router.navigate(['/home']);
     }

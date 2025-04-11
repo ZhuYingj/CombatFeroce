@@ -6,6 +6,7 @@ import { StatisticsService } from '@app/services/statistics-service/statistics.s
 import { BATTLE_TIME, ZERO_EVADE_TIME } from '@common/constants/constants';
 import { AVATARS } from '@common/constants/form-player-constants';
 import { GameItemTypes } from '@common/enums/game-item-types';
+import { GameMode } from '@common/enums/game-mode';
 import { SocketEvents } from '@common/enums/socket-event';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
@@ -101,6 +102,12 @@ export class SocketManager {
             });
             // classic game
             socket.on(SocketEvents.GetPlayerOrder, (lobby: Lobby) => {
+                if (lobby.game.mode === GameMode.Ctf){
+                    const randomArray = this.shufflePlayers([...lobby.players]);
+                    const blueTeam = randomArray.slice(0, randomArray.length/2);
+                    const redTeam = randomArray.slice(randomArray.length/2, randomArray.length);
+                    this.sio.to(lobby.code).emit(SocketEvents.InitializeTeams, { blueTeam, redTeam });
+                }
                 lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - RANDOM_VALUE);
                 this.sio.to(lobby.code).emit(SocketEvents.InitializePlayerOrder, lobby);
                 this.classicGameService.gameLobbies[lobby.code] = { lobby, currentPlayerIndex: 0 };
@@ -525,5 +532,17 @@ export class SocketManager {
         const defense = defender.stats.defense + defenseRoll;
 
         return damage - defense;
+    }
+
+    private shufflePlayers(players: FormPlayer[]): FormPlayer[] {
+        let i, j: number;
+        let tmp: FormPlayer;
+        for (i = players.length - 1; i > 0; i--){
+            j = Math.floor(Math.random()*(i + 1));
+            tmp = players[i];
+            players[i] = players[j];
+            players[j] = tmp;
+        }
+        return players;
     }
 }
