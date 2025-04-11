@@ -126,9 +126,10 @@ export class SocketManager {
                             const responseTime = VIRTUAL_PLAYER_RESPONSE_TIME;
                             CURRENT_PLAYER.stats.movement = CURRENT_PLAYER.stats.speed;
                             this.virtualPlayerService.simulateTurn(lobbyCode, CURRENT_PLAYER);
-                            setTimeout(() => {
-                                if(this.classicGameService.countdowns[lobbyCode]) this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
-                            }, responseTime * 1.5);
+                            if(!this.virtualPlayerService.inCombat)
+                                setTimeout(() => {
+                                    if(this.classicGameService.countdowns[lobbyCode]) this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
+                                }, responseTime * 1.5);
                         }
                     } else {
                         const nextTurnIndex = this.classicGameService.resetCountdown(lobbyCode);
@@ -262,13 +263,15 @@ export class SocketManager {
                 //ai
                 this.virtualPlayerService.currentActivePlayer = infos.initialPlayer;
                 this.virtualPlayerService.inCombatPlayers = players;
+                this.virtualPlayerService.inCombat = true;
 
                 this.classicGameService.battleTimeouts[infos.lobbyCode].timeout = setInterval(() => {
                     if (this.classicGameService.battles[infos.lobbyCode].timeLeft >= 0) {
                         this.classicGameService.battles[infos.lobbyCode].timeLeft--;
                         this.sio.to(infos.lobbyCode).emit(SocketEvents.BattleCountdown, (this.classicGameService.battles[infos.lobbyCode].timeLeft/TICK_RATE) | 0);
-                        if(this.virtualPlayerService.currentActivePlayer.type)
+                        if(this.virtualPlayerService.currentActivePlayer.type && !this.virtualPlayerService.aiTurn) {
                             this.virtualPlayerService.simulateTurn( infos.lobbyCode, infos.initialPlayer, infos.targetPlayer );
+                        }
                     } else {
                         this.virtualPlayerService.currentActivePlayer = 
                         this.virtualPlayerService.currentActivePlayer.name === this.virtualPlayerService.inCombatPlayers[0].name
@@ -300,28 +303,33 @@ export class SocketManager {
                     }
                 });
                 this.statisticsService.updatePlayersList(players.lobbyCode, this.classicGameService.gameLobbies[players.lobbyCode].lobby.players);
+                this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
                 //ai
-                if(players.defender.type) {
-                    const aiPlayer = this.virtualPlayerService.inCombatPlayers.find((player) => player.type);
-                    aiPlayer.stats.health -= result;
-                    if(players.defender.type && aiPlayer.stats.health <= 0) {
+                const aiPlayer = this.virtualPlayerService.inCombatPlayers.find((player) => player.name === players.defender.name);
+                if(aiPlayer) {
+                    if(result > 0) aiPlayer.stats.health -= result;
+                    if(aiPlayer.stats.health <= 0) {
                         this.sio.to(players.lobbyCode).emit(SocketEvents.CombatResult, players.attacker.name);
+                        this.virtualPlayerService.inCombat = false;
                         this.classicGameService.endCombat(players.lobbyCode);
                     }
                 }
-                this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
+                
             });
 
             socket.on(SocketEvents.EndCombatTurn, (lobbycode: string) => {
-                this.virtualPlayerService.currentActivePlayer = 
-                        this.virtualPlayerService.currentActivePlayer.name === this.virtualPlayerService.inCombatPlayers[0].name
-                        ? this.virtualPlayerService.inCombatPlayers[1]
-                        : this.virtualPlayerService.inCombatPlayers[0];
+                if(this.virtualPlayerService.inCombatPlayers) {
+                    this.virtualPlayerService.currentActivePlayer = 
+                            this.virtualPlayerService.currentActivePlayer.name === this.virtualPlayerService.inCombatPlayers[0].name
+                            ? this.virtualPlayerService.inCombatPlayers[1]
+                            : this.virtualPlayerService.inCombatPlayers[0];
+                }
                 this.sio.to(lobbycode).emit(SocketEvents.ChangeCombatTurn);
             });
 
             socket.on(SocketEvents.EndCombat, (infos: { lobbyCode: string; winner?: FormPlayer }) => {
                 this.sio.to(infos.lobbyCode).emit(SocketEvents.CombatResult, infos.winner ? infos.winner.name : '');
+                this.virtualPlayerService.inCombat = false;
                 this.classicGameService.endCombat(infos.lobbyCode);
             });
 

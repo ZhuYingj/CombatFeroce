@@ -1,5 +1,6 @@
 import { MAX_ATTACK, MIN_ATTACK } from "@app/constants/in-game";
-import { VIRTUAL_PLAYER_RESPONSE_TIME } from "@common/constants/constants";
+import { SERVER_TICK, TICK_RATE } from "@app/constants/server";
+import { BATTLE_TIME, VIRTUAL_PLAYER_RESPONSE_TIME } from "@common/constants/constants";
 import { SocketEvents } from "@common/enums/socket-event";
 import { TileTypes } from "@common/enums/tile-type";
 import { FormPlayer } from "@common/interfaces/form-player";
@@ -14,6 +15,7 @@ export class VirtualPlayerService {
     currentActivePlayer: FormPlayer;
     aiTurn: boolean = false;
     inCombat: boolean = false;
+    isMyTurn: boolean = false;
     private sio: io.Server;
     private classicGameService: ClassicGameService;
     private lobbyCode: string;
@@ -56,16 +58,56 @@ export class VirtualPlayerService {
         // 		else move towards defense item
 
 
-        setTimeout(() => {
-            if(this.lobby) {
-                const path = this.pathToTake(initialPlayer);
-                if (path) this.sendValidMovements(path, initialPlayer, path[path.length-1].hasObject && !path[path.length-1].player);
+        if (!this.inCombat) {
+            setTimeout(() => {
+                if (this.lobby) {
+                    const path = this.pathToTake(initialPlayer);
+                    if (path) this.sendValidMovements(path, initialPlayer, path[path.length-1].hasObject && !path[path.length-1].player);
+                    if (false) {
+                   // if (initialPlayer.actionsRemaining > 0) {
+                        this.classicGameService.battles[this.lobbyCode] = { timeLeft: BATTLE_TIME / TICK_RATE };
+                        const players = this.classicGameService.startBattle(this.lobbyCode, initialPlayer, path[path.length - 1].player);
+                        this.sio.to(this.lobbyCode).emit(SocketEvents.StartBattle, players);
+                        this.classicGameService.remainingCombatAction[this.lobbyCode] = { actionNb: 2 };
+    
+                        this.currentActivePlayer = initialPlayer;
+                        this.inCombatPlayers = players;
+                        this.inCombat = true;
+                        this.isMyTurn = true;
+    
+                        this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
+                            if (this.classicGameService.battles[this.lobbyCode].timeLeft >= 0) {
+                                this.classicGameService.battles[this.lobbyCode].timeLeft--;
+                                this.sio.to(this.lobbyCode).emit(
+                                    SocketEvents.BattleCountdown,
+                                    (this.classicGameService.battles[this.lobbyCode].timeLeft / TICK_RATE) | 0
+                                );
+                            } else {
+                                this.currentActivePlayer =
+                                    this.currentActivePlayer.name === this.inCombatPlayers[0].name
+                                        ? this.inCombatPlayers[1]
+                                        : this.inCombatPlayers[0];
+    
+                                this.aiTurn = false;
+                                this.isMyTurn = this.currentActivePlayer.name.startsWith("JV");
+                                this.sio.to(this.lobbyCode).emit(SocketEvents.ChangeCombatTurn);
+    
+                                if (this.isMyTurn) {
+                                    this.simulateTurn(this.lobbyCode, this.currentActivePlayer, this.inCombatPlayers.find(p => p.name !== this.currentActivePlayer.name)!);
+                                }
+                            }
+                        }, SERVER_TICK);
+                    }
+                }
+            }, VIRTUAL_PLAYER_RESPONSE_TIME);
+        } else {
+            if (!this.aiTurn) {
+                this.aiTurn = true;
+                setTimeout(() => {
+                    this.attackInCombat();
+                }, 2000);
             }
-        }, VIRTUAL_PLAYER_RESPONSE_TIME);
-        
-        if(false)
-            this.attackInCombat();
-        return;
+        }
     }
 
     private getAdjacentTiles(tile: Tile): Tile[] {
@@ -149,14 +191,14 @@ export class VirtualPlayerService {
                 }
             }
         }
-        console.log(shortestPath, 'shortestPath');
+        //console.log(shortestPath, 'shortestPath');
         if (shortestPath.totalCost === Infinity || shortestPath.path.length === 0) {
             const itemPath = this.pathToPriorityItem(vPlayer);
             return itemPath?.path ?? [];
         }
         if (!vPlayer.inventory)
             vPlayer.inventory = [];
-        console.log(shortestPath.totalCost, vPlayer.stats.movement, vPlayer.inventory.length);
+        //console.log(shortestPath.totalCost, vPlayer.stats.movement, vPlayer.inventory.length);
         if(shortestPath.totalCost > vPlayer.stats.movement && vPlayer.inventory.length < 2) {
             const itemPath = this.pathToPriorityItem(vPlayer);
             if (itemPath) {
@@ -197,7 +239,7 @@ export class VirtualPlayerService {
             player.stats.attack += 2;
             player.stats.defense += 2;
         }
-        console.log("path = ", path)
+        //console.log("path = ", path)
         return path;
     }
 
@@ -376,59 +418,60 @@ export class VirtualPlayerService {
     private canMoveToTile(tile: Tile): boolean {
         return tile.type !== TileTypes.Wall && tile.type !== TileTypes.DoorClosed;
     }
-    
+
     private attackInCombat() {
-        if (this.currentActivePlayer.type && !this.aiTurn && this.classicGameService.battles[this.lobbyCode].timeLeft) {
-            this.aiTurn = true;
-            setTimeout(() => {
-                const enemy = this.inCombatPlayers.find((player) => player.name !== this.currentActivePlayer.name);
+        if (this.currentActivePlayer.type && this.classicGameService.battles[this.lobbyCode].timeLeft) {
+            const enemy = this.inCombatPlayers.find((player) => player.name !== this.currentActivePlayer.name);
 
-                const enemyTileType = this.lobby.game.map.find((tile) => tile.player?.name === enemy.name)?.type;
-                let players: {
-                    attacker: FormPlayer;
-                    defender: FormPlayer;
-                    lobbyCode: string;
-                    isDebug: boolean;
+            const enemyTileType = this.lobby.game.map.find((tile) => tile.player?.name === enemy.name)?.type;
+            let players: {
+                attacker: FormPlayer;
+                defender: FormPlayer;
+                lobbyCode: string;
+                isDebug: boolean;
+            };
+
+            if (enemyTileType === TileTypes.Ice) {
+                const enemyClone = { ...enemy };
+                enemyClone.stats.attack -= 2;
+                enemyClone.stats.defense -= 2;
+                players = {
+                    attacker: this.currentActivePlayer,
+                    defender: enemyClone,
+                    lobbyCode: this.lobbyCode,
+                    isDebug: false,
                 };
+            } else {
+                players = {
+                    attacker: this.currentActivePlayer,
+                    defender: enemy,
+                    lobbyCode: this.lobbyCode,
+                    isDebug: false,
+                };
+            }
 
-                if (enemyTileType === TileTypes.Ice) {
-                    const enemyClone = { ...enemy };
-                    enemyClone.stats.attack -= 2;
-                    enemyClone.stats.defense -= 2;
-                    players = {
-                        attacker: this.currentActivePlayer,
-                        defender: enemyClone,
-                        lobbyCode: this.lobbyCode,
-                        isDebug: false,
-                    };
-                } else {
-                    players = {
-                        attacker: this.currentActivePlayer,
-                        defender: enemy,
-                        lobbyCode: this.lobbyCode,
-                        isDebug: false,
-                    };
+            const result = this.calculateDiceRoll(players.attacker, players.defender, players.lobbyCode, players.isDebug);
+            const resultStats = result < 0 ? 0 : result;
+
+            this.classicGameService.gameLobbies[players.lobbyCode].lobby.players.forEach((player) => {
+                if (player.name === players.attacker.name) {
+                    player.stats.totalDamageDealt = (player.stats.totalDamageDealt ?? 0) + resultStats;
                 }
-
-                const result = this.calculateDiceRoll(players.attacker, players.defender, players.lobbyCode, players.isDebug);
-                const resultStats = result < 0 ? 0 : result;
-
-                this.classicGameService.gameLobbies[players.lobbyCode].lobby.players.forEach((player) => {
-                    if (player.name === players.attacker.name) {
-                        player.stats.totalDamageDealt = (player.stats.totalDamageDealt ?? 0) + resultStats;
-                    }
-                    if (player.name === players.defender.name) {
-                        player.stats.totalHealthLost = (player.stats.totalHealthLost ?? 0) + resultStats;
-                    }
-                });
-                //this.statisticsService.updatePlayersList(players.lobbyCode, this.classicGameService.gameLobbies[players.lobbyCode].lobby.players);
-                
-                if(this.classicGameService.battles[this.lobbyCode].timeLeft > 0) {
+                if (player.name === players.defender.name) {
+                    player.stats.totalHealthLost = (player.stats.totalHealthLost ?? 0) + resultStats;
+                }
+            });
+            //this.statisticsService.updatePlayersList(players.lobbyCode, this.classicGameService.gameLobbies[players.lobbyCode].lobby.players);
+            
+            const selfTile = this.lobby.game.map.find((tile) => tile.player?.name === this.currentActivePlayer.name);
+            this.sio.to(players.lobbyCode).emit(SocketEvents.ChangeAnimation, { tile: selfTile, animation: 'attack.gif' });
+            setTimeout(() => {
+                this.sio.to(players.lobbyCode).emit(SocketEvents.ChangeAnimation, { tile: selfTile, animation: 'idle.gif' });
+                if(this.classicGameService.battles[this.lobbyCode]) {
                     this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
                 }
-                this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
-            }, 2000);
-            
+            }, 500); 
+            this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
         }
     }
 
