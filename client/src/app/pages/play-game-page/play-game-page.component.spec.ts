@@ -690,12 +690,44 @@ describe('PlayGamePageComponent', () => {
         component.ngOnInit();
         });
 
-        describe('Battle lost : inventory dropped', () => {
+        describe('Battle lost: inventory dropped', () => {
             beforeEach(() => {
                 inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK_ITEM, FORM_PLAYER_MOCK_2];
-                player1 = { ...FORM_PLAYER_MOCK_ITEM};
-                player1.inventory = MOCK_ITEMS;
-                player2 = { ...FORM_PLAYER_MOCK_2 };
+                player1 = { ...FORM_PLAYER_MOCK_ITEM, name: 'Player1', inventory: MOCK_ITEMS };
+                player2 = { ...FORM_PLAYER_MOCK_2, name: 'Player2' };
+                inGameServiceSpy.selfPlayer = player1;
+            });
+        
+            it('should update the tile with the dropped item and clear player inventory on loss', () => {
+                const knownMapTile = { ...MOCK_TILE_NO_PLAYER, id: '0;0', hasObject: true, object: MOCK_ITEMS[0] };
+                inGameServiceSpy.lobby = {
+                    ...MOCK_LOBBY,
+                    game: {
+                        ...MOCK_LOBBY.game,
+                        map: [{ ...knownMapTile, hasObject: false, object: undefined }]
+                    }
+                };
+        
+                spyOn(component as any, 'resetPlayerEffects').and.callFake(() => {});
+
+                socketServiceSpy.on.and.callFake((event: string, action: (data: any) => void) => {
+                    if (event === 'updatedInventory') {
+                        action({
+                            updatedTiles: [knownMapTile],
+                            player: player1
+                        });
+                    }
+                });
+        
+                component.ngOnInit();
+        
+                const updatedTile = inGameServiceSpy.lobby.game.map.find(t => t.id === knownMapTile.id);
+                expect(updatedTile?.hasObject).toBeTrue();
+                expect(updatedTile?.object).toEqual(MOCK_ITEMS[0]);
+                expect(inGameServiceSpy.selfPlayer?.inventory).toEqual([]);
+                expect((component as any).resetPlayerEffects).toHaveBeenCalledWith(inGameServiceSpy.selfPlayer);
             });
         });
+        
+
 })
