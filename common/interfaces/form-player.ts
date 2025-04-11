@@ -12,7 +12,7 @@ export interface FormPlayer {
     hasCrystal?: boolean;
     baseStats?: Stats;
     type?: string;
-
+    actionsRemaining?: number;
 }
 
 export interface Stats {

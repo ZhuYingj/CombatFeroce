@@ -27,7 +27,7 @@ export class ViewOnlyTileComponent implements OnInit, OnDestroy{
 
     ngOnInit() {
         this.socketClientService.on(SocketEvents.DamageResult, (result: { damage: number; defender: FormPlayer }) => {
-           if (result.damage > 0 && this.tile?.player?.name === result.defender.name) {
+           if (result.damage >= 0 && this.tile?.player?.name === result.defender.name) {
                 this.damageDealt = result.damage;
                 setTimeout(() => {
                     this.damageDealt = null;
