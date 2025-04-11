@@ -15,7 +15,6 @@ import { PlayerInfoComponent } from '@app/components/player-info/player-info.com
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PopupDialogComponent } from '@app/components/popup-dialog/popup-dialog.component';
 
-import { GameItem } from '@common/interfaces/game-item';
 import { GameLogService } from '@app/services/game-log.service/game-log.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
@@ -24,6 +23,7 @@ import { COUNTDOWN, DEFAULT_MAX_HEALTH, MAX_BATTLES_WON, TIMEOUT_TIME } from '@c
 import { SocketEvents } from '@common/enums/socket-event';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
+import { GameItem } from '@common/interfaces/game-item';
 import { Lobby } from '@common/interfaces/lobby';
 import { Tile } from '@common/interfaces/tile';
 import { Subscription } from 'rxjs';
@@ -270,7 +270,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }, COUNTDOWN);
         });
 
-        this.socketClientService.on('playerCollectedItem', (data: { playerName: string; updatedInventory: GameItem[]; updatedTile: Tile; newItem: GameItem }) => {
+        this.socketClientService.on(SocketEvents.PlayerCollectedItem, (data: { playerName: string; updatedInventory: GameItem[]; updatedTile: Tile; newItem: GameItem }) => {
             const { playerName, updatedInventory, updatedTile, newItem } = data;
         
             if (playerName === this.inGameService.selfPlayer?.name) {
@@ -288,13 +288,13 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             console.log(this.inGameService.lobby?.game.map);
         });
         
-        this.socketClientService.on('chooseItemToDrop', (data: { newItem: GameItem; inventory: GameItem[]; tile: Tile}) => {
+        this.socketClientService.on(SocketEvents.ChooseItemToDrop, (data: { newItem: GameItem; inventory: GameItem[]; tile: Tile}) => {
             const { newItem, inventory, tile } = data;            
             this.dialog.open(ChooseItemDialogComponent, {
                 data: { newItem, inventory, tile },
             }).afterClosed().subscribe((droppedItemId: number | undefined) => {
                 if (droppedItemId !== undefined) {
-                    this.socketClientService.send('dropItem', {
+                    this.socketClientService.send(SocketEvents.DropItem, {
                         playerName: this.inGameService.selfPlayer?.name,
                         droppedItemId, 
                         newItem,       

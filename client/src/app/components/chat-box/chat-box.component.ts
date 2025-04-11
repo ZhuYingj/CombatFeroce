@@ -60,6 +60,6 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
-        this.socketService.off('message');
+        this.socketService.off(SocketEvents.Message);
     }
 }
