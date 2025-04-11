@@ -4,7 +4,7 @@ import { ClassicGameService } from '@app/services/classic-game-service/classic-g
 import { LobbiesService } from '@app/services/lobbies-services/lobbies.service';
 import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 import { VirtualPlayerService } from '@app/services/virtual-player-services/virtual-player.service';
-import { BATTLE_TIME, ZERO_EVADE_TIME } from '@common/constants/constants';
+import { BATTLE_TIME, VIRTUAL_PLAYER_RESPONSE_TIME, ZERO_EVADE_TIME } from '@common/constants/constants';
 import { AVATARS } from '@common/constants/form-player-constants';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { SocketEvents } from '@common/enums/socket-event';
@@ -112,29 +112,29 @@ export class SocketManager {
                 this.statisticsService.updatePlayersList(lobbyCode, this.classicGameService.gameLobbies[lobbyCode].lobby.players);
 
                 this.classicGameService.initializeLobbyTurns(lobbyCode);
-                //let aiTurn = false;
+                let aiTurn = false;
                 this.classicGameService.countdowns[lobbyCode].timeout = setInterval(() => {
                     if (this.classicGameService.countdowns[lobbyCode].timeLeft >= 0) {
-                       // const CURRENT_PLAYER = this.classicGameService.gameLobbies[lobbyCode].lobby.players[this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex];
+                       const CURRENT_PLAYER = this.classicGameService.gameLobbies[lobbyCode].lobby.players[this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex];
                         if (!this.classicGameService.battles[lobbyCode]){
                             this.classicGameService.countdowns[lobbyCode].timeLeft--;
                             this.sio.to(lobbyCode).emit(SocketEvents.UpdateCountdown, (this.classicGameService.countdowns[lobbyCode].timeLeft/TICK_RATE | 0));
                         }
-                        /*
+                        
                         if (CURRENT_PLAYER.name.startsWith('JV') && !aiTurn) {
                             aiTurn = true;
                             const responseTime = VIRTUAL_PLAYER_RESPONSE_TIME;
                             CURRENT_PLAYER.stats.movement = CURRENT_PLAYER.stats.speed;
-                            this.virtualPlayerService.simulateTurn(lobbyCode, CURRENT_PLAYER);
+                            this.virtualPlayerService.simulateTurn(lobbyCode, CURRENT_PLAYER, CURRENT_PLAYER);
                             setTimeout(() => {
                                 if(this.classicGameService.countdowns[lobbyCode]) this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
                             }, responseTime * 1.5);
-                        } */
+                        }
                     } else {
                         const nextTurnIndex = this.classicGameService.resetCountdown(lobbyCode);
                         this.statisticsService.incrementTurns(lobbyCode);
                         this.sio.to(lobbyCode).emit(SocketEvents.ChangeTurn, this.classicGameService.gameLobbies[lobbyCode].lobby.players[nextTurnIndex]);
-                        //aiTurn = false;
+                        aiTurn = false;
                     }
                 }, SERVER_TICK);
             });

@@ -50,17 +50,16 @@ export class VirtualPlayerService {
         // 		else if defense item in sight
         // 			pick it up
         // 		else move towards defense item
-        if(false) {
 
-            setTimeout(() => {
-                if(this.classicGameService.gameLobbies[this.lobbyCode]) {
-                    const path = this.virtualPlayerPath(targetPlayer);
-                    if (path)
-                         this.sendValidMovements(path, initialPlayer);
-                }
-            }, VIRTUAL_PLAYER_RESPONSE_TIME);
-        }
+
+        setTimeout(() => {
+            if(this.classicGameService.gameLobbies[this.lobbyCode]) {
+                const path = this.virtualPlayerPath(this.lobbyCode, targetPlayer);
+                if (path) this.sendValidMovements(path, initialPlayer);
+            }
+        }, VIRTUAL_PLAYER_RESPONSE_TIME);
         
+        if(false)
         this.attackInCombat();
         return;
     }
@@ -112,16 +111,40 @@ export class VirtualPlayerService {
         return reachableTiles;
     }
     
-    private virtualPlayerPath(player: FormPlayer): Tile[] {
+    private virtualPlayerPath(lobbyCode: string, player: FormPlayer): Tile[] {
 
         const reachableTiles = this.getReachableTiles(player);
-        
+        const map = this.classicGameService.gameLobbies[lobbyCode].lobby.game.map;
         const targetPlayer = this.findTargetPlayerInReachableTiles(reachableTiles, player);
 
         if (!targetPlayer) return [];
-    
+
         const targetTile = this.findTileForPlayer(targetPlayer);
-        return this.findShortestPath(player, targetTile, this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map);
+
+        const initialTile = map.find((mapTile) => mapTile.player?.name === player.name);
+
+        const shortestPath = this.findShortestPath(player, targetTile, map);
+
+        if (reachableTiles.some((e) => e.id === shortestPath[shortestPath.length-1].id)) {
+            let shortestPath: Tile[] = [];
+
+            if (initialTile) {
+                shortestPath.unshift(initialTile);
+            }
+
+            if (shortestPath[shortestPath.length-1].type === TileTypes.Ice && !player?.isAffectedByIce && player) {
+                player.stats.attack -= 2;
+                player.stats.defense -= 2;
+                player.isAffectedByIce = true;
+            }
+
+            if (initialTile?.type === TileTypes.Ice && shortestPath[shortestPath.length-1].type !== TileTypes.Ice && player) {
+                player.isAffectedByIce = false;
+                player.stats.attack += 2;
+                player.stats.defense += 2;
+            }
+        }
+        return this.findShortestPath(player, targetTile, map);
     }
 
     private findTargetPlayerInReachableTiles(reachableTiles: Tile[], player: FormPlayer): FormPlayer | undefined {
@@ -191,6 +214,12 @@ export class VirtualPlayerService {
         const timeout = setInterval(() => {
             if (index > path.length - 2) {
                 clearInterval(timeout);
+                if(path.length >= 2) {
+                    const initialTile = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find((mapTile) => mapTile.player?.name === player.name);
+                    const tileEnd = path[path.length-1];
+                    tileEnd.player = initialTile.player;
+                    initialTile.player = undefined;
+                }
                 return;
             }
             /*
@@ -246,7 +275,7 @@ export class VirtualPlayerService {
     private canMoveToTile(tile: Tile): boolean {
         return tile.type !== TileTypes.Wall && tile.type !== TileTypes.DoorClosed;
     }
-
+    
     private attackInCombat () {
         if (this.currentActivePlayer.type && !this.aiTurn && this.classicGameService.battles[this.lobbyCode].timeLeft) {
             this.aiTurn = true;
