@@ -1,4 +1,5 @@
-import { GameItemTypes } from '../enums/game-item-types'
+import { GameItemTypes } from '../enums/game-item-types';
+import { FormPlayer } from './form-player';
 import { Point } from './point';
 
 export interface GameItem {
@@ -12,4 +13,39 @@ export interface GameItem {
     imagePath: string;
     position?: Point;
     isPlaced?: boolean;
+}
+
+export function getItemPriority(player: FormPlayer, item: GameItem): number {
+    if (player.type === 'agressive') {
+        switch(item.id) {
+            case 1:
+                return 3;
+            case 2:
+                return 1;
+            case 3:
+                return 2;
+            case 4:
+                return 4;
+            case 5:
+                return 1;
+            default:
+                return 0;
+        }
+    }
+    else {
+        switch(item.id) {
+        case 1:
+            return 1;
+        case 2:
+            return 4;
+        case 3:
+            return 2;
+        case 4:
+            return 3;
+        case 5:
+            return 2;
+        default:
+            return 0;
+        }
+    }
 }

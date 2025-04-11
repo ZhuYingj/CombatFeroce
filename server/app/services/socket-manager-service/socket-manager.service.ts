@@ -125,7 +125,7 @@ export class SocketManager {
                             aiTurn = true;
                             const responseTime = VIRTUAL_PLAYER_RESPONSE_TIME;
                             CURRENT_PLAYER.stats.movement = CURRENT_PLAYER.stats.speed;
-                            this.virtualPlayerService.simulateTurn(lobbyCode, CURRENT_PLAYER, CURRENT_PLAYER);
+                            this.virtualPlayerService.simulateTurn(lobbyCode, CURRENT_PLAYER);
                             setTimeout(() => {
                                 if(this.classicGameService.countdowns[lobbyCode]) this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
                             }, responseTime * 1.5);
