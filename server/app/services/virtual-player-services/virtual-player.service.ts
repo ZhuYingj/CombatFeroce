@@ -198,7 +198,6 @@ export class VirtualPlayerService {
         if (current && current.id === startTile.id) {
             path.unshift(startTile);
         }
-        path.pop();
         const totalCost = costSoFar.get(destination.id) ?? 0;
         return { path, costs, totalCost };
     }
@@ -208,11 +207,11 @@ export class VirtualPlayerService {
         let index = 0;
         const MOVE_DELAY = 150;
         const timeout = setInterval(() => {
-            if (index > path.length - 2) {
+            if (index > path.length - 3) {
                 clearInterval(timeout);
-                if(path.length >= 2) {
+                if(path.length >= 3) {
                     const initialTile = this.lobby.game.map.find((mapTile) => mapTile.player?.name === player.name);
-                    const tileEnd = this.lobby.game.map.find((mapTile) => mapTile.id === path[path.length-1].id); 
+                    const tileEnd = this.lobby.game.map.find((mapTile) => mapTile.id === path[path.length-2].id); 
                     tileEnd.player = initialTile.player;
                     initialTile.player = undefined;
                 }
