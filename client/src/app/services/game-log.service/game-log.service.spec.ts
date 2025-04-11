@@ -108,30 +108,36 @@ describe('GameLogService', () => {
     expect(filteredEntries[0].message).toBe("Player1 a tenté d'éviter une attaque");
   });
 
-it('should return all entries when filter is "all"', () => {
-    service.addStartGameEntry();
-    service.addPlayerQuittedEntry('Player1');
-    const entries = service.getEntries('all');
-    expect(entries.length).toBe(2);
-});
+  it('should return all entries when filter is "all"', () => {
+      service.addStartGameEntry();
+      service.addPlayerQuittedEntry('Player1');
+      const entries = service.getEntries('all');
+      expect(entries.length).toBe(2);
+  });
 
-it('should return filtered entries when filter is "mine" and playerName matches', () => {
-    service.addEvadeAttemptEntry('Player1');
-    service.addEvadeSuccesEntry('Player2');
-    const filteredEntries = service.getEntries('mine', 'Player1');
-    expect(filteredEntries.length).toBe(1);
-    expect(filteredEntries[0].message).toBe("Player1 a tenté d'éviter une attaque");
-});
+  it('should return filtered entries when filter is "mine" and playerName matches', () => {
+      service.addEvadeAttemptEntry('Player1');
+      service.addEvadeSuccesEntry('Player2');
+      const filteredEntries = service.getEntries('mine', 'Player1');
+      expect(filteredEntries.length).toBe(1);
+      expect(filteredEntries[0].message).toBe("Player1 a tenté d'éviter une attaque");
+  });
 
-it('should return an empty array when filter is "mine" and playerName does not match any entry', () => {
-    service.addEvadeAttemptEntry('Player1');
-    const filteredEntries = service.getEntries('mine', 'Player3');
-    expect(filteredEntries.length).toBe(0);
-});
+  it('should return an empty array when filter is "mine" and playerName does not match any entry', () => {
+      service.addEvadeAttemptEntry('Player1');
+      const filteredEntries = service.getEntries('mine', 'Player3');
+      expect(filteredEntries.length).toBe(0);
+  });
 
-it('should return an empty array when filter is "mine" and no playerName is provided', () => {
-    service.addEvadeAttemptEntry('Player1');
-    const filteredEntries = service.getEntries('mine');
-    expect(filteredEntries.length).toBe(0);
-});
+  it('should return an empty array when filter is "mine" and no playerName is provided', () => {
+      service.addEvadeAttemptEntry('Player1');
+      const filteredEntries = service.getEntries('mine');
+      expect(filteredEntries.length).toBe(0);
+  });
+
+  it('should add an item picked entry', () => {
+      service.addItemPickedEntry('Player1', 'Sword');
+      const entries = service.getEntries('all');
+      expect(entries[entries.length - 1].message).toBe('Player1 a ramassé Sword');
+  });
 });

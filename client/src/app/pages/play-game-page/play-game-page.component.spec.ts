@@ -131,7 +131,7 @@ describe('PlayGamePageComponent', () => {
         ]);
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['kickPlayer']);
-        gameLogServiceSpy = jasmine.createSpyObj('GameLogService', ['addStartGameEntry', 'addStartCombatEntry', 'addAttakerDiceRollEntry', 'addDefenderDiceRollEntry', 'addEndGameEntry', 'addCombatResultEntry', 'addEvadeAttemptEntry', 'addEvadeSuccesEntry', 'addPlayerQuittedEntry']);
+        gameLogServiceSpy = jasmine.createSpyObj('GameLogService', ['addStartGameEntry', 'addStartCombatEntry', 'addAttakerDiceRollEntry', 'addDefenderDiceRollEntry', 'addEndGameEntry', 'addCombatResultEntry', 'addEvadeAttemptEntry', 'addEvadeSuccesEntry', 'addPlayerQuittedEntry', 'addItemPickedEntry']);
         await TestBed.configureTestingModule({
             imports: [PlayGamePageComponent],
             providers: [
@@ -645,6 +645,7 @@ describe('PlayGamePageComponent', () => {
         expect(tile?.hasObject).toBeFalse();
         expect(tile?.object).toBeUndefined();
         expect(inGameServiceSpy.selfPlayer.inventory).toEqual([MOCK_ITEMS[0]]);
+        expect(socketServiceSpy.send).toHaveBeenCalled();
 
     });
 

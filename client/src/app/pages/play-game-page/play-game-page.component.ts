@@ -277,7 +277,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.inGameService.selfPlayer.inventory = updatedInventory?.filter(item => !!item) ?? [];                
                 
                 this.applyAllItemEffects(this.inGameService.selfPlayer, this.inGameService.inCombatPlayers[1]);
+                this.socketClientService.send(SocketEvents.UpdatePlayerItemsPicked, { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
             }
+            this.gameLogService.addItemPickedEntry(playerName, newItem.name);
+
             const tileToUpdate = this.inGameService.lobby?.game.map.find(t => t.id === updatedTile.id);
             if (tileToUpdate) {
                 tileToUpdate.object = updatedTile.object;

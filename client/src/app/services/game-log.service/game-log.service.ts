@@ -112,6 +112,15 @@ export class GameLogService {
         });
     }
 
+    addItemPickedEntry(playerName: string, itemName: string) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `${playerName} a ramassé ${itemName}`,
+            players: [playerName],
+        });
+    }
+
     formatedDate(): string {
         return new Date().toLocaleTimeString('en-US', { hour12: false });
     }
