@@ -216,7 +216,7 @@ export class VirtualPlayerService {
                 clearInterval(timeout);
                 if(path.length >= 2) {
                     const initialTile = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find((mapTile) => mapTile.player?.name === player.name);
-                    const tileEnd = path[path.length-1];
+                    const tileEnd = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find((mapTile) => mapTile.id === path[path.length-1].id); 
                     tileEnd.player = initialTile.player;
                     initialTile.player = undefined;
                 }
