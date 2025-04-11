@@ -232,6 +232,8 @@ export class InGameService {
             this.lobby.game.map.forEach((tile) => {
                 if (tile.object?.type === GameItemTypes.StartPoint && !tile.player) {
                     delete tile.object;
+                    tile.hasObject = false;
+                    tile.object = undefined;
                 }
             });
         });
