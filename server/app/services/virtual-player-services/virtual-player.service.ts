@@ -120,7 +120,6 @@ export class VirtualPlayerService {
             if(player.name !== vPlayer.name) {
                 const playerTile = this.findPlayerTile(player);
                 const newPath = this.findShortestPath(vPlayer, playerTile);
-                console.log(shortestPath);
                 shortestPath = newPath.totalCost < shortestPath.totalCost ? newPath : shortestPath;
             }
         }
@@ -149,19 +148,8 @@ export class VirtualPlayerService {
             vPlayer.stats.attack += 2;
             vPlayer.stats.defense += 2;
         }
-        console.log(path);
-        console.log(path.length);
         return path;
     }
-
-    // private findTargetPlayerInReachableTiles(reachableTiles: Tile[], player: FormPlayer): FormPlayer | undefined {
-    //     for (const tile of reachableTiles) {
-    //         if (tile.player && tile.player.name !== player.name) {
-    //             return tile.player;
-    //         }
-    //     }
-    //     return undefined;
-    // }
     
     private findPlayerTile(player: FormPlayer) {
         const map = this.lobby.game.map;
