@@ -286,7 +286,7 @@ export class SocketManager {
                 if (loser) {
                     const droppedTiles = this.dropInventoryOnMap(loser, lobby.game.map);
 
-                    this.sio.to(infos.lobbyCode).emit('updatedInventory', {
+                    this.sio.to(infos.lobbyCode).emit(SocketEvents.UpdatedInventory, {
                         updatedTiles: droppedTiles,
                         player: loser,
                     });
@@ -399,8 +399,8 @@ export class SocketManager {
             if (!current || visited.has(current.id)) continue;
             visited.add(current.id);
     
-            if (!current.player && !current.hasObject && (current.type !== TileTypes.Wall && 
-                current.type !== TileTypes.DoorClosed && current.type !== TileTypes.DoorOpen)) {
+            if (!current.player && !current.hasObject && current.type !== TileTypes.Wall ||
+                current.type !== TileTypes.DoorClosed ) {
                 freeTiles.push(current);
             }
     

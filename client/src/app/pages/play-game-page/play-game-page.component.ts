@@ -285,7 +285,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
             
             console.log(newItem);
-            console.log(this.inGameService.lobby?.game.map);
         });
         
         this.socketClientService.on(SocketEvents.ChooseItemToDrop, (data: { newItem: GameItem; inventory: GameItem[]; tile: Tile}) => {
@@ -303,9 +302,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     });
                 }
             });
-        }
-        );     
-        this.socketClientService.on('updatedInventory', (data:{ updatedTiles:Tile[], player:FormPlayer }) => {
+        });     
+        
+        this.socketClientService.on(SocketEvents.UpdatedInventory, (data:{ updatedTiles:Tile[], player:FormPlayer }) => {
             if (this.inGameService.lobby) {
                 data.updatedTiles.forEach((tile: Tile) => {
                     const localTile = this.inGameService.lobby!.game.map.find(t => t.id === tile.id);

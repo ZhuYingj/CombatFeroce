@@ -689,5 +689,13 @@ describe('PlayGamePageComponent', () => {
         dialogSpy.open.and.returnValue(dialogRefSpy);
         component.ngOnInit();
         });
-          
+
+        describe('Battle lost : inventory dropped', () => {
+            beforeEach(() => {
+                inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK_ITEM, FORM_PLAYER_MOCK_2];
+                player1 = { ...FORM_PLAYER_MOCK_ITEM};
+                player1.inventory = MOCK_ITEMS;
+                player2 = { ...FORM_PLAYER_MOCK_2 };
+            });
+        });
 })
