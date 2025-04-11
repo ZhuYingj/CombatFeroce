@@ -11,7 +11,7 @@ import { InventoryComponent } from '@app/components/inventory/inventory.componen
 import { PlayMapComponent } from '@app/components/play-map/play-map.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
-import { GameItem } from '@common/interfaces/game-item';
+import { GameLogService } from '@app/services/game-log.service/game-log.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
@@ -23,12 +23,12 @@ import { GameItemTypes } from '@common/enums/game-item-types';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
+import { GameItem } from '@common/interfaces/game-item';
 import { Lobby } from '@common/interfaces/lobby';
 import { Tile } from '@common/interfaces/tile';
 import { of, Subscription } from 'rxjs';
 import { PlayGamePageComponent } from './play-game-page.component';
 import SpyObj = jasmine.SpyObj;
-import { GameLogService } from '@app/services/game-log.service/game-log.service';
 
 
 const routes: Routes = [];
@@ -571,7 +571,7 @@ describe('PlayGamePageComponent', () => {
 
         it ('potion item 1', () => {
             player1.baseStats = {...player1.stats};
-            component['applyItemEffect'](MOCK_ITEMS[0], player1, player2);
+            component['applyItemEffect']({id: 1} as GameItem, player1, player2);
             expect(player1.stats.speed).toEqual( player1.baseStats.speed + 2);
             expect(player1.stats.health).toEqual( player1.baseStats.health -1);
         });
