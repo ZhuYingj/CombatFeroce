@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Serif&display=swap');
+
+* {
+    font-family: 'Roboto Serif', sans-serif;
+    font-size: 14px;
+}
+
+main { 
+    display: flex;
+    flex-direction: column;  
+}
+
+.journal-controls {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+button {
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 5px;
+
+    &.active {
+        background-color: #ffaa00;
+        color: black;
+    }
+
+    &:hover {
+        background-color: #aaa;
+    }
+}
+
+.journal-entries {
+    border-radius: 5px;
+    word-wrap: break-word;
+}
+
+.journal-entries .entry {
+    // margin-bottom: 5px;
+    padding: 10px;
+    background-color: rgba(158, 103, 0, 0.8);    
+    border-radius: 5px;
+    border: 2px solid #ffaa00;
+}
