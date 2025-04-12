@@ -166,6 +166,7 @@ export class LobbiesService {
             attack: DEFAULT_VALUE,
             defense: DEFAULT_VALUE,
         };
+        stats.maxHealth = stats.health;
 
         const statNames = [DiceValue.Attack, DiceValue.Defense, BonusValue.Hp, BonusValue.Speed] as const;
         const randomStat = statNames[Math.floor(Math.random() * statNames.length)];
@@ -180,6 +181,7 @@ export class LobbiesService {
             stats,
             dice4Value,
             dice6Value,
+            actionsRemaining: 1,
         };
 
         const newLobbyPlayers = [...lobby.players, virtualPlayer];
