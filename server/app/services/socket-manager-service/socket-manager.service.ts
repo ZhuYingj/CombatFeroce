@@ -115,13 +115,15 @@ export class SocketManager {
                 let aiTurn = false;
                 this.classicGameService.countdowns[lobbyCode].timeout = setInterval(() => {
                     if (this.classicGameService.countdowns[lobbyCode].timeLeft >= 0) {
-                       const CURRENT_PLAYER = this.classicGameService.gameLobbies[lobbyCode].lobby.players[this.classicGameService.gameLobbies[lobbyCode].currentPlayerIndex];
+                        const players = this.classicGameService.gameLobbies[lobbyCode]?.lobby.players;
+                        const currentIndex = this.classicGameService.gameLobbies[lobbyCode]?.currentPlayerIndex;
+                        const CURRENT_PLAYER = players?.[currentIndex];
                         if (!this.classicGameService.battles[lobbyCode]) {
                             this.classicGameService.countdowns[lobbyCode].timeLeft--;
                             this.sio.to(lobbyCode).emit(SocketEvents.UpdateCountdown, (this.classicGameService.countdowns[lobbyCode].timeLeft/TICK_RATE | 0));
                         }
                         
-                        if (CURRENT_PLAYER.name.startsWith('JV') && !aiTurn) {
+                        if (CURRENT_PLAYER && CURRENT_PLAYER.name.startsWith('JV') && !aiTurn) {
                             aiTurn = true;
                             const responseTime = VIRTUAL_PLAYER_RESPONSE_TIME;
                             CURRENT_PLAYER.stats.movement = CURRENT_PLAYER.stats.speed;

@@ -117,28 +117,54 @@ export class VirtualPlayerService {
         const players = this.classicGameService.startBattle(this.lobbyCode, initialPlayer, targetPlayer);
         this.sio.to(this.lobbyCode).emit(SocketEvents.StartBattle, players);
         this.classicGameService.remainingCombatAction[this.lobbyCode] = { actionNb: 2 };
-
         this.currentActivePlayer = initialPlayer;
         this.inCombatPlayers = players;
 
-        this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
-            if (this.classicGameService.battles[this.lobbyCode].timeLeft >= 0) {
-                this.classicGameService.battles[this.lobbyCode].timeLeft--;
-                this.sio.to(this.lobbyCode).emit(
-                    SocketEvents.BattleCountdown,
-                    (this.classicGameService.battles[this.lobbyCode].timeLeft / TICK_RATE) | 0
-                );
-                if(this.currentActivePlayer.type && !this.aiTurn) {
+        if (this.inCombatPlayers.every(p => p.type !== undefined)) {
+            this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
+                console.log(this.aiTurn);
+                if(!this.aiTurn) {
                     this.aiTurn = true;
                     setTimeout(() => {
                         this.attackInCombat();
+                        if(this.inCombatPlayers.some(p => p.stats.health <= 0)) {
+                            const deadPlayer = this.inCombatPlayers.find(p => p.stats.health <= 0);
+                            const spawnPoint = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find(t => t.id === deadPlayer.startPointTileId);
+                            const currentTileAi = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find(t => t.player && t.player.name === deadPlayer.name);
+                            if(spawnPoint.id != currentTileAi.id) {
+                                spawnPoint.player = currentTileAi.player;
+                                currentTileAi.player = undefined;
+                                this.sio.to(this.lobbyCode).emit(SocketEvents.PlayerTeleported, { from: currentTileAi, to: spawnPoint });
+                            }
+                            this.classicGameService.endCombat(this.lobbyCode);
+                            for(let player of this.classicGameService.gameLobbies[this.lobbyCode].lobby.players) {
+                                player.stats.health = player.stats.maxHealth;
+                            }
+                        }
                     }, 2000);
                 }
-            } else {
-                this.classicGameService.battles[this.lobbyCode].timeLeft = BATTLE_TIME;
-                this.sio.to(this.lobbyCode).emit(SocketEvents.ChangeCombatTurn);
-            }
-        }, SERVER_TICK);
+            }, SERVER_TICK);
+        } else {
+            //This is for when AI initiate vs real player for now
+            this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
+                if (this.classicGameService.battles[this.lobbyCode].timeLeft >= 0) {
+                    this.classicGameService.battles[this.lobbyCode].timeLeft--;
+                    this.sio.to(this.lobbyCode).emit(
+                        SocketEvents.BattleCountdown,
+                        (this.classicGameService.battles[this.lobbyCode].timeLeft / TICK_RATE) | 0
+                    );
+                    if(this.currentActivePlayer.type && !this.aiTurn) {
+                        this.aiTurn = true;
+                        setTimeout(() => {
+                            this.attackInCombat();
+                        }, 2000);
+                    }
+                } else {
+                    this.classicGameService.battles[this.lobbyCode].timeLeft = BATTLE_TIME;
+                    this.sio.to(this.lobbyCode).emit(SocketEvents.ChangeCombatTurn);
+                }
+            }, SERVER_TICK);
+        }
     }
 
 
@@ -461,7 +487,7 @@ export class VirtualPlayerService {
     }
 
     private attackInCombat() {
-        if (this.currentActivePlayer.type && this.classicGameService.battles[this.lobbyCode].timeLeft) {
+        if (this.currentActivePlayer.type && this.classicGameService.battleTimeouts[this.lobbyCode] && this.classicGameService.battles[this.lobbyCode].timeLeft) {
             const enemy = this.inCombatPlayers.find((player) => player.name !== this.currentActivePlayer.name);
             const enemyTileType = this.lobby.game.map.find((tile) => tile.player?.name === enemy.name)?.type;
             let players: {
@@ -493,6 +519,9 @@ export class VirtualPlayerService {
             const result = this.calculateDiceRoll(players.attacker, players.defender, players.lobbyCode, players.isDebug);
             const resultStats = result < 0 ? 0 : result;
 
+            if(this.inCombatPlayers.every(p => p.type) && result>0) {
+                enemy.stats.health -= result;
+            }
             this.classicGameService.gameLobbies[players.lobbyCode].lobby.players.forEach((player) => {
                 if (player.name === players.attacker.name) {
                     player.stats.totalDamageDealt = (player.stats.totalDamageDealt ?? 0) + resultStats;
@@ -508,13 +537,13 @@ export class VirtualPlayerService {
             setTimeout(() => {
                 this.sio.to(players.lobbyCode).emit(SocketEvents.ChangeAnimation, { tile: selfTile, animation: 'idle.gif' });
                 if(this.classicGameService.battles[this.lobbyCode]) {
-                    this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
+                    if(!this.inCombatPlayers.every(p => p.type)) this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
                     this.currentActivePlayer = 
                         this.currentActivePlayer.name === this.inCombatPlayers[0].name
                         ? this.inCombatPlayers[1]
                         : this.inCombatPlayers[0];
-                        this.aiTurn = false;
                 }
+                this.aiTurn = false;
             }, 500); 
             this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
         }
