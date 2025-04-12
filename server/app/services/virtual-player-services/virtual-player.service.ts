@@ -120,7 +120,7 @@ export class VirtualPlayerService {
         this.currentActivePlayer = initialPlayer;
         this.inCombatPlayers = players;
 
-        if (this.inCombatPlayers.every(p => p.type !== undefined)) {
+        if (this.inCombatPlayers.every(p => p.name.startsWith('JV'))) {
             this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
                 console.log(this.aiTurn);
                 if(!this.aiTurn) {
