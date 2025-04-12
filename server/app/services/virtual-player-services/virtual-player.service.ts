@@ -83,6 +83,7 @@ export class VirtualPlayerService {
     private action(vPlayer: FormPlayer, path: Tile[]) {
         const playerTile = this.lobby.game.map.find(t=>t.player?.name === vPlayer.name);
         if (!playerTile) return;
+        console.log(playerTile.id + "========================");
         const adjTiles = this.getAdjacentTiles(playerTile);
         let door;
         //console.log("in action", this.remainingMoves);
@@ -97,13 +98,13 @@ export class VirtualPlayerService {
         //console.log('door', door);
         if (door)
             this.sio.to(this.lobbyCode).emit(SocketEvents.DoorChange, door); // UPDATE SERVER 
-        /*
-        if (this.remainingMoves > 0) {
-            console.log('still have movement', this.remainingMoves);
-            const path = this.pathToTake(vPlayer);
-            if (path.length > 0)
-                this.sendValidMovements(path, vPlayer, false);
-        }*/
+        
+        // if (this.remainingMoves > 0) {
+        //     console.log('still have movement', this.remainingMoves);
+        //     const path = this.pathToTake(vPlayer);
+        //     if (path.length > 0)
+        //         this.sendValidMovements(path, vPlayer, false);
+        // }
     }
 
     private initiateCombat(initialPlayer: FormPlayer, path: Tile[]) {
@@ -333,6 +334,7 @@ export class VirtualPlayerService {
     private sendValidMovements(path: Tile[], player: FormPlayer, grabItem: boolean) {
         let index = 0;
         const MOVE_DELAY = 150;
+        //let updatedPlayer;
         console.log("in sendvalid movements", path);
         if(path.length > 0 && path[path.length-1].player) {
             path.pop();
@@ -355,10 +357,9 @@ export class VirtualPlayerService {
                             updatedTile: tileEnd,
                             newItem: newItem, 
                         });
-                        tileEnd.object = undefined;
                     }
-                    this.lobby.game.map.find(t=>t.id === path[0].id).player = undefined;
-                    this.lobby.game.map.find(t=>t.id === path[path.length-1].id).player = tileEnd.player;
+                    //updatedPlayer = { ...tileEnd.player };
+                    tileEnd.object = undefined;
                 }
                 return;
             }
@@ -421,6 +422,10 @@ export class VirtualPlayerService {
             } */
             index++;
         }, MOVE_DELAY);
+        const updatedPlayer = this.lobby.game.map.find(t=>t.id === path[0].id).player;
+        //console.log("updated player ======================", updatedPlayer);
+        this.lobby.game.map.find(t=>t.id === path[path.length-1].id).player = updatedPlayer;
+        this.lobby.game.map.find(t=>t.id === path[0].id).player = undefined;
     }
 
     private canMoveToTile(tile: Tile): boolean {
