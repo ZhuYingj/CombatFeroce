@@ -12,6 +12,9 @@
                 } @else if (isAi(player)) {
                     <p class="material-symbols-outlined robot-icon">robot_2</p>
                 }
+                @if (this.inGameService.flagHolder === player.name){
+                   🚩
+                }
             </li>
         } 
     </ul>

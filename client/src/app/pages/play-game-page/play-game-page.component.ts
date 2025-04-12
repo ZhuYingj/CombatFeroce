@@ -20,6 +20,7 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { COUNTDOWN, DEFAULT_MAX_HEALTH, MAX_BATTLES_WON, TIMEOUT_TIME } from '@common/constants/constants';
+import { GameMode } from '@common/enums/game-mode';
 import { SocketEvents } from '@common/enums/socket-event';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
@@ -216,7 +217,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     if (this.inGameService.selfPlayer?.stats.battlesWon !== undefined) {
                         this.inGameService.selfPlayer.stats.battlesWon++;
                         
-                        if (this.inGameService.selfPlayer.stats.battlesWon >= MAX_BATTLES_WON) {
+                        if (this.inGameService.selfPlayer.stats.battlesWon >= MAX_BATTLES_WON && this.inGameService.lobby?.game.mode !== GameMode.Ctf) {
                             this.socketClientService.send(SocketEvents.GameOverWin, { lobbyCode: this.inGameService.lobby?.code, winnerName });
                         }
                     }
@@ -262,18 +263,24 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     registerVictoryEvents() : void {
-        this.socketClientService.on(SocketEvents.GameWinner, (info: { lobbyCode: string; winnerName: string }) => {
+        this.socketClientService.on(SocketEvents.GameWinner, (info: { lobbyCode: string, winnerName: string, winningTeam?: string }) => {
             this.gameDone = true;
             this.gameLogService.addEndGameEntry(this.inGameService.playerOrder.map((player) => player.name));
-            this.snackBar.open(`Le gagnant est: ${info.winnerName}`, 'Fermer');
+            if (info.winningTeam){
+                // CTF winner
+                this.snackBar.open(`Le gagnant est l'équipe ${info.winningTeam === 'blueTeam' ? 'bleue' : 'rouge'}`, 'Fermer');
+            }
+            else{
+                this.snackBar.open(`Le gagnant est: ${info.winnerName}`, 'Fermer');
+            }
             setTimeout(() => {
                 this.router.navigate(['/statistics'], { queryParams: { lobbyCode: info.lobbyCode } });
             }, COUNTDOWN);
         });
 
-        this.socketClientService.on(SocketEvents.PlayerCollectedItem, (data: { playerName: string; updatedInventory: GameItem[]; updatedTile: Tile; newItem: GameItem }) => {
+        this.socketClientService.on(SocketEvents.PlayerCollectedItem, (data: { playerName: string, updatedInventory: GameItem[], updatedTile: Tile; newItem: GameItem }) => {
             const { playerName, updatedInventory, updatedTile, newItem } = data;
-        
+  
             if (playerName === this.inGameService.selfPlayer?.name) {
                 this.inGameService.selfPlayer.inventory = updatedInventory?.filter(item => !!item) ?? [];                
                 
@@ -284,11 +291,13 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 tileToUpdate.object = updatedTile.object;
                 tileToUpdate.hasObject = updatedTile.hasObject;
             }
-            
+            if (newItem.id === 9){
+                this.inGameService.flagHolder = playerName;
+            }
             console.log(newItem);
         });
         
-        this.socketClientService.on(SocketEvents.ChooseItemToDrop, (data: { newItem: GameItem; inventory: GameItem[]; tile: Tile}) => {
+        this.socketClientService.on(SocketEvents.ChooseItemToDrop, (data: { newItem: GameItem, inventory: GameItem[], tile: Tile}) => {
             const { newItem, inventory, tile } = data;            
             this.dialog.open(ChooseItemDialogComponent, {
                 data: { newItem, inventory, tile },

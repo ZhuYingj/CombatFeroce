@@ -80,6 +80,10 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                     if (!this.inGameService.selfPlayer.stats.movement && !this.isActionAvailable(toTile)) {
                         this.socketService.send(SocketEvents.EndTurnEarly, this.inGameService.lobby?.code);
                     }
+                    if (toTile.id === this.inGameService.startPointTile?.id && this.inGameService.selfPlayer.inventory?.some(item => item.id === 9)){
+                        const winnerTeam = this.inGameService.blueTeam.some(p => p.name === this.inGameService.selfPlayer?.name) ? 'blueTeam' : 'redTeam';
+                        this.socketService.send(SocketEvents.GameOverWin, { lobbyCode: this.inGameService.lobby?.code, winnerName: this.inGameService.selfPlayer.name, winningTeam: winnerTeam});
+                    }
                 }
             }
             if (this.inGameService.lobby) {

@@ -172,7 +172,7 @@ export class SocketManager {
                                 this.sio.to(this.playerSocketList[info.lobbyCode][player.name])
                                 .emit(SocketEvents.ChooseItemToDrop, { newItem: to.object, inventory: player.inventory, tile: to });
                             } else {
-                                const collectedItem = to.object; 
+                                const collectedItem = to.object;
                                 player.inventory.push(collectedItem);
                                 to.hasObject = false;
                                 to.object = undefined;
@@ -305,7 +305,7 @@ export class SocketManager {
                 this.statisticsService.updatePlayersList(playerInfo.lobbyCode, this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList);
             });
             
-            socket.on(SocketEvents.GameOverWin, (infos: { lobbyCode: string; winnerName: string }) => {
+            socket.on(SocketEvents.GameOverWin, (infos: { lobbyCode: string, winnerName: string, winningTeam?: string }) => {
                 this.classicGameService.resetCountdown(infos.lobbyCode);
                 this.sio.to(infos.lobbyCode).emit(SocketEvents.GameWinner, infos);
                 this.statisticsService.stopTimer(infos.lobbyCode);

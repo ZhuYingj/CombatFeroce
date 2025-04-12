@@ -45,7 +45,8 @@ export class InGameService {
     private gameLogService = inject(GameLogService);
 
     blueTeam: FormPlayer[] = [];
-    redTeam: FormPlayer[] = [];    
+    redTeam: FormPlayer[] = [];
+    flagHolder: string = '';
 
     constructor() {
         this.handleUpdateGame();
@@ -221,6 +222,7 @@ export class InGameService {
         this.evadeAttemptsRemaining= 2;
         this.blueTeam = [];
         this.redTeam = [];
+        this.flagHolder = '';
     }
 
     initializeTurnOrder(): void {

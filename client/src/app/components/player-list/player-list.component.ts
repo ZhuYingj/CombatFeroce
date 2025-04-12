@@ -52,4 +52,7 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     isRedTeam(player: FormPlayer) {
         return this.inGameService.redTeam.some(p => p.name === player.name);
     }
+    // hasFlag(player: FormPlayer){
+    //     return player.inventory?.some(item => item.id === 9);
+    // }
 }
