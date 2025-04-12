@@ -32,7 +32,7 @@ export class VirtualPlayerService {
 
     //info: { path: Tile[]; lobbyCode: string; player: FormPlayer}
 
-    simulateTurn(code: string, initialPlayer: FormPlayer, targetPlayer?: FormPlayer) {
+    simulateTurn(code: string, initialPlayer: FormPlayer) {
         this.lobbyCode = code;
         this.lobby = this.classicGameService.gameLobbies[code].lobby;
         this.remainingMoves = initialPlayer.stats.movement ?? 0;
@@ -67,47 +67,10 @@ export class VirtualPlayerService {
                     const path = this.pathToTake(initialPlayer);
                     if (path.length > 0)
                         this.sendValidMovements(path, initialPlayer, path[path.length-1].object?.type !== GameItemTypes.StartPoint && !path[path.length-1].player);
-                    this.action(initialPlayer);
-
-                    if (false) {
-                   // if (initialPlayer.actionsRemaining > 0) {
-                        this.classicGameService.battles[this.lobbyCode] = { timeLeft: BATTLE_TIME / TICK_RATE };
-                        const players = this.classicGameService.startBattle(this.lobbyCode, initialPlayer, path[path.length - 1].player);
-                        this.sio.to(this.lobbyCode).emit(SocketEvents.StartBattle, players);
-                        this.classicGameService.remainingCombatAction[this.lobbyCode] = { actionNb: 2 };
-    
-                        this.currentActivePlayer = initialPlayer;
-                        this.inCombatPlayers = players;
-                        this.inCombat = true;
-                        this.isMyTurn = true;
-    
-                        this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
-                            if (this.classicGameService.battles[this.lobbyCode].timeLeft >= 0) {
-                                this.classicGameService.battles[this.lobbyCode].timeLeft--;
-                                this.sio.to(this.lobbyCode).emit(
-                                    SocketEvents.BattleCountdown,
-                                    (this.classicGameService.battles[this.lobbyCode].timeLeft / TICK_RATE) | 0
-                                );
-                            } else {
-                                this.currentActivePlayer =
-                                    this.currentActivePlayer.name === this.inCombatPlayers[0].name
-                                        ? this.inCombatPlayers[1]
-                                        : this.inCombatPlayers[0];
-    
-                                this.aiTurn = false;
-                                this.isMyTurn = this.currentActivePlayer.name.startsWith("JV");
-                                this.sio.to(this.lobbyCode).emit(SocketEvents.ChangeCombatTurn);
-    
-                                if (this.isMyTurn) {
-                                    this.simulateTurn(this.lobbyCode, this.currentActivePlayer, this.inCombatPlayers.find(p => p.name !== this.currentActivePlayer.name)!);
-                                }
-                            }
-                        }, SERVER_TICK);
-                    }
+                    this.action(initialPlayer, path);
                 }
             }, VIRTUAL_PLAYER_RESPONSE_TIME);
         } else {
-            console.log('here');
             if (!this.aiTurn) {
                 this.aiTurn = true;
                 setTimeout(() => {
@@ -117,7 +80,7 @@ export class VirtualPlayerService {
         }
     }
 
-    private action(vPlayer: FormPlayer) {
+    private action(vPlayer: FormPlayer, path: Tile[]) {
         const playerTile = this.lobby.game.map.find(t=>t.player?.name === vPlayer.name);
         if (!playerTile) return;
         const adjTiles = this.getAdjacentTiles(playerTile);
@@ -126,20 +89,55 @@ export class VirtualPlayerService {
         for (const tile of adjTiles) {
             if (tile.player) {
                 console.log('player in sight');
-                return this.attackInCombat();
+                return this.initiateCombat(vPlayer, path);
             }
             else if (tile.type === TileTypes.DoorClosed)
                 door = tile;
         }
         //console.log('door', door);
         if (door)
-            this.sio.to(this.lobbyCode).emit(SocketEvents.DoorChange, door);
+            this.sio.to(this.lobbyCode).emit(SocketEvents.DoorChange, door); // UPDATE SERVER 
+        /*
         if (this.remainingMoves > 0) {
             console.log('still have movement', this.remainingMoves);
             const path = this.pathToTake(vPlayer);
             if (path.length > 0)
                 this.sendValidMovements(path, vPlayer, false);
-        }
+        }*/
+    }
+
+    private initiateCombat(initialPlayer: FormPlayer, path: Tile[]) {
+        this.classicGameService.gameLobbies[this.lobbyCode].lobby.players.forEach((player) => {
+            if (player.name === initialPlayer.name || player.name === path[path.length-1].player.name) {
+                player.stats.battleCount = (player.stats.battleCount || 0) + 1;
+            }
+        });
+        this.classicGameService.battles[this.lobbyCode] = { timeLeft: BATTLE_TIME / TICK_RATE };
+        const players = this.classicGameService.startBattle(this.lobbyCode, initialPlayer, path[path.length - 1].player);
+        this.sio.to(this.lobbyCode).emit(SocketEvents.StartBattle, players);
+        this.classicGameService.remainingCombatAction[this.lobbyCode] = { actionNb: 2 };
+
+        this.currentActivePlayer = initialPlayer;
+        this.inCombatPlayers = players;
+
+        this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
+            if (this.classicGameService.battles[this.lobbyCode].timeLeft >= 0) {
+                this.classicGameService.battles[this.lobbyCode].timeLeft--;
+                this.sio.to(this.lobbyCode).emit(
+                    SocketEvents.BattleCountdown,
+                    (this.classicGameService.battles[this.lobbyCode].timeLeft / TICK_RATE) | 0
+                );
+                if(this.currentActivePlayer.type && !this.aiTurn) {
+                    this.aiTurn = true;
+                    setTimeout(() => {
+                        this.attackInCombat();
+                    }, 2000);
+                }
+            } else {
+                this.classicGameService.battles[this.lobbyCode].timeLeft = BATTLE_TIME;
+                this.sio.to(this.lobbyCode).emit(SocketEvents.ChangeCombatTurn);
+            }
+        }, SERVER_TICK);
     }
 
 
@@ -432,7 +430,6 @@ export class VirtualPlayerService {
     private attackInCombat() {
         if (this.currentActivePlayer.type && this.classicGameService.battles[this.lobbyCode].timeLeft) {
             const enemy = this.inCombatPlayers.find((player) => player.name !== this.currentActivePlayer.name);
-
             const enemyTileType = this.lobby.game.map.find((tile) => tile.player?.name === enemy.name)?.type;
             let players: {
                 attacker: FormPlayer;
@@ -479,6 +476,11 @@ export class VirtualPlayerService {
                 this.sio.to(players.lobbyCode).emit(SocketEvents.ChangeAnimation, { tile: selfTile, animation: 'idle.gif' });
                 if(this.classicGameService.battles[this.lobbyCode]) {
                     this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
+                    this.currentActivePlayer = 
+                        this.currentActivePlayer.name === this.inCombatPlayers[0].name
+                        ? this.inCombatPlayers[1]
+                        : this.inCombatPlayers[0];
+                        this.aiTurn = false;
                 }
             }, 500); 
             this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
