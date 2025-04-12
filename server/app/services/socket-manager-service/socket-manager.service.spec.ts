@@ -765,4 +765,19 @@ describe('SocketManager service tests', () => {
             done();
         }, RESPONSE_DELAY);
     });
+
+    it('should update player items picked stats and call updatePlayersList', (done) => {
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
+        FORM_PLAYER_MOCK.stats.totalItemsPicked = 0;
+        service['statisticsService'].updatePlayersList(lobbyCode, [FORM_PLAYER_MOCK]);
+        const updatePlayersListSpy = sinon.spy(service['statisticsService'], 'updatePlayersList');
+        clientSocket.emit('updatePlayerItemsPicked', { lobbyCode, player: FORM_PLAYER_MOCK.name });
+    
+        setTimeout(() => {
+            expect(FORM_PLAYER_MOCK.stats.totalItemsPicked).to.equal(1);
+            expect(updatePlayersListSpy.calledOnce).to.be.true;
+    
+            done();
+        }, RESPONSE_DELAY);
+    });
 });

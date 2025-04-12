@@ -312,6 +312,16 @@ export class SocketManager {
                 this.statisticsService.updatePlayersList(playerInfo.lobbyCode, this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList);
             });
             
+            socket.on(SocketEvents.UpdatePlayerItemsPicked, (playerInfo: { lobbyCode: string; player: string }) => {
+                const playerName = playerInfo.player;
+                this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList.forEach((p) => {
+                    if (p.name === playerName) {
+                        p.stats.totalItemsPicked = (p.stats.totalItemsPicked ?? 0) + 1;
+                    }
+                });
+                this.statisticsService.updatePlayersList(playerInfo.lobbyCode, this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList);
+            });
+            
             socket.on(SocketEvents.GameOverWin, (infos: { lobbyCode: string; winnerName: string }) => {
                 this.classicGameService.resetCountdown(infos.lobbyCode);
                 this.sio.to(infos.lobbyCode).emit(SocketEvents.GameWinner, infos);

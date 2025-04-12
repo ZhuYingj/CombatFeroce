@@ -1,17 +1,18 @@
+<main>
+    <div class="journal-controls">
+        <button (click)="setFilter('all')" [class.active]="filter === 'all'">Tous</button>
+        <button (click)="setFilter('mine')" [class.active]="filter === 'mine'">Mes événements</button>
+    </div>
 
-<div class="journal-controls">
-    <button (click)="setFilter('all')" [class.active]="filter === 'all'">Tous</button>
-    <button (click)="setFilter('mine')" [class.active]="filter === 'mine'">Mes événements</button>
-</div>
-
-<div class="journal-entries">
-    @for(entry of getFilteredEntries(); track entry.timestamp) {
-        <div class="journal-entry">
+    <div class="journal-entries">
+        @for(entry of getFilteredEntries(); track entry.timestamp) {
+        <div class="entry">
             <span class="timestamp">{{ entry.timestamp }}</span>
             @if (entry.players) {
-                <span> {{ entry.players.join(', ') }}</span>
+            <span class="players"> {{ entry.players.join(', ') }}</span>
             }
             <p class="message">{{ entry.message }}</p>
         </div>
-    }
-</div>
+        }
+    </div>
+</main>
