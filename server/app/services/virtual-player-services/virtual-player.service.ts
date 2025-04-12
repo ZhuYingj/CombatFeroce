@@ -1,5 +1,6 @@
 import { MAX_ATTACK, MIN_ATTACK } from "@app/constants/in-game";
 import { SERVER_TICK, TICK_RATE } from "@app/constants/server";
+import { ANIMATION_ATTACK_DELAY, ATTACK_DELAY } from "@app/constants/virtual-player";
 import { BATTLE_TIME, VIRTUAL_PLAYER_RESPONSE_TIME } from "@common/constants/constants";
 import { GameItemTypes } from "@common/enums/game-item-types";
 import { SocketEvents } from "@common/enums/socket-event";
@@ -72,10 +73,40 @@ export class VirtualPlayerService {
         } else {
             if (!this.aiTurn) {
                 this.aiTurn = true;
-                setTimeout(() => {
+                setTimeout(() => {
                     this.attackInCombat();
-                }, 2000);
+                }, ATTACK_DELAY);
             }
+        }
+    }
+
+    handleAiLostCombat () {
+        const deadPlayer = this.inCombatPlayers.find(p => p.stats.health <= 0);
+        const spawnPoint = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find(t => t.id === deadPlayer.startPointTileId);
+        const currentTileAi = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find(t => t.player && t.player.name === deadPlayer.name);
+
+        let fallbackSpawnTile = spawnPoint;
+        if (spawnPoint.player) {
+            const adjacentTiles = this.getAdjacentTiles(spawnPoint);
+            const validTiles = adjacentTiles.filter(tile =>
+                !tile.player &&
+                tile.type !== TileTypes.DoorClosed &&
+                tile.type !== TileTypes.DoorOpen
+            );
+            if (validTiles.length > 0) {
+                fallbackSpawnTile = validTiles[0];
+                fallbackSpawnTile.player = currentTileAi.player;
+                currentTileAi.player = undefined;
+                this.sio.to(this.lobbyCode).emit(SocketEvents.PlayerTeleported, { from: currentTileAi, to: fallbackSpawnTile });
+            }
+        } else if(currentTileAi && spawnPoint.id != currentTileAi.id) {
+            spawnPoint.player = currentTileAi.player;
+            currentTileAi.player = undefined;
+            this.sio.to(this.lobbyCode).emit(SocketEvents.PlayerTeleported, { from: currentTileAi, to: spawnPoint });
+        }
+        this.classicGameService.endCombat(this.lobbyCode);
+        for(let player of this.classicGameService.gameLobbies[this.lobbyCode].lobby.players) {
+            player.stats.health = player.stats.maxHealth;
         }
     }
 
@@ -121,52 +152,44 @@ export class VirtualPlayerService {
         this.inCombatPlayers = players;
 
         if (this.inCombatPlayers.every(p => p.name.startsWith('JV'))) {
-            this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
-                console.log(this.aiTurn);
-                if(!this.aiTurn) {
-                    this.aiTurn = true;
-                    setTimeout(() => {
-                        this.attackInCombat();
-                        if(this.inCombatPlayers.some(p => p.stats.health <= 0)) {
-                            const deadPlayer = this.inCombatPlayers.find(p => p.stats.health <= 0);
-                            const spawnPoint = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find(t => t.id === deadPlayer.startPointTileId);
-                            const currentTileAi = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find(t => t.player && t.player.name === deadPlayer.name);
-                            if(spawnPoint.id != currentTileAi.id) {
-                                spawnPoint.player = currentTileAi.player;
-                                currentTileAi.player = undefined;
-                                this.sio.to(this.lobbyCode).emit(SocketEvents.PlayerTeleported, { from: currentTileAi, to: spawnPoint });
-                            }
-                            this.classicGameService.endCombat(this.lobbyCode);
-                            for(let player of this.classicGameService.gameLobbies[this.lobbyCode].lobby.players) {
-                                player.stats.health = player.stats.maxHealth;
-                            }
-                        }
-                    }, 2000);
-                }
-            }, SERVER_TICK);
+            this.handleCombatBetweenAi();
         } else {
-            //This is for when AI initiate vs real player for now
-            this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
-                if (this.classicGameService.battles[this.lobbyCode].timeLeft >= 0) {
-                    this.classicGameService.battles[this.lobbyCode].timeLeft--;
-                    this.sio.to(this.lobbyCode).emit(
-                        SocketEvents.BattleCountdown,
-                        (this.classicGameService.battles[this.lobbyCode].timeLeft / TICK_RATE) | 0
-                    );
-                    if(this.currentActivePlayer.type && !this.aiTurn) {
-                        this.aiTurn = true;
-                        setTimeout(() => {
-                            this.attackInCombat();
-                        }, 2000);
-                    }
-                } else {
-                    this.classicGameService.battles[this.lobbyCode].timeLeft = BATTLE_TIME;
-                    this.sio.to(this.lobbyCode).emit(SocketEvents.ChangeCombatTurn);
-                }
-            }, SERVER_TICK);
+            this.handleAiInitiateCombatWithPlayer();
         }
     }
 
+    private handleCombatBetweenAi () {
+        this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
+            if(!this.aiTurn) {
+                this.aiTurn = true;
+                setTimeout(() => {
+                    this.attackInCombat();
+                    if(this.inCombatPlayers.some(p => p.stats.health <= 0)) this.handleAiLostCombat();
+                }, ATTACK_DELAY);
+            }
+        }, SERVER_TICK);
+    }
+
+    private handleAiInitiateCombatWithPlayer () {
+        this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
+            if (this.classicGameService.battles[this.lobbyCode].timeLeft >= 0) {
+                this.classicGameService.battles[this.lobbyCode].timeLeft--;
+                this.sio.to(this.lobbyCode).emit(
+                    SocketEvents.BattleCountdown,
+                    (this.classicGameService.battles[this.lobbyCode].timeLeft / TICK_RATE) | 0
+                );
+                if(this.currentActivePlayer.type && !this.aiTurn) {
+                    this.aiTurn = true;
+                    setTimeout(() => {
+                        this.attackInCombat();
+                    }, ATTACK_DELAY);
+                }
+            } else {
+                this.classicGameService.battles[this.lobbyCode].timeLeft = BATTLE_TIME;
+                this.sio.to(this.lobbyCode).emit(SocketEvents.ChangeCombatTurn);
+            }
+        }, SERVER_TICK);
+    }
 
     private getAdjacentTiles(tile: Tile): Tile[] {
         const { x, y } = tile.position;
@@ -544,7 +567,7 @@ export class VirtualPlayerService {
                         : this.inCombatPlayers[0];
                 }
                 this.aiTurn = false;
-            }, 500); 
+            }, ANIMATION_ATTACK_DELAY); 
             this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
         }
     }

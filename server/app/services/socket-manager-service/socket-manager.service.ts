@@ -307,19 +307,7 @@ export class SocketManager {
                     if(aiPlayer.stats.health <= 0) {
                         this.virtualPlayerService.inCombat = false;
                         this.sio.to(players.lobbyCode).emit(SocketEvents.CombatResult, players.attacker.name);
-                        this.classicGameService.endCombat(players.lobbyCode);
-
-                        const spawnPoint = this.classicGameService.gameLobbies[players.lobbyCode].lobby.game.map.find(t => t.id === aiPlayer.startPointTileId);
-                        const currentTileAi = this.classicGameService.gameLobbies[players.lobbyCode].lobby.game.map.find(t => t.player && t.player.name === aiPlayer.name);
-                        if(spawnPoint.id != currentTileAi.id) {
-                            spawnPoint.player = currentTileAi.player;
-                            currentTileAi.player = undefined;
-                            this.sio.to(players.lobbyCode).emit(SocketEvents.PlayerTeleported, { from: currentTileAi, to: spawnPoint });
-                        }
-                        for(let player of this.classicGameService.gameLobbies[players.lobbyCode].lobby.players) {
-                            player.stats.health = player.stats.maxHealth;
-                        }
-                        
+                        this.virtualPlayerService.handleAiLostCombat();
                     }
                 }
             });
