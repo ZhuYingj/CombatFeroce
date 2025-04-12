@@ -85,7 +85,7 @@ export class VirtualPlayerService {
         if (!playerTile) return;
         //console.log(playerTile.id + "========================");
         const adjTiles = this.getAdjacentTiles(playerTile);
-        let door;
+        let door: Tile;
         //console.log("in action", this.remainingMoves);
         for (const tile of adjTiles) {
             if (tile.player) {
@@ -96,17 +96,19 @@ export class VirtualPlayerService {
                 door = tile;
         }
         //console.log('door', door);
-        if (door)
+        if (door) {
+            this.lobby.game.map.find(t => t.id === door.id).type = TileTypes.DoorOpen;
             this.sio.to(this.lobbyCode).emit(SocketEvents.DoorChange, door); // UPDATE SERVER 
-        
-        if (this.remainingMoves > 0) {
-            //console.log('still have movement', this.remainingMoves);
-            console.log("in action ===== vPlayer name", vPlayer.name);
-            const path = this.pathToTake(vPlayer);
-            console.log("in action ================", path);
-            if (path.length > 0)
-                return this.sendValidMovements(path, vPlayer, false);
         }
+        
+        // if (this.remainingMoves > 0) {
+        //     //console.log('still have movement', this.remainingMoves);
+        //     console.log("in action ===== vPlayer name", vPlayer.name);
+        //     const path = this.pathToTake(vPlayer);
+        //     console.log("in action ================", path);
+        //     if (path.length > 0)
+        //         return this.sendValidMovements(path, vPlayer, false);
+        // }
     }
 
     private initiateCombat(initialPlayer: FormPlayer, destination: Tile, targetPlayer: FormPlayer) {
@@ -176,13 +178,13 @@ export class VirtualPlayerService {
         let shortestPath: { path: Tile[], costs: number[], totalCost: number} = { path: [], costs: [], totalCost: Infinity};
         const doors = this.lobby.game.map.filter(t=>t.type === TileTypes.DoorClosed);
         for(const doorTile of doors) {
-            const playerTile = this.lobby.game.map.find(t => t.player?.name === player.name);
-            if (!playerTile) continue;
-            const newPath = this.findShortestPath(player, doorTile);
+            if(!doorTile) continue;
+            const newPath = this.findShortestPath(player, doorTile, true);
             if (newPath.path.length > 0 && newPath.totalCost < shortestPath.totalCost) {
                 shortestPath = newPath;
             }
         }
+        console.log("path to closest Door =============" + shortestPath);
         return shortestPath;
     }
 
@@ -234,7 +236,7 @@ export class VirtualPlayerService {
             if (player.name !== vPlayer.name) {
                 const playerTile = this.lobby.game.map.find(t => t.player?.name === player.name && t.player?.name !== vPlayer.name);
                 if (!playerTile) continue;
-                console.log("player tiles here ===== ", playerTile, this.lobby.game.map.find(t => t.player?.name === vPlayer.name))
+                //console.log("player tiles here ===== ", playerTile, this.lobby.game.map.find(t => t.player?.name === vPlayer.name))
 
                 const newPath = this.findShortestPath(vPlayer, playerTile);
                 if (newPath.path.length > 0 && newPath.totalCost < shortestPath.totalCost) {
@@ -252,8 +254,10 @@ export class VirtualPlayerService {
                 shortestPath = temp;
         }
     
-        if(shortestPath.totalCost === Infinity)
+        if(shortestPath.totalCost === Infinity) {
             shortestPath = this.pathToClosestDoor(vPlayer);
+            console.log("PATH TO DOOR = " + shortestPath);
+        }
                 
         if(shortestPath.totalCost === Infinity) return path;
         path.push(shortestPath.path[0]);
@@ -289,7 +293,7 @@ export class VirtualPlayerService {
         return path;
     }
 
-    private findShortestPath(player: FormPlayer, destination: Tile): { path: Tile[]; costs: number[]; totalCost: number } {
+    private findShortestPath(player: FormPlayer, destination: Tile, ignoreDoors: boolean = false): { path: Tile[]; costs: number[]; totalCost: number } {
         const startTile = this.lobby.game.map.find((tile) => tile.player?.name === player.name);
         console.log("in shortest path starting tiles = ", startTile.id, destination.id);
         if (!startTile || !destination) return { path: [], costs: [], totalCost: Infinity };
@@ -310,9 +314,9 @@ export class VirtualPlayerService {
             if (current.tile.id === destination.id) break;
     
             for (const neighbor of this.getAdjacentTiles(current.tile)) {
-                if (!this.canMoveToTile(neighbor)) continue;
+                if (!this.canMoveToTile(neighbor, ignoreDoors)) continue;
     
-                const moveCost = getCostTile(neighbor, player);
+                const moveCost = getCostTile(neighbor, player, ignoreDoors);
                 const newCost = (costSoFar.get(current.tile.id) ?? Infinity) + moveCost;
     
                 if (newCost < (costSoFar.get(neighbor.id) ?? Infinity)) {
@@ -338,8 +342,14 @@ export class VirtualPlayerService {
             path.unshift(startTile);
             costs.unshift(0);
         }
+
+        let totalCost: number = 0;
+        if  (ignoreDoors) {
+            path.pop();
+            totalCost = costSoFar.get(destination.id) - costs.pop();
+        }
         console.log("in shortestpath = ", path.length);
-        return { path, costs, totalCost: costSoFar.get(destination.id) ?? Infinity };
+        return { path, costs, totalCost: totalCost ?? Infinity};
     }
 
     private sendValidMovements(path: Tile[], player: FormPlayer, grabItem: boolean) {
@@ -444,7 +454,10 @@ export class VirtualPlayerService {
         this.lobby.game.map.find(t=>t.id === path[0].id).player = undefined;
     }
 
-    private canMoveToTile(tile: Tile): boolean {
+    private canMoveToTile(tile: Tile, ignoreDoors: boolean = false): boolean {
+        if (ignoreDoors) {
+            return tile.type !== TileTypes.Wall;
+        }
         return tile.type !== TileTypes.Wall && tile.type !== TileTypes.DoorClosed;
     }
 

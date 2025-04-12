@@ -15,7 +15,7 @@ export interface Tile {
     doorUsed?: boolean;
 }
 
-export function getCostTile(tile:Tile,player:FormPlayer): number {
+export function getCostTile(tile:Tile, player:FormPlayer, ignoreDoors: boolean = false): number {
     switch(tile.type){
         case TileTypes.Generic:
             return 1;
@@ -33,6 +33,6 @@ export function getCostTile(tile:Tile,player:FormPlayer): number {
         case TileTypes.None:
             return -1;
         case TileTypes.DoorClosed:
-            return -1;
+            return ignoreDoors ? 0 : -1;
     }
 }
