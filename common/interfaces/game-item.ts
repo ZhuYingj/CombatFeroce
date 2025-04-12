@@ -18,7 +18,7 @@ export interface GameItem {
     isPlaced?: boolean;
 }
 
-export function applyItemEffect(item: GameItem, player: FormPlayer, opponent: FormPlayer = undefined, map: Tile[] = []) {
+export function applyItemEffect(item: GameItem, player: FormPlayer, opponent: FormPlayer, map: Tile[] = []) {
     switch (item.id) {
         case 1: // Potion
             player.stats.speed += 2;
