@@ -18,7 +18,7 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 import { COUNTDOWN, TIMEOUT_TIME } from '@common/constants/constants';
 import { DEFAULT_VALUE, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, FORM_PLAYER_MOCK_ITEM } from '@common/constants/form-player-constants';
 import { MOCK_ITEMS, MOCK_LOBBY, MOCK_LOBBY_TWO_PLAYERS, MOCK_TILE_ICE, MOCK_TILE_NO_PLAYER } from '@common/constants/mock-constants';
-import { MOCK_VALID_MAP_5, PLAYER_ON_ICE, PLAYER_ON_WATER } from '@common/constants/mock-map-constants';
+import { MOCK_VALID_MAP_5, PLAYER_ON_ICE } from '@common/constants/mock-map-constants';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
@@ -591,11 +591,8 @@ describe('PlayGamePageComponent', () => {
         });
         it ('sword item 4', () => {
             player1.baseStats = {...player1.stats};
-            if (inGameServiceSpy.lobby)
-                inGameServiceSpy.lobby.game.map = PLAYER_ON_WATER;
-
-            component['applyItemEffect'](MOCK_ITEMS[3], player1, player2);
-            expect( player1.stats.attack).toEqual( player1.baseStats.attack + 2);
+            component['applyItemEffect'](MOCK_ITEMS[3], player1, player2);  
+            expect(player1.hasSword).toBeTrue();
         });
         it ('crystal item 5', () => {
             player1.baseStats = {...player1.stats};

@@ -189,7 +189,7 @@ export class InGameService {
             this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;
         }
     }
-
+  
     setIceEffect() {
         if (!this.selfPlayer || !this.lobby) return;
         const currentTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name);

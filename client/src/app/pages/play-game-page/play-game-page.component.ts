@@ -336,6 +336,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         player.stats.speed = base.speed;
         player.stats.health = base.health;
         player.hasCrystal = false;
+        player.hasSword = false;
         this.inGameService.evadeAttemptsRemaining = 2;
     }
 
@@ -365,12 +366,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 }
                 break;
             case 4: // Épée
-                const currentTile = this.inGameService.lobby?.game.map.find(
-                    (t) => t.player?.name === player.name
-                );
-                if (currentTile?.type === TileTypes.Water) {
-                    player.stats.attack += 2;
-                }
+                player.hasSword=true;
                 break;
             case 5: // Crystal
                 player.hasCrystal = true;
@@ -380,6 +376,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
     }  
 
+    
     startAction(): void {
         this.changePlayerAnimation('doing.gif');
         this.inGameService.isInAction = !this.inGameService.isInAction;
