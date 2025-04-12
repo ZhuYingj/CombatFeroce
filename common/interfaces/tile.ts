@@ -1,7 +1,7 @@
-import { GameItem } from './game-item';
 import { TileTypes } from '../enums/tile-type';
-import { Point } from './point';
 import { FormPlayer } from './form-player';
+import { GameItem } from './game-item';
+import { Point } from './point';
 
 export interface Tile {
     id: string;
