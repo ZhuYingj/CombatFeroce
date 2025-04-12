@@ -28,7 +28,7 @@ describe('GameLobbyPageComponent', () => {
     let socketServiceSpy: SpyObj<SocketClientService>;
     let lobbyServiceSpy: SpyObj<LobbyService>;
     let routerSpy: SpyObj<Router>;
-    const aiPlayer = {...FORM_PLAYER_AI_MOCK, type: AiType.Agressif};
+    const aiPlayer = {...FORM_PLAYER_AI_MOCK, type: AiType.Aggressive};
     const lobbyMockEvent = {...MOCK_LOBBY, players: [aiPlayer]};
 
     beforeEach(async () => {
@@ -285,7 +285,7 @@ describe('GameLobbyPageComponent', () => {
     });
 
     it('should not update AiType if it is the same', () => {
-        component.changeVirtualPlayerType(aiPlayer, AiType.Agressif);
+        component.changeVirtualPlayerType(aiPlayer, AiType.Aggressive);
         expect(lobbyServiceSpy.updateAiType).not.toHaveBeenCalled();
     });
 

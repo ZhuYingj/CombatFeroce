@@ -7,13 +7,13 @@ import { AVATARS, FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } fr
 import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { MOCK_VALID_MAP_1 } from '@common/constants/mock-map-constants';
 import { AiType } from '@common/enums/form-player-enum';
+import { GameItemTypes } from '@common/enums/game-item-types';
 import { Server } from 'app/server';
 import { expect } from 'chai';
 import { assert } from 'console';
 import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
-import { GameItemTypes } from '@common/enums/game-item-types';
 
 const RESPONSE_DELAY = 200;
 describe('SocketManager service tests', () => {
@@ -196,7 +196,7 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit aiTypeChanged when event is received', (done) => {
-        const player = {...FORM_PLAYER_AI_MOCK, type: AiType.Agressif};
+        const player = {...FORM_PLAYER_AI_MOCK, type: AiType.Aggressive};
         service['lobbies'][lobbyCode] = [player];
         clientSocket.emit('aiTypeChanged', {lobbyCode, player});
         setTimeout(() => {

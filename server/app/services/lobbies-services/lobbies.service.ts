@@ -177,7 +177,7 @@ export class LobbiesService {
         const virtualPlayer: FormPlayer = {
             name: randomName,
             imageAvatarUrl: randomAvatar,
-            type: AiType.Agressif,
+            type: AiType.Aggressive,
             stats,
             dice4Value,
             dice6Value,

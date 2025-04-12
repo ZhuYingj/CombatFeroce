@@ -1,3 +1,4 @@
+import { AiType } from '@common/enums/form-player-enum';
 import { GameItemTypes } from '../enums/game-item-types';
 import { FormPlayer } from './form-player';
 import { Point } from './point';
@@ -16,7 +17,7 @@ export interface GameItem {
 }
 
 export function getItemPriority(player: FormPlayer, item: GameItem): number {
-    if (player.type === 'agressive') {
+    if (player.type === AiType.Aggressive) {
         switch(item.id) {
             case 1:
                 return 3;
