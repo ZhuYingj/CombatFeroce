@@ -90,7 +90,7 @@ export class VirtualPlayerService {
         for (const tile of adjTiles) {
             if (tile.player) {
                 console.log('player in sight');
-                return this.initiateCombat(vPlayer, path);
+                return this.initiateCombat(vPlayer, path, tile.player);
             }
             else if (tile.type === TileTypes.DoorClosed)
                 door = tile;
@@ -107,14 +107,14 @@ export class VirtualPlayerService {
         // }
     }
 
-    private initiateCombat(initialPlayer: FormPlayer, path: Tile[]) {
+    private initiateCombat(initialPlayer: FormPlayer, path: Tile[], targetPlayer: FormPlayer) {
         this.classicGameService.gameLobbies[this.lobbyCode].lobby.players.forEach((player) => {
             if (player.name === initialPlayer.name || player.name === path[path.length-1].player.name) {
                 player.stats.battleCount = (player.stats.battleCount || 0) + 1;
             }
         });
         this.classicGameService.battles[this.lobbyCode] = { timeLeft: BATTLE_TIME / TICK_RATE };
-        const players = this.classicGameService.startBattle(this.lobbyCode, initialPlayer, path[path.length - 1].player);
+        const players = this.classicGameService.startBattle(this.lobbyCode, initialPlayer, targetPlayer);
         this.sio.to(this.lobbyCode).emit(SocketEvents.StartBattle, players);
         this.classicGameService.remainingCombatAction[this.lobbyCode] = { actionNb: 2 };
 
