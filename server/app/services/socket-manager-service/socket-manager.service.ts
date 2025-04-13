@@ -271,7 +271,7 @@ export class SocketManager {
                     }
                 });
                 this.statisticsService.updatePlayersList(players.lobbyCode, this.classicGameService.gameLobbies[players.lobbyCode].lobby.players);
-                this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
+                this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender, attacker: players.attacker });
             });
 
             socket.on(SocketEvents.EndCombatTurn, (lobbycode: string) => {
@@ -310,6 +310,15 @@ export class SocketManager {
                     }
                 });
                 this.statisticsService.updatePlayersList(playerInfo.lobbyCode, this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList);
+            });
+
+            socket.on(SocketEvents.UpdateglobalFlagStats, (playerInfo: { lobbyCode: string; player: string }) => {
+                const playerName = playerInfo.player;
+                this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList.forEach((p) => {
+                    if (p.name === playerName) {
+                        this.statisticsService.updateNumberOfPlayersWithFlag(playerInfo.lobbyCode, playerName);
+                    }
+                });
             });
             
             socket.on(SocketEvents.UpdatePlayerItemsPicked, (playerInfo: { lobbyCode: string; player: string }) => {
@@ -601,7 +610,7 @@ export class SocketManager {
 
         const damageRoll = isDebug ? attackerValue : Math.floor(Math.random() * attackerValue) + 1;
         const defenseRoll = isDebug ? 1 : Math.floor(Math.random() * defenderValue) + 1;
-        this.sio.to(lobbyCode).emit(SocketEvents.DiceResults, { damageRoll, defenseRoll });
+        this.sio.to(lobbyCode).emit(SocketEvents.DiceResults, { damageRoll, defenseRoll, attacker, defender });
         const damage = attacker.stats.attack + damageRoll;
         const defense = defender.stats.defense + defenseRoll;
 

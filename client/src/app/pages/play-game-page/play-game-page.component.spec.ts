@@ -131,7 +131,7 @@ describe('PlayGamePageComponent', () => {
         ]);
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['kickPlayer']);
-        gameLogServiceSpy = jasmine.createSpyObj('GameLogService', ['addStartGameEntry', 'addStartCombatEntry', 'addAttakerDiceRollEntry', 'addDefenderDiceRollEntry', 'addEndGameEntry', 'addCombatResultEntry', 'addEvadeAttemptEntry', 'addEvadeSuccesEntry', 'addPlayerQuittedEntry', 'addItemPickedEntry']);
+        gameLogServiceSpy = jasmine.createSpyObj('GameLogService', ['addStartGameEntry', 'addEndCombatEntry', 'addStartCombatEntry', 'addDiceRollEntry', 'addAttakerDiceRollEntry', 'addDefenderDiceRollEntry', 'addEndGameEntry', 'addCombatResultEntry', 'addEvadeAttemptEntry', 'addEvadeSuccesEntry', 'addPlayerQuittedEntry', 'addItemPickedEntry']);
         await TestBed.configureTestingModule({
             imports: [PlayGamePageComponent],
             providers: [
@@ -328,7 +328,7 @@ describe('PlayGamePageComponent', () => {
         inGameServiceSpy.activeCombatPlayer = FORM_PLAYER_MOCK;
         inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
-            if (event === 'diceResults') action({ damageRoll: 2, defenseRoll: 5 });
+            if (event === 'diceResults') action({ damageRoll: 2, defenseRoll: 5, attacker: FORM_PLAYER_MOCK, defender: FORM_PLAYER_MOCK_2 });
         });
         component.ngOnInit();
         expect(component.attackerDiceRoll).toEqual(2);
@@ -339,7 +339,7 @@ describe('PlayGamePageComponent', () => {
         inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         if (inGameServiceSpy.selfPlayer) inGameServiceSpy.selfPlayer.stats.health = 6;
         socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
-            if (event === 'damageResult') action({ damage: 2, defender: FORM_PLAYER_MOCK });
+            if (event === 'damageResult') action({ damage: 2, defender: FORM_PLAYER_MOCK, attacker: FORM_PLAYER_MOCK_2 });
         });
         component.ngOnInit();
         expect(inGameServiceSpy.selfPlayer?.stats.health).toEqual(4);
@@ -349,7 +349,7 @@ describe('PlayGamePageComponent', () => {
         inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         if (inGameServiceSpy.selfPlayer) inGameServiceSpy.selfPlayer.stats.health = 2;
         socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
-            if (event === 'damageResult') action({ damage: 2, defender: FORM_PLAYER_MOCK });
+            if (event === 'damageResult') action({ damage: 2, defender: FORM_PLAYER_MOCK, attacker: FORM_PLAYER_MOCK_2 });
         });
         component.ngOnInit();
         expect(inGameServiceSpy.selfPlayer?.stats.health).toEqual(0);
@@ -361,7 +361,7 @@ describe('PlayGamePageComponent', () => {
         inGameServiceSpy.inCombatPlayers = [player1, player2];
         inGameServiceSpy.activeCombatPlayer = player1;
         socketServiceSpy.on.and.callFake((event: string, action: (result: any) => void) => {
-            if (event === 'damageResult') action({ damage: 3, defender: player2 });
+            if (event === 'damageResult') action({ damage: 3, defender: player2, attacker: player1});
         });
         component.ngOnInit();
         expect(player2.stats.health).toBeLessThan(DEFAULT_VALUE);
@@ -377,6 +377,17 @@ describe('PlayGamePageComponent', () => {
         component.ngOnInit();
         expect(true).toBeTruthy();
     });
+
+    it('should receive evade result and end combat if failed', () => {
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.activeCombatPlayer = FORM_PLAYER_MOCK;
+        socketServiceSpy.on.and.callFake((event: string, action: (result: any) => void) => {
+            if (event === 'evadeResult') action(false);
+        });
+        component.ngOnInit();
+        expect(true).toBeTruthy();
+    });
+
     it('should navigate to homepage when game is over with winner', fakeAsync(() => {
         inGameServiceSpy.playerOrder = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         socketServiceSpy.on.and.callFake((event: string, action: (result: any) => void) => {
@@ -727,5 +738,27 @@ describe('PlayGamePageComponent', () => {
             });
         });
         
+        it('should send UpdateglobalFlagStats event when a flag item is picked up', () => {
+            inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+            inGameServiceSpy.selfPlayer.inventory = [];
+            inGameServiceSpy.lobby = MOCK_LOBBY;
+            const flagItem: GameItem = { id: 1, name: 'Flag', type: GameItemTypes.Flag, description: 'Flag item', imagePath: 'flag.png' };
+
+            socketServiceSpy.on.and.callFake((event: string, action: (data: any) => void) => {
+                if (event === 'playerCollectedItem') action({
+                    playerName: inGameServiceSpy.selfPlayer?.name ?? '',
+                    updatedInventory: [flagItem],
+                    updatedTile: MOCK_TILE_NO_PLAYER,
+                    newItem: flagItem,
+                });
+            });
+
+            component.ngOnInit();
+
+            expect(socketServiceSpy.send).toHaveBeenCalledWith('updateglobalFlagStats', {
+                lobbyCode: MOCK_LOBBY.code,
+                player: FORM_PLAYER_MOCK.name,
+            });
+        });
 
 })

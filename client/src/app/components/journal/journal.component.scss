@@ -8,9 +8,12 @@
 main { 
     display: flex;
     flex-direction: column;  
+    align-items: center;
+    justify-content: center;
 }
 
 .journal-controls {
+    width: 100%;
     display: flex;
     justify-content: space-between;
     margin-bottom: 1rem;
@@ -34,14 +37,34 @@ button {
 }
 
 .journal-entries {
+    display: flex;
+    flex-direction: column;  
+    align-items: center;
+    justify-content: center;
+    width: 100%;
     border-radius: 5px;
     word-wrap: break-word;
 }
 
 .journal-entries .entry {
-    // margin-bottom: 5px;
-    padding: 10px;
+    width: 90%;
     background-color: rgba(158, 103, 0, 0.8);    
     border-radius: 5px;
     border: 2px solid #ffaa00;
+}
+
+.journal-entries .entry .timestamp {
+    padding-top: 10px;
+    padding-right: 10px;
+    padding-left: 10px;
+    text-align: right;
+    display: block;
+}
+
+.message {
+    padding-left: 10px;
+    text-align: left;
+    display: block;
+    text-wrap: normal;
+    word-wrap: break-word;
 }

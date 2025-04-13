@@ -20,6 +20,7 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { COUNTDOWN, DEFAULT_MAX_HEALTH, MAX_BATTLES_WON, TIMEOUT_TIME } from '@common/constants/constants';
+import { GameItemTypes } from '@common/enums/game-item-types';
 import { SocketEvents } from '@common/enums/socket-event';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
@@ -171,18 +172,17 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     registerDamageEvents() : void {
-        this.socketClientService.on(SocketEvents.DiceResults, (results: { damageRoll: number; defenseRoll: number }) => {
+        this.socketClientService.on(SocketEvents.DiceResults, (results: { damageRoll: number; defenseRoll: number; attacker: FormPlayer, defender: FormPlayer }) => {
             this.attackerDiceRoll = results.damageRoll;
             this.defenderDiceRoll = results.defenseRoll;
-            if (this.inGameService.selfPlayer) {
-                this.gameLogService.addAttakerDiceRollEntry(this.inGameService.selfPlayer?.name, this.attackerDiceRoll);
-                this.gameLogService.addDefenderDiceRollEntry(this.inGameService.activeCombatPlayer.name, this.defenderDiceRoll);
-            }            
+            this.gameLogService.addAttakerDiceRollEntry(results.attacker.name, this.attackerDiceRoll);
+            this.gameLogService.addDefenderDiceRollEntry(results.defender.name, this.defenderDiceRoll);
+             
         });
 
-        this.socketClientService.on(SocketEvents.DamageResult, (result: { damage: number; defender: FormPlayer }) => {
+        this.socketClientService.on(SocketEvents.DamageResult, (result: { damage: number; defender: FormPlayer; attacker: FormPlayer}) => {
             if (result.damage > 0 ) {
-                this.gameLogService.addCombatResultEntry(this.inGameService.activeCombatPlayer.name, result.defender.name, result.damage);
+                this.gameLogService.addCombatResultEntry(result.attacker.name, result.defender.name, result.damage);
             }
             if (result.damage > 0 && result.defender.name === this.inGameService.selfPlayer?.name) {
                 this.changePlayerAnimation('hurt.gif');
@@ -202,6 +202,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     registerCombatResultEvents() : void {
         this.socketClientService.on(SocketEvents.CombatResult, (winnerName: string) => {
+            this.gameLogService.addEndCombatEntry(winnerName);
             if (winnerName === '') {
                 this.snackBar.open('Évasion réussie', 'Fermer');
                 setTimeout(() => { this.snackBar.dismiss(); }, TIMEOUT_TIME);
@@ -249,21 +250,21 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     registerEvadeEvents() : void {
         this.socketClientService.on(SocketEvents.EvadeResult, (result: boolean) => {
-             if (this.inGameService.selfPlayer) {
-                this.gameLogService.addEvadeAttemptEntry(this.inGameService.selfPlayer?.name);
-            }
             if (result && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
                 this.socketClientService.send(SocketEvents.UpdatePlayerEvadeStats, { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });                
                 this.gameLogService.addEvadeSuccesEntry(this.inGameService.selfPlayer?.name);
                 this.socketClientService.send(SocketEvents.EndCombat, { lobbyCode: this.inGameService.lobby?.code });
+            } else if (this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
+                this.gameLogService.addEvadeAttemptEntry(this.inGameService.selfPlayer?.name);
             }
         });
     }
 
+
     registerVictoryEvents() : void {
         this.socketClientService.on(SocketEvents.GameWinner, (info: { lobbyCode: string; winnerName: string }) => {
             this.gameDone = true;
-            this.gameLogService.addEndGameEntry(this.inGameService.playerOrder.map((player) => player.name));
+            this.gameLogService.addEndGameEntry(info.winnerName, this.inGameService.playerOrder.map((player) => player.name));
             this.snackBar.open(`Le gagnant est: ${info.winnerName}`, 'Fermer');
             setTimeout(() => {
                 this.router.navigate(['/statistics'], { queryParams: { lobbyCode: info.lobbyCode } });
@@ -278,7 +279,12 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 
                 this.applyAllItemEffects(this.inGameService.selfPlayer, this.inGameService.inCombatPlayers[1]);
                 this.socketClientService.send(SocketEvents.UpdatePlayerItemsPicked, { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
+                if (newItem.type === GameItemTypes.Flag) {
+                    this.socketClientService.send(SocketEvents.UpdateglobalFlagStats, { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
+                }
             }
+
+
             this.gameLogService.addItemPickedEntry(playerName, newItem.name);
 
             const tileToUpdate = this.inGameService.lobby?.game.map.find(t => t.id === updatedTile.id);

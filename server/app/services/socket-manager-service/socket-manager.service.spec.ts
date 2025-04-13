@@ -780,4 +780,19 @@ describe('SocketManager service tests', () => {
             done();
         }, RESPONSE_DELAY);
     });
+
+    it('should update global flag count and call updateNumberOfPlayersWithFlag', (done) => {
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
+        const updateNumberOfPlayersWithFlagSpy = sinon.spy(service['statisticsService'], 'updateNumberOfPlayersWithFlag');
+        const mockPlayerName = FORM_PLAYER_MOCK.name;
+
+        service['statisticsService'].lobbiesStats.get(lobbyCode).playersList = [FORM_PLAYER_MOCK];
+        clientSocket.emit('updateglobalFlagStats', { lobbyCode, player: mockPlayerName });
+
+        setTimeout(() => {
+            expect(updateNumberOfPlayersWithFlagSpy.calledOnceWith(lobbyCode, mockPlayerName)).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
 });

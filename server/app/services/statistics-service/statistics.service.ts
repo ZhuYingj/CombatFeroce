@@ -62,6 +62,18 @@ export class StatisticsService {
         this.lobbiesStats.get(lobbyCode).globalStats.totalTurns++;
     }
 
+    updateNumberOfPlayersWithFlag(lobbyCode: string, playerName: string): void {
+        const lobby = this.lobbiesStats.get(lobbyCode);
+        if (!lobby) {
+            return;
+        }
+
+        const playerWithFlag = lobby.playersList.find((player) => player.name === playerName);
+        if (playerWithFlag) {
+            lobby.globalStats.numberOfPlayersWithFlag++;
+        }
+    }
+
     updateTilesVisitedPercentage(lobbyCode:string, totalTiles: number) {
         this.lobbiesStats.get(lobbyCode).totalTilesVisited++;
         if (totalTiles > 0) {

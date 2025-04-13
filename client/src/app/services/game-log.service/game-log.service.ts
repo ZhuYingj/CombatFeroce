@@ -27,11 +27,11 @@ export class GameLogService {
         });
     }
 
-    addEndCombatEntry(winner: string, loser: string) {
+    addEndCombatEntry(winner: string) {
         const timestamp = this.formatedDate();
         this.addEntry({
             timestamp,
-            message: `${winner} a gagné le combat contre ${loser}`,
+            message: `${winner} a gagné le combat`,
         });
     }
 
@@ -59,11 +59,11 @@ export class GameLogService {
         });
     }
 
-    addEndGameEntry(activePlayerNames: string[]) {
+    addEndGameEntry(winnerName: string, activePlayerNames: string[]) {
         const timestamp = this.formatedDate();
         this.addEntry({
             timestamp,
-            message: `La partie est terminee : ${activePlayerNames.join(', ')}`,
+            message: `${winnerName} a gagné la partie. Les joueurs restants sont : ${activePlayerNames.join(', ')}`,
         });
     }
 
@@ -100,6 +100,15 @@ export class GameLogService {
             timestamp,
             message: `Le defendeur ${playerName} a lancé le dé et a obtenu ${diceValue}`,
             players: [playerName],
+        });
+    }
+
+    addDiceRollEntry(attackerName: string, defenderName: string, attackDiceValue: number, defenseDiceValue: number) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `${attackerName} a lancé ${attackDiceValue} contre ${defenderName} qui a lancé ${defenseDiceValue}, et a cause ${attackDiceValue - defenseDiceValue} de dégâts`,
+            players: [attackerName, defenderName],
         });
     }
 

@@ -33,9 +33,9 @@ describe('GameLogService', () => {
   });
 
   it('should add an end combat entry', () => {
-    service.addEndCombatEntry('Player1', 'Player2');
+    service.addEndCombatEntry('Player1');
     const entries = service.getEntries('all');
-    expect(entries[entries.length - 1].message).toBe('Player1 a gagné le combat contre Player2');
+    expect(entries[entries.length - 1].message).toBe('Player1 a gagné le combat');
   });
 
   it('should add a toggled door entry', () => {
@@ -65,9 +65,9 @@ describe('GameLogService', () => {
   });
 
   it('should add an end game entry', () => {
-    service.addEndGameEntry(['Player1', 'Player2']);
+    service.addEndGameEntry('Player1', ['Player1', 'Player2']);
     const entries = service.getEntries('all');
-    expect(entries[entries.length - 1].message).toBe('La partie est terminee : Player1, Player2');
+    expect(entries[entries.length - 1].message).toBe('Player1 a gagné la partie. Les joueurs restants sont : Player1, Player2');
   });
 
   it('should add an evade attempt entry', () => {
@@ -139,5 +139,14 @@ describe('GameLogService', () => {
       service.addItemPickedEntry('Player1', 'Sword');
       const entries = service.getEntries('all');
       expect(entries[entries.length - 1].message).toBe('Player1 a ramassé Sword');
+  });
+
+  it('should add a dice roll entry', () => {
+    service.addDiceRollEntry('Player1', 'Player2', 6, 4);
+    const entries = service.getEntries('all');
+    expect(entries[entries.length - 1].message).toBe(
+      'Player1 a lancé 6 contre Player2 qui a lancé 4, et a cause 2 de dégâts'
+    );
+    expect(entries[entries.length - 1].players).toEqual(['Player1', 'Player2']);
   });
 });
