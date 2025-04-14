@@ -65,17 +65,24 @@ export class VirtualPlayerService {
 
 
         if (!this.inCombat) {
-            setTimeout(async() => {
+            const timeout = setTimeout(async() => {
                 if (this.lobby && initialPlayer.type) {
-                    while(this.remainingMoves > 0) {
-                        console.log("remainingMoves = " + this.remainingMoves);
+                    //console.log("before loop = ", this.remainingMoves, this.remainingActions);
+                    let condition = true;
+                    do {
+                        //console.log("remainingMoves = " + this.remainingMoves);
                         const path = this.pathToTake(initialPlayer);
-                        if (path.length > 0)
+                        //console.log("after path", path);
+                        condition = path.length > 0;
+                        if (condition)
                             await this.sendValidMovements(path);
-                        if (this.remainingActions)
+                        //console.log("before action = ", this.remainingActions, path.length);
+                        if(this.remainingActions > 0)
                             this.action(initialPlayer);
                     }
+                    while((this.remainingActions > 0 && this.remainingMoves > 0) && !(this.remainingActions === 0 && condition));
                 }
+                clearTimeout(timeout);
             }, VIRTUAL_PLAYER_RESPONSE_TIME);
         } else {
             if (!this.aiTurn) {
@@ -326,6 +333,8 @@ export class VirtualPlayerService {
                 player.stats.defense += 2;
             }
         }
+        if (path.length === 1)
+            return [];
         return path;
     }
 
@@ -432,8 +441,8 @@ export class VirtualPlayerService {
                 //     // Deduct movement cost
                     
                 // }
-                console.log("path.length = " + path.length);
-                console.log("index = " + index);
+                // console.log("path.length = " + path.length);
+                // console.log("index = " + index);
                 //if(index === path.length-1) return resolve();
                 this.sio.to(this.lobbyCode).emit(SocketEvents.MovePlayerFromTileToTile, { from: path[index], to: path[index + 1] });
 
@@ -447,8 +456,8 @@ export class VirtualPlayerService {
                     if(!updatedPlayer.inventory) updatedPlayer.inventory = [];
                     if(updatedPlayer.inventory.length < 2) updatedPlayer.inventory.push(tileEnd.object);
                     //console.log(this.lobby.game.map.find(t=>t.id === path[0].id).player === this.lobby.game.map.find(t=>t.player?.name === updatedPlayer.name).player);
-                    console.log("in grabbed");
-                    console.log(this.lobby.game.map.find(t=>t.player?.name === updatedPlayer.name).player);
+                    // console.log("in grabbed");
+                    // console.log(this.lobby.game.map.find(t=>t.player?.name === updatedPlayer.name).player);
                     
                     this.sio.to(this.lobbyCode).emit(SocketEvents.PlayerCollectedItem, {
                         playerName: updatedPlayer.name,
