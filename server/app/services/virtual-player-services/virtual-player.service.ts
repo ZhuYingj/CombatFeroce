@@ -594,7 +594,7 @@ export class VirtualPlayerService {
 
 
     private attack() {
-        if (this.currentActivePlayer.type && this.classicGameService.battleTimeouts[this.lobbyCode] && this.classicGameService.battles[this.lobbyCode].timeLeft) {
+        if (this.currentActivePlayer && this.currentActivePlayer.type && this.classicGameService.battleTimeouts[this.lobbyCode] && this.classicGameService.battles[this.lobbyCode].timeLeft) {
             const enemy = this.inCombatPlayers.find((player) => player.name !== this.currentActivePlayer.name);
             const enemyTileType = this.lobby.game.map.find((tile) => tile.player?.name === enemy.name)?.type;
             let players: {
