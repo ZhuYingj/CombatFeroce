@@ -170,6 +170,14 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                         shortestPath.unshift(initialTile);
                     }
 
+                    if (initialTile?.type !== TileTypes.Water && tile.type === TileTypes.Water && this.inGameService.selfPlayer?.hasSword && this.inGameService.selfPlayer) {
+                        this.inGameService.selfPlayer.stats.attack += 2;
+                    }
+
+                    if (initialTile?.type === TileTypes.Water && tile.type !== TileTypes.Water && this.inGameService.selfPlayer && this.inGameService.selfPlayer.hasSword) {
+                        this.inGameService.selfPlayer.stats.attack -= 2;
+                    }
+
                     if (tile.type === TileTypes.Ice && !this.inGameService.selfPlayer?.isAffectedByIce && this.inGameService.selfPlayer) {
                         this.inGameService.selfPlayer.stats.attack -= 2;
                         this.inGameService.selfPlayer.stats.defense -= 2;

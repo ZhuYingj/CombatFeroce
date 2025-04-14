@@ -10,6 +10,7 @@ export interface FormPlayer {
     startPointTileId?: string;
     inventory?: GameItem[];
     hasCrystal?: boolean;
+    hasSword?: boolean;
     baseStats?: Stats;
     type?: string;
 

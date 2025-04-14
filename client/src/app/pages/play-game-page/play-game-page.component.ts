@@ -21,6 +21,7 @@ import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { COUNTDOWN, DEFAULT_MAX_HEALTH, MAX_BATTLES_WON, TIMEOUT_TIME } from '@common/constants/constants';
 import { GameMode } from '@common/enums/game-mode';
+import { GameItemTypes } from '@common/enums/game-item-types';
 import { SocketEvents } from '@common/enums/socket-event';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
@@ -86,6 +87,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.setupInitialGameState();
         this.registerSocketEvents();
         this.handleGuestLeftGame();
+        
     }
 
     private setupInitialGameState(): void {
@@ -176,18 +178,19 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     registerDamageEvents() : void {
-        this.socketClientService.on(SocketEvents.DiceResults, (results: { damageRoll: number; defenseRoll: number }) => { //7
+
+        this.socketClientService.on(SocketEvents.DiceResults, (results: { damageRoll: number; defenseRoll: number; attacker: FormPlayer, defender: FormPlayer }) => {
             this.attackerDiceRoll = results.damageRoll;
             this.defenderDiceRoll = results.defenseRoll;
-            if (this.inGameService.selfPlayer) {
-                this.gameLogService.addAttakerDiceRollEntry(this.inGameService.selfPlayer?.name, this.attackerDiceRoll);
-                this.gameLogService.addDefenderDiceRollEntry(this.inGameService.activeCombatPlayer.name, this.defenderDiceRoll);
-            }            
+            this.gameLogService.addAttakerDiceRollEntry(results.attacker.name, this.attackerDiceRoll);
+            this.gameLogService.addDefenderDiceRollEntry(results.defender.name, this.defenderDiceRoll);
+             
         });
 
-        this.socketClientService.on(SocketEvents.DamageResult, (result: { damage: number; defender: FormPlayer }) => { //8
+
+        this.socketClientService.on(SocketEvents.DamageResult, (result: { damage: number; defender: FormPlayer; attacker: FormPlayer}) => {
             if (result.damage > 0 ) {
-                this.gameLogService.addCombatResultEntry(this.inGameService.activeCombatPlayer.name, result.defender.name, result.damage);
+                this.gameLogService.addCombatResultEntry(result.attacker.name, result.defender.name, result.damage);
             }
             if (result.damage > 0 && result.defender.name === this.inGameService.selfPlayer?.name) {
                 this.changePlayerAnimation('hurt.gif');
@@ -206,7 +209,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     registerCombatResultEvents() : void {
-        this.socketClientService.on(SocketEvents.CombatResult, (winnerName: string) => { //9
+        this.socketClientService.on(SocketEvents.CombatResult, (winnerName: string) => {
+            this.gameLogService.addEndCombatEntry(winnerName);
             if (winnerName === '') {
                 this.snackBar.open('Évasion réussie', 'Fermer');
                 setTimeout(() => { this.snackBar.dismiss(); }, TIMEOUT_TIME);
@@ -227,7 +231,15 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                         this.endTurn();
                     }
                     this.changePlayerAnimation('idle.gif');
+                    if (this.inGameService.selfPlayer){
+                    const droppedTiles = this.dropInventoryOnMap(this.inGameService.selfPlayer, this.inGameService.lobby!.game.map);
+                    this.socketClientService.send(SocketEvents.UpdatedInventory, {
+                        updatedTiles: droppedTiles,
+                        player: this.inGameService.selfPlayer,
+                        lobbyCode: this.inGameService.lobby?.code,
+                    });}
                     this.movePlayerBackToStart();
+                    
 
                     this.socketClientService.send(SocketEvents.UpdatePlayerLostStats, { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
 
@@ -243,6 +255,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             if (this.inGameService.selfPlayer) {
                 this.inGameService.selfPlayer.stats.health = this.inGameService.selfPlayer.stats.maxHealth ?? DEFAULT_MAX_HEALTH;
             }
+            
             this.inGameService.isInAction = false;
             this.inGameService.evadeAttemptsRemaining = 2;
             this.inGameService.inCombatPlayers = [];
@@ -250,17 +263,18 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     registerEvadeEvents() : void {
-        this.socketClientService.on(SocketEvents.EvadeResult, (result: boolean) => { //10
-             if (this.inGameService.selfPlayer) {
-                this.gameLogService.addEvadeAttemptEntry(this.inGameService.selfPlayer?.name);
-            }
+
+        this.socketClientService.on(SocketEvents.EvadeResult, (result: boolean) => {
             if (result && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
                 this.socketClientService.send(SocketEvents.UpdatePlayerEvadeStats, { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });                
                 this.gameLogService.addEvadeSuccesEntry(this.inGameService.selfPlayer?.name);
                 this.socketClientService.send(SocketEvents.EndCombat, { lobbyCode: this.inGameService.lobby?.code });
+            } else if (this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
+                this.gameLogService.addEvadeAttemptEntry(this.inGameService.selfPlayer?.name);
             }
         });
     }
+
 
     registerVictoryEvents() : void {
         this.socketClientService.on(SocketEvents.GameWinner, (info: { lobbyCode: string, winnerName: string, winningTeam?: string }) => { //11
@@ -272,6 +286,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
             else{
                 this.snackBar.open(`Le gagnant est: ${info.winnerName}`, 'Fermer');
+                this.gameLogService.addEndGameEntry(info.winnerName, this.inGameService.playerOrder.map((player) => player.name));
             }
             setTimeout(() => {
                 this.router.navigate(['/statistics'], { queryParams: { lobbyCode: info.lobbyCode } });
@@ -285,7 +300,15 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.inGameService.selfPlayer.inventory = updatedInventory?.filter(item => !!item) ?? [];                
                 
                 this.applyAllItemEffects(this.inGameService.selfPlayer, this.inGameService.inCombatPlayers[1]);
+                this.socketClientService.send(SocketEvents.UpdatePlayerItemsPicked, { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
+                if (newItem.type === GameItemTypes.Flag) {
+                    this.socketClientService.send(SocketEvents.UpdateglobalFlagStats, { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
+                }
             }
+
+
+            this.gameLogService.addItemPickedEntry(playerName, newItem.name);
+
             const tileToUpdate = this.inGameService.lobby?.game.map.find(t => t.id === updatedTile.id);
             if (tileToUpdate) {
                 tileToUpdate.object = updatedTile.object;
@@ -312,8 +335,28 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     });
                 }
             });
-        }
-        );            
+        });     
+        
+        this.socketClientService.on(SocketEvents.UpdatedInventory, (data:{ updatedTiles:Tile[], player:FormPlayer }) => {
+            if (this.inGameService.lobby) {
+                data.updatedTiles.forEach((tile: Tile) => {
+                    const localTile = this.inGameService.lobby!.game.map.find(t => t.id === tile.id);
+                    if (localTile) {
+                        localTile.hasObject = tile.hasObject;
+                        localTile.object = tile.object;
+                    }
+                });
+        
+                if (this.inGameService.selfPlayer?.name === data.player.name) {
+                    if (this.inGameService.selfPlayer) {
+                        this.inGameService.selfPlayer.inventory = [];
+                    }
+                    if (this.inGameService.selfPlayer){
+                    this.resetPlayerEffects(this.inGameService.selfPlayer);}
+                }
+            }
+        });
+        
         this.handleGuestLeftGame();
         
     }
@@ -326,16 +369,68 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         player.stats.speed = base.speed;
         player.stats.health = base.health;
         player.hasCrystal = false;
+        player.hasSword = false;
         this.inGameService.evadeAttemptsRemaining = 2;
     }
-    
-    
+
+
     private applyAllItemEffects(player: FormPlayer,opponent: FormPlayer) {
         this.resetPlayerEffects(player);
         for (const item of player.inventory ?? []) {
             this.applyItemEffect(item, player,opponent);
         }
     }
+
+    private dropInventoryOnMap(player: FormPlayer, map: Tile[]): Tile[] {
+        if (!player.inventory || player.inventory.length === 0) return [];
+    
+        const defeatedTile = map.find(tile => tile.player?.name === player.name);
+        if (!defeatedTile) return [];
+    
+        const tilesToDropItems = this.findClosestFreeTiles(defeatedTile, map, player.inventory.length);
+        const modifiedTiles: Tile[] = [];
+    
+        player.inventory.forEach((item, index) => {
+            const targetTile = tilesToDropItems[index];
+            if (targetTile) {
+                targetTile.hasObject = true;
+                targetTile.object = item;
+                modifiedTiles.push(targetTile);
+            }
+        });
+    
+        player.inventory = [];
+        return modifiedTiles;
+    }
+    
+    
+
+    private findClosestFreeTiles(startTile: Tile, map: Tile[], count: number): Tile[] {
+        const queue: Tile[] = [startTile];
+        const visited = new Set<string>();
+        const freeTiles: Tile[] = [];
+
+        while (queue.length && freeTiles.length < count) {
+            const current = queue.shift();
+            if (!current || visited.has(current.id)) continue;
+            visited.add(current.id);
+    
+            if (!current.player && !current.hasObject && current.type !== TileTypes.Wall &&
+                current.type !== TileTypes.DoorClosed ) {
+                freeTiles.push(current);
+            }
+    
+            const neighbors = this.inGameService.getAdjacentTiles(current, map);
+            for (const neighbor of neighbors) {
+                if (!visited.has(neighbor.id)) {
+                    queue.push(neighbor);
+                }
+            }
+        }
+    
+        return freeTiles;
+    }
+
     private applyItemEffect(item: GameItem, player: FormPlayer, opponent: FormPlayer): void {
         switch (item.id) {
             case 1: // Potion
@@ -354,12 +449,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 }
                 break;
             case 4: // Épée
-                const currentTile = this.inGameService.lobby?.game.map.find(
-                    (t) => t.player?.name === player.name
-                );
-                if (currentTile?.type === TileTypes.Water) {
-                    player.stats.attack += 2;
-                }
+                player.hasSword=true;
                 break;
             case 5: // Crystal
                 player.hasCrystal = true;
@@ -369,6 +459,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
     }  
 
+    
     startAction(): void {
         this.changePlayerAnimation('doing.gif');
         this.inGameService.isInAction = !this.inGameService.isInAction;
@@ -384,6 +475,13 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         dialogRef.afterClosed().subscribe(() => {
             subscription.unsubscribe();
         });
+        if (this.inGameService.selfPlayer ){
+        const droppedTiles = this.dropInventoryOnMap(this.inGameService.selfPlayer, this.inGameService.lobby!.game.map);
+                    this.socketClientService.send(SocketEvents.UpdatedInventory, {
+                        updatedTiles: droppedTiles,
+                        player: this.inGameService.selfPlayer,
+                        lobbyCode: this.inGameService.lobby?.code,
+                    });}
     }
 
     ngOnDestroy(): void {
@@ -412,11 +510,12 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             const adjacentToStart = this.inGameService.getAdjacentTiles(this.inGameService.startPointTile, this.inGameService.lobby?.game.map)
             for (const tile of adjacentToStart){
                 if (!tile.player){
-                    this.socketClientService.send(SocketEvents.TeleportPlayer, { path: [currentTile, tile], lobbyCode: this.inGameService.lobby?.code })
+                    this.socketClientService.send(SocketEvents.TeleportPlayer, { path: [currentTile, tile], lobbyCode: this.inGameService.lobby?.code });
                     return;
                 }
             }
         }
+      
     }
 
     openSnackBarPlayerTurn(playerName: string) {

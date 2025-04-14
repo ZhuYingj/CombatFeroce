@@ -777,4 +777,34 @@ describe('SocketManager service tests', () => {
         const shuffledNames = shuffled.map(p => p.name).sort();
         expect(shuffledNames).to.deep.equal(originalNames);
     });
+
+    it('should update player items picked stats and call updatePlayersList', (done) => {
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
+        FORM_PLAYER_MOCK.stats.totalItemsPicked = 0;
+        service['statisticsService'].updatePlayersList(lobbyCode, [FORM_PLAYER_MOCK]);
+        const updatePlayersListSpy = sinon.spy(service['statisticsService'], 'updatePlayersList');
+        clientSocket.emit('updatePlayerItemsPicked', { lobbyCode, player: FORM_PLAYER_MOCK.name });
+    
+        setTimeout(() => {
+            expect(FORM_PLAYER_MOCK.stats.totalItemsPicked).to.equal(1);
+            expect(updatePlayersListSpy.calledOnce).to.be.true;
+    
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should update global flag count and call updateNumberOfPlayersWithFlag', (done) => {
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
+        const updateNumberOfPlayersWithFlagSpy = sinon.spy(service['statisticsService'], 'updateNumberOfPlayersWithFlag');
+        const mockPlayerName = FORM_PLAYER_MOCK.name;
+
+        service['statisticsService'].lobbiesStats.get(lobbyCode).playersList = [FORM_PLAYER_MOCK];
+        clientSocket.emit('updateglobalFlagStats', { lobbyCode, player: mockPlayerName });
+
+        setTimeout(() => {
+            expect(updateNumberOfPlayersWithFlagSpy.calledOnceWith(lobbyCode, mockPlayerName)).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
 });
