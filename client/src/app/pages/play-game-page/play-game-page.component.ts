@@ -505,15 +505,15 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     private movePlayerBackToStart(){
         const currentTile = this.inGameService.lobby?.game.map.find((tile) => tile.player?.name === this.inGameService.selfPlayer?.name)
-        if (this.inGameService.startPointTile?.position === currentTile?.position){
+        if (this.inGameService.startPointTile?.id === currentTile?.id){
             return;
         }
         if (!this.inGameService.startPointTile?.player) {
-            this.socketClientService.send(SocketEvents.TeleportPlayer, { path: [currentTile, this.inGameService.startPointTile], lobbyCode: this.inGameService.lobby?.code })
+            this.socketClientService.send(SocketEvents.TeleportPlayer, { path: [currentTile, this.inGameService.startPointTile], lobbyCode: this.inGameService.lobby?.code });
         } else if (this.inGameService.startPointTile && this.inGameService.lobby?.game.map) {
-            const adjacentToStart = this.inGameService.getAdjacentTiles(this.inGameService.startPointTile, this.inGameService.lobby?.game.map)
+            const adjacentToStart = this.inGameService.getAdjacentTiles(this.inGameService.startPointTile, this.inGameService.lobby?.game.map);
             for (const tile of adjacentToStart){
-                if (!tile.player){
+                if (!tile.player && tile.type !== TileTypes.Wall && tile.type !== TileTypes.DoorClosed){
                     this.socketClientService.send(SocketEvents.TeleportPlayer, { path: [currentTile, tile], lobbyCode: this.inGameService.lobby?.code });
                     return;
                 }
