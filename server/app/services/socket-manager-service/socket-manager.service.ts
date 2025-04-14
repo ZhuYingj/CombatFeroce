@@ -102,16 +102,18 @@ export class SocketManager {
             });
             // classic game
             socket.on(SocketEvents.GetPlayerOrder, (lobby: Lobby) => {
+                lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - RANDOM_VALUE);
+                this.sio.to(lobby.code).emit(SocketEvents.InitializePlayerOrder, lobby);
+                this.classicGameService.gameLobbies[lobby.code] = { lobby, currentPlayerIndex: 0 };
+                this.virtualPlayerLobby[lobby.code] = new VirtualPlayerService(this.sio, this.classicGameService, lobby.code);
                 if (lobby.game.mode === GameMode.Ctf){
                     const randomArray = this.shufflePlayers([...lobby.players]);
                     const blueTeam = randomArray.slice(0, randomArray.length/2);
                     const redTeam = randomArray.slice(randomArray.length/2, randomArray.length);
                     this.sio.to(lobby.code).emit(SocketEvents.InitializeTeams, { blueTeam, redTeam });
+                    this.virtualPlayerLobby[lobby.code].redTeam = redTeam;
+                    this.virtualPlayerLobby[lobby.code].blueTeam = redTeam;
                 }
-                lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - RANDOM_VALUE);
-                this.sio.to(lobby.code).emit(SocketEvents.InitializePlayerOrder, lobby);
-                this.classicGameService.gameLobbies[lobby.code] = { lobby, currentPlayerIndex: 0 };
-                this.virtualPlayerLobby[lobby.code] = new VirtualPlayerService(this.sio, this.classicGameService, lobby.code);
             });
 
             socket.on(SocketEvents.CountdownStart, (lobbyCode: string) => {
