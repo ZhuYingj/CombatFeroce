@@ -88,6 +88,7 @@ export class VirtualPlayerService {
         } else {
             if (!this.aiTurn) {
                 this.aiTurn = true;
+                if(this.currentActivePlayer)
                 setTimeout(() => {
                     this.attack();
                 }, ATTACK_DELAY);
@@ -111,11 +112,13 @@ export class VirtualPlayerService {
             if (validTiles.length > 0) {
                 fallbackSpawnTile = validTiles[0];
                 fallbackSpawnTile.player = currentTileAi.player;
+                fallbackSpawnTile.player.evadeRemaining = 2;
                 currentTileAi.player = undefined;
                 this.sio.to(this.lobbyCode).emit(SocketEvents.PlayerTeleported, { from: currentTileAi, to: fallbackSpawnTile });
             }
         } else if(currentTileAi && spawnPoint.id != currentTileAi.id) {
             spawnPoint.player = currentTileAi.player;
+            spawnPoint.player.evadeRemaining = 2;
             currentTileAi.player = undefined;
             this.sio.to(this.lobbyCode).emit(SocketEvents.PlayerTeleported, { from: currentTileAi, to: spawnPoint });
         }
@@ -126,6 +129,7 @@ export class VirtualPlayerService {
     }
 
     private action(vPlayer: FormPlayer) {
+        console.log("IN ACTION METHOD : " + vPlayer.evadeRemaining);
       //  console.log("adjtiles.length = " + vPlayer.name);
         const playerTile = this.lobby.game.map.find(t=>t.player?.name === vPlayer.name);
         //console.log("vplayer Tile " + playerTile.id);
@@ -171,6 +175,9 @@ export class VirtualPlayerService {
 
     private handleCombatBetweenAi () {
         this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAi, this.inCombatPlayers);
+        for(let ai of this.inCombatPlayers) {
+            ai.evadeRemaining = 2;
+        }
         this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
             if(!this.aiTurn) {
                 this.aiTurn = true;
@@ -186,6 +193,7 @@ export class VirtualPlayerService {
     }
 
     private handleAiInitiateCombatWithPlayer () {
+        this.inCombatPlayers.find(p => p.type).evadeRemaining = 2;
         this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
             if (this.classicGameService.battles[this.lobbyCode].timeLeft >= 0) {
                 this.classicGameService.battles[this.lobbyCode].timeLeft--;
@@ -232,6 +240,10 @@ export class VirtualPlayerService {
             this.classicGameService.endCombat(this.lobbyCode);
             for(let player of this.classicGameService.gameLobbies[this.lobbyCode].lobby.players) {
                 player.stats.health = player.stats.maxHealth;
+                if (player.type) {
+                    player.evadeRemaining = 2;
+                    selfTile.player.evadeRemaining = 2;
+                }
             }
             this.aiTurn = false;
             this.inCombat = false;

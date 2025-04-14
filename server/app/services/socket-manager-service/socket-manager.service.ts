@@ -118,6 +118,7 @@ export class SocketManager {
                         const players = this.classicGameService.gameLobbies[lobbyCode]?.lobby.players;
                         const currentIndex = this.classicGameService.gameLobbies[lobbyCode]?.currentPlayerIndex;
                         const CURRENT_PLAYER = players?.[currentIndex];
+                        
                         if (!this.classicGameService.battles[lobbyCode]) {
                             this.classicGameService.countdowns[lobbyCode].timeLeft--;
                             this.sio.to(lobbyCode).emit(SocketEvents.UpdateCountdown, (this.classicGameService.countdowns[lobbyCode].timeLeft/TICK_RATE | 0));
@@ -126,12 +127,11 @@ export class SocketManager {
                         if (CURRENT_PLAYER && CURRENT_PLAYER.name.startsWith('JV') && !aiTurn) {
                             aiTurn = true;
                             CURRENT_PLAYER.stats.movement = CURRENT_PLAYER.stats.speed;
-                            CURRENT_PLAYER.actionsRemaining = 2;
                             this.virtualPlayerService.simulateTurn(lobbyCode, CURRENT_PLAYER);
                             if(!this.virtualPlayerService.inCombat)
                                 setTimeout(() => {
                                     if(this.classicGameService.countdowns[lobbyCode]) this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
-                                }, VIRTUAL_PLAYER_RESPONSE_TIME);
+                                }, VIRTUAL_PLAYER_RESPONSE_TIME * 1.5);
                         }
                     } else {
                         const nextTurnIndex = this.classicGameService.resetCountdown(lobbyCode);
@@ -266,6 +266,7 @@ export class SocketManager {
                 this.virtualPlayerService.currentActivePlayer = infos.initialPlayer;
                 this.virtualPlayerService.inCombatPlayers = players;
                 this.virtualPlayerService.inCombat = true;
+                players.find(p => p.type).evadeRemaining = 2;
                 this.classicGameService.battleTimeouts[infos.lobbyCode].timeout = setInterval(() => {
                     if (this.classicGameService.battles[infos.lobbyCode].timeLeft >= 0) {
                         this.classicGameService.battles[infos.lobbyCode].timeLeft--;
