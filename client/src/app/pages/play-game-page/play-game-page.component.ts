@@ -279,7 +279,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     registerVictoryEvents() : void {
         this.socketClientService.on(SocketEvents.GameWinner, (info: { lobbyCode: string, winnerName: string, winningTeam?: string }) => { //11
             this.gameDone = true;
-            this.gameLogService.addEndGameEntry(this.inGameService.playerOrder.map((player) => player.name));
+            this.gameLogService.addEndGameEntry(info.winnerName, this.inGameService.playerOrder.map((player) => player.name));
             if (info.winningTeam){
                 // CTF winner
                 this.snackBar.open(`Le gagnant est l'équipe ${info.winningTeam === 'blueTeam' ? 'bleue' : 'rouge'}`, 'Fermer');
@@ -351,8 +351,12 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     if (this.inGameService.selfPlayer) {
                         this.inGameService.selfPlayer.inventory = [];
                     }
-                    if (this.inGameService.selfPlayer){
-                    this.resetPlayerEffects(this.inGameService.selfPlayer);}
+                    if (this.inGameService.selfPlayer) {
+                        this.resetPlayerEffects(this.inGameService.selfPlayer);
+                    }
+                }
+                if (data.player.inventory?.some(item => item.id === 9)){
+                    this.inGameService.flagHolder = '';
                 }
             }
         });
@@ -399,7 +403,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
         });
     
-        player.inventory = [];
         return modifiedTiles;
     }
     
@@ -475,13 +478,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         dialogRef.afterClosed().subscribe(() => {
             subscription.unsubscribe();
         });
-        if (this.inGameService.selfPlayer ){
-        const droppedTiles = this.dropInventoryOnMap(this.inGameService.selfPlayer, this.inGameService.lobby!.game.map);
-                    this.socketClientService.send(SocketEvents.UpdatedInventory, {
-                        updatedTiles: droppedTiles,
-                        player: this.inGameService.selfPlayer,
-                        lobbyCode: this.inGameService.lobby?.code,
-                    });}
     }
 
     ngOnDestroy(): void {
@@ -606,6 +602,16 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 },
             });
         }
+        if (this.inGameService.selfPlayer ){
+            const droppedTiles = this.dropInventoryOnMap(this.inGameService.selfPlayer, this.inGameService.lobby!.game.map);
+            this.socketClientService.send(SocketEvents.UpdatedInventory, {
+                    updatedTiles: droppedTiles,
+                    player: this.inGameService.selfPlayer,
+                    lobbyCode: this.inGameService.lobby?.code,
+                }
+            );
+        }
+        
         this.router.navigate(['/home']);
     }
 }

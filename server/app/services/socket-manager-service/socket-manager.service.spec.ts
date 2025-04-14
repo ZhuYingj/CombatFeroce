@@ -807,4 +807,16 @@ describe('SocketManager service tests', () => {
         }, RESPONSE_DELAY);
     });
 
+    it('should update global flag count and call updateNumberOfPlayersWithFlag', (done) => {
+        
+        
+        clientSocket.emit('updatedInventory', { updatedTiles: [], player: FORM_PLAYER_MOCK, lobbyCode: '0000' });
+
+        setTimeout(() => {
+            expect(emitSpyEmitSio.called).to.be.true;
+            expect(emitSpy.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
 });

@@ -754,7 +754,7 @@ describe('PlayGamePageComponent', () => {
                 inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK_ITEM, FORM_PLAYER_MOCK_2];
                 player1 = { ...FORM_PLAYER_MOCK_ITEM, name: 'Player1', inventory: MOCK_ITEMS };
                 player2 = { ...FORM_PLAYER_MOCK_2, name: 'Player2' };
-                inGameServiceSpy.selfPlayer = player1;
+                inGameServiceSpy.selfPlayer = {...player1};
             });
         
             it('should update the tile with the dropped item and clear player inventory on loss', () => {
@@ -771,6 +771,7 @@ describe('PlayGamePageComponent', () => {
 
                 socketServiceSpy.on.and.callFake((event: string, action: (data: any) => void) => {
                     if (event === 'updatedInventory') {
+                        player1.inventory = [MOCK_ITEMS[0], { id: 9 } as GameItem];
                         action({
                             updatedTiles: [knownMapTile],
                             player: player1
@@ -779,7 +780,6 @@ describe('PlayGamePageComponent', () => {
                 });
         
                 component.ngOnInit();
-        
                 const updatedTile = inGameServiceSpy.lobby.game.map.find(t => t.id === knownMapTile.id);
                 expect(updatedTile?.hasObject).toBeTrue();
                 expect(updatedTile?.object).toEqual(MOCK_ITEMS[0]);
@@ -872,7 +872,7 @@ describe('PlayGamePageComponent', () => {
               
                   const modifiedTiles = component["dropInventoryOnMap"](player, map);
               
-                  expect(player.inventory?.length).toBe(0);
+
               
                   expect(freeTile1.hasObject).toBeTrue();
                   expect(freeTile1.object).toEqual({ id: 1, name: 'Potion' }as GameItem);
