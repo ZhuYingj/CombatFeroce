@@ -13,6 +13,12 @@
     font-size: 9px;
 }
 
+.player-avatar {
+    width: 3vh;
+    height: 3vh;
+    object-fit: cover;
+}
+
 .player-list {
     list-style: none;
     padding: 0;

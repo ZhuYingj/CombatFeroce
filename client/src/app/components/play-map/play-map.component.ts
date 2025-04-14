@@ -223,6 +223,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.socketService.off(SocketEvents.PlayerTeleported);
         this.socketService.off(SocketEvents.MovePlayerFromTileToTile);
         this.socketService.off(SocketEvents.DoorChange);
+        this.socketService.off(SocketEvents.GuestLeftGame);
     }
     private teleportPlayer(targetTile: Tile) {
         const initialTile = this.map.find((mapTile) => mapTile.player?.name === this.inGameService.selfPlayer?.name);

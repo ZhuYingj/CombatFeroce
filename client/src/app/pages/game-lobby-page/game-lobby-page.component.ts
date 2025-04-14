@@ -162,6 +162,8 @@ export class GameLobbyPageComponent implements OnInit, OnDestroy {
                 next: (response) => {
                     if(this.inGameService.lobby) {
                         const playerIndex = this.inGameService.lobby.players.findIndex(p => p.name === response.name);
+                        const tilePlayer = this.inGameService.lobby.game.map.find(t => t.player?.name === response.name)?.player;
+                        if(tilePlayer) tilePlayer.type = response.type;
                         this.inGameService.lobby.players[playerIndex].type = response.type;
                         this.socketService.send(SocketEvents.AiTypeChanged, {lobbyCode: this.inGameService.lobby.code, player: response});
                     }

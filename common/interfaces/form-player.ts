@@ -13,6 +13,7 @@ export interface FormPlayer {
     baseStats?: Stats;
     type?: string;
     actionsRemaining?: number;
+    evadeRemaining?: number;
 }
 
 export interface Stats {
