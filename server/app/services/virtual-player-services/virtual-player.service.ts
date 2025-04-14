@@ -276,12 +276,16 @@ export class VirtualPlayerService {
     private pathToPriorityItem(player: FormPlayer) {
         let itemTiles: Tile[] = [];
         let shortestPath: { path: Tile[], costs: number[], totalCost: number} = { path: [], costs: [], totalCost: Infinity};
-         const moves = this.getReachableTiles(player);
-        for (const t of moves) {
-            if (t.hasObject && t.object && t.object.id !== 8) {
-                itemTiles.push(t);
+        if (player.type === AiType.Aggressive) {
+            const moves = this.getReachableTiles(player);
+            for (const t of moves) {
+                if (t.hasObject && t.object && t.object.type !== GameItemTypes.StartPoint) {
+                    itemTiles.push(t);
+                }
             }
         }
+        else if (player.type === AiType.Defensive)
+            itemTiles =  this.lobby.game.map.filter(t=>t.object && t.object?.type !== GameItemTypes.StartPoint);
         if(itemTiles.length === 0) return shortestPath;
         let priorityItemTile: Tile;
         let cost = 0;
@@ -295,7 +299,7 @@ export class VirtualPlayerService {
                 }
             }
         }
-        return this.findShortestPath(player, priorityItemTile, false, true); 
+        return this.findShortestPath(player, priorityItemTile, false, true);
     }
 
     private pathToClosestDoor(player: FormPlayer) {
@@ -347,9 +351,9 @@ export class VirtualPlayerService {
     }
     
     // private flagPosition() {
-    //     const playerWithFlag = this.lobby.players.find(p => p.inventory && p.inventory.find(o=>o.type === GameItemTypes.Flag));
-        
+    //     const playerWithFlag = this.lobby.players.find(p => p.inventory && p.inventory.find(o => o.type === GameItemTypes.Flag));
     //     const flagTile = this.lobby.game.map.find(t=>t?.object.type === GameItemTypes.Flag);
+
     // }
 
     private pathToTake(vPlayer: FormPlayer): Tile[] {
@@ -366,13 +370,16 @@ export class VirtualPlayerService {
                 }
             }
         }
-        const player = this.lobby.game.map.find((tile) => tile.player?.name === vPlayer.name).player;
+
+        const player = this.lobby.players.find(p=>p.name === vPlayer.name);
         if (!player.inventory) player.inventory = [];
-        if (shortestPath.totalCost >= this.remainingMoves  && player.inventory.length < 2) {
-            const temp = this.pathToPriorityItem(player);
-            if (temp.totalCost !== Infinity)
-                shortestPath = temp;
+        const itemPath = this.pathToPriorityItem(player);
+        if (itemPath.totalCost !== Infinity) {
+            const agroCondition = player.type === AiType.Aggressive && shortestPath.totalCost > this.remainingMoves;
+            if ((agroCondition || player.type === AiType.Defensive) && player.inventory.length < 2)
+                shortestPath = itemPath;
         }
+
         if(shortestPath.totalCost === Infinity) {
             shortestPath = this.pathToClosestDoor(player);
         }
