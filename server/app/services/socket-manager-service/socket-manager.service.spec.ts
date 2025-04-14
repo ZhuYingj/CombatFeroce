@@ -15,13 +15,15 @@ import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
 import { GameMode } from '@common/enums/game-mode';
+import { Tile } from '@common/interfaces/tile';
+import { VirtualPlayerService } from '../virtual-player-services/virtual-player.service';
 
 const RESPONSE_DELAY = 200;
 describe('SocketManager service tests', () => {
     let service: SocketManager;
     let server: Server;
     let clientSocket: Socket;
-
+    
     const urlString = 'http://localhost:3000';
     const lobbyCode = MOCK_LOBBY.code;
     const mockSocketInstance = { leave: sinon.spy() };
@@ -41,6 +43,8 @@ describe('SocketManager service tests', () => {
         service['playerSocketList'][lobbyCode] = {};
         service['socketAssociatedLobby'] = {};
         service['usedAvatarsByLobby'][lobbyCode] = [];
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        service['virtualPlayerLobby'][lobbyCode] = new VirtualPlayerService(service['sio'], service['classicGameService'], lobbyCode);
     });
 
     afterEach(() => {
@@ -155,6 +159,7 @@ describe('SocketManager service tests', () => {
         service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK]; 
         service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: clientSocket.id };
         service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
+        service['classicGameService'].gameLobbies[lobbyCode] = undefined;
         clientSocket.emit('hostQuit', lobbyCode);
         setTimeout(() => {
             expect(service['socketAssociatedLobby'][clientSocket.id]).to.be.undefined;
@@ -172,6 +177,7 @@ describe('SocketManager service tests', () => {
         service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: clientSocket.id };
         service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
         service['usedAvatarsByLobby'][lobbyCode] = [AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl)];
+        service['classicGameService'].gameLobbies[lobbyCode] = undefined;
         clientSocket.emit('guestLeaveLobby', { player: FORM_PLAYER_MOCK, lobbyCode });
         setTimeout(() => {
             expect(service['lobbies'][lobbyCode]).to.not.include(FORM_PLAYER_MOCK);
@@ -255,7 +261,6 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit doorChange when toggleDoor is received', (done) => {
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         clientSocket.emit('toggleDoor', { lobbyCode: lobbyCode, tile: MOCK_VALID_MAP_1[0] });
         setTimeout(() => {
             expect(emitSpy.calledWith(lobbyCode)).to.be.false;
@@ -265,7 +270,6 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit updateCountdown when countdownStart is received', (done) => {
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service['classicGameService'].countdowns[lobbyCode] = { timeout: null as unknown as NodeJS.Timeout, timeLeft: 10 };
         service['statisticsService'].initializeLobbyStats(lobbyCode);
         clientSocket.emit('countdownStart', lobbyCode);
@@ -277,7 +281,6 @@ describe('SocketManager service tests', () => {
 
     it('should emit movePlayerFromTileToTile when validMovement is received', (done) => {
         const mockPath = [MOCK_LOBBY.game.map[0], MOCK_LOBBY.game.map[1]];
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         sinon.stub(service['statisticsService'], 'updateTilesVisitedPercentage').resolves();
         clientSocket.emit('validMovement', { path: mockPath, lobbyCode: lobbyCode, player: FORM_PLAYER_MOCK });
         setTimeout(() => {
@@ -291,17 +294,15 @@ describe('SocketManager service tests', () => {
         MOCK_LOBBY.game.map[1].object = {type: GameItemTypes.Attribute} as any;
         const mockPath = [MOCK_LOBBY.game.map[0], MOCK_LOBBY.game.map[1]];
         FORM_PLAYER_MOCK.inventory = undefined;
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         sinon.stub(service['statisticsService'], 'updateTilesVisitedPercentage').resolves();
         clientSocket.emit('validMovement', { path: mockPath, lobbyCode: lobbyCode, player: FORM_PLAYER_MOCK });
         setTimeout(() => {
-            expect(FORM_PLAYER_MOCK.inventory[0].name).to.be.equal(MOCK_LOBBY.game.map[1].object.name);
+            expect(FORM_PLAYER_MOCK.inventory[0].type).to.be.equal('attribute');
             done();
         }, RESPONSE_DELAY*2);
     });
 
     it('should modify player inventory when dropped item', (done) => {
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         FORM_PLAYER_MOCK.inventory = [{type: GameItemTypes.Attribute, id: 1} as any];
         clientSocket.emit('dropItem', { tile: MOCK_LOBBY.game.map[0], droppedItemId: 1, newItem: {type: GameItemTypes.Condition} as any, playerName: FORM_PLAYER_MOCK.name, lobbyCode: lobbyCode});
         setTimeout(() => {
@@ -315,7 +316,6 @@ describe('SocketManager service tests', () => {
         MOCK_LOBBY.game.map[1].hasObject = true;
         MOCK_LOBBY.game.map[1].object = {type: GameItemTypes.Attribute} as any;
         const mockPath = [MOCK_LOBBY.game.map[0], MOCK_LOBBY.game.map[1]];
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         sinon.stub(service['statisticsService'], 'updateTilesVisitedPercentage').resolves();
         FORM_PLAYER_MOCK.inventory = [{type: GameItemTypes.Attribute} as any, {type: GameItemTypes.Condition} as any];
         clientSocket.emit('validMovement', { path: mockPath, lobbyCode: lobbyCode, player: FORM_PLAYER_MOCK });
@@ -326,7 +326,7 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit playerTeleported when teleportPlayer is received', (done) => {
-        const mockPath = [{ x: 0, y: 0 }, { x: 1, y: 1 }];
+        const mockPath = [{id : '0;0'} as Tile, {id : '1;1'} as Tile];
         clientSocket.emit('teleportPlayer', { path: mockPath, lobbyCode: lobbyCode });
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
@@ -335,7 +335,6 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit startBattle when startBattle is received', (done) => {
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service['statisticsService'].initializeLobbyStats(lobbyCode);
         clientSocket.emit('startBattle', { lobbyCode, initialPlayer: FORM_PLAYER_MOCK, targetPlayer: FORM_PLAYER_AI_MOCK });
         setTimeout(() => {
@@ -345,7 +344,6 @@ describe('SocketManager service tests', () => {
     });
 
     it('should reverse the players when the targer player speed is greater than the initial player', (done) => {
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         sinon.stub(service['statisticsService'], 'updatePlayersList').resolves();
         const mockInitialPlayer = { ...FORM_PLAYER_MOCK, stats: { speed: 5 } };
         const mockTargetPlayer = { ...FORM_PLAYER_AI_MOCK, stats: { speed: 6 } }; 
@@ -359,7 +357,6 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit changeCombatTurn when its the end of the turn', (done) => {
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         sinon.stub(service['statisticsService'], 'updatePlayersList').resolves();
         clientSocket.emit('startBattle', { lobbyCode, initialPlayer: FORM_PLAYER_MOCK, targetPlayer: FORM_PLAYER_AI_MOCK });
         setTimeout(() => {
@@ -369,7 +366,6 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit damageResult when rollDices is received', (done) => {
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         sinon.stub(service['statisticsService'], 'updatePlayersList').resolves();
         const mockAttacker = FORM_PLAYER_MOCK;
         const mockDefender = FORM_PLAYER_AI_MOCK;
@@ -404,7 +400,6 @@ describe('SocketManager service tests', () => {
 
     it('should emit gameWinner when gameOverWin is received', (done) => {
         service['classicGameService'].countdowns[lobbyCode] = { timeout: null as unknown as NodeJS.Timeout, timeLeft: 10 };
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service['statisticsService'].initializeLobbyStats(lobbyCode);
         const mockWinnerName = 'WinnerPlayer';
         clientSocket.emit('gameOverWin', { lobbyCode, winnerName: mockWinnerName });
@@ -466,7 +461,6 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit doorChange when toggleDoor is received with valid data', (done) => {
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         const mockTile = MOCK_LOBBY.game.map[0];
         clientSocket.emit('toggleDoor', { lobbyCode, tile: mockTile });
         setTimeout(() => {
@@ -476,7 +470,6 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit battleCountdown and changeCombatTurn when battle countdown reaches zero', (done) => {
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service['statisticsService'].initializeLobbyStats(lobbyCode);
         clientSocket.emit('startBattle', { lobbyCode, initialPlayer: FORM_PLAYER_MOCK, targetPlayer: FORM_PLAYER_AI_MOCK });
         setTimeout(() => {
@@ -509,7 +502,6 @@ describe('SocketManager service tests', () => {
     it('should emit diceResults and damageResult when rollDices is received', (done) => {
         const mockAttacker = { ...FORM_PLAYER_MOCK, stats: { attack: 5 } };
         const mockDefender = { ...FORM_PLAYER_AI_MOCK, stats: { defense: 3 } };
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         clientSocket.emit('rollDices', { attacker: mockAttacker, defender: mockDefender, lobbyCode });
         service['statisticsService'].initializeLobbyStats(lobbyCode);
         setTimeout(() => {
@@ -560,17 +552,7 @@ describe('SocketManager service tests', () => {
         }, RESPONSE_DELAY);
     });
 
-    it('should emit playerTeleported when teleportPlayer is received', (done) => {
-        const mockPath = [{ x: 0, y: 0 }, { x: 1, y: 1 }];
-        clientSocket.emit('teleportPlayer', { path: mockPath, lobbyCode });
-        setTimeout(() => {
-            expect(emitSpyEmitSio.called).to.be.true;
-            done();
-        }, RESPONSE_DELAY);
-    });
-
     it('should updateCountdown when there is no battle', (done) => {
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service['statisticsService'].initializeLobbyStats(lobbyCode);
         clientSocket.emit('countdownStart', lobbyCode);
         setTimeout(() => {
@@ -580,7 +562,6 @@ describe('SocketManager service tests', () => {
     });
 
     it('should emit changeTurn when countdownStart reaches zero', (done) => {
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service['statisticsService'].initializeLobbyStats(lobbyCode);
         sinon.stub(constants, 'PREP_TIME').value(-1);
         sinon.stub(constants, 'TURN_TIME').value(-1);
@@ -596,7 +577,7 @@ describe('SocketManager service tests', () => {
         const mockSocket = { id: 'hostSocketId' } as unknown as Socket;
         const deleteLobbySpy = sinon.stub(service['lobbiesService'], 'deleteLobby');
         deleteLobbySpy.resolves(true);
-
+        service['classicGameService'].gameLobbies[lobbyCode] = undefined;
         const handleHostQuitStub = sinon.stub(service as any, 'handleHostQuit');
 
         service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK];
@@ -637,7 +618,6 @@ describe('SocketManager service tests', () => {
     it('should handle disconnect only AI is in an active game', (done) => {
         const mockSocket = { id: 'playerSocketId' } as unknown as Socket;
         MOCK_LOBBY.players = [FORM_PLAYER_MOCK, FORM_PLAYER_AI_MOCK]
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service['classicGameService'].gameLobbies[lobbyCode].currentPlayerIndex = 0;
         service['classicGameService'].countdowns[lobbyCode] = {timeout: undefined, timeLeft: 10};
         sinon.stub(service['lobbiesService'], 'getLobbyByCode').resolves(MOCK_LOBBY);
@@ -659,7 +639,6 @@ describe('SocketManager service tests', () => {
     it('should handle disconnect last player is in an active game', (done) => {
         const mockSocket = { id: 'playerSocketId' } as unknown as Socket;
         MOCK_LOBBY.players = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2]
-        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service['classicGameService'].gameLobbies[lobbyCode].currentPlayerIndex = 0;
         service['classicGameService'].countdowns[lobbyCode] = {timeout: undefined, timeLeft: 10};
         sinon.stub(service['lobbiesService'], 'getLobbyByCode').resolves(MOCK_LOBBY);
