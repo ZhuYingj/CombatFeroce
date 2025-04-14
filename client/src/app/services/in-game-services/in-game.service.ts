@@ -44,6 +44,10 @@ export class InGameService {
 
     private gameLogService = inject(GameLogService);
 
+    blueTeam: FormPlayer[] = [];
+    redTeam: FormPlayer[] = [];
+    flagHolder: string = '';
+
     constructor() {
         this.handleUpdateGame();
         this.handleDebugUpdates();
@@ -127,6 +131,7 @@ export class InGameService {
         });
     }
 
+
     findShortestPath(player: FormPlayer, destination: Tile, map: Tile[]): Tile[] {
         const startTile = map.find((tile) => tile.player?.name === player.name);
         if (!startTile) return [];
@@ -189,7 +194,7 @@ export class InGameService {
             this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;
         }
     }
-
+  
     setIceEffect() {
         if (!this.selfPlayer || !this.lobby) return;
         const currentTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name);
@@ -216,6 +221,9 @@ export class InGameService {
         this.messages = [];
         this.remainingActions = 1;
         this.evadeAttemptsRemaining= 2;
+        this.blueTeam = [];
+        this.redTeam = [];
+        this.flagHolder = '';
     }
 
     initializeTurnOrder(): void {
@@ -232,6 +240,8 @@ export class InGameService {
             this.lobby.game.map.forEach((tile) => {
                 if (tile.object?.type === GameItemTypes.StartPoint && !tile.player) {
                     delete tile.object;
+                    tile.hasObject = false;
+                    tile.object = undefined;
                 }
             });
         });

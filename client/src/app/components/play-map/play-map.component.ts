@@ -1,8 +1,10 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatGridListModule } from '@angular/material/grid-list';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-info-dialog.component';
 import { ViewOnlyTileComponent } from '@app/components/view-only-tile/view-only-tile.component';
+import { SNACK_BAR_DURATION } from '@app/constants/game-lobby-constants';
 import { PathTileImage } from '@app/enums/tile-type-path-enum';
 import { GameLogService } from '@app/services/game-log.service/game-log.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
@@ -29,6 +31,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     private inGameService: InGameService = inject(InGameService);
     private socketService: SocketClientService = inject(SocketClientService);
     private dialog: MatDialog = inject(MatDialog);
+    private snackBar = inject(MatSnackBar);
     gameLogService = inject(GameLogService);
 
 
@@ -76,6 +79,10 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                     this.inGameService.selfPlayer.stats.movement -= getCostTile(toTile, this.inGameService.selfPlayer);
                     if (!this.inGameService.selfPlayer.stats.movement && !this.isActionAvailable(toTile)) {
                         this.socketService.send(SocketEvents.EndTurnEarly, this.inGameService.lobby?.code);
+                    }
+                    if (toTile.id === this.inGameService.startPointTile?.id && this.inGameService.selfPlayer.inventory?.some(item => item.id === 9)){
+                        const winnerTeam = this.inGameService.blueTeam.some(p => p.name === this.inGameService.selfPlayer?.name) ? 'blueTeam' : 'redTeam';
+                        this.socketService.send(SocketEvents.GameOverWin, { lobbyCode: this.inGameService.lobby?.code, winnerName: this.inGameService.selfPlayer.name, winningTeam: winnerTeam});
                     }
                 }
             }
@@ -163,6 +170,14 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                         shortestPath.unshift(initialTile);
                     }
 
+                    if (initialTile?.type !== TileTypes.Water && tile.type === TileTypes.Water && this.inGameService.selfPlayer?.hasSword && this.inGameService.selfPlayer) {
+                        this.inGameService.selfPlayer.stats.attack += 2;
+                    }
+
+                    if (initialTile?.type === TileTypes.Water && tile.type !== TileTypes.Water && this.inGameService.selfPlayer && this.inGameService.selfPlayer.hasSword) {
+                        this.inGameService.selfPlayer.stats.attack -= 2;
+                    }
+
                     if (tile.type === TileTypes.Ice && !this.inGameService.selfPlayer?.isAffectedByIce && this.inGameService.selfPlayer) {
                         this.inGameService.selfPlayer.stats.attack -= 2;
                         this.inGameService.selfPlayer.stats.defense -= 2;
@@ -241,6 +256,10 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             .filter((mapTile) => mapTile.player || mapTile.type === TileTypes.DoorClosed || mapTile.type === TileTypes.DoorOpen);
         if (actionValidTiles.some((e) => e.id === targetTile.id)) {
             if (targetTile.player) {
+                if (this.isInSameTeam(targetTile.player)){
+                    this.snackBar.open('Vous ne pouvez pas attaquer un coéquipier.', 'Fermer', { duration: SNACK_BAR_DURATION });
+                    return;
+                }
                 this.socketService.send(SocketEvents.StartBattle, {
                     lobbyCode: this.lobby.code,
                     initialPlayer: initialTile.player,
@@ -266,5 +285,14 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 changePlayerAnimation(tile.player, 'idle.gif');
             }
         }
+    }
+
+    private isInSameTeam(enemy: FormPlayer): boolean {
+        const enemyInBlueTeam = this.inGameService.blueTeam.some(p => p.name === enemy.name);
+        const selfInBlueTeam = this.inGameService.blueTeam.some(p => p.name === this.inGameService.selfPlayer?.name);
+        const enemyInRedTeam = this.inGameService.redTeam.some(p => p.name === enemy.name);
+        const selfInRedTeam = this.inGameService.redTeam.some(p => p.name === this.inGameService.selfPlayer?.name);
+
+        return (enemyInBlueTeam && selfInBlueTeam) || (enemyInRedTeam && selfInRedTeam);
     }
 }

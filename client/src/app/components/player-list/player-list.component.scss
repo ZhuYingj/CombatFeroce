@@ -78,3 +78,10 @@
     50% { box-shadow: 0 0 20px rgba(9, 255, 0); }
     100% { box-shadow: 0 0 5px rgba(34, 255, 0, 0.3); }
 }
+
+.isBlueTeam {
+    background-color: blue !important;
+}
+.isRedTeam {
+    background-color: red !important;
+}

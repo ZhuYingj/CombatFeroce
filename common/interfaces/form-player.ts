@@ -1,4 +1,4 @@
-import { GameItem } from '@common/interfaces/game-item';
+import { GameItem } from '../interfaces/game-item';
 
 export interface FormPlayer {
     name: string;
@@ -10,6 +10,7 @@ export interface FormPlayer {
     startPointTileId?: string;
     inventory?: GameItem[];
     hasCrystal?: boolean;
+    hasSword?: boolean;
     baseStats?: Stats;
     type?: string;
     actionsRemaining?: number;

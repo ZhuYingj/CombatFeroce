@@ -18,7 +18,6 @@ mat-grid-tile {
 
 app-view-only-tile {
     box-sizing: border-box;
-    // object-fit: fill;
     width: 100%;
     height: 100%;
 }
@@ -28,7 +27,7 @@ app-view-only-tile {
     background-color: rgba(255, 255, 0, 0.3); 
 }
 .validMovement{
-    border: 5px solid red;
+    border: 5px solid blue;
 }
 
 

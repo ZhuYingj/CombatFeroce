@@ -7,6 +7,7 @@ import { VirtualPlayerService } from '@app/services/virtual-player-services/virt
 import { BATTLE_TIME, VIRTUAL_PLAYER_RESPONSE_TIME, ZERO_EVADE_TIME } from '@common/constants/constants';
 import { AVATARS } from '@common/constants/form-player-constants';
 import { GameItemTypes } from '@common/enums/game-item-types';
+import { GameMode } from '@common/enums/game-mode';
 import { SocketEvents } from '@common/enums/socket-event';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
@@ -101,6 +102,12 @@ export class SocketManager {
             });
             // classic game
             socket.on(SocketEvents.GetPlayerOrder, (lobby: Lobby) => {
+                if (lobby.game.mode === GameMode.Ctf){
+                    const randomArray = this.shufflePlayers([...lobby.players]);
+                    const blueTeam = randomArray.slice(0, randomArray.length/2);
+                    const redTeam = randomArray.slice(randomArray.length/2, randomArray.length);
+                    this.sio.to(lobby.code).emit(SocketEvents.InitializeTeams, { blueTeam, redTeam });
+                }
                 lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - RANDOM_VALUE);
                 this.sio.to(lobby.code).emit(SocketEvents.InitializePlayerOrder, lobby);
                 this.classicGameService.gameLobbies[lobby.code] = { lobby, currentPlayerIndex: 0 };
@@ -183,7 +190,7 @@ export class SocketManager {
                                 this.sio.to(this.playerSocketList[info.lobbyCode][player.name])
                                 .emit(SocketEvents.ChooseItemToDrop, { newItem: to.object, inventory: player.inventory, tile: to });
                             } else {
-                                const collectedItem = to.object; 
+                                const collectedItem = to.object;
                                 player.inventory.push(collectedItem);
                                 to.hasObject = false;
                                 to.object = undefined;
@@ -300,6 +307,7 @@ export class SocketManager {
                     }
                 });
                 this.statisticsService.updatePlayersList(players.lobbyCode, this.classicGameService.gameLobbies[players.lobbyCode].lobby.players);
+
                 this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
                 //ai
                 const aiPlayer = this.virtualPlayerService.inCombatPlayers.find((player) => player.type);
@@ -312,6 +320,7 @@ export class SocketManager {
                         this.virtualPlayerService.handleAiLostCombat();
                     }
                 }
+                this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender, attacker: players.attacker });
             });
 
             socket.on(SocketEvents.EndCombatTurn, (lobbycode: string) => {
@@ -336,7 +345,14 @@ export class SocketManager {
                     }
                 }
             });
-
+       
+            socket.on(SocketEvents.UpdatedInventory, (infos: { updatedTiles: Tile[], player: FormPlayer, lobbyCode: string }) => {
+                this.sio.to(infos.lobbyCode).emit(SocketEvents.UpdatedInventory, {
+                    updatedTiles: infos.updatedTiles,
+                    player: infos.player,
+                });
+            });
+            
             socket.on(SocketEvents.Evade, (lobbyCode: string) => {
                 const roll = Math.random() < EVADE_CHANCE;
                 this.sio.to(lobbyCode).emit(SocketEvents.EvadeResult, roll);
@@ -351,8 +367,27 @@ export class SocketManager {
                 });
                 this.statisticsService.updatePlayersList(playerInfo.lobbyCode, this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList);
             });
+
+            socket.on(SocketEvents.UpdateglobalFlagStats, (playerInfo: { lobbyCode: string; player: string }) => {
+                const playerName = playerInfo.player;
+                this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList.forEach((p) => {
+                    if (p.name === playerName) {
+                        this.statisticsService.updateNumberOfPlayersWithFlag(playerInfo.lobbyCode, playerName);
+                    }
+                });
+            });
             
-            socket.on(SocketEvents.GameOverWin, (infos: { lobbyCode: string; winnerName: string }) => {
+            socket.on(SocketEvents.UpdatePlayerItemsPicked, (playerInfo: { lobbyCode: string; player: string }) => {
+                const playerName = playerInfo.player;
+                this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList.forEach((p) => {
+                    if (p.name === playerName) {
+                        p.stats.totalItemsPicked = (p.stats.totalItemsPicked ?? 0) + 1;
+                    }
+                });
+                this.statisticsService.updatePlayersList(playerInfo.lobbyCode, this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList);
+            });
+            
+            socket.on(SocketEvents.GameOverWin, (infos: { lobbyCode: string, winnerName: string, winningTeam?: string }) => {
                 this.classicGameService.resetCountdown(infos.lobbyCode);
                 this.sio.to(infos.lobbyCode).emit(SocketEvents.GameWinner, infos);
                 this.statisticsService.stopTimer(infos.lobbyCode);
@@ -405,10 +440,10 @@ export class SocketManager {
                 });
                 this.statisticsService.updatePlayersList(playerInfo.lobbyCode, this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList);
             });
+            
+         });
 
-        });
     }
-
     private handleLobbyCreation(socket: io.Socket, organisator: FormPlayer, lobbyCode: string) {
         this.lobbies[lobbyCode] = [organisator];
         this.socketAssociatedLobby[socket.id] = lobbyCode;
@@ -581,10 +616,22 @@ export class SocketManager {
 
         const damageRoll = isDebug ? attackerValue : Math.floor(Math.random() * attackerValue) + 1;
         const defenseRoll = isDebug ? 1 : Math.floor(Math.random() * defenderValue) + 1;
-        this.sio.to(lobbyCode).emit(SocketEvents.DiceResults, { damageRoll, defenseRoll });
+        this.sio.to(lobbyCode).emit(SocketEvents.DiceResults, { damageRoll, defenseRoll, attacker, defender });
         const damage = attacker.stats.attack + damageRoll;
         const defense = defender.stats.defense + defenseRoll;
 
         return damage - defense;
+    }
+
+    private shufflePlayers(players: FormPlayer[]): FormPlayer[] {
+        let i, j: number;
+        let tmp: FormPlayer;
+        for (i = players.length - 1; i > 0; i--){
+            j = Math.floor(Math.random()*(i + 1));
+            tmp = players[i];
+            players[i] = players[j];
+            players[j] = tmp;
+        }
+        return players;
     }
 }

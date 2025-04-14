@@ -15,6 +15,8 @@ import { Tile } from '@common/interfaces/tile';
 import { ViewOnlyTileComponent } from '../view-only-tile/view-only-tile.component';
 import { PlayMapComponent } from './play-map.component';
 import SpyObj = jasmine.SpyObj;
+import { GameItem } from '@common/interfaces/game-item';
+import { provideAnimations } from '@angular/platform-browser/animations';
 
 const STATS_ATTACK = 3;
 const STATS_DEFENSE = 3;
@@ -39,7 +41,7 @@ describe('PlayMapComponent', () => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'send', 'off']);
         inGameServiceSpy = jasmine.createSpyObj('InGameService', ['findShortestPath', 'teleportPlayer', 'getAdjacentTiles', 'getReachableTiles'], {
             remainingActions: 2,
-            selfPlayer: { name: 'Player1', imageAvatarUrl: 'assets/avatar-images/avatar1/static.png', stats: { attack: 5, defense: 5, movement: 6 }, isAffectedByIce: false },
+            selfPlayer: { name: 'Player1', imageAvatarUrl: 'assets/avatar-images/avatar1/static.png', stats: { attack: 5, defense: 5, movement: 6 }, isAffectedByIce: false,hasSword: true},
         });
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         await TestBed.configureTestingModule({
@@ -48,6 +50,7 @@ describe('PlayMapComponent', () => {
                 { provide: InGameService, useValue: inGameServiceSpy },
                 { provide: SocketClientService, useValue: socketServiceSpy },
                 { provide: MatDialog, useValue: dialogSpy },
+                provideAnimations(),
             ],
         }).compileComponents();
         TestBed.overrideComponent(PlayMapComponent, { add: { imports: [MockViewOnlyTileComponent]}, remove: { imports: [ViewOnlyTileComponent] }})
@@ -101,6 +104,29 @@ describe('PlayMapComponent', () => {
         expect(component.map[1].player?.name).toEqual(inGameServiceSpy.selfPlayer?.name);
         expect(component.map[3].player).toBeUndefined();
         expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map);
+    });
+    it('should handle movePlayerFromTileToTile event in ctf and check if game is won', () => {
+        inGameServiceSpy.startPointTile = {id: '0;1'} as Tile;
+        inGameServiceSpy.blueTeam = [];
+        
+        if (inGameServiceSpy.selfPlayer) {
+            inGameServiceSpy.currentActivePlayer = inGameServiceSpy.selfPlayer;
+            component.map[3].player = inGameServiceSpy.selfPlayer;
+            inGameServiceSpy.selfPlayer.inventory = [{id: 9} as GameItem];
+        }
+        else {
+            inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+            inGameServiceSpy.currentActivePlayer = inGameServiceSpy.selfPlayer;
+        }
+        const tilePlayerFrom = component.map[3];
+        const tilePlayerTo = component.map[1];
+        expect(tilePlayerFrom.player).toBeDefined();
+        const movePlayerEvent = socketServiceSpy.on.calls.argsFor(1)[1];
+        movePlayerEvent({ from: tilePlayerFrom, to: tilePlayerTo });
+        expect(component.map[1].player?.name).toEqual(inGameServiceSpy.selfPlayer?.name);
+        expect(component.map[3].player).toBeUndefined();
+        expect(inGameServiceSpy.lobby?.game.map).toEqual(component.map);
+        expect(socketServiceSpy.send).toHaveBeenCalled();
     });
 
     it('should end turn if movement is 0', () => {
@@ -280,6 +306,50 @@ describe('PlayMapComponent', () => {
         expect(inGameServiceSpy.selfPlayer?.stats.defense).toBe(STATS_DEFENSE_7);
         expect(inGameServiceSpy.selfPlayer?.isAffectedByIce).toBeFalse();
     });
+    it('should increase attack by 2 when moving from non-water to water tile with sword', () => {
+        component.isMyTurn = true;
+        const player = {
+            name: 'Player1',
+            hasSword: true,
+            stats: { attack: 5, defense: 0, speed: 0, health: 10 },
+            imageAvatarUrl: '', dice4Value: '', dice6Value: ''
+        };
+        inGameServiceSpy.selfPlayer = player;
+        const initialTile = {
+            id: '1',
+            type: TileTypes.Generic,
+            position: { x: 0, y: 0 },
+            player: player
+        } as Tile;
+
+        const targetTile = {
+            id: '2',
+            type: TileTypes.Water,
+            position: { x: 0, y: 1 }
+        } as Tile;
+    
+        component.map = [initialTile, targetTile];
+        inGameServiceSpy.getReachableTiles.and.returnValue([targetTile]);
+        inGameServiceSpy.findShortestPath.and.returnValue([targetTile]);
+    
+        component.onTileClick(targetTile);
+    
+        expect(inGameServiceSpy.selfPlayer?.stats.attack).toBe(STATS_ATTACK_7); 
+    });
+    
+
+    it('should give -2 attack when moving from water to non-water tile with sword', () => {
+        component.isMyTurn = true;
+        component.map = [
+            { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.Water } as Tile,
+            { id: '2', type: TileTypes.Generic } as Tile,
+            { id: '3', type: TileTypes.Generic } as Tile,
+        ];
+        inGameServiceSpy.getReachableTiles.and.returnValue([component.map[1]]);
+        inGameServiceSpy.findShortestPath.and.returnValue([component.map[1]]);
+        component.onTileClick(component.map[1]);
+        expect(inGameServiceSpy.selfPlayer?.stats.attack).toBe(STATS_ATTACK);
+    });
 
     it('should call doAction if in action mode and actions are available', () => {
         component.isMyTurn = true;
@@ -318,9 +388,23 @@ describe('PlayMapComponent', () => {
     it('should call startBattle if the target tile has a player', () => {
         const targetTile = { player: FORM_PLAYER_AI_MOCK, position: { x: 1, y: 1 } } as Tile;
         const initialTile = { player: FORM_PLAYER_MOCK, position: { x: 0, y: 1 } } as Tile;
+        inGameServiceSpy.blueTeam = [];
+        inGameServiceSpy.redTeam = [];
         inGameServiceSpy.getAdjacentTiles.and.returnValue([targetTile]);
         component['doAction'](initialTile, targetTile);
         expect(socketServiceSpy.send).toHaveBeenCalledWith('startBattle', { lobbyCode: component.lobby.code, initialPlayer: initialTile.player, targetPlayer: targetTile.player });
+    });
+    it('should not startBattle if the target tile has a player of same team', () => {
+        const targetTile = { player: FORM_PLAYER_AI_MOCK, position: { x: 1, y: 1 } } as Tile;
+        const initialTile = { player: FORM_PLAYER_MOCK, position: { x: 0, y: 1 } } as Tile;
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.blueTeam = [];
+        inGameServiceSpy.redTeam = [inGameServiceSpy.selfPlayer, FORM_PLAYER_AI_MOCK];
+
+        inGameServiceSpy.getAdjacentTiles.and.returnValue([targetTile]);
+        
+        component['doAction'](initialTile, targetTile);
+        expect(socketServiceSpy.send).not.toHaveBeenCalled();
     });
 
     it('should call toggleDoor if the target tile is a door', () => {

@@ -62,4 +62,8 @@ export enum SocketEvents {
     DropItem = 'dropItem',
     CombatBetweenAi = "combatBetweenAi",
     CombatBetweenAiDone = "combatBetweenAiDone",
+    InitializeTeams = 'initializeTeams',
+    UpdatedInventory='updatedInventory',
+    UpdatePlayerItemsPicked = 'updatePlayerItemsPicked',
+    UpdateglobalFlagStats = 'updateglobalFlagStats',
 }

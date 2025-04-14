@@ -6,12 +6,14 @@ import { HomeButtonComponent } from '@app/components/home-button/home-button.com
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
-import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK } from '@common/constants/form-player-constants';
+import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from '@common/constants/form-player-constants';
 import { MOCK_LOBBY } from '@common/constants/mock-constants';
 import { AiType } from '@common/enums/form-player-enum';
 import { of, throwError } from 'rxjs';
 import { GameLobbyPageComponent } from './game-lobby-page.component';
 import SpyObj = jasmine.SpyObj;
+import { GameMode } from '@common/enums/game-mode';
+import { Game } from '@common/interfaces/game';
 /* eslint-disable @typescript-eslint/no-explicit-any */ // Pour les callback des sockets.send
 
 @Component({
@@ -294,4 +296,11 @@ describe('GameLobbyPageComponent', () => {
         component.changeVirtualPlayerType(aiPlayer, AiType.Defensive);
         expect(lobbyServiceSpy.updateAiType).toHaveBeenCalledWith(lobbyMockEvent.code, aiPlayer, AiType.Defensive);
     });
+    it('should not start game if odd number of players in ctf lobby', () => {
+        inGameServiceSpy.lobby = {...MOCK_LOBBY, game: {mode:GameMode.Ctf} as Game};
+        inGameServiceSpy.lobby.players = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, {...FORM_PLAYER_MOCK, name:'aa'}];
+        component.startGame();
+        expect(component['snackBar'].open).toHaveBeenCalled();
+    });
+
 });

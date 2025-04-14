@@ -80,3 +80,16 @@
     0% { opacity: 1; }
     100% { opacity: 0; }
 }
+
+.isBlueTeam{
+    -webkit-filter: drop-shadow(2px 1px 0 blue)
+                  drop-shadow(-1px -1px 0 blue);
+  filter: drop-shadow(2px 1px 0 blue) 
+          drop-shadow(-1px -1px 0 blue);
+}
+.isRedTeam{
+    -webkit-filter: drop-shadow(2px 1px 0 red)
+                  drop-shadow(-1px -1px 0 red);
+  filter: drop-shadow(2px 1px 0 red) 
+          drop-shadow(-1px -1px 0 red);
+}

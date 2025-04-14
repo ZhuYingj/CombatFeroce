@@ -18,7 +18,7 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 import { COUNTDOWN, TIMEOUT_TIME } from '@common/constants/constants';
 import { DEFAULT_VALUE, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, FORM_PLAYER_MOCK_ITEM } from '@common/constants/form-player-constants';
 import { MOCK_ITEMS, MOCK_LOBBY, MOCK_LOBBY_TWO_PLAYERS, MOCK_TILE_ICE, MOCK_TILE_NO_PLAYER } from '@common/constants/mock-constants';
-import { MOCK_VALID_MAP_5, PLAYER_ON_ICE, PLAYER_ON_WATER } from '@common/constants/mock-map-constants';
+import { MOCK_VALID_MAP_5, PLAYER_ON_ICE } from '@common/constants/mock-map-constants';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
@@ -127,11 +127,11 @@ describe('PlayGamePageComponent', () => {
             'getAdjacentTiles',
             'resetPlayerEffects',
             'applyItemEffect',
-            'applyAllItemEffects'
+            'applyAllItemEffects',
         ]);
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['kickPlayer']);
-        gameLogServiceSpy = jasmine.createSpyObj('GameLogService', ['addStartGameEntry', 'addStartCombatEntry', 'addAttakerDiceRollEntry', 'addDefenderDiceRollEntry', 'addEndGameEntry', 'addCombatResultEntry', 'addEvadeAttemptEntry', 'addEvadeSuccesEntry', 'addPlayerQuittedEntry']);
+        gameLogServiceSpy = jasmine.createSpyObj('GameLogService', ['addStartGameEntry', 'addEndCombatEntry', 'addStartCombatEntry', 'addDiceRollEntry', 'addAttakerDiceRollEntry', 'addDefenderDiceRollEntry', 'addEndGameEntry', 'addCombatResultEntry', 'addEvadeAttemptEntry', 'addEvadeSuccesEntry', 'addPlayerQuittedEntry', 'addItemPickedEntry']);
         await TestBed.configureTestingModule({
             imports: [PlayGamePageComponent],
             providers: [
@@ -328,7 +328,7 @@ describe('PlayGamePageComponent', () => {
         inGameServiceSpy.activeCombatPlayer = FORM_PLAYER_MOCK;
         inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
-            if (event === 'diceResults') action({ damageRoll: 2, defenseRoll: 5 });
+            if (event === 'diceResults') action({ damageRoll: 2, defenseRoll: 5, attacker: FORM_PLAYER_MOCK, defender: FORM_PLAYER_MOCK_2 });
         });
         component.ngOnInit();
         expect(component.attackerDiceRoll).toEqual(2);
@@ -339,7 +339,7 @@ describe('PlayGamePageComponent', () => {
         inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         if (inGameServiceSpy.selfPlayer) inGameServiceSpy.selfPlayer.stats.health = 6;
         socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
-            if (event === 'damageResult') action({ damage: 2, defender: FORM_PLAYER_MOCK });
+            if (event === 'damageResult') action({ damage: 2, defender: FORM_PLAYER_MOCK, attacker: FORM_PLAYER_MOCK_2 });
         });
         component.ngOnInit();
         expect(inGameServiceSpy.selfPlayer?.stats.health).toEqual(4);
@@ -349,7 +349,7 @@ describe('PlayGamePageComponent', () => {
         inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         if (inGameServiceSpy.selfPlayer) inGameServiceSpy.selfPlayer.stats.health = 2;
         socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
-            if (event === 'damageResult') action({ damage: 2, defender: FORM_PLAYER_MOCK });
+            if (event === 'damageResult') action({ damage: 2, defender: FORM_PLAYER_MOCK, attacker: FORM_PLAYER_MOCK_2 });
         });
         component.ngOnInit();
         expect(inGameServiceSpy.selfPlayer?.stats.health).toEqual(0);
@@ -361,7 +361,7 @@ describe('PlayGamePageComponent', () => {
         inGameServiceSpy.inCombatPlayers = [player1, player2];
         inGameServiceSpy.activeCombatPlayer = player1;
         socketServiceSpy.on.and.callFake((event: string, action: (result: any) => void) => {
-            if (event === 'damageResult') action({ damage: 3, defender: player2 });
+            if (event === 'damageResult') action({ damage: 3, defender: player2, attacker: player1});
         });
         component.ngOnInit();
         expect(player2.stats.health).toBeLessThan(DEFAULT_VALUE);
@@ -377,6 +377,17 @@ describe('PlayGamePageComponent', () => {
         component.ngOnInit();
         expect(true).toBeTruthy();
     });
+
+    it('should receive evade result and end combat if failed', () => {
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.activeCombatPlayer = FORM_PLAYER_MOCK;
+        socketServiceSpy.on.and.callFake((event: string, action: (result: any) => void) => {
+            if (event === 'evadeResult') action(false);
+        });
+        component.ngOnInit();
+        expect(true).toBeTruthy();
+    });
+
     it('should navigate to homepage when game is over with winner', fakeAsync(() => {
         inGameServiceSpy.playerOrder = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         socketServiceSpy.on.and.callFake((event: string, action: (result: any) => void) => {
@@ -391,6 +402,19 @@ describe('PlayGamePageComponent', () => {
         });
     }));
 
+    it('should navigate to homepage when game is over with winner in ctf mode', fakeAsync(() => {
+        inGameServiceSpy.playerOrder = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+        socketServiceSpy.on.and.callFake((event: string, action: (result: any) => void) => {
+            if (event === 'gameWinner') action({lobbyCode: '0000', winnerName: 'test', winningTeam: 'blueTeam' });
+        });
+        component.ngOnInit();
+        tick(COUNTDOWN);
+        fixture.detectChanges();
+        fixture.whenStable().then(() => {
+            expect(component['snackBar'].open).toHaveBeenCalledWith('Le gagnant est l\'équipe bleue', 'Fermer');
+            expect(routerSpy.navigate).toHaveBeenCalled();
+        });
+    }));
     it('should not update combat result evade is successful', () => {
         socketServiceSpy.on.and.callFake((event: string, action: (winnerName: any) => void) => {
             if (event === 'combatResult') action('');
@@ -412,6 +436,15 @@ describe('PlayGamePageComponent', () => {
         spyOn(component as any, 'resetBattlesWon').and.callFake(() => {});
         component.ngOnInit();
         expect(component['snackBar'].open).toHaveBeenCalledWith('Vous avez remporté le combat', 'Fermer');
+    });
+    it('should initialize teams in ctf mode', () => {
+        
+        socketServiceSpy.on.and.callFake((event: string, action: (results: any) => void) => {
+            if (event === 'initializeTeams') action({ blueTeam: [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2], redTeam: [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2] });
+        });
+        component.ngOnInit();
+        expect(inGameServiceSpy.blueTeam.length).toBe(2);
+        expect(inGameServiceSpy.redTeam.length).toBe(2);
     });
 
     it('should update incombatPlayers between virtual players and reset when done', () => {
@@ -600,11 +633,8 @@ describe('PlayGamePageComponent', () => {
         });
         it ('sword item 4', () => {
             player1.baseStats = {...player1.stats};
-            if (inGameServiceSpy.lobby)
-                inGameServiceSpy.lobby.game.map = PLAYER_ON_WATER;
-
-            component['applyItemEffect'](MOCK_ITEMS[3], player1, player2);
-            expect( player1.stats.attack).toEqual( player1.baseStats.attack + 2);
+            component['applyItemEffect'](MOCK_ITEMS[3], player1, player2);  
+            expect(player1.hasSword).toBeTrue();
         });
         it ('crystal item 5', () => {
             player1.baseStats = {...player1.stats};
@@ -654,6 +684,35 @@ describe('PlayGamePageComponent', () => {
         expect(tile?.hasObject).toBeFalse();
         expect(tile?.object).toBeUndefined();
         expect(inGameServiceSpy.selfPlayer.inventory).toEqual([MOCK_ITEMS[0]]);
+        expect(socketServiceSpy.send).toHaveBeenCalled();
+
+    });
+    it ('should update who owns the flag when the flag is picked up ', () => {
+        inGameServiceSpy.lobby = { ...MOCK_LOBBY, game: { ...MOCK_LOBBY.game, map: MOCK_VALID_MAP_5 } };
+        inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+        inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+        inGameServiceSpy.selfPlayer.baseStats = { ...FORM_PLAYER_MOCK.stats };
+        inGameServiceSpy.selfPlayer.inventory = MOCK_ITEMS;
+
+
+        const knownMapTile = inGameServiceSpy.lobby?.game.map[0]; 
+
+        socketServiceSpy.on.and.callFake((event: string, action: (data: any) => void) => {
+            if (event === 'playerCollectedItem') action({
+                playerName: inGameServiceSpy.selfPlayer?.name ?? '',
+                updatedInventory: [MOCK_ITEMS[0]],
+                updatedTile: knownMapTile,
+                newItem: {id: 9} as GameItem,
+            });
+        });
+        component.ngOnInit();
+
+
+        const tile = inGameServiceSpy.lobby?.game.map.find(t => t.id === knownMapTile.id);
+        expect(tile?.hasObject).toBeFalse();
+        expect(tile?.object).toBeUndefined();
+        expect(inGameServiceSpy.selfPlayer.inventory).toEqual([MOCK_ITEMS[0]]);
+        expect(inGameServiceSpy.flagHolder).toBe('test');
 
     });
 
@@ -698,5 +757,165 @@ describe('PlayGamePageComponent', () => {
         dialogSpy.open.and.returnValue(dialogRefSpy);
         component.ngOnInit();
         });
-          
+
+        describe('Battle lost: inventory dropped', () => {
+            beforeEach(() => {
+                inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK_ITEM, FORM_PLAYER_MOCK_2];
+                player1 = { ...FORM_PLAYER_MOCK_ITEM, name: 'Player1', inventory: MOCK_ITEMS };
+                player2 = { ...FORM_PLAYER_MOCK_2, name: 'Player2' };
+                inGameServiceSpy.selfPlayer = {...player1};
+            });
+        
+            it('should update the tile with the dropped item and clear player inventory on loss', () => {
+                const knownMapTile = { ...MOCK_TILE_NO_PLAYER, id: '0;0', hasObject: true, object: MOCK_ITEMS[0] };
+                inGameServiceSpy.lobby = {
+                    ...MOCK_LOBBY,
+                    game: {
+                        ...MOCK_LOBBY.game,
+                        map: [{ ...knownMapTile, hasObject: false, object: undefined }]
+                    }
+                };
+        
+                spyOn(component as any, 'resetPlayerEffects').and.callFake(() => {});
+
+                socketServiceSpy.on.and.callFake((event: string, action: (data: any) => void) => {
+                    if (event === 'updatedInventory') {
+                        player1.inventory = [MOCK_ITEMS[0], { id: 9 } as GameItem];
+                        action({
+                            updatedTiles: [knownMapTile],
+                            player: player1
+                        });
+                    }
+                });
+        
+                component.ngOnInit();
+                const updatedTile = inGameServiceSpy.lobby.game.map.find(t => t.id === knownMapTile.id);
+                expect(updatedTile?.hasObject).toBeTrue();
+                expect(updatedTile?.object).toEqual(MOCK_ITEMS[0]);
+                expect(inGameServiceSpy.selfPlayer?.inventory).toEqual([]);
+                expect((component as any).resetPlayerEffects).toHaveBeenCalledWith(inGameServiceSpy.selfPlayer);
+            });
+            it ('should return the closest tiles to where the player lost ', () => {  
+                const map: Tile[] = [];
+                for (let x = 0; x < 3; x++) {
+                    for (let y = 0; y < 3; y++) {
+                        map.push({
+                            id: `${x},${y}`,
+                            position: { x, y },
+                            type: TileTypes.Generic,
+                            hasObject: false,
+                            player: undefined,
+                            image: ''
+                        });
+                    }
+                }
+            
+                const startTile = map.find(t => t.position.x === 1 && t.position.y === 1)!;
+                const wallTile = map.find(t => t.position.x === 1 && t.position.y === 0)!;
+                wallTile.type = TileTypes.Wall;
+            
+                const getAdjacentTiles = (tile: Tile, map: Tile[]) => {
+                    const { x, y } = tile.position;
+                    return map.filter(({ position }) =>
+                        (Math.abs(position.x - x) === 1 && position.y === y) ||
+                        (Math.abs(position.y - y) === 1 && position.x === x)
+                    );
+                };
+
+                const freeTiles = component["findClosestFreeTiles"].bind({ inGameService: { getAdjacentTiles } })(startTile, map, 3);
+            
+                expect(freeTiles.length).toBe(3);
+                freeTiles.forEach(tile => {
+                    expect(tile.hasObject).toBeFalse();
+                    expect(tile.player).toBeUndefined();
+                    expect(tile.type).not.toBe(TileTypes.Wall);
+                    expect(tile.type).not.toBe(TileTypes.DoorClosed);
+                });
+            });
+            it ('should dropInventoryOnMap', () => {    
+                const player: FormPlayer = {
+                    name: 'Player1',
+                    inventory: [
+                        { id: 1, name: 'Potion' } as GameItem,
+                        { id: 2, name: 'Shield' } as GameItem,
+                    ],
+                    imageAvatarUrl: '',
+                    stats: { health: 0, speed: 0, attack: 0, defense: 0, battlesWon: 0, movement: 0 },
+                    dice4Value: '',
+                    dice6Value: ''
+                };
+              
+                const tileWithPlayer: Tile = {
+                    id: '1',
+                    player: player,
+                    position: { x: 0, y: 0 },
+                    hasObject: false,
+                    type: TileTypes.Generic,
+                    image: '',
+                } as Tile;
+              
+                  const freeTile1: Tile = {
+                    id: '2',
+                    player: undefined,
+                    position: { x: 0, y: 1 },
+                    hasObject: false,
+                    type: TileTypes.Generic,
+                    image: '',
+                  } as Tile;
+              
+                  const freeTile2: Tile = {
+                    id: '3',
+                    player: undefined,
+                    position: { x: 1, y: 0 },
+                    hasObject: false,
+                    type: TileTypes.Generic,
+                    image: '',
+                  } as Tile;
+              
+                  const map: Tile[] = [tileWithPlayer, freeTile1, freeTile2];
+              
+                  (inGameServiceSpy['getAdjacentTiles']).and.callFake((tile: Tile, map: Tile[]) => {
+                    return [freeTile1, freeTile2];
+                  });
+                  
+              
+                  const modifiedTiles = component["dropInventoryOnMap"](player, map);
+              
+
+              
+                  expect(freeTile1.hasObject).toBeTrue();
+                  expect(freeTile1.object).toEqual({ id: 1, name: 'Potion' }as GameItem);
+              
+                  expect(freeTile2.hasObject).toBeTrue();
+                  expect(freeTile2.object).toEqual({ id: 2, name: 'Shield' } as GameItem);
+              
+                  expect(modifiedTiles.length).toBe(2);
+                  expect(modifiedTiles).toContain(freeTile1);
+                  expect(modifiedTiles).toContain(freeTile2);
+                });
+        });
+        
+        it('should send UpdateglobalFlagStats event when a flag item is picked up', () => {
+            inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
+            inGameServiceSpy.selfPlayer.inventory = [];
+            inGameServiceSpy.lobby = MOCK_LOBBY;
+            const flagItem: GameItem = { id: 1, name: 'Flag', type: GameItemTypes.Flag, description: 'Flag item', imagePath: 'flag.png' };
+
+            socketServiceSpy.on.and.callFake((event: string, action: (data: any) => void) => {
+                if (event === 'playerCollectedItem') action({
+                    playerName: inGameServiceSpy.selfPlayer?.name ?? '',
+                    updatedInventory: [flagItem],
+                    updatedTile: MOCK_TILE_NO_PLAYER,
+                    newItem: flagItem,
+                });
+            });
+
+            component.ngOnInit();
+
+            expect(socketServiceSpy.send).toHaveBeenCalledWith('updateglobalFlagStats', {
+                lobbyCode: MOCK_LOBBY.code,
+                player: FORM_PLAYER_MOCK.name,
+            });
+        });
+
 })

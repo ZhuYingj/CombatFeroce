@@ -259,4 +259,43 @@ describe('StatisticsService', () => {
         expect(players[0].stats.percentageTilesVisited).to.equal(25);
         expect(lobbyStats?.globalStats.globalPercentageTilesVisited).to.equal(5); 
     });
+
+    it('should increment numberOfPlayersWithFlag when the player exists in the lobby', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+
+        const players: FormPlayer[] = [
+            { name: 'Player1', stats: {} } as FormPlayer,
+            { name: 'Player2', stats: {} } as FormPlayer,
+        ];
+        service.updatePlayersList(lobbyCode, players);
+
+        service.updateNumberOfPlayersWithFlag(lobbyCode, 'Player1');
+
+        const lobbyStats = service.lobbiesStats.get(lobbyCode);
+        expect(lobbyStats?.globalStats.numberOfPlayersWithFlag).to.equal(1);
+    });
+
+    it('should not increment numberOfPlayersWithFlag when the player does not exist in the lobby', () => {
+        const lobbyCode = 'lobby1';
+        service.initializeLobbyStats(lobbyCode);
+
+        const players: FormPlayer[] = [
+            { name: 'Player1', stats: {} } as FormPlayer,
+        ];
+        service.updatePlayersList(lobbyCode, players);
+
+        service.updateNumberOfPlayersWithFlag(lobbyCode, 'Player2');
+
+        const lobbyStats = service.lobbiesStats.get(lobbyCode);
+        expect(lobbyStats?.globalStats.numberOfPlayersWithFlag).to.equal(0);
+    });
+
+    it('should not increment numberOfPlayersWithFlag when the lobby does not exist', () => {
+        const lobbyCode = 'nonexistentLobby';
+
+        service.updateNumberOfPlayersWithFlag(lobbyCode, 'Player1');
+
+        expect(service.lobbiesStats.has(lobbyCode)).to.be.false;
+    });
 });
