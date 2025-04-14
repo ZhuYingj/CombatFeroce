@@ -24,7 +24,7 @@ export function getCostTile(tile:Tile, player:FormPlayer, ignoreDoors: boolean =
         case TileTypes.Ice:
             return 0;
         case TileTypes.Water:
-            if (player.hasCrystal)
+            if (player && player.hasCrystal)
                 return 0;
             else
                 return 2;
