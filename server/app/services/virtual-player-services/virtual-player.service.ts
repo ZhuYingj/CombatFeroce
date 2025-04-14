@@ -652,7 +652,7 @@ export class VirtualPlayerService {
                 }
                 this.aiTurn = false;
             }, ANIMATION_ATTACK_DELAY); 
-            this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
+            this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender, attacker: players.attacker});
         }
     }
 

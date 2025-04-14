@@ -310,7 +310,6 @@ export class SocketManager {
                 });
                 this.statisticsService.updatePlayersList(players.lobbyCode, this.classicGameService.gameLobbies[players.lobbyCode].lobby.players);
 
-                this.sio.to(players.lobbyCode).emit(SocketEvents.DamageResult, { damage: result, defender: players.defender });
                 //ai
                 const aiPlayer = this.virtualPlayerService.inCombatPlayers.find((player) => player.type);
                 if(aiPlayer) {
