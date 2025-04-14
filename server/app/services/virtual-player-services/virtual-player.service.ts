@@ -93,7 +93,7 @@ export class VirtualPlayerService {
         const currentTileAi = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find(t => t.player && t.player.name === deadPlayer.name);
 
         let fallbackSpawnTile = spawnPoint;
-        if (spawnPoint.player) {
+        if (spawnPoint.player && spawnPoint.player.name !== deadPlayer.name) {
             const adjacentTiles = this.getAdjacentTiles(spawnPoint);
             const validTiles = adjacentTiles.filter(tile =>
                 !tile.player &&
@@ -162,12 +162,16 @@ export class VirtualPlayerService {
     }
 
     private handleCombatBetweenAi () {
+        this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAi, this.inCombatPlayers);
         this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
             if(!this.aiTurn) {
                 this.aiTurn = true;
                 setTimeout(() => {
                     this.attackInCombat();
-                    if(this.inCombatPlayers.some(p => p.stats.health <= 0)) this.handleAiLostCombat();
+                    if(this.inCombatPlayers.some(p => p.stats.health <= 0)) {
+                        this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone);
+                        this.handleAiLostCombat();
+                    }
                 }, ATTACK_DELAY);
             }
         }, SERVER_TICK);
