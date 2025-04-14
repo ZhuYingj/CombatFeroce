@@ -7,7 +7,6 @@ import { Service } from 'typedi';
 import { ClassicGameService } from './services/classic-game-service/classic-game.service';
 import { DatabaseService } from './services/database-services/database.service';
 import { LobbiesService } from './services/lobbies-services/lobbies.service';
-import { VirtualPlayerService } from './services/virtual-player-services/virtual-player.service';
 
 @Service()
 export class Server {
@@ -19,7 +18,6 @@ export class Server {
     private socketManager: SocketManager;
     private databaseService: DatabaseService;
     private classicGameService: ClassicGameService;
-    private virtualPlayerService: VirtualPlayerService;
 
     constructor(private readonly application: Application) {}
 
@@ -39,8 +37,7 @@ export class Server {
             cors: { origin: '*', methods: ['GET', 'POST'] },
         });
 
-        this.virtualPlayerService = new VirtualPlayerService(socketServer, this.classicGameService);
-        this.socketManager = new SocketManager(socketServer, this.lobbiesService, this.classicGameService, this.virtualPlayerService);
+        this.socketManager = new SocketManager(socketServer, this.lobbiesService, this.classicGameService);
 
         this.server.listen(Server.appPort);
         this.server.on('error', (error: NodeJS.ErrnoException) => this.onError(error));

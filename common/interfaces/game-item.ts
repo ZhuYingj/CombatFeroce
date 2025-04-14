@@ -64,6 +64,8 @@ export function getItemPriority(player: FormPlayer, item: GameItem): number {
                 return 4;
             case 5:
                 return 1;
+            case 9:
+                return 10;
             default:
                 return 0;
         }
@@ -80,6 +82,8 @@ export function getItemPriority(player: FormPlayer, item: GameItem): number {
             return 3;
         case 5:
             return 2;
+        case 9:
+            return 10;
         default:
             return 0;
         }
