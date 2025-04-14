@@ -38,8 +38,12 @@ export class VirtualPlayerService {
         this.lobby = this.classicGameService.gameLobbies[code].lobby;
         this.remainingMoves = initialPlayer.stats.movement ?? 0;
         this.remainingActions = 1;
-       // const p = this.lobby.game.map.find(t=>t.player?.name === initialPlayer.name).player;
-       // console.log(p);
+        const p = this.lobby.game.map.find(t=>t.player?.name === initialPlayer.name).player;
+        console.log(p);
+        for(const player of this.lobby.players) {
+            //console.log(this.lobby.game.map.find(t=>t.player?.name === player.name).player);
+            console.log(player);
+        }
         //         JV Aggressive:
         // ownTurn
         // if virtualPLayer.type === 'agressive'
@@ -506,7 +510,7 @@ export class VirtualPlayerService {
                 // const tile = this.lobby.game.map.find(t=>t.id === path[path.length-1].id);
                 // tile.player = updatedPlayer;
                 // delete this.lobby.game.map.find(t=>t.id === path[0].id).player;
-                const updatedPlayer = this.lobby.game.map.find(t=>t.id === path[index].id).player;
+                const updatedPlayer = this.lobby.players.find(p=>p.name === path[index]?.player.name);
                 const tileEnd = this.lobby.game.map.find(t=>t.id === path[index+1].id);
                 if(tileEnd.object && tileEnd.object?.type !== GameItemTypes.StartPoint) {
                     if(!updatedPlayer.inventory) updatedPlayer.inventory = [];
@@ -521,7 +525,7 @@ export class VirtualPlayerService {
                         updatedTile: { ...tileEnd, hasObject: false, object: undefined },
                         newItem: tileEnd.object, 
                     });
-                    delete tileEnd.object; // causes maybe problems
+                    delete tileEnd.object;
                     tileEnd.hasObject = false;
                 }
                 tileEnd.player = updatedPlayer;

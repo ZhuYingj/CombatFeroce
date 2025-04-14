@@ -204,7 +204,7 @@ export class SocketManager {
                                 //update lobby
                                 const tile = this.classicGameService.gameLobbies[info.lobbyCode].lobby.game.map.find(t => t.id === to.id);
                                 tile.hasObject = false;
-                                tile.object = undefined;
+                                delete tile.object;
                             }
                         }
                         clearInterval(timeout);
@@ -214,7 +214,7 @@ export class SocketManager {
                 }, MOVE_DELAY);
                 //update lobby
                 const tileStart = this.classicGameService.gameLobbies[info.lobbyCode].lobby.game.map.find(t => t.id === info.path[0].id);
-                tileStart.player = undefined;
+                delete tileStart.player;
                 const tileEnd = this.classicGameService.gameLobbies[info.lobbyCode].lobby.game.map.find(t => t.id === info.path[info.path.length-1].id);
                 tileEnd.player = info.player;
             });
@@ -270,11 +270,12 @@ export class SocketManager {
                 this.sio.to(infos.lobbyCode).emit(SocketEvents.StartBattle, players);
                 this.classicGameService.remainingCombatAction[infos.lobbyCode] = { actionNb: 2 };
                 //ai
-                if (players.some(p => p.type)) {
+                const vPlayer = players.find(p => p.type);
+                if (vPlayer) {
                     this.virtualPlayerService.currentActivePlayer = infos.initialPlayer;
                     this.virtualPlayerService.inCombatPlayers = players;
                     this.virtualPlayerService.inCombat = true;
-                    players.find(p => p.type).evadeRemaining = 2;
+                    vPlayer.evadeRemaining = 2;
                 }
                 this.classicGameService.battleTimeouts[infos.lobbyCode].timeout = setInterval(() => {
                     if (this.classicGameService.battles[infos.lobbyCode].timeLeft >= 0) {
