@@ -80,7 +80,7 @@ export class VirtualPlayerService {
                         if(this.remainingActions > 0)
                             this.action(initialPlayer);
                     }
-                    while((this.remainingActions > 0 && this.remainingMoves > 0) && !(this.remainingActions === 0 && condition));
+                    while((this.remainingActions > 0 && this.remainingMoves > 0) || (this.remainingMoves > 0 && condition));
                 }
                 clearTimeout(timeout);
             }, VIRTUAL_PLAYER_RESPONSE_TIME);
