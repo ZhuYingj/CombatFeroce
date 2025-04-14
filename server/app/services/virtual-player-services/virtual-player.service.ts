@@ -23,19 +23,21 @@ export class VirtualPlayerService {
     private classicGameService: ClassicGameService;
     private lobbyCode: string;
     private lobby: Lobby;
+    //private gameMode: GameMode | '';
     private remainingMoves: number = 0;
     private remainingActions: number = 1;
     //private statisticsService: StatisticsService;
 
-    constructor(sio: io.Server, classicGameService: ClassicGameService) {
+    constructor(sio: io.Server, classicGameService: ClassicGameService, code: string) {
         this.sio = sio;
         this.classicGameService = classicGameService;
+        this.lobbyCode = code;
+        this.lobby = this.classicGameService.gameLobbies[code].lobby;
+        //this.gameMode = this.lobby.game.mode;
         //this.statisticsService = new StatisticsService();
     }
 
-    simulateTurn(code: string, initialPlayer: FormPlayer) {
-        this.lobbyCode = code;
-        this.lobby = this.classicGameService.gameLobbies[code].lobby;
+    simulateTurn(initialPlayer: FormPlayer) {
         this.remainingMoves = initialPlayer.stats.movement ?? 0;
         this.remainingActions = 1;
         const p = this.lobby.game.map.find(t=>t.player?.name === initialPlayer.name).player;
@@ -133,7 +135,7 @@ export class VirtualPlayerService {
     }
 
     private action(vPlayer: FormPlayer) {
-        console.log("IN ACTION METHOD : " + vPlayer.evadeRemaining);
+        //console.log("IN ACTION METHOD : " + vPlayer.evadeRemaining);
       //  console.log("adjtiles.length = " + vPlayer.name);
         const playerTile = this.lobby.game.map.find(t=>t.player?.name === vPlayer.name);
         //console.log("vplayer Tile " + playerTile.id);
@@ -344,9 +346,16 @@ export class VirtualPlayerService {
         return reachableTiles;
     }
     
+    // private flagPosition() {
+    //     const playerWithFlag = this.lobby.players.find(p => p.inventory && p.inventory.find(o=>o.type === GameItemTypes.Flag));
+        
+    //     const flagTile = this.lobby.game.map.find(t=>t?.object.type === GameItemTypes.Flag);
+    // }
+
     private pathToTake(vPlayer: FormPlayer): Tile[] {
         let path: Tile[] = [];
         let shortestPath: { path: Tile[], costs: number[], totalCost: number} = { path: [], costs: [], totalCost: Infinity};
+        
         for(const player of this.lobby.players) {
             if (player.name !== vPlayer.name) {
                 const playerTile = this.lobby.game.map.find(t => t.player?.name === player.name);
