@@ -1,7 +1,8 @@
-import { MAX_ATTACK, MIN_ATTACK } from "@app/constants/in-game";
+import { EVADE_CHANCE, MAX_ATTACK, MIN_ATTACK } from "@app/constants/in-game";
 import { SERVER_TICK, TICK_RATE } from "@app/constants/server";
 import { ANIMATION_ATTACK_DELAY, ATTACK_DELAY } from "@app/constants/virtual-player";
 import { BATTLE_TIME, VIRTUAL_PLAYER_RESPONSE_TIME } from "@common/constants/constants";
+import { AiType } from "@common/enums/form-player-enum";
 import { GameItemTypes } from "@common/enums/game-item-types";
 import { SocketEvents } from "@common/enums/socket-event";
 import { TileTypes } from "@common/enums/tile-type";
@@ -37,8 +38,8 @@ export class VirtualPlayerService {
         this.lobby = this.classicGameService.gameLobbies[code].lobby;
         this.remainingMoves = initialPlayer.stats.movement ?? 0;
         this.remainingActions = 1;
-        const p = this.lobby.game.map.find(t=>t.player?.name === initialPlayer.name).player;
-        console.log(p);
+       // const p = this.lobby.game.map.find(t=>t.player?.name === initialPlayer.name).player;
+       // console.log(p);
         //         JV Aggressive:
         // ownTurn
         // if virtualPLayer.type === 'agressive'
@@ -80,7 +81,7 @@ export class VirtualPlayerService {
                         if(this.remainingActions > 0)
                             this.action(initialPlayer);
                     }
-                    while((this.remainingActions > 0 && this.remainingMoves > 0) && !(this.remainingActions === 0 && condition));
+                    while((this.remainingActions > 0 && this.remainingMoves > 0) || (this.remainingMoves > 0 && condition));
                 }
                 clearTimeout(timeout);
             }, VIRTUAL_PLAYER_RESPONSE_TIME);
@@ -88,7 +89,7 @@ export class VirtualPlayerService {
             if (!this.aiTurn) {
                 this.aiTurn = true;
                 setTimeout(() => {
-                    this.attackInCombat();
+                    this.attack();
                 }, ATTACK_DELAY);
             }
         }
@@ -125,12 +126,12 @@ export class VirtualPlayerService {
     }
 
     private action(vPlayer: FormPlayer) {
-        console.log("adjtiles.length = " + vPlayer.name);
+      //  console.log("adjtiles.length = " + vPlayer.name);
         const playerTile = this.lobby.game.map.find(t=>t.player?.name === vPlayer.name);
         //console.log("vplayer Tile " + playerTile.id);
         if (!playerTile) return;
         const adjTiles = this.getAdjacentTiles(playerTile);
-        console.log("adjtiles.length = " + adjTiles.length);
+       // console.log("adjtiles.length = " + adjTiles.length);
         let door: Tile;
         for (const tile of adjTiles) {
             if (tile.player && tile.player.name !== vPlayer.name) {
@@ -174,7 +175,7 @@ export class VirtualPlayerService {
             if(!this.aiTurn) {
                 this.aiTurn = true;
                 setTimeout(() => {
-                    this.attackInCombat();
+                    this.attack();
                     if(this.inCombatPlayers.some(p => p.stats.health <= 0)) {
                         this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone);
                         this.handleAiLostCombat();
@@ -194,15 +195,55 @@ export class VirtualPlayerService {
                 );
                 if(this.currentActivePlayer.type && !this.aiTurn) {
                     this.aiTurn = true;
-                    setTimeout(() => {
-                        this.attackInCombat();
-                    }, ATTACK_DELAY);
+                    if(this.currentActivePlayer.type === AiType.Aggressive) {
+                        setTimeout(() => {
+                            this.attack();
+                        }, ATTACK_DELAY);
+                    } else {
+                        const aiPlayer = this.inCombatPlayers.find((player) => player.type);
+                        if(aiPlayer.stats.health < aiPlayer.stats.maxHealth && aiPlayer.evadeRemaining > 0) {
+                            setTimeout(() => {
+                                this.tryEvade(aiPlayer);
+                            }, ATTACK_DELAY);
+                        } else {
+                            setTimeout(() => {
+                                this.attack();
+                            }, ATTACK_DELAY);
+                        }
+                    }
                 }
             } else {
                 this.classicGameService.battles[this.lobbyCode].timeLeft = BATTLE_TIME;
                 this.sio.to(this.lobbyCode).emit(SocketEvents.ChangeCombatTurn);
             }
         }, SERVER_TICK);
+    }
+
+    private tryEvade(aiPlayer: FormPlayer) {
+        const roll = Math.random() < EVADE_CHANCE;
+        const selfTile = this.lobby.game.map.find((tile) => tile.player?.name === this.currentActivePlayer.name);
+        this.sio.to(this.lobbyCode).emit(SocketEvents.ChangeAnimation, { tile: selfTile, animation: 'evade.gif' });
+        setTimeout(() => {
+            this.sio.to(this.lobbyCode).emit(SocketEvents.ChangeAnimation, { tile: selfTile, animation: 'idle.gif' });
+        }, ANIMATION_ATTACK_DELAY);
+        if (roll) {
+            this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
+            this.sio.to(this.lobbyCode).emit(SocketEvents.CombatResult, '');
+            this.classicGameService.endCombat(this.lobbyCode);
+            for(let player of this.classicGameService.gameLobbies[this.lobbyCode].lobby.players) {
+                player.stats.health = player.stats.maxHealth;
+            }
+            this.aiTurn = false;
+            this.inCombat = false;
+        } else {
+            this.aiTurn = false;
+            aiPlayer.evadeRemaining--;
+            this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
+            this.currentActivePlayer = 
+                        this.currentActivePlayer.name === this.inCombatPlayers[0].name
+                        ? this.inCombatPlayers[1]
+                        : this.inCombatPlayers[0];
+        }
     }
 
     private getAdjacentTiles(tile: Tile): Tile[] {
@@ -229,11 +270,14 @@ export class VirtualPlayerService {
         for(const tile of itemTiles) {
             if(tile.object) {
                 const itemPriority = getItemPriority(player, tile.object);
-                if(itemPriority > cost)
+                console.log("object id and then priority cost = ", tile.object.id, itemPriority);
+                if(itemPriority > cost) {
+                    cost = itemPriority;
                     priorityItemTile = tile;
+                }
             }
         }
-        return this.findShortestPath(player, priorityItemTile);
+        return this.findShortestPath(player, priorityItemTile, false, true); 
     }
 
     private pathToClosestDoor(player: FormPlayer) {
@@ -338,7 +382,7 @@ export class VirtualPlayerService {
         return path;
     }
 
-    private findShortestPath(player: FormPlayer, destination: Tile, ignoreDoors: boolean = false): { path: Tile[]; costs: number[]; totalCost: number } {
+    private findShortestPath(player: FormPlayer, destination: Tile, ignoreDoors: boolean = false, checkforPlayer: boolean = false): { path: Tile[]; costs: number[]; totalCost: number } {
         const startTile = this.lobby.game.map.find((tile) => tile.player?.name === player.name);
         if (!startTile || !destination) return { path: [], costs: [], totalCost: Infinity };
         const cameFrom = new Map<string, Tile>();
@@ -358,7 +402,7 @@ export class VirtualPlayerService {
             if (current.tile.id === destination.id) break;
     
             for (const neighbor of this.getAdjacentTiles(current.tile)) {
-                if (!this.canMoveToTile(neighbor, ignoreDoors)) continue;
+                if (!this.canMoveToTile(neighbor, ignoreDoors, checkforPlayer)) continue;
     
                 const moveCost = getCostTile(neighbor, player, ignoreDoors);
                 const newCost = (costSoFar.get(current.tile.id) ?? Infinity) + moveCost;
@@ -526,14 +570,18 @@ export class VirtualPlayerService {
         });
     }
 
-    private canMoveToTile(tile: Tile, ignoreDoors: boolean = false): boolean {
+    private canMoveToTile(tile: Tile, ignoreDoors: boolean = false, checkforPlayer: boolean = false): boolean {
         if (ignoreDoors) {
             return tile.type !== TileTypes.Wall;
         }
+        else if(checkforPlayer) {
+            return tile.type !== TileTypes.Wall && tile.type !== TileTypes.DoorClosed && !tile.player;
+        }
         return tile.type !== TileTypes.Wall && tile.type !== TileTypes.DoorClosed;
-    }
+    } 
 
-    private attackInCombat() {
+
+    private attack() {
         if (this.currentActivePlayer.type && this.classicGameService.battleTimeouts[this.lobbyCode] && this.classicGameService.battles[this.lobbyCode].timeLeft) {
             const enemy = this.inCombatPlayers.find((player) => player.name !== this.currentActivePlayer.name);
             const enemyTileType = this.lobby.game.map.find((tile) => tile.player?.name === enemy.name)?.type;

@@ -125,13 +125,13 @@ export class SocketManager {
                         
                         if (CURRENT_PLAYER && CURRENT_PLAYER.name.startsWith('JV') && !aiTurn) {
                             aiTurn = true;
-                            const responseTime = VIRTUAL_PLAYER_RESPONSE_TIME;
                             CURRENT_PLAYER.stats.movement = CURRENT_PLAYER.stats.speed;
+                            CURRENT_PLAYER.actionsRemaining = 2;
                             this.virtualPlayerService.simulateTurn(lobbyCode, CURRENT_PLAYER);
                             if(!this.virtualPlayerService.inCombat)
                                 setTimeout(() => {
                                     if(this.classicGameService.countdowns[lobbyCode]) this.classicGameService.countdowns[lobbyCode].timeLeft = 0;
-                                }, responseTime * 1.5);
+                                }, VIRTUAL_PLAYER_RESPONSE_TIME);
                         }
                     } else {
                         const nextTurnIndex = this.classicGameService.resetCountdown(lobbyCode);
@@ -306,6 +306,7 @@ export class SocketManager {
                     if(result > 0) aiPlayer.stats.health -= result;
                     if(aiPlayer.stats.health <= 0) {
                         this.virtualPlayerService.inCombat = false;
+                        this.virtualPlayerService.aiTurn = false;
                         this.sio.to(players.lobbyCode).emit(SocketEvents.CombatResult, players.attacker.name);
                         this.virtualPlayerService.handleAiLostCombat();
                     }
@@ -330,6 +331,7 @@ export class SocketManager {
                     this.virtualPlayerService.aiTurn = false;
                     for(let player of this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players) {
                         player.stats.health = player.stats.maxHealth;
+                        if(player.type) player.actionsRemaining = 2;
                     }
                 }
             });
@@ -463,7 +465,7 @@ export class SocketManager {
         this.sio.to(lobbyCode).emit(SocketEvents.HostQuit, { message: "L'organisateur a quitté la salle, la partie est annulée" });
         const PLAYERS = this.lobbies[lobbyCode];
         for (const player of PLAYERS) {
-            if (!player.name.startsWith('JV')) {
+            if (!player.type) {
                 const socketToKick = this.playerSocketList[lobbyCode][player.name];
                 this.sio.sockets.sockets.get(socketToKick)?.leave(lobbyCode);
 
