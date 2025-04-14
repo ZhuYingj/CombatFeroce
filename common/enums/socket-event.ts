@@ -60,6 +60,7 @@ export enum SocketEvents {
     PlayerCollectedItem = 'playerCollectedItem',
     ChooseItemToDrop = 'chooseItemToDrop',
     DropItem = 'dropItem',
+    InitializeTeams = 'initializeTeams',
     UpdatedInventory='updatedInventory',
     UpdatePlayerItemsPicked = 'updatePlayerItemsPicked',
     UpdateglobalFlagStats = 'updateglobalFlagStats',
