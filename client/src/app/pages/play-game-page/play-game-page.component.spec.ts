@@ -450,9 +450,9 @@ describe('PlayGamePageComponent', () => {
     it('should update incombatPlayers between virtual players and reset when done', () => {
         const mockCombatPayers = [{...FORM_PLAYER_MOCK}, {...FORM_PLAYER_MOCK_2}];
         inGameServiceSpy.inCombatPlayers = [];
-        socketServiceSpy.on.calls.argsFor(6)[1](mockCombatPayers);
+        socketServiceSpy.on.calls.argsFor(7)[1](mockCombatPayers);
         expect(inGameServiceSpy.inCombatPlayers).toEqual(mockCombatPayers);
-        socketServiceSpy.on.calls.argsFor(7)[1](null);
+        socketServiceSpy.on.calls.argsFor(8)[1](null);
         expect(inGameServiceSpy.inCombatPlayers.length).toEqual(0);
     });
 
@@ -467,7 +467,7 @@ describe('PlayGamePageComponent', () => {
         const endTurnSpy = spyOn(component, 'endTurn');
         const changeAnimSpy = spyOn<any>(component, 'changePlayerAnimation');
         const moveBackSpy = spyOn<any>(component, 'movePlayerBackToStart');
-        socketServiceSpy.on.calls.argsFor(10)[1](mockWinner.name);
+        socketServiceSpy.on.calls.argsFor(11)[1](mockWinner.name);
         tick(TIMEOUT_TIME);
         expect(socketServiceSpy.send).toHaveBeenCalledWith('updatePlayerLostStats', { lobbyCode: '0000', player: mockLoser.name });
         expect(endTurnSpy).toHaveBeenCalled();
@@ -483,7 +483,7 @@ describe('PlayGamePageComponent', () => {
         inGameServiceSpy.currentActivePlayer = mockWinner;
         inGameServiceSpy.inCombatPlayers = [{ ...FORM_PLAYER_MOCK }, { ...mockWinner }];
         inGameServiceSpy.playerOrder = [{ ...FORM_PLAYER_MOCK }, { ...mockWinner }];
-        socketServiceSpy.on.calls.argsFor(10)[1](mockWinner.name);
+        socketServiceSpy.on.calls.argsFor(11)[1](mockWinner.name);
         expect(inGameServiceSpy.playerOrder[1].stats.battlesWon).toBe(2);
     });
 
