@@ -223,9 +223,15 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                         this.endTurn();
                     }
                     this.changePlayerAnimation('idle.gif');
+                    if (this.inGameService.selfPlayer){
+                    const droppedTiles = this.dropInventoryOnMap(this.inGameService.selfPlayer, this.inGameService.lobby!.game.map);
+                    this.socketClientService.send(SocketEvents.UpdatedInventory, {
+                        updatedTiles: droppedTiles,
+                        player: this.inGameService.selfPlayer,
+                        lobbyCode: this.inGameService.lobby?.code,
+                    });}
                     this.movePlayerBackToStart();
-                   
-
+                    
 
                     this.socketClientService.send(SocketEvents.UpdatePlayerLostStats, { lobbyCode: this.inGameService.lobby?.code, player: this.inGameService.selfPlayer?.name });
 
@@ -357,6 +363,56 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         }
     }
 
+    private dropInventoryOnMap(player: FormPlayer, map: Tile[]): Tile[] {
+        if (!player.inventory || player.inventory.length === 0) return [];
+    
+        const defeatedTile = map.find(tile => tile.player?.name === player.name);
+        if (!defeatedTile) return [];
+    
+        const tilesToDropItems = this.findClosestFreeTiles(defeatedTile, map, player.inventory.length);
+        const modifiedTiles: Tile[] = [];
+    
+        player.inventory.forEach((item, index) => {
+            const targetTile = tilesToDropItems[index];
+            if (targetTile) {
+                targetTile.hasObject = true;
+                targetTile.object = item;
+                modifiedTiles.push(targetTile);
+            }
+        });
+    
+        player.inventory = [];
+        return modifiedTiles;
+    }
+    
+    
+
+    private findClosestFreeTiles(startTile: Tile, map: Tile[], count: number): Tile[] {
+        const queue: Tile[] = [startTile];
+        const visited = new Set<string>();
+        const freeTiles: Tile[] = [];
+
+        while (queue.length && freeTiles.length < count) {
+            const current = queue.shift();
+            if (!current || visited.has(current.id)) continue;
+            visited.add(current.id);
+    
+            if (!current.player && !current.hasObject && current.type !== TileTypes.Wall &&
+                current.type !== TileTypes.DoorClosed ) {
+                freeTiles.push(current);
+            }
+    
+            const neighbors = this.inGameService.getAdjacentTiles(current, map);
+            for (const neighbor of neighbors) {
+                if (!visited.has(neighbor.id)) {
+                    queue.push(neighbor);
+                }
+            }
+        }
+    
+        return freeTiles;
+    }
+
     private applyItemEffect(item: GameItem, player: FormPlayer, opponent: FormPlayer): void {
         switch (item.id) {
             case 1: // Potion
@@ -401,6 +457,13 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         dialogRef.afterClosed().subscribe(() => {
             subscription.unsubscribe();
         });
+        if (this.inGameService.selfPlayer ){
+        const droppedTiles = this.dropInventoryOnMap(this.inGameService.selfPlayer, this.inGameService.lobby!.game.map);
+                    this.socketClientService.send(SocketEvents.UpdatedInventory, {
+                        updatedTiles: droppedTiles,
+                        player: this.inGameService.selfPlayer,
+                        lobbyCode: this.inGameService.lobby?.code,
+                    });}
     }
 
     ngOnDestroy(): void {

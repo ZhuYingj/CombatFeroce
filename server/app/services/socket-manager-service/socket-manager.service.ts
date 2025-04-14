@@ -279,23 +279,16 @@ export class SocketManager {
             });
 
             socket.on(SocketEvents.EndCombat, (infos: { lobbyCode: string; winner?: FormPlayer }) => {
-                const lobby = this.classicGameService.gameLobbies[infos.lobbyCode]?.lobby;
-                if (!lobby) return;
-
-                const loser = lobby.players.find(p => p.name !== infos.winner?.name);
-                if (loser) {
-                    const droppedTiles = this.dropInventoryOnMap(loser, lobby.game.map);
-
-                    this.sio.to(infos.lobbyCode).emit(SocketEvents.UpdatedInventory, {
-                        updatedTiles: droppedTiles,
-                        player: loser,
-                    });
-                }
-
                 this.sio.to(infos.lobbyCode).emit(SocketEvents.CombatResult, infos.winner ? infos.winner.name : '');
                 this.classicGameService.endCombat(infos.lobbyCode);
             });
        
+            socket.on(SocketEvents.UpdatedInventory, (infos: { updatedTiles: Tile[], player: FormPlayer, lobbyCode: string }) => {
+                this.sio.to(infos.lobbyCode).emit(SocketEvents.UpdatedInventory, {
+                    updatedTiles: infos.updatedTiles,
+                    player: infos.player,
+                });
+            });
             
             socket.on(SocketEvents.Evade, (lobbyCode: string) => {
                 const roll = Math.random() < EVADE_CHANCE;
@@ -384,63 +377,63 @@ export class SocketManager {
          });
 
     }
-    private dropInventoryOnMap(player: FormPlayer, map: Tile[]): Tile[] {
-        if (!player.inventory || player.inventory.length === 0) return [];
+    // private dropInventoryOnMap(player: FormPlayer, map: Tile[]): Tile[] {
+    //     if (!player.inventory || player.inventory.length === 0) return [];
     
-        const defeatedTile = map.find(tile => tile.player?.name === player.name);
-        if (!defeatedTile) return [];
+    //     const defeatedTile = map.find(tile => tile.player?.name === player.name);
+    //     if (!defeatedTile) return [];
     
-        const tilesToDropItems = this.findClosestFreeTiles(defeatedTile, map, player.inventory.length);
-        const modifiedTiles: Tile[] = [];
+    //     const tilesToDropItems = this.findClosestFreeTiles(defeatedTile, map, player.inventory.length);
+    //     const modifiedTiles: Tile[] = [];
     
-        player.inventory.forEach((item, index) => {
-            const targetTile = tilesToDropItems[index];
-            if (targetTile) {
-                targetTile.hasObject = true;
-                targetTile.object = item;
-                modifiedTiles.push(targetTile);
-            }
-        });
+    //     player.inventory.forEach((item, index) => {
+    //         const targetTile = tilesToDropItems[index];
+    //         if (targetTile) {
+    //             targetTile.hasObject = true;
+    //             targetTile.object = item;
+    //             modifiedTiles.push(targetTile);
+    //         }
+    //     });
     
-        player.inventory = [];
-        return modifiedTiles;
-    }
+    //     player.inventory = [];
+    //     return modifiedTiles;
+    // }
     
     
 
-    private findClosestFreeTiles(startTile: Tile, map: Tile[], count: number): Tile[] {
-        const queue: Tile[] = [startTile];
-        const visited = new Set<string>();
-        const freeTiles: Tile[] = [];
+    // private findClosestFreeTiles(startTile: Tile, map: Tile[], count: number): Tile[] {
+    //     const queue: Tile[] = [startTile];
+    //     const visited = new Set<string>();
+    //     const freeTiles: Tile[] = [];
     
-        while (queue.length && freeTiles.length < count) {
-            const current = queue.shift();
-            if (!current || visited.has(current.id)) continue;
-            visited.add(current.id);
+    //     while (queue.length && freeTiles.length < count) {
+    //         const current = queue.shift();
+    //         if (!current || visited.has(current.id)) continue;
+    //         visited.add(current.id);
     
-            if (!current.player && !current.hasObject && current.type !== TileTypes.Wall ||
-                current.type !== TileTypes.DoorClosed ) {
-                freeTiles.push(current);
-            }
+    //         if (!current.player && !current.hasObject && current.type !== TileTypes.Wall ||
+    //             current.type !== TileTypes.DoorClosed ) {
+    //             freeTiles.push(current);
+    //         }
     
-            const neighbors = this.getAdjacentTiles(current, map);
-            for (const neighbor of neighbors) {
-                if (!visited.has(neighbor.id)) {
-                    queue.push(neighbor);
-                }
-            }
-        }
+    //         const neighbors = this.getAdjacentTiles(current, map);
+    //         for (const neighbor of neighbors) {
+    //             if (!visited.has(neighbor.id)) {
+    //                 queue.push(neighbor);
+    //             }
+    //         }
+    //     }
     
-        return freeTiles;
-    }
-    private getAdjacentTiles(tile: Tile, map: Tile[]): Tile[] {
-        const { x, y } = tile.position;
-        return map.filter(({ position }) => {
-            const dx = Math.abs(position.x - x);
-            const dy = Math.abs(position.y - y);
-            return (dx === 1 && dy === 0) || (dx === 0 && dy === 1);
-        });
-    }
+    //     return freeTiles;
+    // }
+    // private getAdjacentTiles(tile: Tile, map: Tile[]): Tile[] {
+    //     const { x, y } = tile.position;
+    //     return map.filter(({ position }) => {
+    //         const dx = Math.abs(position.x - x);
+    //         const dy = Math.abs(position.y - y);
+    //         return (dx === 1 && dy === 0) || (dx === 0 && dy === 1);
+    //     });
+    // }
     private handleLobbyCreation(socket: io.Socket, organisator: FormPlayer, lobbyCode: string) {
         this.lobbies[lobbyCode] = [organisator];
         this.socketAssociatedLobby[socket.id] = lobbyCode;

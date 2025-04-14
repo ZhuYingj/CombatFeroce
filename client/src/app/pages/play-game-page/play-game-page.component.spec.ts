@@ -127,7 +127,7 @@ describe('PlayGamePageComponent', () => {
             'getAdjacentTiles',
             'resetPlayerEffects',
             'applyItemEffect',
-            'applyAllItemEffects'
+            'applyAllItemEffects',
         ]);
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['kickPlayer']);
@@ -736,6 +736,104 @@ describe('PlayGamePageComponent', () => {
                 expect(inGameServiceSpy.selfPlayer?.inventory).toEqual([]);
                 expect((component as any).resetPlayerEffects).toHaveBeenCalledWith(inGameServiceSpy.selfPlayer);
             });
+            it ('should return the closest tiles to where the player lost ', () => {  
+                const map: Tile[] = [];
+                for (let x = 0; x < 3; x++) {
+                    for (let y = 0; y < 3; y++) {
+                        map.push({
+                            id: `${x},${y}`,
+                            position: { x, y },
+                            type: TileTypes.Generic,
+                            hasObject: false,
+                            player: undefined,
+                            image: ''
+                        });
+                    }
+                }
+            
+                const startTile = map.find(t => t.position.x === 1 && t.position.y === 1)!;
+                const wallTile = map.find(t => t.position.x === 1 && t.position.y === 0)!;
+                wallTile.type = TileTypes.Wall;
+            
+                const getAdjacentTiles = (tile: Tile, map: Tile[]) => {
+                    const { x, y } = tile.position;
+                    return map.filter(({ position }) =>
+                        (Math.abs(position.x - x) === 1 && position.y === y) ||
+                        (Math.abs(position.y - y) === 1 && position.x === x)
+                    );
+                };
+
+                const freeTiles = component["findClosestFreeTiles"].bind({ inGameService: { getAdjacentTiles } })(startTile, map, 3);
+            
+                expect(freeTiles.length).toBe(3);
+                freeTiles.forEach(tile => {
+                    expect(tile.hasObject).toBeFalse();
+                    expect(tile.player).toBeUndefined();
+                    expect(tile.type).not.toBe(TileTypes.Wall);
+                    expect(tile.type).not.toBe(TileTypes.DoorClosed);
+                });
+            });
+            it ('should dropInventoryOnMap', () => {    
+                const player: FormPlayer = {
+                    name: 'Player1',
+                    inventory: [
+                        { id: 1, name: 'Potion' } as GameItem,
+                        { id: 2, name: 'Shield' } as GameItem,
+                    ],
+                    imageAvatarUrl: '',
+                    stats: { health: 0, speed: 0, attack: 0, defense: 0, battlesWon: 0, movement: 0 },
+                    dice4Value: '',
+                    dice6Value: ''
+                };
+              
+                const tileWithPlayer: Tile = {
+                    id: '1',
+                    player: player,
+                    position: { x: 0, y: 0 },
+                    hasObject: false,
+                    type: TileTypes.Generic,
+                    image: '',
+                } as Tile;
+              
+                  const freeTile1: Tile = {
+                    id: '2',
+                    player: undefined,
+                    position: { x: 0, y: 1 },
+                    hasObject: false,
+                    type: TileTypes.Generic,
+                    image: '',
+                  } as Tile;
+              
+                  const freeTile2: Tile = {
+                    id: '3',
+                    player: undefined,
+                    position: { x: 1, y: 0 },
+                    hasObject: false,
+                    type: TileTypes.Generic,
+                    image: '',
+                  } as Tile;
+              
+                  const map: Tile[] = [tileWithPlayer, freeTile1, freeTile2];
+              
+                  (inGameServiceSpy['getAdjacentTiles']).and.callFake((tile: Tile, map: Tile[]) => {
+                    return [freeTile1, freeTile2];
+                  });
+                  
+              
+                  const modifiedTiles = component["dropInventoryOnMap"](player, map);
+              
+                  expect(player.inventory?.length).toBe(0);
+              
+                  expect(freeTile1.hasObject).toBeTrue();
+                  expect(freeTile1.object).toEqual({ id: 1, name: 'Potion' }as GameItem);
+              
+                  expect(freeTile2.hasObject).toBeTrue();
+                  expect(freeTile2.object).toEqual({ id: 2, name: 'Shield' } as GameItem);
+              
+                  expect(modifiedTiles.length).toBe(2);
+                  expect(modifiedTiles).toContain(freeTile1);
+                  expect(modifiedTiles).toContain(freeTile2);
+                });
         });
         
         it('should send UpdateglobalFlagStats event when a flag item is picked up', () => {

@@ -127,6 +127,7 @@ export class InGameService {
         });
     }
 
+
     findShortestPath(player: FormPlayer, destination: Tile, map: Tile[]): Tile[] {
         const startTile = map.find((tile) => tile.player?.name === player.name);
         if (!startTile) return [];

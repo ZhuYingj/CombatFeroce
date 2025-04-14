@@ -6,4 +6,5 @@ export enum GameItemTypes {
     Random = 'random',
     StartPoint = 'startpoint',
     None = 'none',
+    Generic = "Generic",
 }
