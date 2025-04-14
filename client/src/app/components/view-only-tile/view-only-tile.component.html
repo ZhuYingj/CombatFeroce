@@ -19,7 +19,9 @@
                     -{{ damageDealt }} HP
                 </label>
             }
-            <img src="{{ tile.player.imageAvatarUrl }}" draggable="false" [ngClass]="{'attack-animation': tile.player.imageAvatarUrl.endsWith('attack.gif')}"/>
+            <img src="{{ tile.player.imageAvatarUrl }}" draggable="false"
+            [ngClass]="{'attack-animation': tile.player.imageAvatarUrl.endsWith('attack.gif'),
+            'isBlueTeam': this.isBlueTeam(tile.player), 'isRedTeam': this.isRedTeam(tile.player)}"/>
         </div>
     }
 </div>

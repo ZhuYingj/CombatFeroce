@@ -142,6 +142,19 @@ describe('ViewOnlyTileComponent', () => {
             tick(FADE_OUT_DAMAGE);
             expect(component.damageDealt).toBeNull();
         }));
-
+        it('should check if self is in redTeam', () => {
+            inGameServiceSpy.redTeam = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+            const FORM_PLAYER_MOCK_3 = { ...FORM_PLAYER_MOCK, name: 'aaa' };
+            expect(component.isRedTeam(FORM_PLAYER_MOCK)).toBeTrue();
+            expect(component.isRedTeam(FORM_PLAYER_MOCK_2)).toBeTrue();
+            expect(component.isRedTeam(FORM_PLAYER_MOCK_3)).toBeFalse();
+        });
+        it('should check if self is in blueTeam', () => {
+            inGameServiceSpy.blueTeam = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
+            const FORM_PLAYER_MOCK_3 = { ...FORM_PLAYER_MOCK, name: 'aaa' };
+            expect(component.isBlueTeam(FORM_PLAYER_MOCK)).toBeTrue();
+            expect(component.isBlueTeam(FORM_PLAYER_MOCK_2)).toBeTrue();
+            expect(component.isBlueTeam(FORM_PLAYER_MOCK_3)).toBeFalse();
+        });
     });
 });

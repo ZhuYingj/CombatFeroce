@@ -14,6 +14,7 @@ import sinon from 'sinon';
 import { io as ioClient, Socket } from 'socket.io-client';
 import { Container } from 'typedi';
 import { GameItemTypes } from '@common/enums/game-item-types';
+import { GameMode } from '@common/enums/game-mode';
 
 const RESPONSE_DELAY = 200;
 describe('SocketManager service tests', () => {
@@ -219,7 +220,8 @@ describe('SocketManager service tests', () => {
         service['playerSocketList'][lobbyCode] = { [FORM_PLAYER_MOCK.name]: clientSocket.id };
         service['socketAssociatedLobby'][clientSocket.id] = lobbyCode;
         service['usedAvatarsByLobby'][lobbyCode] = [AVATARS.indexOf(FORM_PLAYER_MOCK.imageAvatarUrl)];
-        clientSocket.emit('getPlayerOrder', lobbyCode);
+        MOCK_LOBBY.game.mode = GameMode.Ctf;
+        clientSocket.emit('getPlayerOrder', MOCK_LOBBY);
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
             done();
@@ -766,6 +768,16 @@ describe('SocketManager service tests', () => {
         }, RESPONSE_DELAY);
     });
 
+    it('should return a shuffled array of the same length with same players', () => {
+        const shuffled = service['shufflePlayers']([FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2]);
+
+        expect(shuffled).to.have.lengthOf([FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2].length);
+
+        const originalNames = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2].map(p => p.name).sort();
+        const shuffledNames = shuffled.map(p => p.name).sort();
+        expect(shuffledNames).to.deep.equal(originalNames);
+    });
+
     it('should update player items picked stats and call updatePlayersList', (done) => {
         service['statisticsService'].initializeLobbyStats(lobbyCode);
         FORM_PLAYER_MOCK.stats.totalItemsPicked = 0;
@@ -791,6 +803,18 @@ describe('SocketManager service tests', () => {
 
         setTimeout(() => {
             expect(updateNumberOfPlayersWithFlagSpy.calledOnceWith(lobbyCode, mockPlayerName)).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should update global flag count and call updateNumberOfPlayersWithFlag', (done) => {
+        
+        
+        clientSocket.emit('updatedInventory', { updatedTiles: [], player: FORM_PLAYER_MOCK, lobbyCode: '0000' });
+
+        setTimeout(() => {
+            expect(emitSpyEmitSio.called).to.be.true;
+            expect(emitSpy.called).to.be.true;
             done();
         }, RESPONSE_DELAY);
     });

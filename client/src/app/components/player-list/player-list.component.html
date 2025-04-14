@@ -4,12 +4,16 @@
     <p>Liste des joueurs</p>
     <ul class="player-list">
         @for (player of this.inGameService.playerOrder; track player.name;) {
-            <li [class.disconnected]="isDisconnected(player)" [class.isCurrentTurn]="currentTurnPlayer.name === player.name">
+            <li [class.disconnected]="isDisconnected(player)" [class.isCurrentTurn]="currentTurnPlayer.name === player.name"
+            [class.isBlueTeam]="isBlueTeam(player)" [class.isRedTeam]="isRedTeam(player)">
                 {{ player.name }}: {{getPlayerBattlesWon(player.name)}}
                 @if (isOrganizer(player)) {
                     <p class="material-symbols-outlined crown-icon">crown</p>
                 } @else if (isAi(player)) {
                     <p class="material-symbols-outlined robot-icon">robot_2</p>
+                }
+                @if (this.inGameService.flagHolder === player.name){
+                   🚩
                 }
             </li>
         } 
