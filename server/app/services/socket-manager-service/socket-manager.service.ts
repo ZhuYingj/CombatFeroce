@@ -556,6 +556,10 @@ export class SocketManager {
                 delete this.lobbies[lobbyCode];
                 delete this.usedAvatarsByLobby[lobbyCode];
                 delete this.playerSocketList[lobbyCode];
+                this.virtualPlayerService.aiTurn = false;
+                this.virtualPlayerService.inCombat = false;
+                this.virtualPlayerService.currentActivePlayer = undefined;
+                this.virtualPlayerService.inCombatPlayers = [];
                 this.classicGameService.cleanupAfterGameOver(lobbyCode);
                 this.lobbiesService.deleteLobby(lobbyCode);
             }

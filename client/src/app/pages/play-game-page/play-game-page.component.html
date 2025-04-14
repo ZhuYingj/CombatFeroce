@@ -11,6 +11,12 @@
             <label class="countdown-text">Redirection dans {{ timeLeft - 30 }}</label>
         </div>
     }
+    @if(!isInBattle && this.inGameService.inCombatPlayers.length !== 0) {
+        <div class="ongoing-fight">
+            <label class="countdown-text">Combat en cours !</label>
+            <label class="countdown-text">{{this.inGameService.inCombatPlayers[0].name}} vs {{this.inGameService.inCombatPlayers[1].name}} </label>
+        </div>
+    }
     <div class="container">
         <div class="left-column">
             <div class="player-info">

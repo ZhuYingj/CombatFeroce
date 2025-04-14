@@ -167,6 +167,14 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.attack();
             } 
         });
+
+        this.socketClientService.on(SocketEvents.CombatBetweenAi, (inCombatPlayers: FormPlayer[]) => {
+            this.inGameService.inCombatPlayers = inCombatPlayers;
+        });
+
+        this.socketClientService.on(SocketEvents.CombatBetweenAiDone, () => {
+            this.inGameService.inCombatPlayers = [];
+        })
     }
 
     registerDamageEvents() : void {
