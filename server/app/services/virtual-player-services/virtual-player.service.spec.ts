@@ -1,5 +1,5 @@
 import { Application } from "@app/app";
-import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2_2 } from "@common/constants/form-player-constants";
+import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, FORM_PLAYER_MOCK_2_2 } from "@common/constants/form-player-constants";
 import { MOCK_LOBBY, MOCK_LOBBY_AI, MOCK_LOBBY_SHORTEST_PATH } from "@common/constants/mock-constants";
 import { GET_REACHABLE_MAP, GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, TEST_MAP_CTF_AI, TEST_MAP_CTF_AI_HAS_FLAG, TEST_MAP_CTF_DOORCLOSED_AI, TEST_MAP_CTF_NO_FLAG, TEST_MAP_ITEM_AI } from "@common/constants/mock-map-constants";
 import { Server } from "app/server";
@@ -14,7 +14,9 @@ import { GameMode } from "@common/enums/game-mode";
 import { FLAG } from "@common/constants/items";
 import { GameItemTypes } from "@common/enums/game-item-types";
 import { AiType } from "@common/enums/form-player-enum";
+import { FormPlayer } from "@common/interfaces/form-player";
 
+const EMPTY: { path: Tile[], costs: number[], totalCost: number} = { path: [], costs: [], totalCost: Infinity};
 
 describe('Virtual players service tests', () => {
     let service: VirtualPlayerService;
@@ -26,6 +28,7 @@ describe('Virtual players service tests', () => {
     let emitSpyEmitSio = sinon.spy();
     let emitSpy = sinon.spy();
     beforeEach(async () => {
+        //sinon.stub(console, 'log');  
         const app = Container.get(Application);
         server = new Server(app);
         server.init();
@@ -106,6 +109,7 @@ describe('Virtual players service tests', () => {
             service['remainingMoves'] = 1;
             const adjustedPath = service['adjustPathWithRemainingMoves'](moves);
             expect(adjustedPath.length).to.be.equal(2);
+            expect(service['findShortestPath']({name: "nothing"} as FormPlayer, tileEnd).totalCost).to.be.equal(EMPTY.totalCost);
         });
 
         it('should return findClosestFreeTile around a tile', () => {
@@ -126,6 +130,7 @@ describe('Virtual players service tests', () => {
         });
         it('should return path to closest player', () => {
             service['lobby'] = { ...MOCK_LOBBY_AI };
+            service['lobby'].players.push(FORM_PLAYER_MOCK_2);
             expect(service['pathToClosestPlayer'](FORM_PLAYER_AI_MOCK)).to.not.equal(Infinity);
         });
 
@@ -135,29 +140,39 @@ describe('Virtual players service tests', () => {
         });
 
         it('should go to Flag in ctf mode in pathToPriorityItem', () => {
-            service['lobby'].game.mode = GameMode.Classic;
+            service['gameMode'] = GameMode.Classic;
             service['lobby'].game.map = [...TEST_MAP_ITEM_AI];
             const path = service['pathToPriorityItem'](FORM_PLAYER_AI_MOCK).path;
             expect(path[path.length-1].object.type).to.equal(GameItemTypes.Flag);
             const defAi = { ...FORM_PLAYER_AI_MOCK, type: AiType.Defensive };
             expect(service['pathToPriorityItem'](defAi).totalCost).to.not.equal(Infinity);
         });
+
+        it('should return empty if no items', () => {
+            service['gameMode'] = GameMode.Classic;
+            service['lobby'].game.map = [...TEST_MAP_ITEM_AI];
+            sinon.stub(service as any, 'getReachableTiles').returns([]);
+            expect(service['pathToPriorityItem'](FORM_PLAYER_AI_MOCK).totalCost).to.equal(Infinity);
+        });
+
     });
 
     describe('Virtual player movements in pathToTake CTF Mode', () => {
         it('should go to opponent if agressive and opponent has flag', () => {
+            const aiMock = { ...FORM_PLAYER_AI_MOCK };
+            delete aiMock.inventory;
             const playerFlag = { ...FORM_PLAYER_MOCK_2_2, inventory: [FLAG] };
-            service['lobby'].players = [playerFlag, FORM_PLAYER_AI_MOCK];
-            service['lobby'].game.mode = GameMode.Ctf;
+            service['lobby'].players = [playerFlag, aiMock];
+            service['gameMode'] = GameMode.Ctf;
             service['lobby'].game.map = [...TEST_MAP_CTF_NO_FLAG];
             sinon.stub(service as any, 'playerWithFlag').returns(playerFlag);
             sinon.stub(service as any, 'isOpponentTeam').returns(true);
-            const path = service['pathToTake'](FORM_PLAYER_AI_MOCK);
+            const path = service['pathToTake'](aiMock);
             expect(path.length).to.be.greaterThan(0);
         });
 
         it('should go back to startpoint if has flag', () => {
-            service['lobby'].game.mode = GameMode.Ctf;
+            service['gameMode'] = GameMode.Ctf;
             service['lobby'].game.map = [...TEST_MAP_CTF_AI_HAS_FLAG];
             sinon.stub(service as any, 'playerWithFlag').returns(FORM_PLAYER_AI_MOCK);
             const path = service['pathToTake'](FORM_PLAYER_AI_MOCK);
@@ -165,7 +180,7 @@ describe('Virtual players service tests', () => {
         });
 
         it('should go to flag if is on map', () => {
-            service['lobby'].game.mode = GameMode.Ctf;
+            service['gameMode'] = GameMode.Ctf;
             service['lobby'].game.map = [...TEST_MAP_CTF_AI];
             sinon.stub(service as any, 'playerWithFlag').returns(undefined);
             sinon.stub(service as any, 'isOpponentTeam').returns(false);
@@ -174,16 +189,7 @@ describe('Virtual players service tests', () => {
         });
        
         it('should go to item if aggressive', () => {
-            service['lobby'].game.mode = GameMode.Ctf;
-            service['lobby'].game.map = [...TEST_MAP_CTF_AI];
-            sinon.stub(service as any, 'playerWithFlag').returns(undefined);
-            sinon.stub(service as any, 'isOpponentTeam').returns(false);
-            const path = service['pathToTake'](FORM_PLAYER_AI_MOCK);
-            expect(path[path.length-1].object.type).to.be.equal(GameItemTypes.Flag);
-        });
-
-        it('should go to item if aggressive', () => {
-            service['lobby'].game.mode = GameMode.Ctf;
+            service['gameMode'] = GameMode.Ctf;
             service['lobby'].game.map = [...TEST_MAP_CTF_AI];
             sinon.stub(service as any, 'playerWithFlag').returns(undefined);
             sinon.stub(service as any, 'isOpponentTeam').returns(false);
@@ -192,19 +198,74 @@ describe('Virtual players service tests', () => {
         });
 
         it('should go to Door if no path to item, flag and opponent', () => {
-            const empty: { path: Tile[], costs: number[], totalCost: number} = { path: [], costs: [], totalCost: Infinity};
-            service['lobby'].game.mode = GameMode.Ctf;
+            service['gameMode'] = GameMode.Ctf;
             service['lobby'].game.map = [...TEST_MAP_CTF_DOORCLOSED_AI];
             sinon.stub(service as any, 'playerWithFlag').returns(undefined);
             sinon.stub(service as any, 'isOpponentTeam').returns(false);
-            sinon.stub(service as any, 'pathToFlag').returns(empty);
+            sinon.stub(service as any, 'pathToFlag').returns(EMPTY);
             const spy = sinon.spy(service as any, 'pathToClosestDoor');
             const path = service['pathToTake'](FORM_PLAYER_AI_MOCK);
             expect(spy.called).to.be.true;
             expect(path[path.length-1].id).to.be.equal('0;1');
         });
 
-   
+        it('should go return empty array if no path', () => {
+            service['gameMode'] = GameMode.Ctf;
+            service['lobby'].game.map = [...TEST_MAP_CTF_DOORCLOSED_AI];
+            sinon.stub(service as any, 'playerWithFlag').returns(undefined);
+            sinon.stub(service as any, 'isOpponentTeam').returns(false);
+            sinon.stub(service as any, 'pathToFlag').returns(EMPTY);
+            sinon.stub(service as any, 'pathToClosestDoor').returns(EMPTY);
+            sinon.stub(service as any, 'pathToPriorityItem').returns(EMPTY);
+            const path = service['pathToTake'](FORM_PLAYER_AI_MOCK);
+            expect(path.length).to.be.equal(0);
+        });
+        
+        it('should go return empty array if path length is 1', () => {
+            service['gameMode'] = GameMode.Ctf;
+            service['lobby'].game.map = [...TEST_MAP_CTF_AI_HAS_FLAG];
+            sinon.stub(service as any, 'playerWithFlag').returns(FORM_PLAYER_AI_MOCK);
+            sinon.stub(service as any, 'adjustPathWithRemainingMoves').returns([{} as Tile]);
+            const path = service['pathToTake'](FORM_PLAYER_AI_MOCK);
+            expect(path.length).to.be.equal(0);
+        });
+
+        it('should remove ice effect', () => {
+            const tileIce = {type: TileTypes.Ice} as Tile;
+            const tileGeneric = {type: TileTypes.Generic} as Tile;
+            service['gameMode'] = GameMode.Ctf;
+            service['lobby'].game.map = [...TEST_MAP_CTF_AI_HAS_FLAG];
+            sinon.stub(service as any, 'playerWithFlag').returns(FORM_PLAYER_AI_MOCK);
+            sinon.stub(service as any, 'adjustPathWithRemainingMoves').returns([tileIce, tileGeneric]);
+            const path = service['pathToTake'](FORM_PLAYER_AI_MOCK);
+            expect(path.length).to.be.equal(2);
+        });
+    });
+    describe('Virtual player movements in pathToTake Classic Mode', () => {
+        it('should go to opponent if agressive', () => {
+            service['gameMode'] = GameMode.Classic;
+            service['lobby'].game.map = [...TEST_MAP_CTF_NO_FLAG];
+            const spy = sinon.spy(service as any, 'pathToClosestPlayer');
+            service['pathToTake'](FORM_PLAYER_AI_MOCK);
+            expect(spy.called).to.be.true;
+        });
+        it('should go to item if agressive and no opponent', () => {
+            service['gameMode'] = GameMode.Classic;
+            service['lobby'].game.map = [...TEST_MAP_CTF_NO_FLAG];
+            sinon.stub(service as any, 'pathToClosestPlayer').returns(EMPTY);
+            const spy = sinon.spy(service as any, 'pathToPriorityItem');
+            service['pathToTake'](FORM_PLAYER_AI_MOCK);
+            expect(spy.called).to.be.true;
+        });
+        it('should go to door if no item and no opponent', () => {
+            service['gameMode'] = GameMode.Classic;
+            service['lobby'].game.map = [...TEST_MAP_CTF_NO_FLAG];
+            sinon.stub(service as any, 'pathToClosestPlayer').returns(EMPTY);
+            sinon.stub(service as any, 'pathToPriorityItem').returns(EMPTY);
+            const spy = sinon.spy(service as any, 'pathToClosestDoor');
+            service['pathToTake'](FORM_PLAYER_AI_MOCK);
+            expect(spy.called).to.be.true;
+        });
     });
 
 });

@@ -485,10 +485,10 @@ export class VirtualPlayerService {
                 }
             }
             else {
-                console.log("no one has flag");
+                //console.log("no one has flag");
                 const flagPath = this.pathToFlag(player);
                 if (shortestPath.totalCost === Infinity) {
-                    console.log("go to flag");
+                    //console.log("go to flag");
                     shortestPath = flagPath;
                 }
             }
@@ -497,27 +497,27 @@ export class VirtualPlayerService {
         }
 
         if (this.gameMode === GameMode.Classic || shortestPath.totalCost === Infinity) {
-            console.log("something is blocking the way");
+            //console.log("something is blocking the way");
             shortestPath = this.pathToClosestPlayer(vPlayer);
-            console.log("path to closest player = ", shortestPath.path.length);
+            //console.log("path to closest player = ", shortestPath.path.length);
             if (!player.inventory) player.inventory = [];
             const itemPath = this.pathToPriorityItem(player);
             if (itemPath.totalCost !== Infinity) {
                 const agroCondition = player.type === AiType.Aggressive && shortestPath.totalCost > this.remainingMoves;
                 if ((agroCondition || player.type === AiType.Defensive) && player.inventory.length < 2) {
                     shortestPath = itemPath;
-                    console.log("goToItem");
+                    //console.log("goToItem");
                 }
             }
             if(shortestPath.totalCost === Infinity) {
                 shortestPath = this.pathToClosestDoor(player);
-                console.log("goToclosestDoor");
+                //console.log("goToclosestDoor");
             }
         }
-        console.log("before return empty path");
+        //console.log("before return empty path");
         if(shortestPath.totalCost === Infinity) return path;
         path = this.adjustPathWithRemainingMoves(shortestPath);
-        console.log("adjusted path");
+        //console.log("adjusted path");
         if (path.length > 1) {
             if (path[path.length-1].type === TileTypes.Ice && !player?.isAffectedByIce && player) {
                 player.stats.attack -= 2;
