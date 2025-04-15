@@ -87,7 +87,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.setupInitialGameState();
         this.registerSocketEvents();
-        this.handleGuestLeftGame(); 
+       this.handleGuestLeftGame(); 
     }
 
     startAction(): void {
@@ -470,8 +470,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 }
             }
         });
-        
-        this.handleGuestLeftGame();
         
     }
 
