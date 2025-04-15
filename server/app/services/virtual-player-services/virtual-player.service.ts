@@ -149,7 +149,7 @@ export class VirtualPlayerService {
         for (const tile of adjTiles) {
             if (tile.player && tile.player.name !== vPlayer.name && this.isOpponentTeam(tile.player, vPlayer)) {
                 adjOpponentsTile.push(tile);
-                console.log("adj tile with player id = " + tile.id);
+                //console.log("adj tile with player id = " + tile.id);
             }
             else if (tile.type === TileTypes.DoorClosed)
                 door = tile;
@@ -159,9 +159,10 @@ export class VirtualPlayerService {
             this.remainingActions = 0;
             let opponentTile: Tile;
             if (this.gameMode === GameMode.Ctf) {
+                const playerWithFlag = this.playerWithFlag();
                 const player = this.lobby.players.find(p=>p.name === vPlayer.name);
-                const hasFlag = player.inventory && player.inventory.some(o=>o.type === GameItemTypes.Flag);
-                const opponentHasFlag = adjOpponentsTile.find(t=>t.player?.inventory?.some(o=>o?.type === GameItemTypes.Flag));
+                const hasFlag = player.name === playerWithFlag?.name;
+                const opponentHasFlag = adjOpponentsTile.find(t=> playerWithFlag && t.player?.name === playerWithFlag?.name);
                 if (hasFlag) {
                     const startTile = this.lobby.game.map.find(t=>t.id === player.startPointTileId)
                     const pathToSpawn = this.findShortestPath(player, startTile, false, false).path;

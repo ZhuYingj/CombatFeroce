@@ -3,7 +3,7 @@ import { GameItem } from '../interfaces/game-item';
 import { GameItemTypes } from '../enums/game-item-types';
 import { TileTypes } from '../enums/tile-type';
 import { FLAG, ITEMS } from '../constants/items';
-import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from './form-player-constants';
+import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, FORM_PLAYER_MOCK_2_2 } from './form-player-constants';
 
 
 export const MOCK_VALID_MAP_1: Tile[] = [
@@ -255,6 +255,18 @@ export const TEST_MAP_CTF_AI_HAS_FLAG: Tile[] = [
     { type: TileTypes.DoorClosed, position: { x: 0, y: 2 }, hasObject: false, image: '', id: '0;2' },
     { type: TileTypes.Generic, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2' },
     { type: TileTypes.Generic, position: { x: 2, y: 2 }, hasObject: true, image: '', id: '2;2', object: ITEMS[7], player : FORM_PLAYER_MOCK},
+];
+
+export const TEST_MAP_AI_ACTION: Tile[] = [
+    { type: TileTypes.DoorClosed, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0' },
+    { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' , player : FORM_PLAYER_AI_MOCK },
+    { type: TileTypes.Generic, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0', player: FORM_PLAYER_MOCK_2_2 },
+];
+
+export const TEST_MAP_AI_BLOCKED: Tile[] = [
+    { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: true, image: '', id: '0;0' , object: ITEMS[7]},
+    { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' , player : FORM_PLAYER_MOCK_2_2},
+    { type: TileTypes.Generic, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0', player: FORM_PLAYER_AI_MOCK },
 ];
 
 export const TEST_MAP_CTF_NO_FLAG: Tile[] = [

@@ -1,7 +1,7 @@
 import { Application } from "@app/app";
 import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, FORM_PLAYER_MOCK_2_2 } from "@common/constants/form-player-constants";
 import { MOCK_LOBBY, MOCK_LOBBY_AI, MOCK_LOBBY_SHORTEST_PATH } from "@common/constants/mock-constants";
-import { GET_REACHABLE_MAP, GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, TEST_MAP_CTF_AI, TEST_MAP_CTF_AI_HAS_FLAG, TEST_MAP_CTF_DOORCLOSED_AI, TEST_MAP_CTF_NO_FLAG, TEST_MAP_ITEM_AI } from "@common/constants/mock-map-constants";
+import { GET_REACHABLE_MAP, GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, TEST_MAP_AI_ACTION, TEST_MAP_AI_BLOCKED, TEST_MAP_CTF_AI, TEST_MAP_CTF_AI_HAS_FLAG, TEST_MAP_CTF_DOORCLOSED_AI, TEST_MAP_CTF_NO_FLAG, TEST_MAP_ITEM_AI } from "@common/constants/mock-map-constants";
 import { Server } from "app/server";
 import { expect } from "chai";
 import sinon from "sinon";
@@ -38,6 +38,7 @@ describe('Virtual players service tests', () => {
         emitSpy = sinon.spy(clientSocket, 'emit');
         emitSpyEmitSio = sinon.spy(service['sio'], 'to');
         service['remainingMoves'] = 4;
+        service['remainingActions'] = 1;
     });
     afterEach(() => {
         clientSocket.close();
@@ -268,4 +269,62 @@ describe('Virtual players service tests', () => {
         });
     });
 
+    describe('Virtual player actions', () => {
+        it('should initiateCombat in classic mode', () => {
+            const spy = sinon.spy(service as any, 'initiateCombat');
+            service['action']({name: 'nothing'} as FormPlayer);
+            expect(spy.called).to.be.false;
+            service['gameMode'] = GameMode.Classic;
+            service['lobby'].game.map = [...TEST_MAP_AI_ACTION];
+            service['action'](FORM_PLAYER_AI_MOCK);
+            expect(spy.called).to.be.true;
+        });
+
+        it('should open door if no adjacent opponent', () => {
+            let spy = sinon.spy(service as any, 'initiateCombat');
+            service['gameMode'] = GameMode.Classic;
+            service['lobby'].game.map = [...TEST_MAP_AI_ACTION];
+            sinon.stub(service as any, 'isOpponentTeam').returns(false);
+            service['action']({name: 'nothing'} as FormPlayer);
+            sinon.restore();
+            spy = sinon.spy(service as any, 'initiateCombat');
+            expect(spy.called).to.be.false;
+            service['action'](FORM_PLAYER_AI_MOCK);
+            expect(spy.called).to.be.true;
+        });
+
+        it('should attack opponent with flag in CTF mode', () => {
+            const spy = sinon.spy(service as any, 'initiateCombat');
+            const playerFlag = { ...FORM_PLAYER_MOCK_2_2, inventory: [FLAG] };
+            service['lobby'].players = [playerFlag, FORM_PLAYER_AI_MOCK];
+            service['gameMode'] = GameMode.Ctf;
+            service['lobby'].game.map = [...TEST_MAP_AI_ACTION];
+            sinon.stub(service as any, 'isOpponentTeam').returns(true);
+            service['action'](FORM_PLAYER_AI_MOCK);
+            expect(spy.called).to.be.true;
+        });
+
+        it('should not attack opponent if AI has flag and path is not blocked in CTF mode', () => {
+            const spy = sinon.spy(service as any, 'initiateCombat');
+            service['lobby'].players = [FORM_PLAYER_MOCK_2_2, FORM_PLAYER_AI_MOCK];
+            service['gameMode'] = GameMode.Ctf;
+            service['lobby'].game.map = [...TEST_MAP_AI_ACTION];
+            sinon.stub(service as any, 'playerWithFlag').returns(FORM_PLAYER_AI_MOCK);
+            sinon.stub(service as any, 'isOpponentTeam').returns(true);
+            sinon.stub(service as any, 'findShortestPath').returns(EMPTY);
+            service['action'](FORM_PLAYER_AI_MOCK);
+            expect(spy.called).to.be.false;
+        });
+
+        it('should attack opponent if AI has flag and path is blocked in CTF mode', () => {
+            const spy = sinon.spy(service as any, 'initiateCombat');
+            service['lobby'].players = [FORM_PLAYER_MOCK_2_2, FORM_PLAYER_AI_MOCK];
+            service['gameMode'] = GameMode.Ctf;
+            service['lobby'].game.map = [...TEST_MAP_AI_BLOCKED];
+            sinon.stub(service as any, 'playerWithFlag').returns(FORM_PLAYER_AI_MOCK);
+            sinon.stub(service as any, 'isOpponentTeam').returns(true);
+            service['action'](FORM_PLAYER_AI_MOCK);
+            expect(spy.called).to.be.true;
+        });
+    });   
 });
