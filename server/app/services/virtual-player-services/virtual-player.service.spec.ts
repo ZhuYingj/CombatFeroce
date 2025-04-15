@@ -1,13 +1,15 @@
 import { Application } from "@app/app";
 import { FORM_PLAYER_MOCK } from "@common/constants/form-player-constants";
-import { MOCK_LOBBY } from "@common/constants/mock-constants";
-import { GET_REACHABLE_MAP, GET_REACHABLE_RESULT } from "@common/constants/mock-map-constants";
+import { MOCK_LOBBY, MOCK_LOBBY_SHORTEST_PATH } from "@common/constants/mock-constants";
+import { GET_REACHABLE_MAP, GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT } from "@common/constants/mock-map-constants";
 import { Server } from "app/server";
 import { expect } from "chai";
 import sinon from "sinon";
 import { io as ioClient, Socket } from 'socket.io-client';
 import Container from "typedi";
 import { VirtualPlayerService } from "./virtual-player.service";
+import { TileTypes } from "@common/enums/tile-type";
+import { Tile } from "@common/interfaces/tile";
 
 
 describe('Virtual players service tests', () => {
