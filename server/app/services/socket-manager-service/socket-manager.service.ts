@@ -271,7 +271,12 @@ export class SocketManager {
                 this.statisticsService.updatePlayersList(infos.lobbyCode, this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players);
                 this.classicGameService.battles[infos.lobbyCode] = { timeLeft: BATTLE_TIME/TICK_RATE };
                 const players = this.classicGameService.startBattle(infos.lobbyCode, infos.initialPlayer, infos.targetPlayer);
-                this.sio.to(infos.lobbyCode).emit(SocketEvents.StartBattle, players);
+                if(infos.targetPlayer.name.startsWith('JV')) {
+                    const defaultPlayersOrder = [infos.initialPlayer, infos.targetPlayer];
+                    this.sio.to(infos.lobbyCode).emit(SocketEvents.StartBattle, defaultPlayersOrder);
+                } else {
+                    this.sio.to(infos.lobbyCode).emit(SocketEvents.StartBattle, players);
+                } 
                 this.classicGameService.remainingCombatAction[infos.lobbyCode] = { actionNb: 2 };
                 //ai
                 const vPlayer = players.find(p => p.type);
