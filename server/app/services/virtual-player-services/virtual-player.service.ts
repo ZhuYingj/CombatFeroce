@@ -160,12 +160,13 @@ export class VirtualPlayerService {
                 const mapTile = this.lobby.game.map.find(t=>t.id === tile.id);
                 mapTile.object = player.inventory[i];
                 updatedTiles.push(mapTile);
+                delete mapTile.player;
             }
-            delete player.inventory;
             this.sio.to(this.lobbyCode).emit(SocketEvents.UpdatedInventory, {
                 updatedTiles: updatedTiles,
                 player: player,
             });
+            delete player.inventory;
         }
     }
 
