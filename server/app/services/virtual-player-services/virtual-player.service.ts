@@ -242,13 +242,29 @@ export class VirtualPlayerService {
         this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
             if(!this.aiTurn) {
                 this.aiTurn = true;
-                setTimeout(() => {
-                    this.attack();
-                    if(this.inCombatPlayers.some(p => p.stats.health <= 0)) {
-                        this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone);
-                        this.handleAiLostCombat();
+                if(this.currentActivePlayer.type === AiType.Aggressive) {
+                    setTimeout(() =>{
+                        this.attack();
+                        if(this.inCombatPlayers.some(p => p.stats.health <= 0)) {
+                            this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone);
+                            this.handleAiLostCombat();
+                        }
+                    }, ATTACK_DELAY);
+                } else {
+                    if(this.currentActivePlayer.stats.health < this.currentActivePlayer.stats.maxHealth && this.currentActivePlayer.evadeRemaining > 0) {
+                        setTimeout(() =>{
+                            this.tryEvade(this.currentActivePlayer);
+                        }, ATTACK_DELAY);
+                    } else {
+                        setTimeout(() => {
+                            this.attack();
+                            if(this.inCombatPlayers.some(p => p.stats.health <= 0)) {
+                                this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone);
+                                this.handleAiLostCombat();
+                            }
+                        }, ATTACK_DELAY);
                     }
-                }, ATTACK_DELAY);
+                }
             }
         }, SERVER_TICK);
     }
@@ -297,7 +313,11 @@ export class VirtualPlayerService {
         }, ANIMATION_ATTACK_DELAY);
         if (roll) {
             this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
-            this.sio.to(this.lobbyCode).emit(SocketEvents.CombatResult, '');
+            if(this.inCombatPlayers.every(p => p.type)) {
+                this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone);
+            } else {
+                this.sio.to(this.lobbyCode).emit(SocketEvents.CombatResult, '');
+            }
             this.classicGameService.endCombat(this.lobbyCode);
             for(let player of this.classicGameService.gameLobbies[this.lobbyCode].lobby.players) {
                 player.stats.health = player.stats.maxHealth;
@@ -311,7 +331,9 @@ export class VirtualPlayerService {
         } else {
             this.aiTurn = false;
             aiPlayer.evadeRemaining--;
-            this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
+            if(!this.inCombatPlayers.every(p => p.type)) {
+                this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
+            }
             this.currentActivePlayer = 
                         this.currentActivePlayer.name === this.inCombatPlayers[0].name
                         ? this.inCombatPlayers[1]
