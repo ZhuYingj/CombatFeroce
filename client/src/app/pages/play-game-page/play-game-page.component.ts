@@ -205,7 +205,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.inGameService.selfPlayer.stats.health -= result.damage;
                 if (this.inGameService.selfPlayer.stats.health <= 0) {
                     const winnerPlayer = this.inGameService.inCombatPlayers.find((player) => player.name !== this.inGameService.selfPlayer?.name);
-                    this.socketClientService.send(SocketEvents.EndCombat, { lobbyCode: this.inGameService.lobby?.code, winner: winnerPlayer });
+                    const loserPlayer = this.inGameService.selfPlayer?.name;
+                    this.socketClientService.send(SocketEvents.EndCombat, { lobbyCode: this.inGameService.lobby?.code, winner: winnerPlayer, loser: loserPlayer });
                 }
             } else if (result.damage > 0 && result.defender.name !== this.inGameService.selfPlayer?.name) {
                 const otherPlayer = this.inGameService.inCombatPlayers.find((player) => player.name !== this.inGameService.selfPlayer?.name);
@@ -614,6 +615,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         }
         if (this.inGameService.selfPlayer){
             const droppedTiles = this.dropInventoryOnMap(this.inGameService.selfPlayer, this.inGameService.lobby!.game.map);
+            if (this.inGameService.startPointTile){
+                this.inGameService.startPointTile.object = undefined;
+                this.inGameService.startPointTile.hasObject = false;
+                droppedTiles.push(this.inGameService.startPointTile);
+            }
             this.socketClientService.send(SocketEvents.UpdatedInventory, {
                     updatedTiles: droppedTiles,
                     player: this.inGameService.selfPlayer,

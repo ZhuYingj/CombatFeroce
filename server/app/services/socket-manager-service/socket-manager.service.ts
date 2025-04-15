@@ -339,7 +339,11 @@ export class SocketManager {
                 this.sio.to(lobbycode).emit(SocketEvents.ChangeCombatTurn);
             });
 
-            socket.on(SocketEvents.EndCombat, (infos: { lobbyCode: string; winner?: FormPlayer }) => {
+            socket.on(SocketEvents.EndCombat, (infos: { lobbyCode: string; winner?: FormPlayer, loser?: FormPlayer }) => {
+                const player = this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players.find(
+                    (p) => p.name === infos.loser.name
+                ); 
+                if (player)  player.inventory = [];
                 this.sio.to(infos.lobbyCode).emit(SocketEvents.CombatResult, infos.winner ? infos.winner.name : '');
                 this.classicGameService.endCombat(infos.lobbyCode);
                 if (this.virtualPlayerLobby[infos.lobbyCode].inCombatPlayers?.some(p => p.type)) {
