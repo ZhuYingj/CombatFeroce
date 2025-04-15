@@ -13,6 +13,7 @@ import { Lobby } from "@common/interfaces/lobby";
 import { getCostTile, Tile } from "@common/interfaces/tile";
 import * as io from 'socket.io';
 import { ClassicGameService } from "../classic-game-service/classic-game.service";
+import { StatisticsService } from "../statistics-service/statistics.service";
 
 export class VirtualPlayerService {
     inCombatPlayers: FormPlayer[] = [];
@@ -29,15 +30,15 @@ export class VirtualPlayerService {
     private gameMode: GameMode | '';
     private remainingMoves: number = 0;
     private remainingActions: number = 1;
-    //private statisticsService: StatisticsService;
+    private statisticsService: StatisticsService;
 
-    constructor(sio: io.Server, classicGameService: ClassicGameService, code: string) {
+    constructor(sio: io.Server, classicGameService: ClassicGameService, code: string, statisticsService: StatisticsService) {
         this.sio = sio;
         this.classicGameService = classicGameService;
         this.lobbyCode = code;
         this.lobby = this.classicGameService.gameLobbies[code].lobby;
         this.gameMode = this.lobby.game.mode;
-        //this.statisticsService = new StatisticsService();
+        this.statisticsService = statisticsService;
     }
 
     simulateTurn(initialPlayer: FormPlayer) {
@@ -108,6 +109,8 @@ export class VirtualPlayerService {
     
     handleAiLostCombat () {
         const deadPlayer = this.inCombatPlayers.find(p => p.stats.health <= 0);
+        this.statisticsService.lobbiesStats.get(this.lobbyCode).playersStats.find(p => p.name === deadPlayer.name).defeatCount += 1;
+        this.statisticsService.updatePlayerStats(this.lobbyCode);
         const spawnPoint = this.lobby.game.map.find(t => t.id === deadPlayer.startPointTileId);
         const currentTileAi = this.lobby.game.map.find(t => t.player && t.player.name === deadPlayer.name);
         

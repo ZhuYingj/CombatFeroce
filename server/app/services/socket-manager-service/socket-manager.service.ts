@@ -105,7 +105,7 @@ export class SocketManager {
                 lobby.players?.sort((a, b) => b.stats.speed - a.stats.speed || Math.random() - RANDOM_VALUE);
                 this.sio.to(lobby.code).emit(SocketEvents.InitializePlayerOrder, lobby);
                 this.classicGameService.gameLobbies[lobby.code] = { lobby, currentPlayerIndex: 0 };
-                this.virtualPlayerLobby[lobby.code] = new VirtualPlayerService(this.sio, this.classicGameService, lobby.code);
+                this.virtualPlayerLobby[lobby.code] = new VirtualPlayerService(this.sio, this.classicGameService, lobby.code, this.statisticsService);
                 if (lobby.game.mode === GameMode.Ctf){
                     const randomArray = this.shufflePlayers([...lobby.players]);
                     const blueTeam = randomArray.slice(0, randomArray.length/2);
