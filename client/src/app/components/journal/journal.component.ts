@@ -10,10 +10,9 @@ import { JournalEntry } from '@common/interfaces/journal-entry';
     styleUrl: './journal.component.scss',
 })
 export class JournalComponent {
+    filter: 'all' | 'mine' = 'all';
     private inGameService = inject(InGameService);
     private gameLogService = inject(GameLogService);
-
-    filter: 'all' | 'mine' = 'all';
     private playerName: string = this.inGameService.selfPlayer?.name || '';
 
     setFilter(type: 'all' | 'mine') {

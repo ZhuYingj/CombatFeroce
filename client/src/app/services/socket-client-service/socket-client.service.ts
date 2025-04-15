@@ -5,16 +5,15 @@ import { GlobalStats } from '@common/interfaces/global-stats';
 import { PlayerStats } from '@common/interfaces/players-stats';
 import { io, Socket } from 'socket.io-client';
 import { environment } from 'src/environments/environment';
-import { StatisticsService } from '../statistics-service/statistics.service';
+import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 
 @Injectable({
     providedIn: 'root',
 })
-
 export class SocketClientService {
     socket: Socket;
-    private router = inject(Router);
     statisticsService = inject(StatisticsService);
+    private router = inject(Router);
 
     isSocketAlive() {
         return this.socket && this.socket.connected;
@@ -34,7 +33,6 @@ export class SocketClientService {
             this.statisticsService.stats = globalStats;
             this.statisticsService.playerStats = playerStats;
         });
-
     }
 
     disconnect(): void {

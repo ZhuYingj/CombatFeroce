@@ -26,8 +26,8 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     }
 
     getPlayerBattlesWon(playerName: string): number {
-        const player = this.inGameService.playerOrder.filter((player) => player.name === playerName && player.stats.battlesWon)[0];
-        return player?.stats.battlesWon ?? 0;
+        const playerFound = this.inGameService.playerOrder.filter((player) => player.name === playerName && player.stats.battlesWon)[0];
+        return playerFound?.stats.battlesWon ?? 0;
     }
 
     isOrganizer(player: FormPlayer): boolean {
@@ -46,10 +46,10 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     ngOnDestroy() {
         this.socketService.off(SocketEvents.UpdatePlayerList);
     }
-    isBlueTeam(player: FormPlayer){
-        return this.inGameService.blueTeam.some(p => p.name === player.name);
+    isBlueTeam(player: FormPlayer) {
+        return this.inGameService.blueTeam.some((p) => p.name === player.name);
     }
     isRedTeam(player: FormPlayer) {
-        return this.inGameService.redTeam.some(p => p.name === player.name);
+        return this.inGameService.redTeam.some((p) => p.name === player.name);
     }
 }

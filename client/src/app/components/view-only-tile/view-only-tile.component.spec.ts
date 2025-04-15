@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-magic-numbers */ // Pour le degat infligé
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { TileInfoDialogComponent } from '@app/components/tile-info-dialog/tile-info-dialog.component';
@@ -31,9 +32,8 @@ describe('ViewOnlyTileComponent', () => {
                 { provide: MatDialog, useValue: dialogSpy },
                 { provide: SocketClientService, useValue: socketClientServiceSpy },
                 { provide: InGameService, useValue: inGameServiceSpy },
-                { provide: ObjectToolbarService, useValue: objectToolbarServiceSpy } 
+                { provide: ObjectToolbarService, useValue: objectToolbarServiceSpy },
             ],
-
         }).compileComponents();
 
         fixture = TestBed.createComponent(ViewOnlyTileComponent);
@@ -71,7 +71,14 @@ describe('ViewOnlyTileComponent', () => {
         it('should return isInBattle false if selfplayer not on the tile', () => {
             inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK];
             inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK_2;
-            component.tile = { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0', player: FORM_PLAYER_MOCK_2 };
+            component.tile = {
+                type: TileTypes.Generic,
+                position: { x: 0, y: 0 },
+                hasObject: false,
+                image: '',
+                id: '0;0',
+                player: FORM_PLAYER_MOCK_2,
+            };
             expect(component.isInBattle).toBeFalse();
         });
 
@@ -90,15 +97,15 @@ describe('ViewOnlyTileComponent', () => {
 
         it('should return opponent healthValue correctly', () => {
             inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
-            const opponent = { ...FORM_PLAYER_MOCK_2, stats: { ...FORM_PLAYER_MOCK_2.stats, health: 2 }}
+            const opponent = { ...FORM_PLAYER_MOCK_2, stats: { ...FORM_PLAYER_MOCK_2.stats, health: 2 } };
             inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, opponent];
             component.tile = { player: opponent } as Tile;
             expect(component.healthValue).toEqual(opponent.stats.health);
         });
 
-        /* eslint-disable  @typescript-eslint/no-explicit-any */ //Pour tester le comportement tu code si health est undefined
+        /* eslint-disable  @typescript-eslint/no-explicit-any */ // Pour tester le comportement tu code si health est undefined
         it('should return self healthValue falsy correctly', () => {
-            const mockSelf = { ...FORM_PLAYER_MOCK_2, stats: { ...FORM_PLAYER_MOCK_2.stats, health: undefined }}
+            const mockSelf = { ...FORM_PLAYER_MOCK_2, stats: { ...FORM_PLAYER_MOCK_2.stats, health: undefined } };
             inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, mockSelf as any];
             inGameServiceSpy.selfPlayer = mockSelf as any;
             component.tile = { player: mockSelf as any } as Tile;
@@ -107,9 +114,9 @@ describe('ViewOnlyTileComponent', () => {
 
         it('should return opponent healthValue falsy correctly', () => {
             inGameServiceSpy.selfPlayer = FORM_PLAYER_MOCK;
-            const opponent = { ...FORM_PLAYER_MOCK_2, stats: { ...FORM_PLAYER_MOCK_2.stats, health: undefined }};
+            const opponent = { ...FORM_PLAYER_MOCK_2, stats: { ...FORM_PLAYER_MOCK_2.stats, health: undefined } };
             inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, opponent as any];
-            component.tile = { player: opponent as any} as Tile;
+            component.tile = { player: opponent as any } as Tile;
             expect(component.healthValue).toEqual(0);
         });
 
@@ -121,7 +128,7 @@ describe('ViewOnlyTileComponent', () => {
         });
 
         it('should return self maxHealthValue correctly', () => {
-            const mockSelf = { ...FORM_PLAYER_MOCK_2, stats: { ...FORM_PLAYER_MOCK_2.stats, maxHealth: 6 }}
+            const mockSelf = { ...FORM_PLAYER_MOCK_2, stats: { ...FORM_PLAYER_MOCK_2.stats, maxHealth: 6 } };
             inGameServiceSpy.inCombatPlayers = [FORM_PLAYER_MOCK, mockSelf];
             inGameServiceSpy.selfPlayer = mockSelf;
             component.tile = { player: mockSelf } as Tile;
@@ -129,9 +136,9 @@ describe('ViewOnlyTileComponent', () => {
         });
 
         it('should handle damageResult event and reset after delay', fakeAsync(() => {
-            const damageResult = { 
-                damage: 3, 
-                defender: FORM_PLAYER_MOCK 
+            const damageResult = {
+                damage: 3,
+                defender: FORM_PLAYER_MOCK,
             };
             component.tile = { player: FORM_PLAYER_MOCK } as Tile;
 

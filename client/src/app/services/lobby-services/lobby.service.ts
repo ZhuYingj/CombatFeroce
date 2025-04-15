@@ -34,8 +34,8 @@ export class LobbyService {
         return this.http.delete<void>(this.apiUrl + lobbyCode);
     }
 
-    addVirtualPlayer(lobbyCode: string, usedAvatars : number[]): Observable<Lobby> {
-        return this.http.patch<Lobby>(this.apiUrl + LobbyPath.AddVirtualPlayer, { lobbyCode, usedAvatars});
+    addVirtualPlayer(lobbyCode: string, usedAvatars: number[]): Observable<Lobby> {
+        return this.http.patch<Lobby>(this.apiUrl + LobbyPath.AddVirtualPlayer, { lobbyCode, usedAvatars });
     }
 
     joinLobby(lobbyCode: string, player: FormPlayer): Observable<Lobby> {
@@ -50,7 +50,7 @@ export class LobbyService {
         return this.http.patch<Lobby>(this.apiUrl + LobbyPath.Lock + lobbyCode, accesibility);
     }
 
-    updateAiType(lobbyCode: string, player: FormPlayer, type: string) : Observable<FormPlayer> {
-        return this.http.patch<FormPlayer>(this.apiUrl + LobbyPath.ChangeTypeAi, {lobbyCode, player, type});
+    updateAiType(lobbyCode: string, player: FormPlayer, type: string): Observable<FormPlayer> {
+        return this.http.patch<FormPlayer>(this.apiUrl + LobbyPath.ChangeTypeAi, { lobbyCode, player, type });
     }
 }

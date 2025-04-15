@@ -15,8 +15,6 @@ import { v4 as uuidv4 } from 'uuid';
 })
 export class EditGameService implements OnDestroy {
     @Output() gameSaved = new EventEmitter<void>();
-    private mapEditService = inject(MapEditService);
-
     currentGame: Game = {
         name: '',
         size: MapSize.Small,
@@ -30,6 +28,7 @@ export class EditGameService implements OnDestroy {
         map: [],
     };
 
+    private mapEditService = inject(MapEditService);
     private route = inject(ActivatedRoute);
     private gameService = inject(GameService);
     private router = inject(Router);

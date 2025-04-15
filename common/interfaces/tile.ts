@@ -1,7 +1,7 @@
-import { GameItem } from './game-item';
 import { TileTypes } from '../enums/tile-type';
-import { Point } from './point';
 import { FormPlayer } from './form-player';
+import { GameItem } from './game-item';
+import { Point } from './point';
 
 export interface Tile {
     id: string;
@@ -15,7 +15,7 @@ export interface Tile {
     doorUsed?: boolean;
 }
 
-export function getCostTile(tile:Tile,player:FormPlayer): number {
+export function getCostTile(tile:Tile, player:FormPlayer, ignoreDoors: boolean = false): number {
     switch(tile.type){
         case TileTypes.Generic:
             return 1;
@@ -24,7 +24,7 @@ export function getCostTile(tile:Tile,player:FormPlayer): number {
         case TileTypes.Ice:
             return 0;
         case TileTypes.Water:
-            if (player.hasCrystal)
+            if (player && player.hasCrystal)
                 return 0;
             else
                 return 2;
@@ -33,6 +33,6 @@ export function getCostTile(tile:Tile,player:FormPlayer): number {
         case TileTypes.None:
             return -1;
         case TileTypes.DoorClosed:
-            return -1;
+            return ignoreDoors ? 0 : -1;
     }
 }

@@ -47,10 +47,10 @@ export class ChatBoxComponent implements OnInit, OnDestroy {
                     text: this.newMessage,
                     time: this.datePipe.transform(new Date(), 'HH:mm:ss'),
                 };
-                this.socketService.send(SocketEvents.SendMessage, {lobbyCode: this.inGameService.lobby?.code, message: message});
-            this.newMessage = '';
-        }
-  }
+                this.socketService.send(SocketEvents.SendMessage, { lobbyCode: this.inGameService.lobby?.code, message });
+                this.newMessage = '';
+            }
+    }
 
     scrollAfterMessage() {
         setTimeout(() => {

@@ -27,6 +27,18 @@
   gap: 5px;
 }
 
+.tab-container button {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 10px;
+  background-color: #2a2352;
+  color:black;
+  border: 2px solid #ffaa00;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-radius: 8px;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
 .time {
   font-size: 12px;
   color: #ffffff;

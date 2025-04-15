@@ -2,10 +2,11 @@ import { Application } from '@app/app';
 import { SocketManager } from '@app/services/socket-manager-service/socket-manager.service';
 import * as http from 'http';
 import { AddressInfo } from 'net';
+import * as io from 'socket.io';
 import { Service } from 'typedi';
+import { ClassicGameService } from './services/classic-game-service/classic-game.service';
 import { DatabaseService } from './services/database-services/database.service';
 import { LobbiesService } from './services/lobbies-services/lobbies.service';
-import { ClassicGameService } from './services/classic-game-service/classic-game.service';
 
 @Service()
 export class Server {
@@ -16,7 +17,6 @@ export class Server {
     private lobbiesService: LobbiesService;
     private socketManager: SocketManager;
     private databaseService: DatabaseService;
-
     private classicGameService: ClassicGameService;
 
     constructor(private readonly application: Application) {}
@@ -33,11 +33,16 @@ export class Server {
         this.lobbiesService = new LobbiesService(this.databaseService);
         this.classicGameService = new ClassicGameService();
 
+        const socketServer = new io.Server(this.server, {
+            cors: { origin: '*', methods: ['GET', 'POST'] },
+        });
+
+        this.socketManager = new SocketManager(socketServer, this.lobbiesService, this.classicGameService);
+
         this.server.listen(Server.appPort);
         this.server.on('error', (error: NodeJS.ErrnoException) => this.onError(error));
         this.server.on('listening', () => this.onListening());
 
-        this.socketManager = new SocketManager(this.server, this.lobbiesService, this.classicGameService);
         this.socketManager.handleSockets();
     }
 

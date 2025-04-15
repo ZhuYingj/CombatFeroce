@@ -13,7 +13,8 @@ export interface FormPlayer {
     hasSword?: boolean;
     baseStats?: Stats;
     type?: string;
-
+    actionsRemaining?: number;
+    evadeRemaining?: number;
 }
 
 export interface Stats {

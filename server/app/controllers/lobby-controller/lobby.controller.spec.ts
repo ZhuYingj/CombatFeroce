@@ -8,11 +8,10 @@ import { Lobby } from '@common/interfaces/lobby';
 import { expect } from 'chai';
 import { StatusCodes } from 'http-status-codes';
 import { ObjectId, WithId } from 'mongodb';
-import { createStubInstance, SinonStubbedInstance } from 'sinon';
+import sinon, { createStubInstance, SinonStubbedInstance } from 'sinon';
 import supertest from 'supertest';
 import { Container } from 'typedi';
 import { LobbyController } from './lobby.controller';
-import sinon from 'sinon';
 
 describe('LobbyController', () => {
     const baseLobbies: WithId<Lobby>[] = [
@@ -39,7 +38,7 @@ describe('LobbyController', () => {
     ];
     const newAccesibility = { isLocked: true };
     const lobbyCode = MOCK_LOBBY.code;
-    const aiPlayer = {...FORM_PLAYER_AI_MOCK, type: AiType.Agressif};
+    const aiPlayer = {...FORM_PLAYER_AI_MOCK, type: AiType.Aggressive};
     const lobbyMockEvent = {...MOCK_LOBBY, players: [aiPlayer]};
     let lobbiesService: SinonStubbedInstance<LobbiesService>;
     let expressApp: Express.Application;

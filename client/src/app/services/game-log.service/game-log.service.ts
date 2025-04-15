@@ -19,6 +19,15 @@ export class GameLogService {
         });
     }
 
+    addStartTurnEntry(playerName: string) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `${playerName} commence son tour`,
+            players: [playerName],
+        });
+    }
+
     addStartCombatEntry(playerNames: string[]) {
         const timestamp = this.formatedDate();
         this.addEntry({
@@ -107,7 +116,9 @@ export class GameLogService {
         const timestamp = this.formatedDate();
         this.addEntry({
             timestamp,
-            message: `${attackerName} a lancé ${attackDiceValue} contre ${defenderName} qui a lancé ${defenseDiceValue}, et a cause ${attackDiceValue - defenseDiceValue} de dégâts`,
+            message: `${attackerName} a lancé ${attackDiceValue} contre ${defenderName} qui a lancé ${defenseDiceValue}, et a cause ${
+                attackDiceValue - defenseDiceValue
+            } de dégâts`,
             players: [attackerName, defenderName],
         });
     }

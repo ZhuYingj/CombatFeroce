@@ -1,5 +1,5 @@
-import { GameItem } from "../interfaces/game-item";
 import { GameItemTypes } from "../enums/game-item-types";
+import { GameItem } from "../interfaces/game-item";
 
 export const ITEMS: GameItem[] = [
     {
@@ -62,3 +62,11 @@ export const ITEMS: GameItem[] = [
         imagePath: 'assets/items/spawnpoint.png',
     },
 ];
+
+export const FLAG = {
+    id: 9,
+    name: 'Drapeau',
+    type: GameItemTypes.Flag,
+    description: 'Le drapeau pour le mode CTF',
+    imagePath: 'assets/items/flag.png',
+};

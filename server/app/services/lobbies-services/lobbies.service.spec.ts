@@ -9,10 +9,10 @@ import { MOCK_GAME, MOCK_LOBBY, MOCK_LOBBY_2 } from '@common/constants/mock-cons
 import { MOCK_VALID_MAP_4 } from '@common/constants/mock-map-constants';
 import { AiType, DiceValue } from '@common/enums/form-player-enum';
 import { GameItemTypes } from '@common/enums/game-item-types';
-import { GameItem } from '@common/interfaces/game-item';
 import { MapSize } from '@common/enums/map-size';
 import { FormPlayer, Stats } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
+import { GameItem } from '@common/interfaces/game-item';
 import { Lobby } from '@common/interfaces/lobby';
 import { expect } from 'chai';
 import sinon from 'sinon';
@@ -29,7 +29,7 @@ describe('lobbies service tests', () => {
     const SECOND_LOBBY_CODE = '0001';
     const testPlayer = { ...FORM_PLAYER_MOCK, name: 'try' };
     const mockUsedAvatars = [0];
-    const aiPlayer = {...FORM_PLAYER_AI_MOCK, type: AiType.Agressif};
+    const aiPlayer = {...FORM_PLAYER_AI_MOCK, type: AiType.Aggressive};
     const MOCK_LOBBY_3 = {...MOCK_LOBBY, players: [aiPlayer]};
     beforeEach(async () => {
         Container.reset();

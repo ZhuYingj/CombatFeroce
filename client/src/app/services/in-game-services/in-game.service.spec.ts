@@ -13,7 +13,7 @@ import {
     MOCK_LOBBY_PLAYER_ON_ICE,
     MOCK_LOBBY_SHORTEST_PATH,
     MOCK_LOBBY_UPDATE,
-    MOCK_MAP
+    MOCK_MAP,
 } from '@common/constants/mock-constants';
 import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, MOCK_MAP_RANDOM_ITEM } from '@common/constants/mock-map-constants';
 import { GameItemTypes } from '@common/enums/game-item-types';
@@ -153,8 +153,8 @@ describe('InGameService', () => {
     });
 
     it('should set the ice effect if player is on ice', () => {
-        service.selfPlayer = { ...FORM_PLAYER_MOCK_2, isAffectedByIce: false} as FormPlayer;
-        //service.selfPlayer.isAffectedByIce = false;
+        service.selfPlayer = { ...FORM_PLAYER_MOCK_2, isAffectedByIce: false } as FormPlayer;
+        // service.selfPlayer.isAffectedByIce = false;
         service.lobby = { ...MOCK_LOBBY_PLAYER_ON_ICE };
         service.lobby.game.map[0].player = FORM_PLAYER_MOCK_2;
         service.setIceEffect();
@@ -206,7 +206,14 @@ describe('InGameService', () => {
     });
 
     it('should save start point tile', () => {
-        const resultTile: Tile = { type: TileTypes.Generic, position: { x: 1, y: 2 }, hasObject: false, image: '', id: '1;2', player: FORM_PLAYER_MOCK};
+        const resultTile: Tile = {
+            type: TileTypes.Generic,
+            position: { x: 1, y: 2 },
+            hasObject: false,
+            image: '',
+            id: '1;2',
+            player: FORM_PLAYER_MOCK,
+        };
         service.selfPlayer = { ...FORM_PLAYER_MOCK };
         service.lobby = { ...MOCK_LOBBY_PLAYER_NOT_ON_ICE };
         service.getStartPointTile();
@@ -215,16 +222,19 @@ describe('InGameService', () => {
 
     it('should save start point tile', () => {
         service.lobby = { ...MOCK_LOBBY };
-        service.lobby.players[0] = { ... {...FORM_PLAYER_MOCK,
-            battleCount: 1,
-            evadeCount: 2,
-            victoryCount: 3,
-            defeatCount: 4,
-            totalHealthLost: 5,
-            totalDamageDealt: 6,
-            totalItemsPicked: 7,
-            percentageTilesVisited: 8,
-        }};
+        service.lobby.players[0] = {
+            ...{
+                ...FORM_PLAYER_MOCK,
+                battleCount: 1,
+                evadeCount: 2,
+                victoryCount: 3,
+                defeatCount: 4,
+                totalHealthLost: 5,
+                totalDamageDealt: 6,
+                totalItemsPicked: 7,
+                percentageTilesVisited: 8,
+            },
+        };
         service.resetPlayerStats();
         expect(service.lobby.players[0].stats.battleCount).toEqual(0);
     });
@@ -233,5 +243,4 @@ describe('InGameService', () => {
         const updatedMap = service.transformRandomObjects({ ...MOCK_GAME, map: MOCK_MAP_RANDOM_ITEM });
         expect(updatedMap[3].object?.type).not.toEqual(GameItemTypes.Random);
     });
-
 });

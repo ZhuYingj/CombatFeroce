@@ -14,6 +14,6 @@ export enum TypeDiceValue {
 }
 
 export enum AiType {
-    Defensive = 'defensif',
-    Agressif = 'aggresif',
+    Defensive = 'defensive',
+    Aggressive = 'aggressive',
 }

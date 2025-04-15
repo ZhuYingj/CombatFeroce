@@ -30,8 +30,8 @@ describe('GameLobbyPageComponent', () => {
     let socketServiceSpy: SpyObj<SocketClientService>;
     let lobbyServiceSpy: SpyObj<LobbyService>;
     let routerSpy: SpyObj<Router>;
-    const aiPlayer = {...FORM_PLAYER_AI_MOCK, type: AiType.Agressif};
-    const lobbyMockEvent = {...MOCK_LOBBY, players: [aiPlayer]};
+    const aiPlayer = { ...FORM_PLAYER_AI_MOCK, type: AiType.Aggressive };
+    const lobbyMockEvent = { ...MOCK_LOBBY, players: [aiPlayer] };
 
     beforeEach(async () => {
         inGameServiceSpy = jasmine.createSpyObj('InGameService', ['addPlayerToGame', 'clearData']);
@@ -251,6 +251,7 @@ describe('GameLobbyPageComponent', () => {
 
     it('should navigate to /play when navigateToPlayScreen when receiving event from host', () => {
         component.isHost = false;
+        // eslint-disable-next-line @typescript-eslint/ban-types
         socketServiceSpy.on.and.callFake((event: string, action: Function) => {
             if (event === 'navigateToPlayScreen') action();
         });
@@ -261,6 +262,7 @@ describe('GameLobbyPageComponent', () => {
     it('should toggle lobby lock status on lobbyAccess event for non-host', () => {
         component.isHost = false;
         const beforeToggle = inGameServiceSpy.lobby?.isLocked;
+        // eslint-disable-next-line @typescript-eslint/ban-types
         socketServiceSpy.on.and.callFake((event: string, action: Function) => {
             if (event === 'lobbyAccess') action();
         });
@@ -270,6 +272,7 @@ describe('GameLobbyPageComponent', () => {
 
     it('should change inGameService usedAvatars on event avatarListUpdated', () => {
         const usedAvatarsMock = [1];
+        // eslint-disable-next-line @typescript-eslint/ban-types
         socketServiceSpy.on.and.callFake((event: string, action: Function) => {
             if (event === 'avatarListUpdated') action(usedAvatarsMock);
         });
@@ -279,6 +282,7 @@ describe('GameLobbyPageComponent', () => {
 
     it('should change aiType on event', () => {
         inGameServiceSpy.lobby = lobbyMockEvent;
+        // eslint-disable-next-line @typescript-eslint/ban-types
         socketServiceSpy.on.and.callFake((event: string, action: Function) => {
             if (event === 'aiTypeChanged') action(aiPlayer);
         });
@@ -287,7 +291,7 @@ describe('GameLobbyPageComponent', () => {
     });
 
     it('should not update AiType if it is the same', () => {
-        component.changeVirtualPlayerType(aiPlayer, AiType.Agressif);
+        component.changeVirtualPlayerType(aiPlayer, AiType.Aggressive);
         expect(lobbyServiceSpy.updateAiType).not.toHaveBeenCalled();
     });
 
@@ -297,10 +301,9 @@ describe('GameLobbyPageComponent', () => {
         expect(lobbyServiceSpy.updateAiType).toHaveBeenCalledWith(lobbyMockEvent.code, aiPlayer, AiType.Defensive);
     });
     it('should not start game if odd number of players in ctf lobby', () => {
-        inGameServiceSpy.lobby = {...MOCK_LOBBY, game: {mode:GameMode.Ctf} as Game};
-        inGameServiceSpy.lobby.players = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, {...FORM_PLAYER_MOCK, name:'aa'}];
+        inGameServiceSpy.lobby = { ...MOCK_LOBBY, game: { mode: GameMode.Ctf } as Game };
+        inGameServiceSpy.lobby.players = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, { ...FORM_PLAYER_MOCK, name: 'aa' }];
         component.startGame();
         expect(component['snackBar'].open).toHaveBeenCalled();
     });
-
 });

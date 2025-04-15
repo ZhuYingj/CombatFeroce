@@ -36,7 +36,7 @@ describe('StatisticsPageComponent', () => {
         numberOfPlayersWithFlag: 3,
         doorToggleCounter: 5,
     };
-    const mockPlayerStats  = [
+    const mockPlayerStats = [
         {
             name: 'Player1',
             battleCount: 5,
@@ -60,8 +60,7 @@ describe('StatisticsPageComponent', () => {
             percentageTilesVisited: 80,
         },
     ];
-    beforeEach(async ()=> {
-
+    beforeEach(async () => {
         inGameServiceSpy = jasmine.createSpyObj('InGameService', [
             'setBattlesWon',
             'initializeTurnOrder',
@@ -73,7 +72,7 @@ describe('StatisticsPageComponent', () => {
             'transformRandomObjects',
             'resetPlayerStats',
             'getStartPointTile',
-            'getAdjacentTiles'
+            'getAdjacentTiles',
         ]);
 
         statisticsServiceSpy = jasmine.createSpyObj('StatisticsService', ['getStats', 'getPlayerStats']);
@@ -81,7 +80,7 @@ describe('StatisticsPageComponent', () => {
         statisticsServiceSpy.playerStats = mockPlayerStats;
 
         TestBed.overrideComponent(StatisticsPageComponent, {
-            add: { imports: [ MockChatBoxComponent, MockHomeButtonComponent] },
+            add: { imports: [MockChatBoxComponent, MockHomeButtonComponent] },
             remove: { imports: [ChatBoxComponent, HomeButtonComponent] },
         });
 
@@ -90,7 +89,7 @@ describe('StatisticsPageComponent', () => {
             providers: [
                 { provide: InGameService, useValue: inGameServiceSpy },
                 { provide: StatisticsService, useValue: statisticsServiceSpy },
-                { provide: ActivatedRoute, useValue: { snapshot: { queryParams: {} }, params: of({}) }},
+                { provide: ActivatedRoute, useValue: { snapshot: { queryParams: {} }, params: of({}) } },
             ],
         }).compileComponents();
         fixture = TestBed.createComponent(StatisticsPageComponent);

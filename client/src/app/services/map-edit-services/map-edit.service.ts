@@ -129,14 +129,14 @@ export class MapEditService {
         this.placedObjects.delete(object.id);
 
         if (object.type === GameItemTypes.Random) {
-            if(this.mapObjectManager.placedRandomObjects > 0) {
+            if (this.mapObjectManager.placedRandomObjects > 0) {
                 this.mapObjectManager.placedRandomObjects--;
                 this.mapObjectManager.placedRandomObjects$.next(this.mapObjectManager.getRemainingRandomObjects());
             }
         }
 
         if (object.type === GameItemTypes.StartPoint) {
-            if(this.mapObjectManager.placedStartPoints > 0) {
+            if (this.mapObjectManager.placedStartPoints > 0) {
                 this.mapObjectManager.placedStartPoints--;
                 this.mapObjectManager.placedRandomObjects$.next(this.mapObjectManager.getRemainingStartPoints());
             }
