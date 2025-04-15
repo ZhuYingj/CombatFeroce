@@ -125,17 +125,14 @@ export class VirtualPlayerService {
 
     handleAiLostCombat () {
         const deadPlayer = this.inCombatPlayers.find(p => p.stats.health <= 0);
-        const spawnPoint = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find(t => t.id === deadPlayer.startPointTileId);
-        const currentTileAi = this.classicGameService.gameLobbies[this.lobbyCode].lobby.game.map.find(t => t.player && t.player.name === deadPlayer.name);
+        const spawnPoint = this.lobby.game.map.find(t => t.id === deadPlayer.startPointTileId);
+        const currentTileAi = this.lobby.game.map.find(t => t.player && t.player.name === deadPlayer.name);
 
         let fallbackSpawnTile = spawnPoint;
+        
         if (spawnPoint.player && spawnPoint.player.name !== deadPlayer.name) {
-            const adjacentTiles = this.getAdjacentTiles(spawnPoint);
-            const validTiles = adjacentTiles.filter(tile =>
-                !tile.player &&
-                tile.type !== TileTypes.DoorClosed &&
-                tile.type !== TileTypes.DoorOpen
-            );
+            //const adjacentTiles = this.getAdjacentTiles(spawnPoint);
+            const validTiles = this.findClosestFreeTiles(spawnPoint, 1);
             if (validTiles.length > 0) {
                 fallbackSpawnTile = validTiles[0];
                 fallbackSpawnTile.player = currentTileAi.player;
@@ -152,6 +149,23 @@ export class VirtualPlayerService {
         this.classicGameService.endCombat(this.lobbyCode);
         for(let player of this.classicGameService.gameLobbies[this.lobbyCode].lobby.players) {
             player.stats.health = player.stats.maxHealth;
+        }
+        const player = this.lobby.players.find(p=>p.name === deadPlayer.name);
+        if(player.inventory) {
+            const freeTiles = this.findClosestFreeTiles(currentTileAi, player.inventory.length)
+            console.log("freetiles ========= " + freeTiles[0].id);
+            console.log("inventory ========= " + player.inventory.length);
+            let updatedTiles: Tile[] = [];
+            for (const [i, tile] of freeTiles.entries()) {
+                const mapTile = this.lobby.game.map.find(t=>t.id === tile.id);
+                mapTile.object = player.inventory[i];
+                updatedTiles.push(mapTile);
+            }
+            delete player.inventory;
+            this.sio.to(this.lobbyCode).emit(SocketEvents.UpdatedInventory, {
+                updatedTiles: updatedTiles,
+                player: player,
+            });
         }
     }
 
@@ -335,9 +349,9 @@ export class VirtualPlayerService {
                 this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
             }
             this.currentActivePlayer = 
-                        this.currentActivePlayer.name === this.inCombatPlayers[0].name
-                        ? this.inCombatPlayers[1]
-                        : this.inCombatPlayers[0];
+                this.currentActivePlayer.name === this.inCombatPlayers[0].name
+                ? this.inCombatPlayers[1]
+                : this.inCombatPlayers[0];
         }
     }
 
@@ -358,6 +372,27 @@ export class VirtualPlayerService {
         }
         this.aiTurn = false;
         this.inCombat = false;
+    }
+
+    private findClosestFreeTiles(startTile: Tile, count: number): Tile[] {
+        const queue: Tile[] = [startTile];
+        const visited = new Set<string>();
+        const freeTiles: Tile[] = [];
+        while (queue.length && freeTiles.length < count) {
+            const current = queue.shift();
+            if (!current || visited.has(current.id)) continue;
+            visited.add(current.id);
+            if (!current.hasObject && this.canMoveToTile(current, false, true) && current.type !== TileTypes.DoorOpen) {
+                freeTiles.push(current);
+            }
+            const neighbors = this.getAdjacentTiles(current);
+            for (const neighbor of neighbors) {
+                if (!visited.has(neighbor.id)) {
+                    queue.push(neighbor);
+                }
+            }
+        }
+        return freeTiles;
     }
 
     private getAdjacentTiles(tile: Tile): Tile[] {
