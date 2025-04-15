@@ -131,7 +131,7 @@ describe('PlayGamePageComponent', () => {
         ]);
         dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
         lobbyServiceSpy = jasmine.createSpyObj('LobbyService', ['kickPlayer']);
-        gameLogServiceSpy = jasmine.createSpyObj('GameLogService', ['addStartGameEntry', 'addEndCombatEntry', 'addStartCombatEntry', 'addDiceRollEntry', 'addAttakerDiceRollEntry', 'addDefenderDiceRollEntry', 'addEndGameEntry', 'addCombatResultEntry', 'addEvadeAttemptEntry', 'addEvadeSuccesEntry', 'addPlayerQuittedEntry', 'addItemPickedEntry']);
+        gameLogServiceSpy = jasmine.createSpyObj('GameLogService', ['addStartGameEntry', 'addEndCombatEntry', 'addStartCombatEntry', 'addDiceRollEntry', 'addAttakerDiceRollEntry', 'addDefenderDiceRollEntry', 'addEndGameEntry', 'addCombatResultEntry', 'addEvadeAttemptEntry', 'addEvadeSuccesEntry', 'addPlayerQuittedEntry', 'addItemPickedEntry', 'addStartTurnEntry']);
         await TestBed.configureTestingModule({
             imports: [PlayGamePageComponent],
             providers: [

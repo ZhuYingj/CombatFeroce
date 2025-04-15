@@ -149,4 +149,11 @@ describe('GameLogService', () => {
     );
     expect(entries[entries.length - 1].players).toEqual(['Player1', 'Player2']);
   });
+
+  it('should add a start turn entry', () => {
+    service.addStartTurnEntry('Player1');
+    const entries = service.getEntries('all');
+    expect(entries[entries.length - 1].message).toBe('Player1 commence son tour');
+    expect(entries[entries.length - 1].players).toEqual(['Player1']);
+  });
 });
