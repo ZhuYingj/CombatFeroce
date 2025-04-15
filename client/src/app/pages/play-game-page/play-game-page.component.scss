@@ -157,14 +157,16 @@ app-play-map {
 }
 
 app-chat-box {
-    flex: 1 !important;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     min-height: 0;
-    min-width: 0;
 }
 
 ::ng-deep app-chat-box .chat-container {
+    flex: 1;
     height: 100% !important;
-    width: 100% !important;
+    min-height: 0;
 }
 
 .dices {

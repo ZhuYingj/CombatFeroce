@@ -71,8 +71,8 @@ export const FORM_PLAYER_MOCK_ITEM: FormPlayer = {
 
 export const FORM_PLAYER_AI_MOCK: FormPlayer = {
     ...FORM_PLAYER_MOCK,
-    name: 'JV-TEST',
     type: AiType.Aggressive,
+    name: 'JV-TEST',
     inventory: [],
     startPointTileId: '0;0',
 };
