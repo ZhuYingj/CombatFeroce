@@ -29,6 +29,12 @@ describe('Virtual players service tests', () => {
         emitSpy = sinon.spy(clientSocket, 'emit');
         emitSpyEmitSio = sinon.spy(service['sio'], 'to');
     });
+    afterEach(() => {
+        clientSocket.close();
+        service['sio'].close();
+        // eslint-disable-next-line import/no-named-as-default-member
+        sinon.restore();
+    });
 
     it('should simulate turn', () => {
         expect(true).to.be.true;
