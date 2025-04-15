@@ -128,7 +128,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.on(SocketEvents.InitializePlayerOrder, (lobby: Lobby) => { //2
             this.inGameService.lobby = lobby;
             if (this.inGameService.selfPlayer) {
-                this.inGameService.selfPlayer.baseStats = this.inGameService.selfPlayer.stats;
+                this.inGameService.selfPlayer.baseStats = { ...this.inGameService.selfPlayer.stats };
             }
             this.inGameService.initializeTurnOrder();
             for (const player of this.inGameService.playerOrder) {
