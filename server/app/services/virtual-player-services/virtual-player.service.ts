@@ -92,6 +92,7 @@ export class VirtualPlayerService {
                             this.action(initialPlayer);
                         if (this.verifyAndSendWinner(initialPlayer))
                             break;
+                        //console.log("conditions = ", this.remainingActions > 0, this.remainingMoves > 0, condition);
                     }
                     while((this.remainingActions > 0 && this.remainingMoves > 0) || (this.remainingMoves > 0 && condition));
                 }
@@ -175,6 +176,7 @@ export class VirtualPlayerService {
         for (const tile of adjTiles) {
             if (tile.player && tile.player.name !== vPlayer.name && this.isOpponentTeam(tile.player, vPlayer)) {
                 adjOpponentsTile.push(tile);
+                console.log("adj tile with player id = " + tile.id);
             }
             else if (tile.type === TileTypes.DoorClosed)
                 door = tile;
@@ -187,20 +189,22 @@ export class VirtualPlayerService {
             if (this.gameMode === GameMode.Ctf) {
                 const player = this.lobby.players.find(p=>p.name === vPlayer.name);
                 const hasFlag = player.inventory && player.inventory.some(o=>o.type === GameItemTypes.Flag);
+                const opponentHasFlag = adjOpponentsTile.find(t=>t.player?.inventory?.some(o=>o?.type === GameItemTypes.Flag));
                 if (hasFlag) {
                     const startTile = this.lobby.game.map.find(t=>t.id === player.startPointTileId)
                     const pathToSpawn = this.findShortestPath(player, startTile, false, false).path;
-                    const blockingPlayerTile = adjOpponentsTile.find(t=>t.id === pathToSpawn[0].id);
-                    if (blockingPlayerTile) {
-                        opponentTile = blockingPlayerTile;
+                    if (pathToSpawn.length > 1) {
+                        const blockingPlayerTile = adjOpponentsTile.find(t=>t.id === pathToSpawn[1].id);
+                        if (blockingPlayerTile)
+                            opponentTile = blockingPlayerTile;
                     }
                 }
-                else
-                    opponentTile = adjOpponentsTile.find(t=>t.player?.inventory?.some(o=>o?.type === GameItemTypes.Flag));
+                else if (opponentHasFlag)
+                    opponentTile = opponentHasFlag;
             }
-            else opponentTile = adjOpponentsTile[0];
-            if(opponentTile)
-                return this.initiateCombat(vPlayer, opponentTile, opponentTile.player);
+            if (!opponentTile)
+                opponentTile = adjOpponentsTile[0];
+            return this.initiateCombat(vPlayer, opponentTile, opponentTile.player);
         }
 
         if (door) {
@@ -402,6 +406,7 @@ export class VirtualPlayerService {
     }
 
     private isOpponentTeam(player1: FormPlayer, player2: FormPlayer) {
+        if(this.gameMode === GameMode.Classic) return player1.name !== player2.name;
         const inRedTeam = this.redTeam.some(p=>p.name === player1.name || p.name === player2.name);
         const inBlueTeam = this.blueTeam.some(p=>p.name === player1.name || p.name === player2.name);
         return inRedTeam && inBlueTeam;
@@ -423,9 +428,10 @@ export class VirtualPlayerService {
         let shortestPath: { path: Tile[], costs: number[], totalCost: number} = { path: [], costs: [], totalCost: Infinity};
         for(const player of this.lobby.players) {
             if (player.name !== vPlayer.name) {
+                if (this.gameMode === GameMode.Ctf && !this.isOpponentTeam(vPlayer, player)) continue;
                 const playerTile = this.lobby.game.map.find(t => t.player?.name === player.name);
                 if (!playerTile) continue;
-                const newPath = this.findShortestPath(vPlayer, playerTile, false, true);
+                const newPath = this.findShortestPath(vPlayer, playerTile);
                 if (newPath.path.length > 0 && newPath.totalCost < shortestPath.totalCost) {
                     shortestPath = newPath;
                 }
@@ -470,8 +476,10 @@ export class VirtualPlayerService {
                 }
             }
             else {
+                console.log("no one has flag");
                 const flagPath = this.pathToFlag(player);
                 if (shortestPath.totalCost === Infinity) {
+                    console.log("go to flag");
                     shortestPath = flagPath;
                 }
                 if (shortestPath.totalCost === Infinity)
@@ -480,21 +488,27 @@ export class VirtualPlayerService {
         }
 
         if (this.gameMode === GameMode.Classic || shortestPath.totalCost === Infinity) {
+            console.log("something is blocking the way");
             shortestPath = this.pathToClosestPlayer(vPlayer);
+            console.log("path to closest player = ", shortestPath.path.length);
             if (!player.inventory) player.inventory = [];
             const itemPath = this.pathToPriorityItem(player);
             if (itemPath.totalCost !== Infinity) {
                 const agroCondition = player.type === AiType.Aggressive && shortestPath.totalCost > this.remainingMoves;
-                if ((agroCondition || player.type === AiType.Defensive) && player.inventory.length < 2)
+                if ((agroCondition || player.type === AiType.Defensive) && player.inventory.length < 2) {
                     shortestPath = itemPath;
+                    console.log("goToItem");
+                }
             }
             if(shortestPath.totalCost === Infinity) {
                 shortestPath = this.pathToClosestDoor(player);
+                console.log("goToclosestDoor");
             }
         }
+        console.log("before return empty path");
         if(shortestPath.totalCost === Infinity) return path;
         path = this.adjustPathWithRemainingMoves(shortestPath);
-
+        console.log("adjusted path");
         if (path.length > 1) {
             if (path[path.length-1].type === TileTypes.Ice && !player?.isAffectedByIce && player) {
                 player.stats.attack -= 2;
@@ -570,6 +584,7 @@ export class VirtualPlayerService {
     }
 
     private async sendValidMovements(path: Tile[]): Promise<void> {
+        console.log("in send valid movements");
         return new Promise((resolve) => {
             let index = 0;
             const MOVE_DELAY = 150;

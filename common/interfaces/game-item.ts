@@ -55,14 +55,16 @@ export function getItemPriority(player: FormPlayer, item: GameItem): number {
     if (player.type === AiType.Aggressive) {
         switch(item.id) {
             case 1:
-                return 3;
-            case 2:
-                return 1;
-            case 3:
-                return 2;
-            case 4:
                 return 4;
+            case 2:
+                return 2;
+            case 3:
+                return 3;
+            case 4:
+                return 5;
             case 5:
+                return 2;
+            case 7:
                 return 1;
             case 9:
                 return 10;
@@ -73,15 +75,17 @@ export function getItemPriority(player: FormPlayer, item: GameItem): number {
     else {
         switch(item.id) {
         case 1:
-            return 1;
+            return 2;
         case 2:
-            return 4;
+            return 6;
         case 3:
-            return 2;
+            return 4;
         case 4:
-            return 3;
+            return 5;
         case 5:
-            return 2;
+            return 3;
+        case 7:
+            return 1;
         case 9:
             return 10;
         default:
