@@ -473,6 +473,7 @@ export class VirtualPlayerService {
                     const startpointTile = this.lobby.game.map.find(t=>t.id === playerFlag.startPointTileId);
                     shortestPath = player.type === AiType.Aggressive ? this.findShortestPath(player, playerFlagTile, false, true):
                     this.findShortestPath(player, startpointTile, false, true);
+                    console.log("opponent has flag after shortestPath = " + shortestPath.path.length);
                 }
             }
             else {
@@ -482,9 +483,9 @@ export class VirtualPlayerService {
                     console.log("go to flag");
                     shortestPath = flagPath;
                 }
-                if (shortestPath.totalCost === Infinity)
-                    shortestPath = this.pathToClosestDoor(player);
             }
+            if (shortestPath.totalCost === Infinity)
+                shortestPath = this.pathToClosestDoor(player);
         }
 
         if (this.gameMode === GameMode.Classic || shortestPath.totalCost === Infinity) {
@@ -580,6 +581,8 @@ export class VirtualPlayerService {
             path.pop();
             totalCost -= costs.pop();
         }
+        if (path.length === 0)
+            totalCost = Infinity;
         return { path, costs, totalCost: totalCost ?? Infinity};
     }
 
