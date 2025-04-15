@@ -100,35 +100,17 @@ export class VirtualPlayerService {
             }, VIRTUAL_PLAYER_RESPONSE_TIME);
         } else {
             if (!this.aiTurn) {
-                console.log(initialPlayer.type + " TYPE")
-                this.aiTurn = true;
-                if (this.currentActivePlayer) {
-                    if(this.currentActivePlayer.type === AiType.Aggressive) {
-                        setTimeout(() => {
-                            this.attack();
-                        }, ATTACK_DELAY);
-                    } else {
-                        const aiPlayer = this.inCombatPlayers.find(p => p.type);
-                        if(aiPlayer.stats.health < aiPlayer.stats.maxHealth && aiPlayer.evadeRemaining > 0) {
-                            setTimeout(() => {
-                                this.tryEvade(aiPlayer);
-                            }, ATTACK_DELAY);
-                        } else {
-                            setTimeout(() => {
-                                this.attack();
-                            }, ATTACK_DELAY);
-                        }
-                    }
-                }
+                this.handleAiTurnInCombat();
             }
         }
     }
-
+ 
+    
     handleAiLostCombat () {
         const deadPlayer = this.inCombatPlayers.find(p => p.stats.health <= 0);
         const spawnPoint = this.lobby.game.map.find(t => t.id === deadPlayer.startPointTileId);
         const currentTileAi = this.lobby.game.map.find(t => t.player && t.player.name === deadPlayer.name);
-
+        
         let fallbackSpawnTile = spawnPoint;
         
         if (spawnPoint.player && spawnPoint.player.name !== deadPlayer.name) {
@@ -265,6 +247,29 @@ export class VirtualPlayerService {
         }
     }
 
+    private handleAiTurnInCombat (handlerForOnlyAiInCombat?: () => void) {
+        this.aiTurn = true;
+        if (this.currentActivePlayer) {
+            if(this.currentActivePlayer.type === AiType.Aggressive) {
+                setTimeout(() => {
+                    this.attack();
+                    if(handlerForOnlyAiInCombat) handlerForOnlyAiInCombat();
+                }, ATTACK_DELAY);
+            } else {
+                if(this.currentActivePlayer.stats.health < this.currentActivePlayer.stats.maxHealth && this.currentActivePlayer.evadeRemaining > 0) {
+                    setTimeout(() => {
+                        this.tryEvade(this.currentActivePlayer);
+                    }, ATTACK_DELAY);
+                } else {
+                    setTimeout(() => {
+                        this.attack();
+                        if(handlerForOnlyAiInCombat) handlerForOnlyAiInCombat();
+                    }, ATTACK_DELAY);
+                }
+            }
+        }
+    }
+
     private handleCombatBetweenAi () {
         this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAi, this.inCombatPlayers);
         for(let ai of this.inCombatPlayers) {
@@ -272,32 +277,13 @@ export class VirtualPlayerService {
         }
         this.classicGameService.battleTimeouts[this.lobbyCode].timeout = setInterval(() => {
             if(!this.aiTurn) {
-                this.aiTurn = true;
-                if(this.currentActivePlayer.type === AiType.Aggressive) {
-                    setTimeout(() =>{
-                        this.attack();
-                        if(this.inCombatPlayers.some(p => p.stats.health <= 0)) {
-                            const survivingPlayer = this.inCombatPlayers.find(p => p.stats.health > 0);
-                            this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone, { survivingPlayer });
-                            this.handleAiLostCombat();
-                        }
-                    }, ATTACK_DELAY);
-                } else {
-                    if(this.currentActivePlayer.stats.health < this.currentActivePlayer.stats.maxHealth && this.currentActivePlayer.evadeRemaining > 0) {
-                        setTimeout(() =>{
-                            this.tryEvade(this.currentActivePlayer);
-                        }, ATTACK_DELAY);
-                    } else {
-                        setTimeout(() => {
-                            this.attack();
-                            if(this.inCombatPlayers.some(p => p.stats.health <= 0)) {
-                                const survivingPlayer = this.inCombatPlayers.find(p => p.stats.health > 0);
-                                this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone, { survivingPlayer });
-                                this.handleAiLostCombat();
-                            }
-                        }, ATTACK_DELAY);
+                this.handleAiTurnInCombat(() => {
+                    if (this.inCombatPlayers.some(p => p.stats.health <= 0)) {
+                        const survivingPlayer = this.inCombatPlayers.find(p => p.stats.health > 0);
+                        this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone, { survivingPlayer });
+                        this.handleAiLostCombat();
                     }
-                }
+                })
             }
         }, SERVER_TICK);
     }
@@ -312,23 +298,7 @@ export class VirtualPlayerService {
                     (this.classicGameService.battles[this.lobbyCode].timeLeft / TICK_RATE) | 0
                 );
                 if(this.currentActivePlayer.type && !this.aiTurn) {
-                    this.aiTurn = true;
-                    if(this.currentActivePlayer.type === AiType.Aggressive) {
-                        setTimeout(() => {
-                            this.attack();
-                        }, ATTACK_DELAY);
-                    } else {
-                        const aiPlayer = this.inCombatPlayers.find((player) => player.type);
-                        if(aiPlayer.stats.health < aiPlayer.stats.maxHealth && aiPlayer.evadeRemaining > 0) {
-                            setTimeout(() => {
-                                this.tryEvade(aiPlayer);
-                            }, ATTACK_DELAY);
-                        } else {
-                            setTimeout(() => {
-                                this.attack();
-                            }, ATTACK_DELAY);
-                        }
-                    }
+                    this.handleAiTurnInCombat();
                 }
             } else {
                 this.classicGameService.battles[this.lobbyCode].timeLeft = BATTLE_TIME;
