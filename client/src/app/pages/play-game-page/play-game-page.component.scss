@@ -120,11 +120,26 @@ app-play-map {
 .actions, .controls{
     display: flex;
     gap: 20px;
+    button[mat-fab][extended] {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 9px;
+        letter-spacing: 1px;
+        padding: 12px 24px;
+        transition: all 0.3s ease;
+    }
 }
 
 .ff {
     position: relative;
     margin-left: auto;
+    button[mat-fab][extended] {
+        font-family: 'Press Start 2P', cursive;
+        font-size: 9px;
+        letter-spacing: 1px;
+        padding: 12px 24px;
+        transition: all 0.3s ease;
+    }
+
 }
 
 .debugMode {
