@@ -290,7 +290,33 @@ describe('PlayMapComponent', () => {
         expect(inGameServiceSpy.selfPlayer?.stats.defense).toBe(STATS_DEFENSE);
         expect(inGameServiceSpy.selfPlayer?.isAffectedByIce).toBeTrue();
     });
-
+    it ('should apply ice effects when moving onto a non-ice tile while in debug mode', () => {
+        component.isMyTurn = true;
+        component.map = [
+            { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.Generic } as Tile,
+            { id: '2', type: TileTypes.Ice } as Tile,
+            { id: '3', type: TileTypes.Generic } as Tile,
+        ];
+        inGameServiceSpy.isDebugMode = true;
+        component["teleportPlayer"](component.map[1]);
+        expect(inGameServiceSpy.selfPlayer?.stats.attack).toBe(STATS_ATTACK);
+        expect(inGameServiceSpy.selfPlayer?.stats.defense).toBe(STATS_DEFENSE);
+        expect(inGameServiceSpy.selfPlayer?.isAffectedByIce).toBeTrue();
+    });
+    it('should remove ice effects when moving off an ice tile when in debugmode ', () => {
+        component.isMyTurn = true;
+        component.map = [
+            { id: '1', player: { name: 'Player1', stats: { attack: 5, defense: 5 }, isAffectedByIce: false }, type: TileTypes.Generic } as Tile,
+            { id: '2', type: TileTypes.Ice } as Tile,
+            { id: '3', type: TileTypes.Generic } as Tile,
+        ];
+        inGameServiceSpy.isDebugMode = true;
+        component.map[0].type = TileTypes.Ice;
+        component["teleportPlayer"](component.map[2]);
+        expect(inGameServiceSpy.selfPlayer?.stats.attack).toBe(STATS_ATTACK_7);
+        expect(inGameServiceSpy.selfPlayer?.stats.defense).toBe(STATS_DEFENSE_7);
+        expect(inGameServiceSpy.selfPlayer?.isAffectedByIce).toBeFalse();
+    });
     it('should remove ice effects when moving off an ice tile', () => {
         component.isMyTurn = true;
         component.map = [
@@ -366,6 +392,14 @@ describe('PlayMapComponent', () => {
 
     it('should not perform any action if no reachable tile is found', () => {
         inGameServiceSpy.getReachableTiles.and.returnValue([]);
+        component.onTileClick(component.map[1]);
+        expect(socketServiceSpy.send).not.toHaveBeenCalled();
+    });
+
+    it ('should return if in debug mode and not in action mode', () => {
+        component.isMyTurn = true;
+        inGameServiceSpy.isDebugMode = true;
+        inGameServiceSpy.isInAction = false;
         component.onTileClick(component.map[1]);
         expect(socketServiceSpy.send).not.toHaveBeenCalled();
     });
