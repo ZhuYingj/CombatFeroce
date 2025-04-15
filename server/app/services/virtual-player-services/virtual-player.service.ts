@@ -275,7 +275,8 @@ export class VirtualPlayerService {
                     setTimeout(() =>{
                         this.attack();
                         if(this.inCombatPlayers.some(p => p.stats.health <= 0)) {
-                            this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone);
+                            const survivingPlayer = this.inCombatPlayers.find(p => p.stats.health > 0);
+                            this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone, { survivingPlayer });
                             this.handleAiLostCombat();
                         }
                     }, ATTACK_DELAY);
@@ -288,7 +289,8 @@ export class VirtualPlayerService {
                         setTimeout(() => {
                             this.attack();
                             if(this.inCombatPlayers.some(p => p.stats.health <= 0)) {
-                                this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone);
+                                const survivingPlayer = this.inCombatPlayers.find(p => p.stats.health > 0);
+                                this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone, { survivingPlayer });
                                 this.handleAiLostCombat();
                             }
                         }, ATTACK_DELAY);
@@ -872,7 +874,7 @@ export class VirtualPlayerService {
         const defenderValue = defender.dice4Value === 'attack' ? MAX_ATTACK : MIN_ATTACK;
         const damageRoll = isDebug ? attackerValue : Math.floor(Math.random() * attackerValue) + 1;
         const defenseRoll = isDebug ? 1 : Math.floor(Math.random() * defenderValue) + 1;
-        this.sio.to(lobbyCode).emit(SocketEvents.DiceResults, { damageRoll, defenseRoll });
+        this.sio.to(lobbyCode).emit(SocketEvents.DiceResults, { damageRoll, defenseRoll, attacker, defender});
         const damage = attacker.stats.attack + damageRoll;
         const defense = defender.stats.defense + defenseRoll;
         return damage - defense;

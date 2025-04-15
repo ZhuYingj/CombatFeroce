@@ -19,6 +19,15 @@ export class GameLogService {
         });
     }
 
+    addStartTurnEntry(playerName: string) {
+        const timestamp = this.formatedDate();
+        this.addEntry({
+            timestamp,
+            message: `${playerName} commence son tour`,
+            players: [playerName],
+        });
+    }
+
     addStartCombatEntry(playerNames: string[]) {
         const timestamp = this.formatedDate();
         this.addEntry({

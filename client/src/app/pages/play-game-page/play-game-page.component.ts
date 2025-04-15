@@ -116,6 +116,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         });
 
         this.socketClientService.on(SocketEvents.ChangeTurn, (player: FormPlayer) => { //1
+            this.gameLogService.addStartTurnEntry(player.name);
             this.inGameService.currentActivePlayer = player;
             this.openSnackBarPlayerTurn(player.name);
             this.inGameService.calculateRemainingMovement();
@@ -134,6 +135,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 player.stats.battlesWon = 0;
             }
             this.gameLogService.addStartGameEntry();
+            this.gameLogService.addStartTurnEntry(this.inGameService.playerOrder[0].name);
             this.openSnackBarPlayerTurn(this.inGameService.currentActivePlayer.name);
            
         });
@@ -152,8 +154,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 if (players.some((combatPlayer) => combatPlayer.name === player.name) && player.stats.battleCount) {
                     player.stats.battleCount++;
                 }});
-            this.gameLogService.addStartCombatEntry(players.map((player) => player.name));
-        });
+                this.gameLogService.addStartCombatEntry(players.map((player) => player.name));
+            });
 
         this.socketClientService.on(SocketEvents.ChangeCombatTurn, () => { //5
             if (this.inGameService.activeCombatPlayer.name === this.inGameService.inCombatPlayers[0].name) {
@@ -179,10 +181,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.on(SocketEvents.CombatBetweenAi, (inCombatPlayers: FormPlayer[]) => {
             this.inGameService.inCombatPlayers = inCombatPlayers;
         });
-
-        this.socketClientService.on(SocketEvents.CombatBetweenAiDone, () => {
+        this.socketClientService.on(SocketEvents.CombatBetweenAiDone, ({ survivingPlayer }: { survivingPlayer: FormPlayer }) => {
+            this.gameLogService.addEndCombatEntry(survivingPlayer.name);
             this.inGameService.inCombatPlayers = [];
-        })
+        });
     }
 
     registerDamageEvents() : void {
