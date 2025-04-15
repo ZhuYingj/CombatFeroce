@@ -43,56 +43,23 @@ export class VirtualPlayerService {
     simulateTurn(initialPlayer: FormPlayer) {
         this.remainingMoves = initialPlayer.stats.movement ?? 0;
         this.remainingActions = 1;
-        // const p = this.lobby.game.map.find(t=>t.player?.name === initialPlayer.name).player;
-        // console.log(p);
-        // for(const player of this.lobby.players) {
-        //     //console.log(this.lobby.game.map.find(t=>t.player?.name === player.name).player);
-        //     console.log(player);
-        // }
-
-        //         JV Aggressive:
-        // ownTurn
-        // if virtualPLayer.type === 'agressive'
-        // 	if mode ctf and opponent with flag
-        // 		move towards opponent with flag
-        // 	else
-        // 		else if in combat
-        // 			always atk
-        // 		else if Opponent in sight and action remaining
-        // 			go and atk
-        // 		else if atk item in sight and no Opponent in sight
-        // 			pick it up
-        // 		else move towards closest Opponent player
-
-        // else (defensive)
-        // 	if mode ctf and opponent with flag
-        // 		go to its startpoint (or closest tile to it)
-        // 	else
-        // 		else if in combat and hp--
-        // 			evade
-        // 		else if defense item in sight
-        // 			pick it up
-        // 		else move towards defense item
+       
 
 
         if (!this.inCombat) {
             const timeout = setTimeout(async() => {
                 if (this.lobby && initialPlayer.type) {
-                    //console.log("before loop = ", this.remainingMoves, this.remainingActions);
                     let condition = true;
                     do {
-                        //console.log("remainingMoves = " + this.remainingMoves);
                         const path = this.pathToTake(initialPlayer);
-                        //console.log("after path", path);
+                       
                         condition = path.length > 0;
                         if (condition)
                             await this.sendValidMovements(path);
-                        //console.log("before action = ", this.remainingActions, path.length);
                         if(this.remainingActions > 0)
                             this.action(initialPlayer);
                         if (this.verifyAndSendWinner(initialPlayer))
                             break;
-                        //console.log("conditions = ", this.remainingActions > 0, this.remainingMoves > 0, condition);
                     }
                     while((this.remainingActions > 0 && this.remainingMoves > 0) || (this.remainingMoves > 0 && condition));
                 }
@@ -114,7 +81,6 @@ export class VirtualPlayerService {
         let fallbackSpawnTile = spawnPoint;
         
         if (spawnPoint.player && spawnPoint.player.name !== deadPlayer.name) {
-            //const adjacentTiles = this.getAdjacentTiles(spawnPoint);
             const validTiles = this.findClosestFreeTiles(spawnPoint, 1);
             if (validTiles.length > 0) {
                 fallbackSpawnTile = validTiles[0];
@@ -175,13 +141,9 @@ export class VirtualPlayerService {
     }
 
     private action(vPlayer: FormPlayer) {
-        //console.log("IN ACTION METHOD : " + vPlayer.evadeRemaining);
-      //  console.log("adjtiles.length = " + vPlayer.name);
         const playerTile = this.lobby.game.map.find(t=>t.player?.name === vPlayer.name);
-        //console.log("vplayer Tile " + playerTile.id);
         if (!playerTile) return;
         const adjTiles = this.getAdjacentTiles(playerTile);
-       // console.log("adjtiles.length = " + adjTiles.length);
         let door: Tile;
         let adjOpponentsTile: Tile[] = [];
         for (const tile of adjTiles) {
@@ -194,7 +156,6 @@ export class VirtualPlayerService {
         }
 
         if (adjOpponentsTile?.length > 0) {
-            //console.log('player in sight');
             this.remainingActions = 0;
             let opponentTile: Tile;
             if (this.gameMode === GameMode.Ctf) {
@@ -396,7 +357,6 @@ export class VirtualPlayerService {
         for(const tile of itemTiles) {
             if(tile.object) {
                 const itemPriority = getItemPriority(player, tile.object);
-                //console.log("object id and then priority cost = ", tile.object.id, itemPriority);
                 if(itemPriority > cost) {
                     cost = itemPriority;
                     priorityItemTile = tile;
@@ -416,7 +376,6 @@ export class VirtualPlayerService {
                 shortestPath = newPath;
             }
         }
-        //console.log("path to closest Door =============" + shortestPath);
         return shortestPath;
     }
 
@@ -588,11 +547,9 @@ export class VirtualPlayerService {
         costSoFar.set(startTile.id, 0);
     
         while (priorityQueue.length > 0) {
-            // Sort by lowest cost first
             priorityQueue.sort((a, b) => a.cost - b.cost);
             const current = priorityQueue.shift()!;
             
-            // Early exit if we reach the destination
             if (current.tile.id === destination.id) break;
     
             for (const neighbor of this.getAdjacentTiles(current.tile)) {
@@ -610,7 +567,6 @@ export class VirtualPlayerService {
             }
         }
 
-        // Reconstruct path only if destination is reachable
         const path: Tile[] = [];
         const costs: number[] = [];
         let currentTile: Tile | undefined = destination;
@@ -640,17 +596,11 @@ export class VirtualPlayerService {
         return new Promise((resolve) => {
             let index = 0;
             const MOVE_DELAY = 150;
-            //let updatedPlayer;
             if (path.length < 2) return;
-            //console.log("in sendvalid movements", path);
-            // if(path[path.length-1].player) {
-            //     path.pop();
-            // }
             const timeout = setInterval(() => {
                 if (index > path.length - 2) {
                     clearInterval(timeout);
                     return resolve();
-                    //return;
                 }
                 /*
                 const selfPLayer = this.classicGameService.gameLobbies[lobbyCode].lobby.players.find(
@@ -671,34 +621,13 @@ export class VirtualPlayerService {
                         this.statisticsService.updateTilesVisitedPercentage(lobbyCode, genericTilesCount);
                     }
                 });*/
-                // const currentTile = this.lobby.game.map.find(t => t.id === path[index].id);
-                // const nextTile = this.lobby.game.map.find(t => t.id === path[index + 1].id);
-
-                // if (currentTile && nextTile) {
-                //     // Move player to next tile
-                //     nextTile.player = currentTile.player;
-                //     currentTile.player = undefined;
-
-                //     // Deduct movement cost
-                    
-                // }
-                // console.log("path.length = " + path.length);
-                // console.log("index = " + index);
-                //if(index === path.length-1) return resolve();
                 this.sio.to(this.lobbyCode).emit(SocketEvents.MovePlayerFromTileToTile, { from: path[index], to: path[index + 1] });
 
-                // const updatedPlayer = this.lobby.game.map.find(t=>t.id === path[0].id).player;
-                // const tile = this.lobby.game.map.find(t=>t.id === path[path.length-1].id);
-                // tile.player = updatedPlayer;
-                // delete this.lobby.game.map.find(t=>t.id === path[0].id).player;
                 const updatedPlayer = this.lobby.players.find(p=>p.name === path[index]?.player.name);
                 const tileEnd = this.lobby.game.map.find(t=>t.id === path[index+1].id);
                 if(tileEnd.object && tileEnd.object?.type !== GameItemTypes.StartPoint) {
                     if(!updatedPlayer.inventory) updatedPlayer.inventory = [];
                     if(updatedPlayer.inventory.length < 2) updatedPlayer.inventory.push(tileEnd.object);
-                    //console.log(this.lobby.game.map.find(t=>t.id === path[0].id).player === this.lobby.game.map.find(t=>t.player?.name === updatedPlayer.name).player);
-                    // console.log("in grabbed");
-                    // console.log(this.lobby.game.map.find(t=>t.player?.name === updatedPlayer.name).player);
                     
                     this.sio.to(this.lobbyCode).emit(SocketEvents.PlayerCollectedItem, {
                         playerName: updatedPlayer.name,
@@ -711,59 +640,8 @@ export class VirtualPlayerService {
                 }
                 tileEnd.player = updatedPlayer;
                 delete this.lobby.game.map.find(t=>t.id === path[index].id).player;
-                /*            
-                const to = path[index + 1];
-                if (to.hasObject && !(to.object?.type === GameItemTypes.StartPoint)) {
-                    const selfPLayer = this.classicGameService.gameLobbies[lobbyCode].lobby.players.find(p => p.name === player.name);
-                    if (selfPLayer){
-                        if (!selfPLayer.inventory) {
-                            selfPLayer.inventory = [];
-                        }
-                        else {
-                            const collectedItem = to.object; 
-                            selfPLayer.inventory.push(collectedItem);
-                            to.hasObject = false;
-                            to.object = undefined;
-                            
-                            this.sio.to(lobbyCode).emit(SocketEvents.PlayerCollectedItem, {
-                                playerName: selfPLayer.name,
-                                updatedInventory: selfPLayer.inventory,
-                                updatedTile: to,
-                                newItem: collectedItem, 
-                            });                              
-                        }
-                    }
-                    clearInterval(timeout);
-                    return;
-                } */
                 index++;
             }, MOVE_DELAY);
-
-            // if(path.length >= 2) {
-            //     const tileEnd = this.lobby.game.map.find((mapTile) => mapTile.id === path[path.length - 1].id);
-            //     tileEnd.player = {...player};
-            //     if (grabItem && tileEnd.object) {
-            //         if (!tileEnd.player.inventory)
-            //             tileEnd.player.inventory = [];
-            //         tileEnd.player.inventory.push(tileEnd.object);
-            //         tileEnd.hasObject = false;
-            //         this.sio.to(this.lobbyCode).emit(SocketEvents.PlayerCollectedItem, {
-            //             playerName: tileEnd.player.name,
-            //             updatedInventory: tileEnd.player.inventory,
-            //             updatedTile: tileEnd,
-            //             newItem: tileEnd.object, 
-            //         });
-            //         tileEnd.object = undefined;
-            //     }
-            //     //updatedPlayer = { ...tileEnd.player };
-            // }
-            
-
-            //console.log("updated player ======================", updatedPlayer);
-            // const updatedPlayer = this.lobby.game.map.find(t=>t.id === path[0].id).player;
-            // const tile = this.lobby.game.map.find(t=>t.id === path[path.length-1].id);
-            // tile.player = updatedPlayer;
-            // delete this.lobby.game.map.find(t=>t.id === path[0].id).player;
         });
     }
 
