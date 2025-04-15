@@ -101,10 +101,24 @@ export class VirtualPlayerService {
         } else {
             if (!this.aiTurn) {
                 this.aiTurn = true;
-                if(this.currentActivePlayer)
-                setTimeout(() => {
-                    this.attack();
-                }, ATTACK_DELAY);
+                if (this.currentActivePlayer) {
+                    if(initialPlayer.type === AiType.Aggressive) {
+                        setTimeout(() => {
+                            this.attack();
+                        }, ATTACK_DELAY);
+                    } else {
+                        const aiPlayer = this.inCombatPlayers.find(p => p.type);
+                        if(aiPlayer.stats.health < aiPlayer.stats.maxHealth && aiPlayer.evadeRemaining > 0) {
+                            setTimeout(() => {
+                                this.tryEvade(aiPlayer);
+                            }, ATTACK_DELAY);
+                        } else {
+                            setTimeout(() => {
+                                this.attack();
+                            }, ATTACK_DELAY);
+                        }
+                    }
+                }
             }
         }
     }
@@ -313,22 +327,7 @@ export class VirtualPlayerService {
             this.sio.to(this.lobbyCode).emit(SocketEvents.ChangeAnimation, { tile: selfTile, animation: 'idle.gif' });
         }, ANIMATION_ATTACK_DELAY);
         if (roll) {
-            this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
-            if(this.inCombatPlayers.every(p => p.type)) {
-                this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone);
-            } else {
-                this.sio.to(this.lobbyCode).emit(SocketEvents.CombatResult, '');
-            }
-            this.classicGameService.endCombat(this.lobbyCode);
-            for(let player of this.classicGameService.gameLobbies[this.lobbyCode].lobby.players) {
-                player.stats.health = player.stats.maxHealth;
-                if (player.type) {
-                    player.evadeRemaining = 2;
-                    selfTile.player.evadeRemaining = 2;
-                }
-            }
-            this.aiTurn = false;
-            this.inCombat = false;
+            this.resetAfterRollSuccess(selfTile);
         } else {
             this.aiTurn = false;
             aiPlayer.evadeRemaining--;
@@ -340,6 +339,25 @@ export class VirtualPlayerService {
                         ? this.inCombatPlayers[1]
                         : this.inCombatPlayers[0];
         }
+    }
+
+    private resetAfterRollSuccess(selfTile: Tile) {
+        this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
+        if(this.inCombatPlayers.every(p => p.type)) {
+            this.sio.to(this.lobbyCode).emit(SocketEvents.CombatBetweenAiDone);
+        } else {
+            this.sio.to(this.lobbyCode).emit(SocketEvents.CombatResult, '');
+        }
+        this.classicGameService.endCombat(this.lobbyCode);
+        for(let player of this.classicGameService.gameLobbies[this.lobbyCode].lobby.players) {
+            player.stats.health = player.stats.maxHealth;
+            if (player.type) {
+                player.evadeRemaining = 2;
+                selfTile.player.evadeRemaining = 2;
+            }
+        }
+        this.aiTurn = false;
+        this.inCombat = false;
     }
 
     private getAdjacentTiles(tile: Tile): Tile[] {
@@ -750,7 +768,6 @@ export class VirtualPlayerService {
         }
         return tile.type !== TileTypes.Wall && tile.type !== TileTypes.DoorClosed;
     } 
-
 
     private attack() {
         if (this.currentActivePlayer && this.currentActivePlayer.type && this.classicGameService.battleTimeouts[this.lobbyCode] && this.classicGameService.battles[this.lobbyCode].timeLeft) {
