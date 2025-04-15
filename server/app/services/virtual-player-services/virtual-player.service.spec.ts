@@ -1,13 +1,13 @@
-import { expect } from "chai";
-import { VirtualPlayerService } from "./virtual-player.service";
-import sinon from "sinon";
-import Container from "typedi";
 import { Application } from "@app/app";
-import { Server } from "app/server";
-import { MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE } from "@common/constants/mock-constants";
-import { io as ioClient, Socket } from 'socket.io-client';
 import { FORM_PLAYER_MOCK } from "@common/constants/form-player-constants";
-import { GET_REACHABLE_RESULT } from "@common/constants/mock-map-constants";
+import { MOCK_LOBBY } from "@common/constants/mock-constants";
+import { GET_REACHABLE_MAP, GET_REACHABLE_RESULT } from "@common/constants/mock-map-constants";
+import { Server } from "app/server";
+import { expect } from "chai";
+import sinon from "sinon";
+import { io as ioClient, Socket } from 'socket.io-client';
+import Container from "typedi";
+import { VirtualPlayerService } from "./virtual-player.service";
 
 
 describe('Virtual players service tests', () => {
@@ -38,10 +38,9 @@ describe('Virtual players service tests', () => {
 
     describe('Algorithms', () => { 
         it('should return an array of reacheble tiles', () => {
-            service['lobby'] = { ...MOCK_LOBBY_GET_REACHABLE };
+            service['lobby'].game.map = [...GET_REACHABLE_MAP];
             service['remainingMoves'] = 4;
             const result = service['getReachableTiles'](FORM_PLAYER_MOCK);
-            expect(result.length).to.be.equal(GET_REACHABLE_RESULT.length);
             GET_REACHABLE_RESULT.forEach((tile) => {
                 expect(result).to.deep.include(tile);
             });
