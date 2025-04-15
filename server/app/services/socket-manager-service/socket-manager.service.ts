@@ -357,6 +357,16 @@ export class SocketManager {
                     updatedTiles: infos.updatedTiles,
                     player: infos.player,
                 });
+                //update lobby
+                for(const tile of infos.updatedTiles) {
+                    const mapTile = this.classicGameService.gameLobbies[infos.lobbyCode].lobby.game.map.find(t=>t.id === tile.id);
+                    mapTile.hasObject = tile.hasObject;
+                    if(mapTile.object && !tile.object)
+                        delete mapTile.object;
+                    else if (tile.object)
+                        mapTile.object = tile.object;
+                }
+                this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players.find(p=>p.name === infos.player.name).inventory = infos.player.inventory;
             });
             
             socket.on(SocketEvents.Evade, (lobbyCode: string) => {
