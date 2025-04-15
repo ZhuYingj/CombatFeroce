@@ -685,7 +685,7 @@ export class VirtualPlayerService {
                 };
             }
 
-            const result = this.calculateDiceRoll(players.attacker, players.defender, players.lobbyCode, players.isDebug);
+            const result = this.rollDicesResult(players.attacker, players.defender, players.lobbyCode, players.isDebug);
             const resultStats = result < 0 ? 0 : result;
 
             if(this.inCombatPlayers.every(p => p.type) && result>0) {
@@ -718,7 +718,7 @@ export class VirtualPlayerService {
         }
     }
 
-    private calculateDiceRoll(attacker: FormPlayer, defender: FormPlayer, lobbyCode: string, isDebug: boolean): number {
+    private rollDicesResult(attacker: FormPlayer, defender: FormPlayer, lobbyCode: string, isDebug: boolean): number {
         const attackerValue = attacker.dice4Value === 'attack' ? MIN_ATTACK : MAX_ATTACK;
         const defenderValue = defender.dice4Value === 'attack' ? MAX_ATTACK : MIN_ATTACK;
         const damageRoll = isDebug ? attackerValue : Math.floor(Math.random() * attackerValue) + 1;

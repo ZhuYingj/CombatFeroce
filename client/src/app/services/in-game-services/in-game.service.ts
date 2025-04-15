@@ -215,6 +215,7 @@ export class InGameService {
         this.selectedAvatarIndex = null;
         this.usedAvatars = [];
         this.isJoinLobbyPage = false;
+        this.inCombatPlayers = [];
         this.playerOrder = [];
         this.selfPlayer = null;
         this.messages = [];
@@ -223,6 +224,7 @@ export class InGameService {
         this.blueTeam = [];
         this.redTeam = [];
         this.flagHolder = '';
+        this.isInAction = false;
     }
 
     initializeTurnOrder(): void {
