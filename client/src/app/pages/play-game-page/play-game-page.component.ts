@@ -178,18 +178,20 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             } 
         });
 
-        this.socketClientService.on(SocketEvents.CombatBetweenAi, (inCombatPlayers: FormPlayer[]) => {
+        this.socketClientService.on(SocketEvents.CombatBetweenAi, (inCombatPlayers: FormPlayer[]) => { //7
             this.inGameService.inCombatPlayers = inCombatPlayers;
         });
-        this.socketClientService.on(SocketEvents.CombatBetweenAiDone, ({ survivingPlayer }: { survivingPlayer: FormPlayer }) => {
-            this.gameLogService.addEndCombatEntry(survivingPlayer.name);
+        this.socketClientService.on(SocketEvents.CombatBetweenAiDone, (infos?: {survivingPlayer: FormPlayer} ) => { //8
+            if (infos){
+                this.gameLogService.addEndCombatEntry(infos.survivingPlayer.name);
+            }
             this.inGameService.inCombatPlayers = [];
         });
     }
 
     registerDamageEvents() : void {
 
-        this.socketClientService.on(SocketEvents.DiceResults, (results: { damageRoll: number; defenseRoll: number; attacker: FormPlayer, defender: FormPlayer }) => {
+        this.socketClientService.on(SocketEvents.DiceResults, (results: { damageRoll: number; defenseRoll: number; attacker: FormPlayer, defender: FormPlayer }) => { //9
             this.attackerDiceRoll = results.damageRoll;
             this.defenderDiceRoll = results.defenseRoll;
             this.gameLogService.addAttakerDiceRollEntry(results.attacker.name, this.attackerDiceRoll);
@@ -198,7 +200,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         });
 
 
-        this.socketClientService.on(SocketEvents.DamageResult, (result: { damage: number; defender: FormPlayer; attacker: FormPlayer}) => {
+        this.socketClientService.on(SocketEvents.DamageResult, (result: { damage: number; defender: FormPlayer; attacker: FormPlayer}) => { //10
             if (result.damage > 0 ) {
                 this.gameLogService.addCombatResultEntry(result.attacker.name, result.defender.name, result.damage);
             }
@@ -220,7 +222,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     registerCombatResultEvents() : void {
-        this.socketClientService.on(SocketEvents.CombatResult, (winnerName: string) => {
+        this.socketClientService.on(SocketEvents.CombatResult, (winnerName: string) => { //11
             this.gameLogService.addEndCombatEntry(winnerName);
             if (winnerName === '') {
                 this.snackBar.open('Évasion réussie', 'Fermer');

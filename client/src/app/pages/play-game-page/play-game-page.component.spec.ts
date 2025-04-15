@@ -452,7 +452,7 @@ describe('PlayGamePageComponent', () => {
         inGameServiceSpy.inCombatPlayers = [];
         socketServiceSpy.on.calls.argsFor(7)[1](mockCombatPayers);
         expect(inGameServiceSpy.inCombatPlayers).toEqual(mockCombatPayers);
-        socketServiceSpy.on.calls.argsFor(8)[1](null);
+        socketServiceSpy.on.calls.argsFor(8)[1]({survivingPlayer: mockCombatPayers[0]});
         expect(inGameServiceSpy.inCombatPlayers.length).toEqual(0);
     });
 
