@@ -72,5 +72,10 @@ export const FORM_PLAYER_MOCK_ITEM: FormPlayer = {
 export const FORM_PLAYER_AI_MOCK: FormPlayer = {
     ...FORM_PLAYER_MOCK,
     name: 'JV-TEST',
+    startPointTileId: '0;0',
 };
 
+export const FORM_PLAYER_MOCK_2_2: FormPlayer = {
+    ...FORM_PLAYER_MOCK,
+    startPointTileId: '2;2',
+};

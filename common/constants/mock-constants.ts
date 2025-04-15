@@ -1,13 +1,13 @@
 
 import { MIN_PLAYERS } from "@common/constants/constants";
-import { FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2 } from "@common/constants/form-player-constants";
+import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, FORM_PLAYER_MOCK_2_2 } from "@common/constants/form-player-constants";
 import { GameItemTypes } from "@common/enums/game-item-types";
 import { GameMode } from "@common/enums/game-mode";
 import { MapSize } from "@common/enums/map-size";
 import { TileTypes } from "@common/enums/tile-type";
 import { Game } from "@common/interfaces/game";
 import { Lobby } from "@common/interfaces/lobby";
-import { GET_REACHABLE_MAP, GET_SHORTEST_PATH_MAP, MOCK_STARTPOINT_MAP, MOCK_VALID_MAP_3, MOCK_VALID_MAP_4, PLAYER_NOT_ON_ICE, PLAYER_ON_ICE, TWO_PLAYER_MAP } from "./mock-map-constants";
+import { GET_REACHABLE_MAP, GET_SHORTEST_PATH_MAP, MOCK_STARTPOINT_MAP, MOCK_VALID_MAP_3, MOCK_VALID_MAP_4, PLAYER_NOT_ON_ICE, PLAYER_ON_ICE, TEST_MAP_CTF_AI, TWO_PLAYER_MAP } from "./mock-map-constants";
 
 const MAX_PLAYERS = 6;
 
@@ -80,27 +80,51 @@ export const GENERIC_TILE_MOCK = {
 };
 
 export const MOCK_GAME: Game = {
-        id: '1',
-        name: 'testGame',
-        size: MapSize.Small,
-        mode: GameMode.Classic,
-        description: 'test',
-        imageUrl: '',
-        lastModified: new Date(),
-        isVisible: true,
-        nStartPoints: 4,
-        map: MOCK_VALID_MAP_3,
+    id: '1',
+    name: 'testGame',
+    size: MapSize.Small,
+    mode: GameMode.Classic,
+    description: 'test',
+    imageUrl: '',
+    lastModified: new Date(),
+    isVisible: true,
+    nStartPoints: 4,
+    map: MOCK_VALID_MAP_3,
 };
 
 export const MOCK_LOBBY: Lobby = {
-        code: '0000',
-        players: [FORM_PLAYER_MOCK],
-        isLocked: false,
-        host: FORM_PLAYER_MOCK.name,
-        game: MOCK_GAME,
-        minPlayers: MIN_PLAYERS,
-        maxPlayers: MAX_PLAYERS,
+    code: '0000',
+    players: [FORM_PLAYER_MOCK],
+    isLocked: false,
+    host: FORM_PLAYER_MOCK.name,
+    game: MOCK_GAME,
+    minPlayers: MIN_PLAYERS,
+    maxPlayers: MAX_PLAYERS,
 };
+
+export const MOCK_GAME_CTF_AI: Game = {
+    id: '1',
+    name: 'testGameAi',
+    size: MapSize.Small,
+    mode: GameMode.Ctf,
+    description: 'testGameAi',
+    imageUrl: '',
+    lastModified: new Date(),
+    isVisible: true,
+    nStartPoints: 2,
+    map: TEST_MAP_CTF_AI,
+};
+
+export const MOCK_LOBBY_AI: Lobby = {
+    code: '0000',
+    players: [FORM_PLAYER_MOCK_2_2, FORM_PLAYER_AI_MOCK],
+    isLocked: true,
+    host: FORM_PLAYER_MOCK.name,
+    game: MOCK_GAME_CTF_AI,
+    minPlayers: MIN_PLAYERS,
+    maxPlayers: MAX_PLAYERS,
+}
+
 
 export const MOCK_GAME_2: Game = {
     ...MOCK_GAME, id: '2', size: MapSize.Large, map: MOCK_VALID_MAP_4
