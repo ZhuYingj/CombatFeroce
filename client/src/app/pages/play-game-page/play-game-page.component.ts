@@ -20,8 +20,8 @@ import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
 import { SocketClientService } from '@app/services/socket-client-service/socket-client.service';
 import { COUNTDOWN, DEFAULT_MAX_HEALTH, MAX_BATTLES_WON, TIMEOUT_TIME } from '@common/constants/constants';
-import { GameMode } from '@common/enums/game-mode';
 import { GameItemTypes } from '@common/enums/game-item-types';
+import { GameMode } from '@common/enums/game-mode';
 import { SocketEvents } from '@common/enums/socket-event';
 import { TileTypes } from '@common/enums/tile-type';
 import { FormPlayer } from '@common/interfaces/form-player';
@@ -430,7 +430,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             visited.add(current.id);
     
             if (!current.player && !current.hasObject && current.type !== TileTypes.Wall &&
-                current.type !== TileTypes.DoorClosed ) {
+                current.type !== TileTypes.DoorClosed && current.type !== TileTypes.DoorOpen) {
                 freeTiles.push(current);
             }
     
