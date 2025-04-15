@@ -4,10 +4,12 @@ import sinon from "sinon";
 import Container from "typedi";
 import { Application } from "@app/app";
 import { Server } from "app/server";
-import { MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE } from "@common/constants/mock-constants";
+import { MOCK_LOBBY, MOCK_LOBBY_GET_REACHABLE, MOCK_LOBBY_SHORTEST_PATH } from "@common/constants/mock-constants";
 import { io as ioClient, Socket } from 'socket.io-client';
 import { FORM_PLAYER_MOCK } from "@common/constants/form-player-constants";
-import { GET_REACHABLE_RESULT } from "@common/constants/mock-map-constants";
+import { GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT } from "@common/constants/mock-map-constants";
+import { Tile } from "@common/interfaces/tile";
+import { TileTypes } from "@common/enums/tile-type";
 
 
 describe('Virtual players service tests', () => {
@@ -44,6 +46,17 @@ describe('Virtual players service tests', () => {
             expect(result.length).to.be.equal(GET_REACHABLE_RESULT.length);
             GET_REACHABLE_RESULT.forEach((tile) => {
                 expect(result).to.deep.include(tile);
+            });
+        });
+
+        it('should return an array of the shortest path', () => {
+            const tileEnd: Tile = { type: TileTypes.Ice, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' };
+            service['lobby'] = { ...MOCK_LOBBY_SHORTEST_PATH };
+            const moves = service['findShortestPath'](FORM_PLAYER_MOCK, tileEnd);
+            console.log(moves);
+            expect(moves.path.length).to.be.equal(GET_SHORTEST_PATH_RESULT.length);
+            GET_SHORTEST_PATH_RESULT.forEach((tile) => {
+                expect(moves).to.contain(tile);
             });
         });
 
