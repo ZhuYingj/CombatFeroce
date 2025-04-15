@@ -202,9 +202,10 @@ export class VirtualPlayerService {
                 else if (opponentHasFlag)
                     opponentTile = opponentHasFlag;
             }
-            if (!opponentTile)
+            if (this.gameMode === GameMode.Classic)
                 opponentTile = adjOpponentsTile[0];
-            return this.initiateCombat(vPlayer, opponentTile, opponentTile.player);
+            if (opponentTile)
+                return this.initiateCombat(vPlayer, opponentTile, opponentTile.player);
         }
 
         if (door) {
@@ -227,7 +228,7 @@ export class VirtualPlayerService {
         this.currentActivePlayer = initialPlayer;
         this.inCombatPlayers = players;
 
-        if (this.inCombatPlayers.every(p => p.name.startsWith('JV'))) {
+        if (this.inCombatPlayers.every(p => p.type)) {
             this.handleCombatBetweenAi();
         } else {
             this.handleAiInitiateCombatWithPlayer();
