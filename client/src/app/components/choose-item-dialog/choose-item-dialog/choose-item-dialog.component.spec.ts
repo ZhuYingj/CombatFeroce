@@ -44,4 +44,9 @@ describe('ChooseItemDialogComponent', () => {
     component.dropItem(testItemId);
     expect(mockDialogRef.close).toHaveBeenCalledOnceWith(testItemId);
   });
+
+  it ('should close the dialog if the player refuses to drop an item in hi inventory', () => {
+    component.refuseNewItem();
+    expect(mockDialogRef.close).toHaveBeenCalledOnceWith(undefined);
+  });
 });

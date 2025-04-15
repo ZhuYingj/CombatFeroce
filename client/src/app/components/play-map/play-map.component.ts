@@ -156,10 +156,12 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     }
 
     onTileClick(tile: Tile): void {
-        if (this.inGameService.isDebugMode) return;
         if (this.isMyTurn) {
             const initialTile = this.map.find((mapTile) => mapTile.player?.name === this.inGameService.selfPlayer?.name);
             if (!this.inGameService.isInAction) {
+                if (this.inGameService.isDebugMode) {
+                    return;
+                }
                 if (this.inGameService.getReachableTiles().some((e) => e.id === tile.id)) {
                     let shortestPath: Tile[] = [];
                     if (this.inGameService.selfPlayer) {
@@ -249,6 +251,17 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             const path = [initialTile, targetTile];
             this.socketService.send(SocketEvents.TeleportPlayer, { path, lobbyCode: this.lobby.code });
         }
+        if (targetTile.type === TileTypes.Ice && !this.inGameService.selfPlayer?.isAffectedByIce && this.inGameService.selfPlayer) {
+            this.inGameService.selfPlayer.stats.attack -= 2;
+            this.inGameService.selfPlayer.stats.defense -= 2;
+            this.inGameService.selfPlayer.isAffectedByIce = true;
+        }
+
+        if (initialTile?.type === TileTypes.Ice && targetTile.type !== TileTypes.Ice && this.inGameService.selfPlayer) {
+            this.inGameService.selfPlayer.isAffectedByIce = false;
+            this.inGameService.selfPlayer.stats.attack += 2;
+            this.inGameService.selfPlayer.stats.defense += 2;
+        };
     }
     private doAction(initialTile: Tile, targetTile: Tile) {
         const actionValidTiles = this.inGameService

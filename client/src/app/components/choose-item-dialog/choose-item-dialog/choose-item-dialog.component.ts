@@ -21,4 +21,8 @@ export class ChooseItemDialogComponent {
   dropItem(itemId: number){
     this.dialogRef.close(itemId);
   }
+
+  refuseNewItem(): void {
+    this.dialogRef.close(undefined); 
+  }
 }
