@@ -205,7 +205,8 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.inGameService.selfPlayer.stats.health -= result.damage;
                 if (this.inGameService.selfPlayer.stats.health <= 0) {
                     const winnerPlayer = this.inGameService.inCombatPlayers.find((player) => player.name !== this.inGameService.selfPlayer?.name);
-                    this.socketClientService.send(SocketEvents.EndCombat, { lobbyCode: this.inGameService.lobby?.code, winner: winnerPlayer });
+                    const loserPlayer = this.inGameService.selfPlayer?.name;
+                    this.socketClientService.send(SocketEvents.EndCombat, { lobbyCode: this.inGameService.lobby?.code, winner: winnerPlayer, loser: loserPlayer });
                 }
             } else if (result.damage > 0 && result.defender.name !== this.inGameService.selfPlayer?.name) {
                 const otherPlayer = this.inGameService.inCombatPlayers.find((player) => player.name !== this.inGameService.selfPlayer?.name);
