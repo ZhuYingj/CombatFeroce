@@ -614,6 +614,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         }
         if (this.inGameService.selfPlayer){
             const droppedTiles = this.dropInventoryOnMap(this.inGameService.selfPlayer, this.inGameService.lobby!.game.map);
+            if (this.inGameService.startPointTile){
+                this.inGameService.startPointTile.object = undefined;
+                this.inGameService.startPointTile.hasObject = false;
+                droppedTiles.push(this.inGameService.startPointTile);
+            }
             this.socketClientService.send(SocketEvents.UpdatedInventory, {
                     updatedTiles: droppedTiles,
                     player: this.inGameService.selfPlayer,
