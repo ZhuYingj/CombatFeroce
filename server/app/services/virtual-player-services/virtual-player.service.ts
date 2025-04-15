@@ -384,7 +384,7 @@ export class VirtualPlayerService {
             const current = queue.shift();
             if (!current || visited.has(current.id)) continue;
             visited.add(current.id);
-            if (!current.hasObject && this.canMoveToTile(current, false, true) && current.type !== TileTypes.DoorOpen) {
+            if (!current.hasObject && this.canMoveToTile(current, false, true)) {
                 freeTiles.push(current);
             }
             const neighbors = this.getAdjacentTiles(current);
