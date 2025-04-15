@@ -276,7 +276,7 @@ export class SocketManager {
                 //ai
                 const vPlayer = players.find(p => p.type);
                 if (vPlayer) {
-                    this.virtualPlayerLobby[infos.lobbyCode].currentActivePlayer = infos.initialPlayer;
+                    this.virtualPlayerLobby[infos.lobbyCode].currentActivePlayer = players[0];
                     this.virtualPlayerLobby[infos.lobbyCode].inCombatPlayers = players;
                     this.virtualPlayerLobby[infos.lobbyCode].inCombat = true;
                     vPlayer.evadeRemaining = 2;
@@ -286,7 +286,7 @@ export class SocketManager {
                         this.classicGameService.battles[infos.lobbyCode].timeLeft--;
                         this.sio.to(infos.lobbyCode).emit(SocketEvents.BattleCountdown, (this.classicGameService.battles[infos.lobbyCode].timeLeft/TICK_RATE) | 0);
                         if(this.virtualPlayerLobby[infos.lobbyCode].currentActivePlayer && this.virtualPlayerLobby[infos.lobbyCode].currentActivePlayer.type && !this.virtualPlayerLobby[infos.lobbyCode].aiTurn) {
-                            this.virtualPlayerLobby[infos.lobbyCode].simulateTurn(infos.initialPlayer);
+                            this.virtualPlayerLobby[infos.lobbyCode].simulateTurn(infos.targetPlayer);
                         }
                     } else {
                         this.sio.to(infos.lobbyCode).emit(SocketEvents.ChangeCombatTurn);

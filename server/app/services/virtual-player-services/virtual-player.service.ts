@@ -100,9 +100,10 @@ export class VirtualPlayerService {
             }, VIRTUAL_PLAYER_RESPONSE_TIME);
         } else {
             if (!this.aiTurn) {
+                console.log(initialPlayer.type + " TYPE")
                 this.aiTurn = true;
                 if (this.currentActivePlayer) {
-                    if(initialPlayer.type === AiType.Aggressive) {
+                    if(this.currentActivePlayer.type === AiType.Aggressive) {
                         setTimeout(() => {
                             this.attack();
                         }, ATTACK_DELAY);
@@ -153,8 +154,8 @@ export class VirtualPlayerService {
         const player = this.lobby.players.find(p=>p.name === deadPlayer.name);
         if(player.inventory) {
             const freeTiles = this.findClosestFreeTiles(currentTileAi, player.inventory.length)
-            console.log("freetiles ========= " + freeTiles[0].id);
-            console.log("inventory ========= " + player.inventory.length);
+            //console.log("freetiles ========= " + freeTiles[0].id);
+            //console.log("inventory ========= " + player.inventory.length);
             let updatedTiles: Tile[] = [];
             for (const [i, tile] of freeTiles.entries()) {
                 const mapTile = this.lobby.game.map.find(t=>t.id === tile.id);
