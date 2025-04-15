@@ -10,7 +10,7 @@ import { Lobby } from '@common/interfaces/lobby';
 import { Message } from '@common/interfaces/message';
 import { getCostTile, Tile } from '@common/interfaces/tile';
 import { GameLogService } from '../game-log.service/game-log.service';
-import { ObjectToolbarService } from '../object-toolbar-services/object-toolbar.service';
+import {ITEMS} from '@common/constants/items';
 
 @Injectable({
     providedIn: 'root',
@@ -27,7 +27,6 @@ export class InGameService {
     playerOrder: FormPlayer[] = [];
     currentActivePlayer: FormPlayer;
     private socketClientService = inject(SocketClientService);
-    private objectToolbarService = inject(ObjectToolbarService);
 
     inCombatPlayers: FormPlayer[] = [];
     isInAction: boolean = false;
@@ -40,7 +39,7 @@ export class InGameService {
     messages: Message[] = [];
     isTyping: boolean = false;
 
-    items: GameItem[] = this.objectToolbarService.items;
+    items: GameItem[] = ITEMS;
 
     private gameLogService = inject(GameLogService);
 
