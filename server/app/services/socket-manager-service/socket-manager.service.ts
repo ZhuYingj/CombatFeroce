@@ -345,10 +345,12 @@ export class SocketManager {
             });
 
             socket.on(SocketEvents.EndCombat, (infos: { lobbyCode: string; winner?: FormPlayer, loser?: FormPlayer }) => {
-                const player = this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players.find(
-                    (p) => p.name === infos.loser.name
-                ); 
-                if (player)  player.inventory = [];
+                if (infos.loser) {
+                    const player = this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players.find(
+                        (p) => p.name === infos.loser.name
+                    ); 
+                    if (player)  player.inventory = [];
+                }
                 this.sio.to(infos.lobbyCode).emit(SocketEvents.CombatResult, infos.winner ? infos.winner.name : '');
                 this.classicGameService.endCombat(infos.lobbyCode);
                 if (this.virtualPlayerLobby[infos.lobbyCode].inCombatPlayers?.some(p => p.type)) {
@@ -395,7 +397,7 @@ export class SocketManager {
                 this.statisticsService.updatePlayersList(playerInfo.lobbyCode, this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList);
             });
 
-            socket.on(SocketEvents.UpdateglobalFlagStats, (playerInfo: { lobbyCode: string; player: string }) => {
+            socket.on(SocketEvents.UpdateglobalFlagStats, (playerInfo: { lobbyCode: string, player: string }) => {
                 const playerName = playerInfo.player;
                 this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList.forEach((p) => {
                     if (p.name === playerName) {
@@ -404,7 +406,7 @@ export class SocketManager {
                 });
             });
             
-            socket.on(SocketEvents.UpdatePlayerItemsPicked, (playerInfo: { lobbyCode: string; player: string }) => {
+            socket.on(SocketEvents.UpdatePlayerItemsPicked, (playerInfo: { lobbyCode: string, player: string }) => {
                 const playerName = playerInfo.player;
                 this.statisticsService.lobbiesStats.get(playerInfo.lobbyCode).playersList.forEach((p) => {
                     if (p.name === playerName) {
@@ -491,7 +493,7 @@ export class SocketManager {
         const hostPlayer = players[0];
         if (this.classicGameService.gameLobbies[lobbyCode]) {
             let disconnectedPlayer = '';
-            for (const player in this.playerSocketList[lobbyCode]) {
+            for (const player in this.playerSocketList[lobbyCode]) {    
                 if (this.playerSocketList[lobbyCode][player] === socket.id) {
                     disconnectedPlayer = player;
                     break;
