@@ -167,6 +167,9 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         this.socketClientService.off(SocketEvents.CombatResult);
         this.socketClientService.off(SocketEvents.EvadeResult);
         this.socketClientService.off(SocketEvents.GameWinner);
+        this.socketClientService.off(SocketEvents.PlayerCollectedItem);
+        this.socketClientService.off(SocketEvents.ChooseItemToDrop);
+        this.socketClientService.off(SocketEvents.UpdatedInventory);
     }
 
     private setupInitialGameState(): void {
