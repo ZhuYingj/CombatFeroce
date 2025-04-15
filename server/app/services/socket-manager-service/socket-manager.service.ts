@@ -166,6 +166,7 @@ export class SocketManager {
                     const player = this.classicGameService.gameLobbies[info.lobbyCode].lobby.players.find(
                         (p) => p.name === info.player.name,
                     ); 
+                    player.inventory = info.player.inventory;
                     
                     this.classicGameService.gameLobbies[info.lobbyCode].lobby.game.map.forEach((tile) => {
                         if (tile.position.x === info.path[index].position.x && tile.position.y === info.path[index].position.y  && !tile.visited) {

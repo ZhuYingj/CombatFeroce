@@ -240,12 +240,14 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                     }
                     this.changePlayerAnimation('idle.gif');
                     if (this.inGameService.selfPlayer){
-                    const droppedTiles = this.dropInventoryOnMap(this.inGameService.selfPlayer, this.inGameService.lobby!.game.map);
-                    this.socketClientService.send(SocketEvents.UpdatedInventory, {
-                        updatedTiles: droppedTiles,
-                        player: this.inGameService.selfPlayer,
-                        lobbyCode: this.inGameService.lobby?.code,
-                    });}
+                        const droppedTiles = this.dropInventoryOnMap(this.inGameService.selfPlayer, this.inGameService.lobby!.game.map);
+                        this.socketClientService.send(SocketEvents.UpdatedInventory, {
+                            updatedTiles: droppedTiles,
+                            player: this.inGameService.selfPlayer,
+                            lobbyCode: this.inGameService.lobby?.code,
+                        });
+                        this.inGameService.selfPlayer.inventory = [];
+                    }
                     this.movePlayerBackToStart();
                     
 
@@ -610,7 +612,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 },
             });
         }
-        if (this.inGameService.selfPlayer ){
+        if (this.inGameService.selfPlayer){
             const droppedTiles = this.dropInventoryOnMap(this.inGameService.selfPlayer, this.inGameService.lobby!.game.map);
             this.socketClientService.send(SocketEvents.UpdatedInventory, {
                     updatedTiles: droppedTiles,
