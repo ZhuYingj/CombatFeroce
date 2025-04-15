@@ -605,7 +605,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
 
             if ( this.inGameService.numberOfPlayers === 1) {
-                this.dialog.open(PopupDialogComponent, { data: 'Vous etes le dernier joueur dans la partie' });
+                this.dialog.open(PopupDialogComponent, { data: 'Vous êtes le dernier joueur dans la partie' });
                 this.router.navigate(['/home']);
                 this.inGameService.clearData();
             }

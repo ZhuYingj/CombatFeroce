@@ -29,10 +29,8 @@ export class InGameService {
     inCombatPlayers: FormPlayer[] = [];
     isInAction: boolean = false;
     remainingActions: number = 1;
-
     activeCombatPlayer: FormPlayer;
     evadeAttemptsRemaining: number = 2;
-
     numberOfPlayers: number;
     messages: Message[] = [];
     isTyping: boolean = false;
@@ -41,9 +39,9 @@ export class InGameService {
     flagHolder: string = '';
 
     private socketClientService = inject(SocketClientService);
+    private gameLogService = inject(GameLogService);
     private objectToolbarService = inject(ObjectToolbarService);
     private items: GameItem[] = this.objectToolbarService.items;
-    private gameLogService = inject(GameLogService);
 
     constructor() {
         this.handleUpdateGame();
@@ -209,6 +207,7 @@ export class InGameService {
         this.selectedAvatarIndex = null;
         this.usedAvatars = [];
         this.isJoinLobbyPage = false;
+        this.inCombatPlayers = [];
         this.playerOrder = [];
         this.selfPlayer = null;
         this.messages = [];
@@ -217,6 +216,7 @@ export class InGameService {
         this.blueTeam = [];
         this.redTeam = [];
         this.flagHolder = '';
+        this.isInAction = false;
     }
 
     initializeTurnOrder(): void {

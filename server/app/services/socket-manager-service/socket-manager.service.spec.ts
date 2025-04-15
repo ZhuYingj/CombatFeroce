@@ -343,6 +343,16 @@ describe('SocketManager service tests', () => {
         }, RESPONSE_DELAY);
     });
 
+    it('should simulate turn when turn is ai', (done) => {
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
+        service['virtualPlayerLobby'][lobbyCode].currentActivePlayer = FORM_PLAYER_AI_MOCK
+        clientSocket.emit('startBattle', { lobbyCode, initialPlayer: FORM_PLAYER_AI_MOCK, targetPlayer: FORM_PLAYER_MOCK });
+        setTimeout(() => {
+            expect(emitSpyEmitSio.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
     it('should reverse the players when the targer player speed is greater than the initial player', (done) => {
         sinon.stub(service['statisticsService'], 'updatePlayersList').resolves();
         const mockInitialPlayer = { ...FORM_PLAYER_MOCK, stats: { speed: 5 } };
@@ -369,6 +379,20 @@ describe('SocketManager service tests', () => {
         sinon.stub(service['statisticsService'], 'updatePlayersList').resolves();
         const mockAttacker = FORM_PLAYER_MOCK;
         const mockDefender = FORM_PLAYER_AI_MOCK;
+        clientSocket.emit('rollDices', { attacker: mockAttacker, defender: mockDefender, lobbyCode });
+        setTimeout(() => {
+            expect(emitSpyEmitSio.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should handle ai in combat when rollDices is received', (done) => {
+        sinon.stub(service['statisticsService'], 'updatePlayersList').resolves();
+        const mockAttacker = FORM_PLAYER_AI_MOCK;
+        const mockDefender = FORM_PLAYER_MOCK;
+        sinon.stub(service as any, 'calculateDiceRoll').returns(10);
+        sinon.stub(service['virtualPlayerLobby'][lobbyCode], 'handleAiLostCombat').resolves();
+        service['virtualPlayerLobby'][lobbyCode].inCombatPlayers = [FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK]
         clientSocket.emit('rollDices', { attacker: mockAttacker, defender: mockDefender, lobbyCode });
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
@@ -426,6 +450,16 @@ describe('SocketManager service tests', () => {
         }, RESPONSE_DELAY);
     });
 
+    it('should end combat turn for ai when endCombatTurn is received', (done) => {
+        service['virtualPlayerLobby'][lobbyCode].inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_AI_MOCK]; 
+        service['virtualPlayerLobby'][lobbyCode].currentActivePlayer = FORM_PLAYER_AI_MOCK;
+        clientSocket.emit('endCombatTurn', lobbyCode);
+        setTimeout(() => {
+            expect(emitSpyEmitSio.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
     it('should emit updateGame with the correct lobby data when handleGameUpdate is called', async () => {
         const getLobbyByCodeStub = sinon.stub(service['lobbiesService'], 'getLobbyByCode').resolves(MOCK_LOBBY);
         await service['handleGameUpdate'](lobbyCode);
@@ -436,6 +470,16 @@ describe('SocketManager service tests', () => {
     it('should emit combatResult with winner name when endCombat is received with a winner', (done) => {
         const mockWinner = FORM_PLAYER_MOCK;
         clientSocket.emit('endCombat', { lobbyCode, winner: mockWinner });
+        setTimeout(() => {
+            expect(emitSpyEmitSio.calledWith(lobbyCode)).to.be.true;
+            done();
+        }, RESPONSE_DELAY);
+    });
+
+    it('should emit combatResult with winner name when endCombat is received with a winner and a loser', (done) => {
+        const mockWinner = FORM_PLAYER_MOCK;
+        service['virtualPlayerLobby'][lobbyCode].inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_AI_MOCK]
+        clientSocket.emit('endCombat', { lobbyCode, winner: mockWinner, loser: FORM_PLAYER_AI_MOCK });
         setTimeout(() => {
             expect(emitSpyEmitSio.calledWith(lobbyCode)).to.be.true;
             done();
@@ -561,6 +605,21 @@ describe('SocketManager service tests', () => {
         }, RESPONSE_DELAY + 5000);
     });
 
+    it('should updateCountdown for ai player', (done) => {
+        MOCK_LOBBY.players = [FORM_PLAYER_AI_MOCK];
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        service['classicGameService'].gameLobbies[lobbyCode].currentPlayerIndex = 0;
+        service['classicGameService'].countdowns[lobbyCode] = {timeout: undefined, timeLeft: 5};
+        sinon.stub(service['virtualPlayerLobby'][lobbyCode], 'simulateTurn').resolves();
+        sinon.stub(constants, 'VIRTUAL_PLAYER_RESPONSE_TIME').value(-1);
+        service['statisticsService'].initializeLobbyStats(lobbyCode);
+        clientSocket.emit('countdownStart', lobbyCode);
+        setTimeout(() => {
+            expect(emitSpyEmitSio.called).to.be.true;
+            done();
+        }, RESPONSE_DELAY + 5000);
+    });
+
     it('should emit changeTurn when countdownStart reaches zero', (done) => {
         service['statisticsService'].initializeLobbyStats(lobbyCode);
         sinon.stub(constants, 'PREP_TIME').value(-1);
@@ -598,7 +657,7 @@ describe('SocketManager service tests', () => {
         const handleGuestQuitStub = sinon.stub(service as any, 'handleGuestQuit');
         sinon.stub(service['lobbiesService'], 'getLobbyByCode').resolves(MOCK_LOBBY);
         sinon.stub(service['lobbiesService'], 'kickPlayerFromLobby').resolves();
-
+        service['classicGameService'].gameLobbies[lobbyCode] = undefined;
         const mockGuestPlayer = { ...FORM_PLAYER_MOCK, name: 'GuestPlayer' };
         service['lobbies'][lobbyCode] = [FORM_PLAYER_MOCK, mockGuestPlayer];
         service['playerSocketList'][lobbyCode] = {
@@ -789,7 +848,11 @@ describe('SocketManager service tests', () => {
     it('should update map server when updated inventory', (done) => {
         MOCK_LOBBY.players = [FORM_PLAYER_MOCK];
         service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
-        clientSocket.emit('updatedInventory', { updatedTiles: [], player: FORM_PLAYER_MOCK, lobbyCode: lobbyCode });
+        const updatedTiles = [
+            {id: '0;0', hasObject: true, object: {type : GameItemTypes.Attribute}} as Tile,
+            {id: '1;1', hasObject: false} as Tile,
+        ]
+        clientSocket.emit('updatedInventory', { updatedTiles: updatedTiles, player: FORM_PLAYER_MOCK, lobbyCode: lobbyCode });
 
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
