@@ -9,8 +9,8 @@ import { GameItem } from '@common/interfaces/game-item';
 import { Lobby } from '@common/interfaces/lobby';
 import { Message } from '@common/interfaces/message';
 import { getCostTile, Tile } from '@common/interfaces/tile';
-import { GameLogService } from '../game-log.service/game-log.service';
-import {ITEMS} from '@common/constants/items';
+import { GameLogService } from '@app/services/game-log.service/game-log.service';
+import { ObjectToolbarService } from '@app/services/object-toolbar-services/object-toolbar.service';
 
 @Injectable({
     providedIn: 'root',
@@ -26,34 +26,30 @@ export class InGameService {
 
     playerOrder: FormPlayer[] = [];
     currentActivePlayer: FormPlayer;
-    private socketClientService = inject(SocketClientService);
-
     inCombatPlayers: FormPlayer[] = [];
     isInAction: boolean = false;
     remainingActions: number = 1;
-
     activeCombatPlayer: FormPlayer;
     evadeAttemptsRemaining: number = 2;
-
     numberOfPlayers: number;
     messages: Message[] = [];
     isTyping: boolean = false;
-
-    items: GameItem[] = ITEMS;
-
-    private gameLogService = inject(GameLogService);
-
     blueTeam: FormPlayer[] = [];
     redTeam: FormPlayer[] = [];
     flagHolder: string = '';
+
+    private socketClientService = inject(SocketClientService);
+    private gameLogService = inject(GameLogService);
+    private objectToolbarService = inject(ObjectToolbarService);
+    private items: GameItem[] = this.objectToolbarService.items;
 
     constructor() {
         this.handleUpdateGame();
         this.handleDebugUpdates();
     }
 
-    get isInCombat(): boolean{
-        return this.inCombatPlayers.some(player=>player.name === this.selfPlayer?.name);
+    get isInCombat(): boolean {
+        return this.inCombatPlayers.some((player) => player.name === this.selfPlayer?.name);
     }
 
     transformRandomObjects(game: Game): Tile[] {
@@ -64,26 +60,23 @@ export class InGameService {
                 existingObjects.add(tile.object.id);
             }
         }
-        const availableObjects = this.items.filter(item =>
-            item.type !== GameItemTypes.Random && !existingObjects.has(item.id)
-        );
+        const availableObjects = this.items.filter((item) => item.type !== GameItemTypes.Random && !existingObjects.has(item.id));
         let objectsIndex = 0;
         for (const tile of map) {
             if (tile.object && tile.object.type === GameItemTypes.Random) {
                 if (objectsIndex < availableObjects.length) {
                     tile.object = availableObjects[objectsIndex];
                     objectsIndex++;
-                } 
+                }
             }
         }
         return map;
     }
-        
+
     getStartPointTile() {
         this.startPointTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name);
     }
 
-    
     getReachableTiles(): Tile[] {
         const reachableTiles: Tile[] = [];
         const priorityQueue: { tile: Tile; movementLeft: number }[] = [];
@@ -107,13 +100,13 @@ export class InGameService {
             if (this.lobby?.game.map) {
                 for (const neighbor of this.getAdjacentTiles(tile, this.lobby?.game.map)) {
                     if (!this.canMoveToTile(neighbor)) continue;
-
-                    const cost = getCostTile(neighbor, this.selfPlayer!);
-                    const remainingMovement = movementLeft - cost;
-
-                    if (remainingMovement >= 0 && remainingMovement > (visited.get(neighbor.id) ?? -Infinity)) {
-                        priorityQueue.push({ tile: neighbor, movementLeft: remainingMovement });
-                        visited.set(neighbor.id, remainingMovement);
+                    if (this.selfPlayer) {
+                        const cost = getCostTile(neighbor, this.selfPlayer);
+                        const remainingMovement = movementLeft - cost;
+                        if (remainingMovement >= 0 && remainingMovement > (visited.get(neighbor.id) ?? -Infinity)) {
+                            priorityQueue.push({ tile: neighbor, movementLeft: remainingMovement });
+                            visited.set(neighbor.id, remainingMovement);
+                        }
                     }
                 }
             }
@@ -129,7 +122,6 @@ export class InGameService {
             return (dx === 1 && dy === 0) || (dx === 0 && dy === 1);
         });
     }
-
 
     findShortestPath(player: FormPlayer, destination: Tile, map: Tile[]): Tile[] {
         const startTile = map.find((tile) => tile.player?.name === player.name);
@@ -151,13 +143,13 @@ export class InGameService {
             if (tile.id === destination.id) break;
             for (const neighbor of this.getAdjacentTiles(tile, map)) {
                 if (!this.canMoveToTile(neighbor)) continue;
-
-                const newCost = (costSoFar.get(tile.id) ?? Infinity) + getCostTile(neighbor,this.selfPlayer!);
-
-                if (newCost < (costSoFar.get(neighbor.id) ?? Infinity)) {
-                    costSoFar.set(neighbor.id, newCost);
-                    cameFrom.set(neighbor.id, tile);
-                    priorityQueue.push({ tile: neighbor, cost: newCost });
+                if (this.selfPlayer) {
+                    const newCost = (costSoFar.get(tile.id) ?? Infinity) + getCostTile(neighbor, this.selfPlayer);
+                    if (newCost < (costSoFar.get(neighbor.id) ?? Infinity)) {
+                        costSoFar.set(neighbor.id, newCost);
+                        cameFrom.set(neighbor.id, tile);
+                        priorityQueue.push({ tile: neighbor, cost: newCost });
+                    }
                 }
             }
         }
@@ -193,7 +185,7 @@ export class InGameService {
             this.selfPlayer.stats.movement = this.selfPlayer.stats.speed;
         }
     }
-  
+
     setIceEffect() {
         if (!this.selfPlayer || !this.lobby) return;
         const currentTile = this.lobby?.game.map.find((tile) => tile.player?.name === this.selfPlayer?.name);
@@ -220,7 +212,7 @@ export class InGameService {
         this.selfPlayer = null;
         this.messages = [];
         this.remainingActions = 1;
-        this.evadeAttemptsRemaining= 2;
+        this.evadeAttemptsRemaining = 2;
         this.blueTeam = [];
         this.redTeam = [];
         this.flagHolder = '';

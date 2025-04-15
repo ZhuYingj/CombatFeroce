@@ -116,7 +116,9 @@ export class GameLogService {
         const timestamp = this.formatedDate();
         this.addEntry({
             timestamp,
-            message: `${attackerName} a lancé ${attackDiceValue} contre ${defenderName} qui a lancé ${defenseDiceValue}, et a cause ${attackDiceValue - defenseDiceValue} de dégâts`,
+            message: `${attackerName} a lancé ${attackDiceValue} contre ${defenderName} qui a lancé ${defenseDiceValue}, et a cause ${
+                attackDiceValue - defenseDiceValue
+            } de dégâts`,
             players: [attackerName, defenderName],
         });
     }

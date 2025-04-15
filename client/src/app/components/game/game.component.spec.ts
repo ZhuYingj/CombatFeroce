@@ -79,6 +79,7 @@ describe('GameComponent', () => {
     });
 
     it('should call toggleVisibility and GameService.updateGameVisibilityById() when visibility-icon is clicked', () => {
+        // eslint-disable-next-line @typescript-eslint/no-empty-function
         const fakeEvent = { stopPropagation: () => {} };
         spyOn(fakeEvent, 'stopPropagation');
         spyOn(component, 'toggleVisibility').and.callThrough();

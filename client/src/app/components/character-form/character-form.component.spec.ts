@@ -65,7 +65,7 @@ describe('CharacterFormComponent', () => {
     });
 
     it('should update selectedAvatar attribute when an avatar is selected and socket sends', () => {
-        //const random = Math.floor(Math.random() * NB_AVATAR);
+        // const random = Math.floor(Math.random() * NB_AVATAR);
         inGameServiceSpy.isJoinLobbyPage = true;
         component.selectAvatar(1);
         expect(component.selectedAvatar).toBe(1);
@@ -139,7 +139,6 @@ describe('CharacterFormComponent', () => {
     }));
 
     it('should try to select a default avatar on init in join lobby page', fakeAsync(() => {
-        const mockUsedAvatar = [1, 3];
         inGameServiceSpy.isJoinLobbyPage = true;
         component.selectedAvatar = null;
         component['hasSelectedDefaultAvatar'] = false;

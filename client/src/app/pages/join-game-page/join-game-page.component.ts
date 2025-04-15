@@ -5,7 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { CharacterFormComponent } from '@app/components/character-form/character-form.component';
 import { HomeButtonComponent } from '@app/components/home-button/home-button.component';
-import { SNACK_BAR_DURATION } from '@app/constants/game-lobby-constants';
+import { LOBBY_CODE_LENGTH, SNACK_BAR_DURATION } from '@app/constants/game-lobby-constants';
 import { GameDataFormService } from '@app/services/game-data-form-services/game-data-form.service';
 import { InGameService } from '@app/services/in-game-services/in-game.service';
 import { LobbyService } from '@app/services/lobby-services/lobby.service';
@@ -13,7 +13,6 @@ import { SocketClientService } from '@app/services/socket-client-service/socket-
 import { SocketEvents } from '@common/enums/socket-event';
 import { NgOtpInputComponent } from 'ng-otp-input';
 import { Subscription } from 'rxjs';
-
 
 @Component({
     selector: 'app-join-game-page',
@@ -40,7 +39,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.inGameService.isJoinLobbyPage = true;
         this.socketService.on(SocketEvents.HostQuit, (data: { message: string }) => {
-            this.snackBar.open(data.message, 'Fermer', {duration: SNACK_BAR_DURATION});
+            this.snackBar.open(data.message, 'Fermer', { duration: SNACK_BAR_DURATION });
             this.inGameService.clearData();
             this.gameDataFormService.clearStoredData();
             this.router.navigate(['/home']);
@@ -48,7 +47,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy {
         this.codeLobbySubscription = this.lobbyForm.controls['codeLobby'].statusChanges.subscribe(() => {
             const codeLobbyValue = this.lobbyForm.get('codeLobby')?.value;
             this.lobbyCode = this.lobbyForm.controls['codeLobby'].valid && codeLobbyValue ? codeLobbyValue : '';
-            if(this.lobbyCode.length === 4) this.validateLobby();
+            if (this.lobbyCode.length === LOBBY_CODE_LENGTH) this.validateLobby();
         });
     }
 
@@ -61,7 +60,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy {
                 this.socketService.send(SocketEvents.JoinLobbyTemporary, this.lobbyCode);
             },
             error: (err) => {
-                this.snackBar.open(err.error.message, 'Fermer', {duration: SNACK_BAR_DURATION, panelClass: ['custom-snackbar']});
+                this.snackBar.open(err.error.message, 'Fermer', { duration: SNACK_BAR_DURATION, panelClass: ['custom-snackbar'] });
             },
         });
     }
@@ -79,7 +78,7 @@ export class JoinGamePageComponent implements OnInit, OnDestroy {
                 this.router.navigate(['/lobby']);
             },
             error: (err) => {
-                this.snackBar.open(err.error.message + ", réessayer !", 'Fermer', {duration: SNACK_BAR_DURATION, panelClass: ['custom-snackbar']});
+                this.snackBar.open(err.error.message + ', réessayer !', 'Fermer', { duration: SNACK_BAR_DURATION, panelClass: ['custom-snackbar'] });
             },
         });
     }
@@ -100,5 +99,4 @@ export class JoinGamePageComponent implements OnInit, OnDestroy {
         this.gameDataFormService.clearStoredData();
         this.socketService.off(SocketEvents.HostQuit);
     }
-
 }

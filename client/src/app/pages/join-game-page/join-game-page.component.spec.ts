@@ -40,7 +40,7 @@ export class MockHomeButtonComponent {}
     standalone: true,
     providers: [
         {
-            provide: NG_VALUE_ACCESSOR, 
+            provide: NG_VALUE_ACCESSOR,
             useExisting: forwardRef(() => MockOtpInputComponent),
             multi: true,
         },
@@ -119,9 +119,9 @@ describe('JoinGamePageComponent', () => {
         component.lobbyForm.controls['codeLobby'].setValue('');
         expect(component.lobbyCode).toEqual('');
     });
-    
+
     it('name should not be empty if code input is valid', () => {
-        lobbyServiceSpy.getLobbyByCode.and.returnValue(of(MOCK_LOBBY));  
+        lobbyServiceSpy.getLobbyByCode.and.returnValue(of(MOCK_LOBBY));
         component.lobbyForm.controls['codeLobby'].setValue(MOCK_LOBBY.code);
         expect(component.lobbyCode).toEqual(MOCK_LOBBY.code);
         expect(lobbyServiceSpy.getLobbyByCode).toHaveBeenCalledWith(MOCK_LOBBY.code);

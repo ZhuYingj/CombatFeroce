@@ -57,55 +57,6 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         if (!this.inGameService.isJoinLobbyPage) {
             this.selectAvatar(0);
         }
-    }   
-
-    private initFormListeners(): void {
-        this.nameStatusSubscription = this.nameForm.controls['name'].statusChanges.subscribe(() => {
-            this.name = this.nameForm.get('name')?.value || '';
-        });
-        this.nameForm.get('name')?.markAsTouched();
-        this.formStatusSubscription = this.nameForm.statusChanges.subscribe(() => {
-            this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
-            this.selectedAvatar = this.nameForm.get('selectedAvatar')?.value ?? null;
-            setTimeout(() => {
-                if (this.nameForm.valid) {
-                    this.updateGameDataForm();
-                } else {
-                    this.gameDataFormService.formInfo = null;
-                }
-            });
-        });
-    }
-
-    private handleAvatarSocketEvents(): void {
-        if (!this.inGameService.isJoinLobbyPage) return;
-
-        this.socketService.on(SocketEvents.AvatarListUpdated, (usedAvatars: number[]) => {
-            const oldUsedAvatars = this.inGameService.usedAvatars;
-            this.inGameService.usedAvatars = [...usedAvatars];
-    
-            const avatarFreed = oldUsedAvatars.length === NB_AVATAR && usedAvatars.length <= NB_AVATAR - 1;
-            if (avatarFreed) {
-                this.snackBar.open("Un avatar vient de se libérer !", 'Fermer', { duration: TIMEOUT_TIME });
-            }
-    
-            if (this.selectedAvatar !== null && this.selectedAvatar !== undefined) {
-                this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter((avatar) => avatar !== this.selectedAvatar);
-            }
-    
-            if (this.selectedAvatar === null && !this.hasSelectedDefaultAvatar) {
-                this.selectDefaultAvatar();
-                this.hasSelectedDefaultAvatar = true;
-            }
-        });
-    
-        this.socketService.on(SocketEvents.VirtualPlayerAdded, (usedAvatars: number[]) => {
-            this.inGameService.usedAvatars = usedAvatars;
-    
-            if (this.selectedAvatar !== null) {
-                this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter((avatar) => avatar !== this.selectedAvatar);
-            }
-        });
     }
 
     selectAvatar(index: number) {
@@ -140,12 +91,60 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
     }
 
     syncDiceValues() {
-        let tempValue;
-        tempValue = this.dice4Value;
+        const tempValue = this.dice4Value;
         this.dice4Value = this.dice6Value;
         this.dice6Value = tempValue;
-        if(this.gameDataFormService.formInfo) 
-            this.gameDataFormService.formInfo = {...this.gameDataFormService.formInfo, dice4Value: this.dice4Value, dice6Value: this.dice6Value};
+        if (this.gameDataFormService.formInfo)
+            this.gameDataFormService.formInfo = { ...this.gameDataFormService.formInfo, dice4Value: this.dice4Value, dice6Value: this.dice6Value };
+    }
+
+    private initFormListeners(): void {
+        this.nameStatusSubscription = this.nameForm.controls['name'].statusChanges.subscribe(() => {
+            this.name = this.nameForm.get('name')?.value || '';
+        });
+        this.nameForm.get('name')?.markAsTouched();
+        this.formStatusSubscription = this.nameForm.statusChanges.subscribe(() => {
+            this.bonusValue = this.nameForm.get('bonusValue')?.value || '';
+            this.selectedAvatar = this.nameForm.get('selectedAvatar')?.value ?? null;
+            setTimeout(() => {
+                if (this.nameForm.valid) {
+                    this.updateGameDataForm();
+                } else {
+                    this.gameDataFormService.formInfo = null;
+                }
+            });
+        });
+    }
+
+    private handleAvatarSocketEvents(): void {
+        if (!this.inGameService.isJoinLobbyPage) return;
+
+        this.socketService.on(SocketEvents.AvatarListUpdated, (usedAvatars: number[]) => {
+            const oldUsedAvatars = this.inGameService.usedAvatars;
+            this.inGameService.usedAvatars = [...usedAvatars];
+
+            const avatarFreed = oldUsedAvatars.length === NB_AVATAR && usedAvatars.length <= NB_AVATAR - 1;
+            if (avatarFreed) {
+                this.snackBar.open('Un avatar vient de se libérer !', 'Fermer', { duration: TIMEOUT_TIME });
+            }
+
+            if (this.selectedAvatar !== null && this.selectedAvatar !== undefined) {
+                this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter((avatar) => avatar !== this.selectedAvatar);
+            }
+
+            if (this.selectedAvatar === null && !this.hasSelectedDefaultAvatar) {
+                this.selectDefaultAvatar();
+                this.hasSelectedDefaultAvatar = true;
+            }
+        });
+
+        this.socketService.on(SocketEvents.VirtualPlayerAdded, (usedAvatars: number[]) => {
+            this.inGameService.usedAvatars = usedAvatars;
+
+            if (this.selectedAvatar !== null) {
+                this.inGameService.usedAvatars = this.inGameService.usedAvatars.filter((avatar) => avatar !== this.selectedAvatar);
+            }
+        });
     }
 
     private selectDefaultAvatar() {
@@ -153,11 +152,11 @@ export class CharacterFormComponent implements OnInit, OnDestroy {
         while (this.usedAvatars.includes(defaultAvatar) && defaultAvatar < this.avatars.length) {
             defaultAvatar++;
         }
-    
+
         if (defaultAvatar < this.avatars.length) {
             this.selectAvatar(defaultAvatar);
         } else {
-            this.snackBar.open("Il n'y a pas d'avatars disponible en ce moment", 'Fermer', { duration: TIMEOUT_TIME});
+            this.snackBar.open("Il n'y a pas d'avatars disponible en ce moment", 'Fermer', { duration: TIMEOUT_TIME });
         }
     }
 

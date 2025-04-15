@@ -23,12 +23,15 @@ import { Subscription } from 'rxjs';
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
     imports: [GameListComponent, AppMaterialModule, HomeButtonComponent, MatStepperModule, CharacterFormComponent, NgClass],
-    providers: [{
-        provide: STEPPER_GLOBAL_OPTIONS, useValue: {displayDefaultIndicatorType: false}
-    }],
+    providers: [
+        {
+            provide: STEPPER_GLOBAL_OPTIONS,
+            useValue: { displayDefaultIndicatorType: false },
+        },
+    ],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class GamePageComponent implements OnDestroy{
+export class GamePageComponent implements OnDestroy {
     reloadEvent = new EventEmitter<void>();
     currentTabIndex = FIRST_TAB_INDEX;
     gameDataForm = inject(GameDataFormService);
@@ -64,6 +67,10 @@ export class GamePageComponent implements OnDestroy{
         if (this.gameDataForm.selectedGame) this.currentTabIndex--;
     }
 
+    ngOnDestroy() {
+        this.createLobbySubscription?.unsubscribe();
+    }
+
     private async checkGameAvailability() {
         const isGameValid = await this.gameDataForm.isGameAvailable();
         if (!isGameValid) {
@@ -83,14 +90,13 @@ export class GamePageComponent implements OnDestroy{
                         const avatarIndex = AVATARS.indexOf(this.inGameService.selfPlayer.imageAvatarUrl);
                         if (avatarIndex !== -1) this.inGameService.usedAvatars.push(avatarIndex);
                     }
-                    this.socketService.send(SocketEvents.CreateLobby, { organisator: this.inGameService.selfPlayer, lobbyCode: this.inGameService.lobby.code });
+                    this.socketService.send(SocketEvents.CreateLobby, {
+                        organisator: this.inGameService.selfPlayer,
+                        lobbyCode: this.inGameService.lobby.code,
+                    });
                     this.router.navigate(['/lobby']);
                 },
             });
         }
-    }
-
-    ngOnDestroy() {
-        this.createLobbySubscription?.unsubscribe();
     }
 }

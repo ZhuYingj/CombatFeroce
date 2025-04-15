@@ -166,5 +166,4 @@ describe('GamePageComponent', () => {
         nextButton.triggerEventHandler('click', null);
         expect(component['checkGameAvailability']).toHaveBeenCalled();
     });
-
 });

@@ -17,7 +17,7 @@ import { Subscription } from 'rxjs';
     templateUrl: './object-toolbar.component.html',
     styleUrls: ['./object-toolbar.component.scss'],
 })
-export class ObjectToolbarComponent implements OnInit, OnDestroy{
+export class ObjectToolbarComponent implements OnInit, OnDestroy {
     objectToolbarService: ObjectToolbarService = inject(ObjectToolbarService);
     mapObjectManager: MapObjectManagerService = inject(MapObjectManagerService);
 
@@ -52,10 +52,9 @@ export class ObjectToolbarComponent implements OnInit, OnDestroy{
         });
     }
 
-    ngOnDestroy () {
+    ngOnDestroy() {
         this.querySubscription?.unsubscribe();
         this.placedRandomObjectSubscription?.unsubscribe();
         this.placedStartPointSubscription?.unsubscribe();
     }
-
 }

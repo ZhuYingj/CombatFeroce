@@ -8,7 +8,6 @@ import { Tile } from '@common/interfaces/tile';
     providedIn: 'root',
 })
 export class DragDropService {
-
     private mapEditService: MapEditService = inject(MapEditService);
 
     onDragStart(event: DragEvent, item: GameItem, originTile: Tile | undefined = undefined) {
