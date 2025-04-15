@@ -520,6 +520,7 @@ describe('PlayGamePageComponent', () => {
 
     it('should perform cleanup after abandonned game', () => {
         lobbyServiceSpy.kickPlayer.and.returnValue(of(MOCK_LOBBY));
+        inGameServiceSpy.startPointTile = {} as Tile;
         (component as any).cleanup();
         expect(inGameServiceSpy.clearData).toHaveBeenCalled();
         expect(routerSpy.navigate).toHaveBeenCalledOnceWith(['/home']);
