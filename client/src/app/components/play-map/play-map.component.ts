@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-magic-numbers */ // Pour id d'un item
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatGridListModule } from '@angular/material/grid-list';
@@ -27,13 +28,12 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     @Input() validTiles: Tile[];
     @Input() isMyTurn: boolean;
     map: Tile[];
+    gameLogService = inject(GameLogService);
     private shortestPath: Tile[] = [];
     private inGameService: InGameService = inject(InGameService);
     private socketService: SocketClientService = inject(SocketClientService);
     private dialog: MatDialog = inject(MatDialog);
     private snackBar = inject(MatSnackBar);
-    gameLogService = inject(GameLogService);
-
 
     ngOnInit() {
         this.map = this.lobby.game.map;
@@ -41,7 +41,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.registerSocketHandlers();
     }
 
-    registerSocketHandlers() : void {
+    registerSocketHandlers(): void {
         this.handlePlayerTeleported();
         this.handlePlayerMoved();
         this.handleDoorChanged();
@@ -49,7 +49,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         this.handleGuestLeft();
     }
 
-    handlePlayerTeleported() : void {
+    handlePlayerTeleported(): void {
         this.socketService.on(SocketEvents.PlayerTeleported, (fromTo: { from: Tile; to: Tile }) => {
             const toTile = this.map.find((e) => e.id === fromTo.to.id);
             const fromTile = this.map.find((e) => e.id === fromTo.from.id);
@@ -63,9 +63,9 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 this.inGameService.lobby.game.map = this.map;
             }
         });
-    };
+    }
 
-    handlePlayerMoved() : void {
+    handlePlayerMoved(): void {
         this.socketService.on(SocketEvents.MovePlayerFromTileToTile, (fromTo: { from: Tile; to: Tile }) => {
             const toTile = this.map.find((e) => e.id === fromTo.to.id);
             const fromTile = this.map.find((e) => e.id === fromTo.from.id);
@@ -80,9 +80,18 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                     if (!this.inGameService.selfPlayer.stats.movement && !this.isActionAvailable(toTile)) {
                         this.socketService.send(SocketEvents.EndTurnEarly, this.inGameService.lobby?.code);
                     }
-                    if (toTile.id === this.inGameService.startPointTile?.id && this.inGameService.selfPlayer.inventory?.some(item => item.id === 9)){
-                        const winnerTeam = this.inGameService.blueTeam.some(p => p.name === this.inGameService.selfPlayer?.name) ? 'blueTeam' : 'redTeam';
-                        this.socketService.send(SocketEvents.GameOverWin, { lobbyCode: this.inGameService.lobby?.code, winnerName: this.inGameService.selfPlayer.name, winningTeam: winnerTeam});
+                    if (
+                        toTile.id === this.inGameService.startPointTile?.id &&
+                        this.inGameService.selfPlayer.inventory?.some((item) => item.id === 9)
+                    ) {
+                        const winnerTeam = this.inGameService.blueTeam.some((p) => p.name === this.inGameService.selfPlayer?.name)
+                            ? 'blueTeam'
+                            : 'redTeam';
+                        this.socketService.send(SocketEvents.GameOverWin, {
+                            lobbyCode: this.inGameService.lobby?.code,
+                            winnerName: this.inGameService.selfPlayer.name,
+                            winningTeam: winnerTeam,
+                        });
                     }
                 }
             }
@@ -92,7 +101,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         });
     }
 
-    handleDoorChanged() : void {
+    handleDoorChanged(): void {
         this.socketService.on(SocketEvents.DoorChange, (tile: Tile) => {
             const tileToChange = this.map.find((t) => t.id === tile.id);
             if (tileToChange?.hasObject) return;
@@ -105,7 +114,6 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                     tileToChange.type = TileTypes.DoorClosed;
                     tileToChange.image = PathTileImage.ClosedDoor;
                     this.gameLogService.addToggledDoorEntry(false);
-
                 }
             }
             this.inGameService.isInAction = false;
@@ -115,10 +123,10 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         });
     }
 
-    handleAnimationChange() : void {
-        this.socketService.on(SocketEvents.ChangeAnimation, (infos: {tile: Tile, animation: string}) => {
-            const player = this.map.find((t)=> t.id === infos.tile.id)?.player;
-            if (player){
+    handleAnimationChange(): void {
+        this.socketService.on(SocketEvents.ChangeAnimation, (infos: { tile: Tile; animation: string }) => {
+            const player = this.map.find((t) => t.id === infos.tile.id)?.player;
+            if (player) {
                 changePlayerAnimation(player, infos.animation);
             }
             if (this.inGameService.lobby) {
@@ -127,7 +135,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         });
     }
 
-    handleGuestLeft() : void {
+    handleGuestLeft(): void {
         this.socketService.on(SocketEvents.GuestLeftGame, ({ player }: { player: FormPlayer }) => {
             if (!this.inGameService.lobby) return;
             const currentPlayerTile = this.map.find((t) => t.player?.name === player.name);
@@ -143,9 +151,10 @@ export class PlayMapComponent implements OnInit, OnDestroy {
         });
     }
 
-    isActionAvailable(currentTile: Tile) : boolean {
-        return this.inGameService.getAdjacentTiles(currentTile, this.map)
-        .some((t) => t.type === TileTypes.DoorClosed || t.type === TileTypes.DoorOpen || t.player || t.type === TileTypes.Ice)
+    isActionAvailable(currentTile: Tile): boolean {
+        return this.inGameService
+            .getAdjacentTiles(currentTile, this.map)
+            .some((t) => t.type === TileTypes.DoorClosed || t.type === TileTypes.DoorOpen || t.player || t.type === TileTypes.Ice);
     }
 
     getIsPlayerAction() {
@@ -154,7 +163,8 @@ export class PlayMapComponent implements OnInit, OnDestroy {
     getDebugMode() {
         return this.inGameService.isDebugMode;
     }
-
+    // Nous n'avons pas trouvé d'autres moyens
+    // eslint-disable-next-line complexity
     onTileClick(tile: Tile): void {
         if (this.isMyTurn) {
             const initialTile = this.map.find((mapTile) => mapTile.player?.name === this.inGameService.selfPlayer?.name);
@@ -172,11 +182,21 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                         shortestPath.unshift(initialTile);
                     }
 
-                    if (initialTile?.type !== TileTypes.Water && tile.type === TileTypes.Water && this.inGameService.selfPlayer?.hasSword && this.inGameService.selfPlayer) {
+                    if (
+                        initialTile?.type !== TileTypes.Water &&
+                        tile.type === TileTypes.Water &&
+                        this.inGameService.selfPlayer?.hasSword &&
+                        this.inGameService.selfPlayer
+                    ) {
                         this.inGameService.selfPlayer.stats.attack += 2;
                     }
 
-                    if (initialTile?.type === TileTypes.Water && tile.type !== TileTypes.Water && this.inGameService.selfPlayer && this.inGameService.selfPlayer.hasSword) {
+                    if (
+                        initialTile?.type === TileTypes.Water &&
+                        tile.type !== TileTypes.Water &&
+                        this.inGameService.selfPlayer &&
+                        this.inGameService.selfPlayer.hasSword
+                    ) {
                         this.inGameService.selfPlayer.stats.attack -= 2;
                     }
 
@@ -192,7 +212,11 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                         this.inGameService.selfPlayer.stats.defense += 2;
                     }
 
-                    this.socketService.send(SocketEvents.ValidMovement, { path: shortestPath, lobbyCode: this.lobby.code, player: this.inGameService.selfPlayer });
+                    this.socketService.send(SocketEvents.ValidMovement, {
+                        path: shortestPath,
+                        lobbyCode: this.lobby.code,
+                        player: this.inGameService.selfPlayer,
+                    });
                 }
             } else {
                 if (initialTile && this.inGameService.remainingActions > 0) {
@@ -261,7 +285,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             this.inGameService.selfPlayer.isAffectedByIce = false;
             this.inGameService.selfPlayer.stats.attack += 2;
             this.inGameService.selfPlayer.stats.defense += 2;
-        };
+        }
     }
     private doAction(initialTile: Tile, targetTile: Tile) {
         const actionValidTiles = this.inGameService
@@ -269,7 +293,7 @@ export class PlayMapComponent implements OnInit, OnDestroy {
             .filter((mapTile) => mapTile.player || mapTile.type === TileTypes.DoorClosed || mapTile.type === TileTypes.DoorOpen);
         if (actionValidTiles.some((e) => e.id === targetTile.id)) {
             if (targetTile.player) {
-                if (this.isInSameTeam(targetTile.player)){
+                if (this.isInSameTeam(targetTile.player)) {
                     this.snackBar.open('Vous ne pouvez pas attaquer un coéquipier.', 'Fermer', { duration: SNACK_BAR_DURATION });
                     return;
                 }
@@ -285,26 +309,28 @@ export class PlayMapComponent implements OnInit, OnDestroy {
                 }
             }
             this.inGameService.remainingActions--;
-            if (!this.inGameService.selfPlayer?.stats.movement && !this.inGameService.getAdjacentTiles(initialTile, this.map)
-                .some((t) => t.type === TileTypes.Ice)) {
+            if (
+                !this.inGameService.selfPlayer?.stats.movement &&
+                !this.inGameService.getAdjacentTiles(initialTile, this.map).some((t) => t.type === TileTypes.Ice)
+            ) {
                 this.socketService.send(SocketEvents.EndTurnEarly, this.inGameService.lobby?.code);
             }
         }
     }
 
-    private changeAvatarsToGif(){
-        for (const tile of this.map){
-            if (tile.player){
+    private changeAvatarsToGif() {
+        for (const tile of this.map) {
+            if (tile.player) {
                 changePlayerAnimation(tile.player, 'idle.gif');
             }
         }
     }
 
     private isInSameTeam(enemy: FormPlayer): boolean {
-        const enemyInBlueTeam = this.inGameService.blueTeam.some(p => p.name === enemy.name);
-        const selfInBlueTeam = this.inGameService.blueTeam.some(p => p.name === this.inGameService.selfPlayer?.name);
-        const enemyInRedTeam = this.inGameService.redTeam.some(p => p.name === enemy.name);
-        const selfInRedTeam = this.inGameService.redTeam.some(p => p.name === this.inGameService.selfPlayer?.name);
+        const enemyInBlueTeam = this.inGameService.blueTeam.some((p) => p.name === enemy.name);
+        const selfInBlueTeam = this.inGameService.blueTeam.some((p) => p.name === this.inGameService.selfPlayer?.name);
+        const enemyInRedTeam = this.inGameService.redTeam.some((p) => p.name === enemy.name);
+        const selfInRedTeam = this.inGameService.redTeam.some((p) => p.name === this.inGameService.selfPlayer?.name);
 
         return (enemyInBlueTeam && selfInBlueTeam) || (enemyInRedTeam && selfInRedTeam);
     }

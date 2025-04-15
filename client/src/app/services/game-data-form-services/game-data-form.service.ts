@@ -11,7 +11,7 @@ import { firstValueFrom, Subscription } from 'rxjs';
 @Injectable({
     providedIn: 'root',
 })
-export class GameDataFormService implements OnDestroy{
+export class GameDataFormService implements OnDestroy {
     reloadEvent = new EventEmitter<void>();
     selectedGame: Game | null = null;
     formInfo: FormPlayer | null = null;

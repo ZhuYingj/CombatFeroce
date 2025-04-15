@@ -16,17 +16,17 @@ import { PlayerStats } from '@common/interfaces/players-stats';
 export class StatisticsPageComponent implements AfterViewInit, OnInit {
     @ViewChild(MatSort) sort: MatSort;
     statisticsService = inject(StatisticsService);
-    public windowRef = window;
+    windowRef = window;
     globalStatsDataSource: MatTableDataSource<GlobalStats>;
     playersDataSource: MatTableDataSource<PlayerStats>;
-  
+
     ngOnInit() {
         if (this.statisticsService) {
             this.globalStatsDataSource = new MatTableDataSource([this.statisticsService.stats]);
             this.playersDataSource = new MatTableDataSource(this.statisticsService.playerStats);
         }
     }
-    
+
     ngAfterViewInit() {
         this.playersDataSource.sort = this.sort;
         this.globalStatsDataSource.sort = this.sort;

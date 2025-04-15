@@ -11,13 +11,13 @@ import { getCostTile, Tile } from '@common/interfaces/tile';
 })
 export class TileInfoDialogComponent {
     tileCost: number | undefined;
-    inGameService:InGameService=inject(InGameService);
+    inGameService: InGameService = inject(InGameService);
     constructor(@Inject(MAT_DIALOG_DATA) public tile: Tile) {
-        this.tileCost = getCostTile(tile,this.inGameService.selfPlayer!);
+        if (this.inGameService.selfPlayer) this.tileCost = getCostTile(tile, this.inGameService.selfPlayer);
         if (this.tileCost === -1) this.tileCost = undefined;
     }
-    get tileType(){
-        switch (this.tile.type){
+    get tileType() {
+        switch (this.tile.type) {
             case TileTypes.DoorClosed:
                 return 'Porte fermée';
             case TileTypes.DoorOpen:
@@ -37,4 +37,3 @@ export class TileInfoDialogComponent {
         }
     }
 }
-

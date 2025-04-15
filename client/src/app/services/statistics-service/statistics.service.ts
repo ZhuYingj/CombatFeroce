@@ -30,5 +30,4 @@ export class StatisticsService {
             doorToggleCounter: 0,
         };
     }
-
 }

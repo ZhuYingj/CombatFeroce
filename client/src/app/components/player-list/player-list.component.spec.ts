@@ -73,7 +73,6 @@ describe('PlayerListComponent', () => {
             ],
         }).compileComponents();
 
-        
         fixture = TestBed.createComponent(PlayerListComponent);
         component = fixture.componentInstance;
         component.lobby = mockLobby;

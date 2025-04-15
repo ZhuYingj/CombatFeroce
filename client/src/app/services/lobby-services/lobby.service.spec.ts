@@ -135,7 +135,7 @@ describe('LobbyService', () => {
     });
 
     it('should update AI type for virtual player', () => {
-        const player = {...FORM_PLAYER_MOCK, type: AiType.Aggressive};
+        const player = { ...FORM_PLAYER_MOCK, type: AiType.Aggressive };
         const updatedPlayer = { ...player, type: AiType.Defensive };
         service.updateAiType(MOCK_LOBBY.code, FORM_PLAYER_AI_MOCK, AiType.Defensive).subscribe((response) => {
             expect(response).toEqual(updatedPlayer);

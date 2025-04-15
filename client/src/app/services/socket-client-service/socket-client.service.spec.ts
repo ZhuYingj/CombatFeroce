@@ -5,7 +5,7 @@ import { SocketTestHelper } from '@app/classes/socket-test-helper';
 import { GlobalStats } from '@common/interfaces/global-stats';
 import { PlayerStats } from '@common/interfaces/players-stats';
 import { Socket } from 'socket.io-client';
-import { StatisticsService } from '../statistics-service/statistics.service';
+import { StatisticsService } from '@app/services/statistics-service/statistics.service';
 import { SocketClientService } from './socket-client.service';
 import SpyObj = jasmine.SpyObj;
 
@@ -23,26 +23,30 @@ describe('SocketClientService', () => {
         doorToggleCounter: 1,
     };
 
-    const mockPlayerStats: PlayerStats[] = [{
-        name: 'Player1',
-        battleCount: 1,
-        evadeCount: 2,
-        victoryCount: 3,
-        defeatCount: 4,
-        totalHealthLost: 5,
-        totalDamageDealt: 6,
-        totalItemsPicked: 7,
-        percentageTilesVisited: 8,
-    }];
+    const mockPlayerStats: PlayerStats[] = [
+        {
+            name: 'Player1',
+            battleCount: 1,
+            evadeCount: 2,
+            victoryCount: 3,
+            defeatCount: 4,
+            totalHealthLost: 5,
+            totalDamageDealt: 6,
+            totalItemsPicked: 7,
+            percentageTilesVisited: 8,
+        },
+    ];
 
     beforeEach(() => {
         TestBed.configureTestingModule({});
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
         statisticsServiceSpy = jasmine.createSpyObj('StatisticsService', ['resetStats']);
         TestBed.configureTestingModule({
-            providers: [SocketClientService,
-                { provide: Router, useValue: routerSpy }, 
-                { provide: StatisticsService, useValue: statisticsServiceSpy }],
+            providers: [
+                SocketClientService,
+                { provide: Router, useValue: routerSpy },
+                { provide: StatisticsService, useValue: statisticsServiceSpy },
+            ],
         });
         service = TestBed.inject(SocketClientService);
         service.socket = new SocketTestHelper() as unknown as Socket;

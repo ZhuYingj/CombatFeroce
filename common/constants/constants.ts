@@ -10,6 +10,7 @@ export const TIMEOUT_TIME = 3000;
 export const MAX_BATTLES_WON = 3;
 export const FADE_OUT_DAMAGE = 2500;
 export const COUNTDOWN = 4000;
+export const TIME_PER_TURN = 30;
 
 export const DEFAULT_MAX_HEALTH = 4;
 
