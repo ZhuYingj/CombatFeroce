@@ -638,7 +638,7 @@ describe('SocketManager service tests', () => {
 
     it('should handle disconnect last player is in an active game', (done) => {
         const mockSocket = { id: 'playerSocketId' } as unknown as Socket;
-        MOCK_LOBBY.players = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2]
+        service['classicGameService'].gameLobbies[lobbyCode].lobby.players = [FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2];
         service['classicGameService'].gameLobbies[lobbyCode].currentPlayerIndex = 0;
         service['classicGameService'].countdowns[lobbyCode] = {timeout: undefined, timeLeft: 10};
         sinon.stub(service['lobbiesService'], 'getLobbyByCode').resolves(MOCK_LOBBY);
@@ -786,10 +786,10 @@ describe('SocketManager service tests', () => {
         }, RESPONSE_DELAY);
     });
 
-    it('should update global flag count and call updateNumberOfPlayersWithFlag', (done) => {
-        
-        
-        clientSocket.emit('updatedInventory', { updatedTiles: [], player: FORM_PLAYER_MOCK, lobbyCode: '0000' });
+    it('should update map server when updated inventory', (done) => {
+        MOCK_LOBBY.players = [FORM_PLAYER_MOCK];
+        service['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
+        clientSocket.emit('updatedInventory', { updatedTiles: [], player: FORM_PLAYER_MOCK, lobbyCode: lobbyCode });
 
         setTimeout(() => {
             expect(emitSpyEmitSio.called).to.be.true;
