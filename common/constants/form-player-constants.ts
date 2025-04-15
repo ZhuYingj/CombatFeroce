@@ -1,4 +1,4 @@
-import { DiceValue } from '../enums/form-player-enum';
+import { AiType, DiceValue } from '../enums/form-player-enum';
 import { FormPlayer } from '../interfaces/form-player';
 
 export const DEFAULT_VALUE = 4;
@@ -71,6 +71,7 @@ export const FORM_PLAYER_MOCK_ITEM: FormPlayer = {
 
 export const FORM_PLAYER_AI_MOCK: FormPlayer = {
     ...FORM_PLAYER_MOCK,
+    type: AiType.Aggressive,
     name: 'JV-TEST',
     startPointTileId: '0;0',
 };
