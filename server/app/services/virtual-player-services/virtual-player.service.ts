@@ -136,12 +136,11 @@ export class VirtualPlayerService {
         const player = this.lobby.players.find(p=>p.name === deadPlayer.name);
         if(player.inventory) {
             const freeTiles = this.findClosestFreeTiles(currentTileAi, player.inventory.length)
-            //console.log("freetiles ========= " + freeTiles[0].id);
-            //console.log("inventory ========= " + player.inventory.length);
             let updatedTiles: Tile[] = [];
             for (const [i, tile] of freeTiles.entries()) {
                 const mapTile = this.lobby.game.map.find(t=>t.id === tile.id);
                 mapTile.object = player.inventory[i];
+                mapTile.hasObject = true;
                 updatedTiles.push(mapTile);
                 delete mapTile.player;
             }
@@ -195,7 +194,7 @@ export class VirtualPlayerService {
         }
 
         if (adjOpponentsTile?.length > 0) {
-            console.log('player in sight');
+            //console.log('player in sight');
             this.remainingActions = 0;
             let opponentTile: Tile;
             if (this.gameMode === GameMode.Ctf) {
@@ -397,7 +396,7 @@ export class VirtualPlayerService {
         for(const tile of itemTiles) {
             if(tile.object) {
                 const itemPriority = getItemPriority(player, tile.object);
-                console.log("object id and then priority cost = ", tile.object.id, itemPriority);
+                //console.log("object id and then priority cost = ", tile.object.id, itemPriority);
                 if(itemPriority > cost) {
                     cost = itemPriority;
                     priorityItemTile = tile;

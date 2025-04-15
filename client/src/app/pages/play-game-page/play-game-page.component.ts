@@ -249,7 +249,6 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                             player: this.inGameService.selfPlayer,
                             lobbyCode: this.inGameService.lobby?.code,
                         });
-                        this.inGameService.selfPlayer.inventory = [];
                     }
                     this.movePlayerBackToStart();
                     
@@ -359,7 +358,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                         localTile.object = tile.object;
                     }
                 });
-        
+                
                 if (this.inGameService.selfPlayer?.name === data.player.name) {
                     if (this.inGameService.selfPlayer) {
                         this.inGameService.selfPlayer.inventory = [];

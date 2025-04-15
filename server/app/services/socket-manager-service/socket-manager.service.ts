@@ -349,9 +349,11 @@ export class SocketManager {
                 if (this.virtualPlayerLobby[infos.lobbyCode].inCombatPlayers?.some(p => p.type)) {
                     this.virtualPlayerLobby[infos.lobbyCode].inCombat = false;
                     this.virtualPlayerLobby[infos.lobbyCode].aiTurn = false;
-                    for(let player of this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players) {
-                        player.stats.health = player.stats.maxHealth;
-                        if(player.type) player.actionsRemaining = 2;
+                    if(infos.loser) {
+                        for(let player of this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players) {
+                            player.stats.health = player.stats.maxHealth;
+                            if(player.type) player.actionsRemaining = 2;
+                        }
                     }
                 }
             });
