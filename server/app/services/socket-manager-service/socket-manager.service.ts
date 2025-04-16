@@ -293,6 +293,7 @@ export class SocketManager {
                     vPlayer.evadeRemaining = 2;
                 }
                 this.classicGameService.battleTimeouts[infos.lobbyCode].timeout = setInterval(() => {
+                    /* eslint-disable no-bitwise */
                     if (this.classicGameService.battles[infos.lobbyCode].timeLeft >= 0) {
                         this.classicGameService.battles[infos.lobbyCode].timeLeft--;
                         this.sio
@@ -308,6 +309,7 @@ export class SocketManager {
                     } else {
                         this.sio.to(infos.lobbyCode).emit(SocketEvents.ChangeCombatTurn);
                     }
+                    /* eslint-enable no-bitwise */
                 }, SERVER_TICK);
             });
 
