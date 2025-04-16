@@ -1,5 +1,5 @@
 import { Application } from "@app/app";
-import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, FORM_PLAYER_MOCK_2_2 } from "@common/constants/form-player-constants";
+import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_AI_MOCK_2, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, FORM_PLAYER_MOCK_2_2 } from "@common/constants/form-player-constants";
 import { FLAG } from "@common/constants/items";
 import { MOCK_LOBBY, MOCK_LOBBY_AI, MOCK_LOBBY_SHORTEST_PATH } from "@common/constants/mock-constants";
 import { GET_REACHABLE_MAP, GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, TEST_MAP_AI_ACTION, TEST_MAP_AI_BLOCKED, TEST_MAP_CTF_AI, TEST_MAP_CTF_AI_HAS_FLAG, TEST_MAP_CTF_DOORCLOSED_AI, TEST_MAP_CTF_NO_FLAG, TEST_MAP_ITEM_AI } from "@common/constants/mock-map-constants";
@@ -326,5 +326,50 @@ describe('Virtual players service tests', () => {
             service['action'](FORM_PLAYER_AI_MOCK);
             expect(spy.called).to.be.true;
         });
-    });   
+    });
+
+    describe('Attack', () =>{
+        it('should reduce enemy attack by 2 if on ice', () => {
+            const spy = sinon.spy(service as any, 'rollDicesResult');
+            const attacker = JSON.parse(JSON.stringify(FORM_PLAYER_AI_MOCK))
+            const defender = JSON.parse(JSON.stringify(FORM_PLAYER_MOCK ))
+            service['inCombatPlayers'] = [attacker, defender];
+            service['currentActivePlayer'] = attacker;
+            service['classicGameService'].battleTimeouts[lobbyCode] = {timeout: undefined};
+            service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
+            service['lobby'].game.map[0] = {type: TileTypes.Ice, player: defender} as Tile; 
+            service['attack']();
+            expect(defender.stats.attack).to.be.equal(2);
+            expect(defender.stats.defense).to.be.equal(2);
+            expect(spy.called).to.be.true;
+        });
+        
+        it('should perform attack and emit correct socket events', () => {
+            sinon.stub(service as any, 'rollDicesResult').returns(1);
+            const attacker = JSON.parse(JSON.stringify(FORM_PLAYER_AI_MOCK))
+            const defender = JSON.parse(JSON.stringify(FORM_PLAYER_MOCK ))
+            service['inCombatPlayers'] = [attacker, defender];
+            service['currentActivePlayer'] = attacker;
+            service['classicGameService'].battleTimeouts[lobbyCode] = {timeout: undefined};
+            service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
+            service['lobby'].game.map[0] = {type: TileTypes.Generic, player: defender} as Tile; 
+            service['attack']();
+            expect(defender.stats.attack).to.be.equal(4);
+            expect(defender.stats.defense).to.be.equal(4);
+            expect(emitSpyEmitSio.called).to.be.true;
+        });
+
+        it('should perform attack if ai is attacking ai', () => {
+            const spy = sinon.spy(service as any, 'rollDicesResult');
+            const attacker = { ...FORM_PLAYER_AI_MOCK}
+            const defender = { ...FORM_PLAYER_AI_MOCK_2 }
+            service['currentActivePlayer'] = attacker;
+            service['classicGameService'].battleTimeouts[lobbyCode] = {timeout: undefined};
+            service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
+            service['inCombatPlayers'] = [attacker, defender];
+            service['lobby'].game.map[0] = {type: TileTypes.Generic, player: defender} as Tile; 
+            service['attack']();
+            expect(spy.called).to.be.true;
+        });
+    });
 });
