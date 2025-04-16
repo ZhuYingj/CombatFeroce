@@ -195,11 +195,11 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     }
 
     private registerTurnAndCountdownEvents() : void {
-        this.socketClientService.on(SocketEvents.UpdateCountdown, (time: number) => { // 0
+        this.socketClientService.on(SocketEvents.UpdateCountdown, (time: number) => {
             this.timeLeft = time;
         });
 
-        this.socketClientService.on(SocketEvents.ChangeTurn, (player: FormPlayer) => { // 1
+        this.socketClientService.on(SocketEvents.ChangeTurn, (player: FormPlayer) => {
             this.gameLogService.addStartTurnEntry(player.name);
             this.inGameService.currentActivePlayer = player;
             this.openSnackBarPlayerTurn(player.name);
@@ -209,7 +209,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             this.firstTurn = false;
         });
 
-        this.socketClientService.on(SocketEvents.InitializePlayerOrder, (lobby: Lobby) => { // 2
+        this.socketClientService.on(SocketEvents.InitializePlayerOrder, (lobby: Lobby) => {
             this.inGameService.lobby = lobby;
             if (this.inGameService.selfPlayer) {
                 this.inGameService.selfPlayer.baseStats = { ...this.inGameService.selfPlayer.stats };
@@ -224,14 +224,14 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
            
         });
 
-        this.socketClientService.on(SocketEvents.InitializeTeams, (teams: { blueTeam: FormPlayer[]; redTeam: FormPlayer[] }) => { // 3
+        this.socketClientService.on(SocketEvents.InitializeTeams, (teams: { blueTeam: FormPlayer[]; redTeam: FormPlayer[] }) => {
             this.inGameService.blueTeam = teams.blueTeam;
             this.inGameService.redTeam = teams.redTeam;
         });
     } 
 
     private registerBattleEvents() : void {
-        this.socketClientService.on(SocketEvents.StartBattle, (players: FormPlayer[]) => { // 4
+        this.socketClientService.on(SocketEvents.StartBattle, (players: FormPlayer[]) => {
             this.inGameService.inCombatPlayers = players;
             this.inGameService.activeCombatPlayer = players[0];
             this.inGameService.lobby?.players.forEach((player) => {
@@ -241,7 +241,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
                 this.gameLogService.addStartCombatEntry(players.map((player) => player.name));
             });
 
-        this.socketClientService.on(SocketEvents.ChangeCombatTurn, () => { // 5
+        this.socketClientService.on(SocketEvents.ChangeCombatTurn, () => {
             if (this.inGameService.activeCombatPlayer.name === this.inGameService.inCombatPlayers[0].name) {
                 this.inGameService.activeCombatPlayer = this.inGameService.inCombatPlayers[1];
             } else if (this.inGameService.activeCombatPlayer.name === this.inGameService.inCombatPlayers[1].name) {
@@ -256,17 +256,17 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
         });
 
-        this.socketClientService.on(SocketEvents.BattleCountdown, (timeLeft: number) => { // 6
+        this.socketClientService.on(SocketEvents.BattleCountdown, (timeLeft: number) => { 
             this.battleTimeLeft = timeLeft;
             if (this.battleTimeLeft === 0 && this.inGameService.selfPlayer?.name === this.inGameService.activeCombatPlayer.name) {
                 this.attack();
             } 
         });
 
-        this.socketClientService.on(SocketEvents.CombatBetweenAi, (inCombatPlayers: FormPlayer[]) => { // 7
+        this.socketClientService.on(SocketEvents.CombatBetweenAi, (inCombatPlayers: FormPlayer[]) => {
             this.inGameService.inCombatPlayers = inCombatPlayers;
         });
-        this.socketClientService.on(SocketEvents.CombatBetweenAiDone, (infos?: {survivingPlayer: FormPlayer} ) => { // 8
+        this.socketClientService.on(SocketEvents.CombatBetweenAiDone, (infos?: {survivingPlayer: FormPlayer} ) => { 
             if (infos){
                 this.gameLogService.addEndCombatEntry(infos.survivingPlayer.name);
             }
@@ -277,7 +277,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
     private registerDamageEvents() : void {
 
         this.socketClientService.on(SocketEvents.DiceResults,
-            (results: { damageRoll: number; defenseRoll: number; attacker: FormPlayer; defender: FormPlayer }) => { // 9
+            (results: { damageRoll: number; defenseRoll: number; attacker: FormPlayer; defender: FormPlayer }) => {
             this.attackerDiceRoll = results.damageRoll;
             this.defenderDiceRoll = results.defenseRoll;
             this.gameLogService.addAttakerDiceRollEntry(results.attacker.name, this.attackerDiceRoll);
@@ -286,7 +286,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         });
 
 
-        this.socketClientService.on(SocketEvents.DamageResult, (result: { damage: number; defender: FormPlayer; attacker: FormPlayer}) => { // 10
+        this.socketClientService.on(SocketEvents.DamageResult, (result: { damage: number; defender: FormPlayer; attacker: FormPlayer}) => {
             if (result.damage > 0 ) {
                 this.gameLogService.addCombatResultEntry(result.attacker.name, result.defender.name, result.damage);
             }
@@ -310,7 +310,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
     private registerCombatResultEvents() : void {
         /* eslint-disable max-lines */
-        this.socketClientService.on(SocketEvents.CombatResult, (winnerName: string) => { // 11
+        this.socketClientService.on(SocketEvents.CombatResult, (winnerName: string) => {
             this.gameLogService.addEndCombatEntry(winnerName);
             if (winnerName === '') {
                 this.snackBar.open('Évasion réussie', 'Fermer');
@@ -383,11 +383,10 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
 
 
     private registerVictoryEvents() : void {
-        this.socketClientService.on(SocketEvents.GameWinner, (info: { lobbyCode: string; winnerName: string; winningTeam?: string }) => { // 11
+        this.socketClientService.on(SocketEvents.GameWinner, (info: { lobbyCode: string; winnerName: string; winningTeam?: string }) => {
             this.gameDone = true;
             this.gameLogService.addEndGameEntry(info.winnerName, this.inGameService.playerOrder.map((player) => player.name));
             if (info.winningTeam){
-                // CTF winner
                 this.snackBar.open(`Le gagnant est l'équipe ${info.winningTeam === 'blueTeam' ? 'bleue' : 'rouge'}`, 'Fermer');
             }
             else{
@@ -400,7 +399,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
         });
 
         this.socketClientService.on(SocketEvents.PlayerCollectedItem,
-            (data: { playerName: string; updatedInventory: GameItem[]; updatedTile: Tile; newItem: GameItem }) => { // 12
+            (data: { playerName: string; updatedInventory: GameItem[]; updatedTile: Tile; newItem: GameItem }) => {
             const { playerName, updatedInventory, updatedTile, newItem } = data;
   
             if (playerName === this.inGameService.selfPlayer?.name) {
@@ -428,7 +427,7 @@ export class PlayGamePageComponent implements OnInit, OnDestroy {
             }
         });
         
-        this.socketClientService.on(SocketEvents.ChooseItemToDrop, (data: { newItem: GameItem; inventory: GameItem[]; tile: Tile}) => { // 13
+        this.socketClientService.on(SocketEvents.ChooseItemToDrop, (data: { newItem: GameItem; inventory: GameItem[]; tile: Tile}) => {
             const { newItem, inventory, tile } = data;            
             this.dialog.open(ChooseItemDialogComponent, {
                 data: { newItem, inventory, tile },
