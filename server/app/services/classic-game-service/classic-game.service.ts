@@ -1,15 +1,15 @@
-import { BATTLE_TIME, PREP_TIME, TURN_TIME } from "@common/constants/constants";
-import { FormPlayer } from "@common/interfaces/form-player";
-import { InGameLobby } from "@common/interfaces/lobby";
+import { BATTLE_TIME, PREP_TIME, TURN_TIME } from '@common/constants/constants';
+import { FormPlayer } from '@common/interfaces/form-player';
+import { InGameLobby } from '@common/interfaces/lobby';
 
 export class ClassicGameService {
     gameLobbies: { [code: string]: InGameLobby };
     countdowns: { [code: string]: { timeout: NodeJS.Timeout; timeLeft: number } };
-    battles: {[code: string]: { timeLeft: number } };
+    battles: { [code: string]: { timeLeft: number } };
     battleTimeouts: { [code: string]: { timeout: NodeJS.Timeout } };
-    remainingCombatAction: {[code:string] : {actionNb: number}}
+    remainingCombatAction: { [code: string]: { actionNb: number } };
 
-    constructor(){
+    constructor() {
         this.gameLobbies = {};
         this.countdowns = {};
         this.battles = {};
@@ -17,18 +17,18 @@ export class ClassicGameService {
         this.remainingCombatAction = {};
     }
 
-    initializeLobbyTurns(lobbyCode: string): void{
+    initializeLobbyTurns(lobbyCode: string): void {
         this.countdowns[lobbyCode] = { timeout: undefined, timeLeft: undefined };
         this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
     }
-    resetCountdown(lobbyCode: string): number{
+    resetCountdown(lobbyCode: string): number {
         this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
-        if (++this.gameLobbies[lobbyCode].currentPlayerIndex >= this.gameLobbies[lobbyCode].lobby.players.length){
+        if (++this.gameLobbies[lobbyCode].currentPlayerIndex >= this.gameLobbies[lobbyCode].lobby.players.length) {
             this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
         }
         return this.gameLobbies[lobbyCode].currentPlayerIndex;
     }
-    startBattle(lobbyCode: string, initialPlayer: FormPlayer, targetPlayer: FormPlayer): FormPlayer[]{
+    startBattle(lobbyCode: string, initialPlayer: FormPlayer, targetPlayer: FormPlayer): FormPlayer[] {
         this.battles[lobbyCode] = { timeLeft: BATTLE_TIME };
         this.battleTimeouts[lobbyCode] = { timeout: undefined };
         const players = [initialPlayer, targetPlayer];
@@ -38,9 +38,9 @@ export class ClassicGameService {
         return players;
     }
 
-    cleanupAfterGameOver(lobbyCode:string){
+    cleanupAfterGameOver(lobbyCode: string) {
         delete this.gameLobbies[lobbyCode];
-        if (this.countdowns[lobbyCode]){
+        if (this.countdowns[lobbyCode]) {
             clearInterval(this.countdowns[lobbyCode].timeout);
         }
         delete this.countdowns[lobbyCode];
@@ -51,9 +51,9 @@ export class ClassicGameService {
         delete this.battleTimeouts[lobbyCode];
         delete this.battles[lobbyCode];
     }
-    
-    endCombat(lobbyCode: string){
-        if (this.battleTimeouts[lobbyCode]){
+
+    endCombat(lobbyCode: string) {
+        if (this.battleTimeouts[lobbyCode]) {
             clearInterval(this.battleTimeouts[lobbyCode].timeout);
         }
         delete this.battleTimeouts[lobbyCode];
