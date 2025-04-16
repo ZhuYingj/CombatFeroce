@@ -95,7 +95,7 @@ export class VirtualPlayerService {
                 currentTileAi.player = undefined;
                 this.sio.to(this.lobbyCode).emit(SocketEvents.PlayerTeleported, { from: currentTileAi, to: fallbackSpawnTile });
             }
-        } else if(currentTileAi && spawnPoint.id != currentTileAi.id) {
+        } else if(currentTileAi && spawnPoint.id !== currentTileAi.id) {
             spawnPoint.player = currentTileAi.player;
             spawnPoint.player.evadeRemaining = 2;
             currentTileAi.player = undefined;
@@ -286,7 +286,7 @@ export class VirtualPlayerService {
         } else {
             this.aiTurn = false;
             aiPlayer.evadeRemaining--;
-            if(!this.inCombatPlayers.every(p => p.type)) {
+            if(!this.inCombatPlayers.every(p => p.type)) {  
                 this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
             }
             this.currentActivePlayer = 

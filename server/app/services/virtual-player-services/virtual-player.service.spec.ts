@@ -1,13 +1,13 @@
 import { Application } from "@app/app";
 import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_AI_MOCK_2, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, FORM_PLAYER_MOCK_2_2 } from "@common/constants/form-player-constants";
 import { FLAG } from "@common/constants/items";
-import { MOCK_LOBBY, MOCK_LOBBY_AI, MOCK_LOBBY_SHORTEST_PATH } from "@common/constants/mock-constants";
+import { MOCK_LOBBY, MOCK_LOBBY_AI, MOCK_LOBBY_SHORTEST_PATH, MOCK_MAP } from "@common/constants/mock-constants";
 import { GET_REACHABLE_MAP, GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, TEST_MAP_AI_ACTION, TEST_MAP_AI_BLOCKED, TEST_MAP_CTF_AI, TEST_MAP_CTF_AI_HAS_FLAG, TEST_MAP_CTF_DOORCLOSED_AI, TEST_MAP_CTF_NO_FLAG, TEST_MAP_ITEM_AI } from "@common/constants/mock-map-constants";
 import { AiType } from "@common/enums/form-player-enum";
 import { GameItemTypes } from "@common/enums/game-item-types";
 import { GameMode } from "@common/enums/game-mode";
 import { TileTypes } from "@common/enums/tile-type";
-import { FormPlayer } from "@common/interfaces/form-player";
+import { FormPlayer, Stats } from "@common/interfaces/form-player";
 import { Tile } from "@common/interfaces/tile";
 import { Server } from "app/server";
 import { expect } from "chai";
@@ -15,6 +15,7 @@ import sinon from "sinon";
 import { io as ioClient, Socket } from 'socket.io-client';
 import Container from "typedi";
 import { VirtualPlayerService } from "./virtual-player.service";
+import { SERVER_TICK } from "@app/constants/server";
 
 const EMPTY: { path: Tile[], costs: number[], totalCost: number} = { path: [], costs: [], totalCost: Infinity};
 
@@ -26,16 +27,18 @@ describe('Virtual players service tests', () => {
     const lobbyCode = MOCK_LOBBY.code;
     // const mockSocketInstance = { leave: sinon.spy() };
     let emitSpyEmitSio = sinon.spy();
-    let emitSpy = sinon.spy();
+    //let emitSpy = sinon.spy();
     beforeEach(async () => {
         //sinon.stub(console, 'log');  
         const app = Container.get(Application);
         server = new Server(app);
         server.init();
+        sinon.stub(console, 'log');
         server['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service = new VirtualPlayerService(server['socketManager']['sio'], server['socketManager']['classicGameService'], lobbyCode);
+        service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
+        service['classicGameService'].battleTimeouts[lobbyCode] = {timeout: undefined};
         clientSocket = ioClient(urlString);
-        emitSpy = sinon.spy(clientSocket, 'emit');
         emitSpyEmitSio = sinon.spy(service['sio'], 'to');
         service['remainingMoves'] = 4;
         service['remainingActions'] = 1;
@@ -45,12 +48,6 @@ describe('Virtual players service tests', () => {
         service['sio'].close();
         // eslint-disable-next-line import/no-named-as-default-member
         sinon.restore();
-    });
-
-    it('should simulate turn', () => {
-        expect(true).to.be.true;
-        expect(emitSpyEmitSio.called).to.be.false;
-        expect(emitSpy.called).to.be.false;
     });
 
     describe('Tile verifications', () => {
@@ -87,6 +84,88 @@ describe('Virtual players service tests', () => {
     });
 
     describe('Combat', () => {
+        it('should handle when AI loses combat', () => {
+            sinon.stub(service as any, 'findClosestFreeTiles').returns([]);
+            sinon.stub(service['classicGameService'], 'endCombat');
+            const deadPlayer: FormPlayer = {...FORM_PLAYER_AI_MOCK, stats: {health: 0} as Stats, startPointTileId: '0;0' };
+            const map = MOCK_MAP.slice();
+            map[1].player = deadPlayer;
+            service.inCombatPlayers = [deadPlayer, FORM_PLAYER_MOCK];
+            service.lobby.players = [deadPlayer, FORM_PLAYER_MOCK];
+            service.lobby.game.map = map;
+
+            service.handleAiLostCombat();
+            expect(emitSpyEmitSio.called).to.be.true;
+        });
+        it('should handle AI death if spawn point is taken', () => {
+            sinon.stub(service as any, 'findClosestFreeTiles').returns([MOCK_MAP[2], MOCK_MAP[3]]);
+            sinon.stub(service['classicGameService'], 'endCombat');
+            const deadPlayer: FormPlayer = {...FORM_PLAYER_AI_MOCK, stats: {health: 0} as Stats, startPointTileId: '0;0' };
+            const map = MOCK_MAP.slice();
+            map[1].player = deadPlayer;
+            map[0].player = FORM_PLAYER_MOCK;
+            service.inCombatPlayers = [deadPlayer, FORM_PLAYER_MOCK];
+            service.lobby.players = [deadPlayer, FORM_PLAYER_MOCK];
+            service.lobby.game.map = map;
+
+            service.handleAiLostCombat();
+            expect(emitSpyEmitSio.called).to.be.true;
+            expect(service.lobby.game.map[1].player).to.be.undefined;
+        });        
+        it('should call resetAfterRollSuccess on succesfull roll', (done) => {
+            //const spy = sinon.spy(service as any, 'resetAfterRollSuccess');
+            sinon.stub(service as any, 'resetAfterRollSuccess');
+            const playersMock = [FORM_PLAYER_AI_MOCK, {...FORM_PLAYER_AI_MOCK, name: "nothing"}];
+            service.inCombatPlayers = playersMock;
+            sinon.stub(Math, 'random').returns(0);
+            service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
+            service['classicGameService'].gameLobbies[lobbyCode].lobby.players = playersMock;
+            service['tryEvade'](FORM_PLAYER_AI_MOCK);
+            setTimeout(() => {
+                expect(emitSpyEmitSio.called).to.be.true;
+                done();
+            }, 700);
+        });
+
+        it('should call not call resetAfterRollSuccess on unsuccessful roll', (done) => {
+            service.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_AI_MOCK];
+            sinon.stub(Math, 'random').returns(1);
+            service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
+            service['tryEvade'](FORM_PLAYER_AI_MOCK);
+            setTimeout(() => {
+                expect(emitSpyEmitSio.called).to.be.true;
+                expect(service['classicGameService'].battles[lobbyCode].timeLeft).to.be.equal(0);
+                done();
+            }, 700);
+            expect(FORM_PLAYER_AI_MOCK.evadeRemaining).to.be.lessThan(2);
+            expect(service.currentActivePlayer.name).to.be.equal('test');
+        });
+
+        it('should reset after roll success correctly', () => {
+            service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
+            const spy = sinon.spy(service['classicGameService'] as any, 'endCombat');
+            service.lobby.game.map = [...GET_REACHABLE_MAP];
+            const tile = { type: TileTypes.Ice, position: { x: 1, y: 1 }} as Tile;
+            tile.player = FORM_PLAYER_AI_MOCK;
+            service['resetAfterRollSuccess'](tile);
+            expect(spy.called).to.be.true;
+            expect(emitSpyEmitSio.called).to.be.true;
+            expect(tile.player.evadeRemaining).to.be.equal(2);
+            expect(service.aiTurn).to.be.false;
+            expect(service.inCombat).to.be.false;
+         });
+
+         it('should emit no winner name after roll success if not all players are ai', () => {
+            service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
+            service.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_AI_MOCK];
+            service.lobby.game.map = [...GET_REACHABLE_MAP];
+            const tile = { type: TileTypes.Ice, position: { x: 1, y: 1 }} as Tile;
+            tile.player = FORM_PLAYER_AI_MOCK;
+            service['resetAfterRollSuccess'](tile);
+            expect(emitSpyEmitSio.called).to.be.true;
+ 
+         });
+
 
     });
 
@@ -335,8 +414,6 @@ describe('Virtual players service tests', () => {
             const defender = JSON.parse(JSON.stringify(FORM_PLAYER_MOCK ))
             service['inCombatPlayers'] = [attacker, defender];
             service['currentActivePlayer'] = attacker;
-            service['classicGameService'].battleTimeouts[lobbyCode] = {timeout: undefined};
-            service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
             service['lobby'].game.map[0] = {type: TileTypes.Ice, player: defender} as Tile; 
             service['attack']();
             expect(defender.stats.attack).to.be.equal(2);
@@ -350,8 +427,6 @@ describe('Virtual players service tests', () => {
             const defender = JSON.parse(JSON.stringify(FORM_PLAYER_MOCK ))
             service['inCombatPlayers'] = [attacker, defender];
             service['currentActivePlayer'] = attacker;
-            service['classicGameService'].battleTimeouts[lobbyCode] = {timeout: undefined};
-            service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
             service['lobby'].game.map[0] = {type: TileTypes.Generic, player: defender} as Tile; 
             service['attack']();
             expect(defender.stats.attack).to.be.equal(4);
@@ -364,12 +439,44 @@ describe('Virtual players service tests', () => {
             const attacker = { ...FORM_PLAYER_AI_MOCK}
             const defender = { ...FORM_PLAYER_AI_MOCK_2 }
             service['currentActivePlayer'] = attacker;
-            service['classicGameService'].battleTimeouts[lobbyCode] = {timeout: undefined};
-            service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
             service['inCombatPlayers'] = [attacker, defender];
             service['lobby'].game.map[0] = {type: TileTypes.Generic, player: defender} as Tile; 
             service['attack']();
             expect(spy.called).to.be.true;
         });
+    });
+
+    it('should initiate combat when ai vs ai', () => {
+        sinon.stub(service['classicGameService'] as any, 'startBattle').returns([FORM_PLAYER_AI_MOCK, FORM_PLAYER_AI_MOCK_2]);
+        const spy = sinon.spy(service as any, 'handleCombatBetweenAi');
+        const MOCKTILE = {player: FORM_PLAYER_AI_MOCK_2} as Tile
+        service['classicGameService'].gameLobbies[lobbyCode].lobby.players = [FORM_PLAYER_AI_MOCK, FORM_PLAYER_AI_MOCK_2];
+        service['initiateCombat'](FORM_PLAYER_AI_MOCK, MOCKTILE, FORM_PLAYER_AI_MOCK_2);
+        expect(emitSpyEmitSio.called).to.be.true;
+        expect(spy.called).to.be.true;
+    });
+
+    it('should reset timer when switch ai turn with player', () => {
+        const clock = sinon.useFakeTimers();
+        service.inCombatPlayers = [FORM_PLAYER_AI_MOCK];
+        service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
+        service['classicGameService'].battles[lobbyCode] = { timeLeft: 2 };
+        service['classicGameService'].battleTimeouts[lobbyCode] = { timeout: undefined };
+
+        service['handleAiInitiateCombatWithPlayer']();
+
+        clock.tick(SERVER_TICK);
+        expect(emitSpyEmitSio.called).to.be.true;
+    });
+    it('should simulate turn', (done) => {
+        sinon.stub(service as any, 'pathToTake').returns([{} as Tile, {} as Tile]);
+        sinon.stub(service as any, 'verifyAndSendWinner').returns(true);
+        sinon.stub(service as any, 'sendValidMovements').resolves();
+        service['remainingActions'] = 4;
+        service.simulateTurn(FORM_PLAYER_AI_MOCK);
+        setTimeout(() => {
+
+            done();
+        }, 8200);
     });
 });

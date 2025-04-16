@@ -21,12 +21,15 @@ export class ClassicGameService {
         this.countdowns[lobbyCode] = { timeout: undefined, timeLeft: undefined };
         this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
     }
-    resetCountdown(lobbyCode: string): number {
-        this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
-        if (++this.gameLobbies[lobbyCode].currentPlayerIndex >= this.gameLobbies[lobbyCode].lobby.players.length) {
-            this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
+    resetCountdown(lobbyCode: string): number{
+        if (this.countdowns[lobbyCode]){
+            this.countdowns[lobbyCode].timeLeft = TURN_TIME + PREP_TIME;
+            if (++this.gameLobbies[lobbyCode].currentPlayerIndex >= this.gameLobbies[lobbyCode].lobby.players.length){
+                this.gameLobbies[lobbyCode].currentPlayerIndex = 0;
+            }
         }
-        return this.gameLobbies[lobbyCode].currentPlayerIndex;
+        return this.gameLobbies[lobbyCode]? this.gameLobbies[lobbyCode].currentPlayerIndex : -1;
+        
     }
     startBattle(lobbyCode: string, initialPlayer: FormPlayer, targetPlayer: FormPlayer): FormPlayer[] {
         this.battles[lobbyCode] = { timeLeft: BATTLE_TIME };
