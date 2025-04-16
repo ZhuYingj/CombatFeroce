@@ -27,9 +27,7 @@ describe('Virtual players service tests', () => {
     let clientSocket: Socket
     const urlString = 'http://localhost:3000';
     const lobbyCode = MOCK_LOBBY.code;
-    // const mockSocketInstance = { leave: sinon.spy() };
     let emitSpyEmitSio = sinon.spy();
-    //let emitSpy = sinon.spy();
     beforeEach(async () => {
         //sinon.stub(console, 'log');
         clock = sinon.useFakeTimers({
@@ -133,7 +131,6 @@ describe('Virtual players service tests', () => {
         });
         
         it('should call resetAfterRollSuccess on succesfull roll', async () => {
-            //const spy = sinon.spy(service as any, 'resetAfterRollSuccess');
             sinon.stub(service as any, 'resetAfterRollSuccess');
             const playersMock = [FORM_PLAYER_AI_MOCK, {...FORM_PLAYER_AI_MOCK, name: "nothing"}];
             service.inCombatPlayers = playersMock;
@@ -143,9 +140,6 @@ describe('Virtual players service tests', () => {
             service['tryEvade'](FORM_PLAYER_AI_MOCK);
             clock.tick(700);
             expect(emitSpyEmitSio.called).to.be.true;
-            // setTimeout(() => {
-            //     done();
-            // }, 700);
         });
 
         it('should call not call resetAfterRollSuccess on unsuccessful roll', async () => {
@@ -156,9 +150,6 @@ describe('Virtual players service tests', () => {
             clock.tick(700);
             expect(emitSpyEmitSio.called).to.be.true;
             expect(service['classicGameService'].battles[lobbyCode].timeLeft).to.be.equal(0);
-            // setTimeout(() => {
-            //     done();
-            // }, 700);
             expect(FORM_PLAYER_AI_MOCK.evadeRemaining).to.be.lessThan(2);
             expect(service.currentActivePlayer.name).to.be.equal('test');
         });
@@ -185,7 +176,6 @@ describe('Virtual players service tests', () => {
             tile.player = FORM_PLAYER_AI_MOCK;
             service['resetAfterRollSuccess'](tile);
             expect(emitSpyEmitSio.called).to.be.true;
- 
          });
 
 
@@ -501,7 +491,6 @@ describe('Virtual players service tests', () => {
     });
 
     it('should reset timer when switch ai turn with player', async () => {
-        //const clock = sinon.useFakeTimers();
         service.inCombatPlayers = [FORM_PLAYER_AI_MOCK];
         service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
         service['classicGameService'].battles[lobbyCode] = { timeLeft: 2 };
@@ -519,10 +508,5 @@ describe('Virtual players service tests', () => {
         service['remainingActions'] = 4;
         service.simulateTurn(FORM_PLAYER_AI_MOCK);
         clock.tick(8200);
-        
-        // setTimeout(() => {
-
-        //     done();
-        // }, 8200);
     });
 });
