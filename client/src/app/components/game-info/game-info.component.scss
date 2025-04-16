@@ -16,9 +16,9 @@
 
 .container > div {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
     flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
     background: rgba(42, 35, 82, 0.8);
     border: 2px solid #ffaa00;
     border-radius: 5px;
