@@ -477,12 +477,13 @@ export class VirtualPlayerService {
                     shortestPath = this.findShortestPath(player, startpointTile, false, true);
                 }
                 else if (this.isOpponentTeam(player, playerFlag)) {
-                    console.log("opponent has flag");
+                    //console.log("opponent has flag");
                     const playerFlagTile = this.lobby.game.map.find(t=>t.player?.name === playerFlag.name);
                     const startpointTile = this.lobby.game.map.find(t=>t.id === playerFlag.startPointTileId);
                     shortestPath = player.type === AiType.Aggressive ? this.findShortestPath(player, playerFlagTile, false, true):
                     this.findShortestPath(player, startpointTile, false, true);
-                    console.log("opponent has flag after shortestPath = " + shortestPath.path.length);
+                    this.remainingMoves = 0;
+                    //console.log("opponent has flag after shortestPath = " + shortestPath.path.length);
                 }
             }
             else {
