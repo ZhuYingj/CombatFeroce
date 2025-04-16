@@ -603,7 +603,9 @@ export class VirtualPlayerService {
         return new Promise((resolve) => {
             let index = 0;
             const MOVE_DELAY = 150;
-            if (path.length < 2) return;
+            if (path.length < 2) {
+                return resolve();
+            };
             const timeout = setInterval(() => {
                 if (index > path.length - 2) {
                     clearInterval(timeout);
@@ -629,13 +631,13 @@ export class VirtualPlayerService {
                     }
                 });*/
                 this.sio.to(this.lobbyCode).emit(SocketEvents.MovePlayerFromTileToTile, { from: path[index], to: path[index + 1] });
-
-                const updatedPlayer = this.lobby.players.find(p=>p.name === path[index]?.player.name);
+                const updatedPlayer = this.lobby.players.find(p=>p.name === path[index]?.player?.name);
                 const tileEnd = this.lobby.game.map.find(t=>t.id === path[index+1].id);
+
                 if(tileEnd.object && tileEnd.object?.type !== GameItemTypes.StartPoint) {
                     if(!updatedPlayer.inventory) updatedPlayer.inventory = [];
                     if(updatedPlayer.inventory.length < 2) updatedPlayer.inventory.push(tileEnd.object);
-                    
+
                     this.sio.to(this.lobbyCode).emit(SocketEvents.PlayerCollectedItem, {
                         playerName: updatedPlayer.name,
                         updatedInventory: updatedPlayer.inventory,

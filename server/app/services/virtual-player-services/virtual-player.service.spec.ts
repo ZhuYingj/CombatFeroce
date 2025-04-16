@@ -2,7 +2,7 @@ import { Application } from "@app/app";
 import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_AI_MOCK_2, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, FORM_PLAYER_MOCK_2_2 } from "@common/constants/form-player-constants";
 import { FLAG } from "@common/constants/items";
 import { MOCK_LOBBY, MOCK_LOBBY_AI, MOCK_LOBBY_SHORTEST_PATH } from "@common/constants/mock-constants";
-import { GET_REACHABLE_MAP, GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, TEST_MAP_AI_ACTION, TEST_MAP_AI_BLOCKED, TEST_MAP_CTF_AI, TEST_MAP_CTF_AI_HAS_FLAG, TEST_MAP_CTF_DOORCLOSED_AI, TEST_MAP_CTF_NO_FLAG, TEST_MAP_ITEM_AI } from "@common/constants/mock-map-constants";
+import { GET_REACHABLE_MAP, GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, TEST_MAP_AI_ACTION, TEST_MAP_AI_BLOCKED, TEST_MAP_CTF_AI, TEST_MAP_CTF_AI_HAS_FLAG, TEST_MAP_CTF_AI_MOVE, TEST_MAP_CTF_DOORCLOSED_AI, TEST_MAP_CTF_NO_FLAG, TEST_MAP_ITEM_AI } from "@common/constants/mock-map-constants";
 import { AiType } from "@common/enums/form-player-enum";
 import { GameItemTypes } from "@common/enums/game-item-types";
 import { GameMode } from "@common/enums/game-mode";
@@ -16,9 +16,11 @@ import { io as ioClient, Socket } from 'socket.io-client';
 import Container from "typedi";
 import { VirtualPlayerService } from "./virtual-player.service";
 
-const EMPTY: { path: Tile[], costs: number[], totalCost: number} = { path: [], costs: [], totalCost: Infinity};
 
 describe('Virtual players service tests', () => {
+    const EMPTY: { path: Tile[], costs: number[], totalCost: number} = { path: [], costs: [], totalCost: Infinity};
+    const MOVE_DELAY = 150;
+    let clock: sinon.SinonFakeTimers;
     let service: VirtualPlayerService;
     let server: Server;
     let clientSocket: Socket
@@ -28,7 +30,11 @@ describe('Virtual players service tests', () => {
     let emitSpyEmitSio = sinon.spy();
     let emitSpy = sinon.spy();
     beforeEach(async () => {
-        //sinon.stub(console, 'log');  
+        //sinon.stub(console, 'log');
+        clock = sinon.useFakeTimers({
+            shouldClearNativeTimers: true,
+            toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout']
+        });
         const app = Container.get(Application);
         server = new Server(app);
         server.init();
@@ -41,6 +47,8 @@ describe('Virtual players service tests', () => {
         service['remainingActions'] = 1;
     });
     afterEach(() => {
+        clock.restore();
+
         clientSocket.close();
         service['sio'].close();
         // eslint-disable-next-line import/no-named-as-default-member
@@ -370,6 +378,28 @@ describe('Virtual players service tests', () => {
             service['lobby'].game.map[0] = {type: TileTypes.Generic, player: defender} as Tile; 
             service['attack']();
             expect(spy.called).to.be.true;
+        });
+    });
+
+    describe('sendValidMovements', () => {
+        it('should emit sendValidMovements to lobby', async () => {
+            const path = [ 
+                { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0', player: FORM_PLAYER_AI_MOCK},
+                { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: true, image: '', id: '1;0', object: FLAG},
+            ];
+            service.lobby.players = [FORM_PLAYER_AI_MOCK];
+            service.lobby.game.map = [...TEST_MAP_CTF_AI_MOVE];
+            const promise = service['sendValidMovements'](path);
+            clock.tick(MOVE_DELAY*4);
+            await promise;
+            expect(emitSpyEmitSio.called).to.be.true;
+        });
+    
+        it('should not emit in sendValidMovements if no path', async () => {
+            const promise = service['sendValidMovements']([]);
+            clock.tick(MOVE_DELAY);
+            await promise;
+            expect(emitSpyEmitSio.called).to.be.false;
         });
     });
 });
