@@ -233,6 +233,12 @@ export const TEST_MAP_CTF_AI: Tile[] = [
     { type: TileTypes.Generic, position: { x: 2, y: 2 }, hasObject: true, image: '', id: '2;2', object: ITEMS[7], player : FORM_PLAYER_MOCK},
 ];
 
+export const TEST_MAP_CTF_AI_MOVE: Tile[] = [
+    { type: TileTypes.Generic, position: { x: 0, y: 0 }, hasObject: false, image: '', id: '0;0', player: FORM_PLAYER_AI_MOCK},
+    { type: TileTypes.Generic, position: { x: 1, y: 0 }, hasObject: true, image: '', id: '1;0', object: FLAG},
+    { type: TileTypes.Generic, position: { x: 2, y: 0 }, hasObject: false, image: '', id: '2;0'},
+];
+
 export const TEST_MAP_CTF_DOORCLOSED_AI: Tile[] = [
     { type: TileTypes.Ice, position: { x: 0, y: 0 }, hasObject: true, image: '', id: '0;0', object: ITEMS[7], player: FORM_PLAYER_AI_MOCK},
     { type: TileTypes.Wall, position: { x: 1, y: 0 }, hasObject: false, image: '', id: '1;0' },
