@@ -78,8 +78,7 @@ describe('JournalComponent', () => {
     });
 
     it('should initialize playerName with an empty string if selfPlayer is undefined', async () => {
-        // Override the provider BEFORE the TestBed is instantiated
-        await TestBed.resetTestingModule(); // Reset the TestBed to allow reconfiguration
+        await TestBed.resetTestingModule();
         mockInGameService = jasmine.createSpyObj('InGameService', [], { selfPlayer: undefined });
 
         await TestBed.configureTestingModule({

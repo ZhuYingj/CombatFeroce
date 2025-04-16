@@ -74,10 +74,12 @@ export class StatisticsService {
         }
     }
 
-    updateTilesVisitedPercentage(lobbyCode:string, totalTiles: number) {
+    updateTilesVisitedPercentage(lobbyCode: string, totalTiles: number) {
         this.lobbiesStats.get(lobbyCode).totalTilesVisited++;
         if (totalTiles > 0) {
-            this.lobbiesStats.get(lobbyCode).globalStats.globalPercentageTilesVisited = Math.round((this.lobbiesStats.get(lobbyCode).totalTilesVisited / totalTiles) * PERCENTAGE_MULTIPLIER);
+            this.lobbiesStats.get(lobbyCode).globalStats.globalPercentageTilesVisited = Math.round(
+                (this.lobbiesStats.get(lobbyCode).totalTilesVisited / totalTiles) * PERCENTAGE_MULTIPLIER,
+            );
             this.lobbiesStats.get(lobbyCode).playersList.forEach((player) => {
                 const tilesVisitedCount = player.stats.tilesVisitedCount ?? 0;
                 if (tilesVisitedCount === 0) {

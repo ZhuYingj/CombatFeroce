@@ -136,7 +136,7 @@ export class SocketManager {
                             this.classicGameService.countdowns[lobbyCode].timeLeft--;
                             this.sio
                                 .to(lobbyCode)
-                                .emit(SocketEvents.UpdateCountdown, this.classicGameService.countdowns[lobbyCode].timeLeft / TICK_RATE || 0);
+                                .emit(SocketEvents.UpdateCountdown, this.classicGameService.countdowns[lobbyCode].timeLeft / TICK_RATE | 0);
                         }
 
                         if (CURRENT_PLAYER && CURRENT_PLAYER.name.startsWith('JV') && !aiTurn) {
@@ -293,11 +293,12 @@ export class SocketManager {
                     vPlayer.evadeRemaining = 2;
                 }
                 this.classicGameService.battleTimeouts[infos.lobbyCode].timeout = setInterval(() => {
+                    /* eslint-disable no-bitwise */
                     if (this.classicGameService.battles[infos.lobbyCode].timeLeft >= 0) {
                         this.classicGameService.battles[infos.lobbyCode].timeLeft--;
                         this.sio
                             .to(infos.lobbyCode)
-                            .emit(SocketEvents.BattleCountdown, this.classicGameService.battles[infos.lobbyCode].timeLeft / TICK_RATE || 0);
+                            .emit(SocketEvents.BattleCountdown, this.classicGameService.battles[infos.lobbyCode].timeLeft / TICK_RATE | 0);
                         if (
                             this.virtualPlayerLobby[infos.lobbyCode].currentActivePlayer &&
                             this.virtualPlayerLobby[infos.lobbyCode].currentActivePlayer.type &&
@@ -308,6 +309,7 @@ export class SocketManager {
                     } else {
                         this.sio.to(infos.lobbyCode).emit(SocketEvents.ChangeCombatTurn);
                     }
+                    /* eslint-enable no-bitwise */
                 }, SERVER_TICK);
             });
 
