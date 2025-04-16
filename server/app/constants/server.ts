@@ -1,2 +1,3 @@
+const SERVER_TICK_MS = 1000;
 export const SERVER_TICK = 50;
-export const TICK_RATE = 1000/SERVER_TICK;
+export const TICK_RATE = SERVER_TICK_MS / SERVER_TICK;

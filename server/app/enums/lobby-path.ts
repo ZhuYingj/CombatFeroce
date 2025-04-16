@@ -8,5 +8,5 @@ export enum LobbyApiPaths {
     KickPlayer = '/kick/:code',
     LockLobby = '/lock/:code',
     AddVirtualPlayer = '/addVirtualPlayer',
-    ChangeAiType = '/changeTypeAi'
+    ChangeAiType = '/changeTypeAi',
 }

@@ -27,7 +27,7 @@ export class GameValidityService {
 
         const isNewGame = game.id === '';
         const isSameNameDifferentId = game.name === gameNameExists.name && game.id !== gameNameExists.id;
-        
+
         if (isNewGame || isSameNameDifferentId) {
             errors.push(' Un jeu avec ce nom existe déjà');
         }

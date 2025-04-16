@@ -85,7 +85,7 @@ export class LobbyController {
                 this.lobbiesService.lobbyValidation(lobby);
                 const isSucessful = await this.lobbiesService.updateLobbyPlayers(lobby, newPlayer);
                 const message = 'Salle non trouvée';
-                return this.handleLobbyResult(lobbyCode, isSucessful, res,  message);
+                return this.handleLobbyResult(lobbyCode, isSucessful, res, message);
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
             }
@@ -100,7 +100,7 @@ export class LobbyController {
                     return res.status(StatusCodes.NOT_FOUND).json({ message: 'Salle non trouvée' });
                 }
                 const isSucessful = await this.lobbiesService.kickPlayerFromLobby(lobby, playerToKick);
-                const message = 'Peut pas exclure le joueur'
+                const message = 'Peut pas exclure le joueur';
                 return this.handleLobbyResult(lobbyCode, isSucessful, res, message);
             } catch (error) {
                 return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: error.message });
@@ -127,7 +127,7 @@ export class LobbyController {
                 const lobbyCode = req.body.lobbyCode;
                 const usedAvatars = req.body.usedAvatars;
                 const lobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
-                const isSucessful = await this.lobbiesService.addVirtualPlayer(lobby,usedAvatars);
+                const isSucessful = await this.lobbiesService.addVirtualPlayer(lobby, usedAvatars);
                 const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
                 if (!isSucessful) {
                     res.status(StatusCodes.NOT_FOUND).json({ message: 'Salle non trouvée' });
@@ -152,11 +152,11 @@ export class LobbyController {
             }
         });
     }
-    private async handleLobbyResult(lobbyCode: string, isSucessful:boolean,  res: Response, message: string) {
+    private async handleLobbyResult(lobbyCode: string, isSucessful: boolean, res: Response, message: string) {
         const updatedLobby = await this.lobbiesService.getLobbyByCode(lobbyCode);
         if (isSucessful) {
             return res.status(StatusCodes.OK).json(updatedLobby);
         }
-        return res.status(StatusCodes.CONFLICT).json({ message: message });
+        return res.status(StatusCodes.CONFLICT).json({ message });
     }
 }

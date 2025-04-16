@@ -50,7 +50,7 @@ export class LobbiesService {
 
     async kickPlayerFromLobby(lobby: Lobby, player: FormPlayer) {
         const newLobbyPlayers = lobby.players.filter((p) => p.name !== player.name);
-        const startPointPlayer = this.findAssignedTile(lobby,player);
+        const startPointPlayer = this.findAssignedTile(lobby, player);
         if (startPointPlayer) delete startPointPlayer.player;
         const updatedLobby = await this.lobbiesCollection.findOneAndUpdate(
             { code: lobby.code },
@@ -87,7 +87,7 @@ export class LobbiesService {
                 maxPlayers,
             };
 
-            this.assignPlayerToStartTile(newLobby, player)
+            this.assignPlayerToStartTile(newLobby, player);
 
             await this.lobbiesCollection.insertOne(newLobby);
             return newLobby;
@@ -103,8 +103,8 @@ export class LobbiesService {
 
     async updateLobbyPlayers(lobby: Lobby, newPlayer: FormPlayer) {
         const uniqueName = newPlayer.name.split('-')[0];
-        const isNameUsed = lobby.players.some(player => player.name === uniqueName);
-        if(isNameUsed) {
+        const isNameUsed = lobby.players.some((player) => player.name === uniqueName);
+        if (isNameUsed) {
             const usedIndex = [];
             for (const player of lobby.players) {
                 if (player.name.startsWith(uniqueName)) {
@@ -166,7 +166,6 @@ export class LobbiesService {
             attack: DEFAULT_VALUE,
             defense: DEFAULT_VALUE,
         };
-       
 
         const statNames = [DiceValue.Attack, DiceValue.Defense, BonusValue.Hp, BonusValue.Speed] as const;
         const randomStat = statNames[Math.floor(Math.random() * statNames.length)];
@@ -221,9 +220,7 @@ export class LobbiesService {
 
     private findAssignedTile(lobby: Lobby, player: FormPlayer) {
         const startPointWithPlayer = lobby.game.map.find(
-            (tile) =>
-                tile.object?.type === GameItemTypes.StartPoint && 
-                tile.player?.name === player.name
+            (tile) => tile.object?.type === GameItemTypes.StartPoint && tile.player?.name === player.name,
         );
         return startPointWithPlayer;
     }

@@ -1,4 +1,11 @@
-import { LARGE_MAP_ITEMS, LARGE_MAP_START_POINTS, MEDIUM_MAP_ITEMS, MEDIUM_MAP_START_POINTS, SMALL_MAP_ITEMS, SMALL_MAP_START_POINTS } from '@app/constants/game-info';
+import {
+    LARGE_MAP_ITEMS,
+    LARGE_MAP_START_POINTS,
+    MEDIUM_MAP_ITEMS,
+    MEDIUM_MAP_START_POINTS,
+    SMALL_MAP_ITEMS,
+    SMALL_MAP_START_POINTS,
+} from '@app/constants/game-info';
 import { DatabaseService } from '@app/services/database-services/database.service';
 import { GameItemTypes } from '@common/enums/game-item-types';
 import { MapSize } from '@common/enums/map-size';

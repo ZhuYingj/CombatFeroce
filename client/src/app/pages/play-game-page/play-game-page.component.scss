@@ -123,18 +123,25 @@ app-play-map {
     button[mat-fab][extended] {
         font-family: 'Press Start 2P', cursive;
         font-size: 9px;
-        letter-spacing: 1px;
         padding: 12px 24px;
-        transition: all 0.3s ease;
     }
 }
 
+
 .ff {
-    position: relative;
-    margin-left: auto;
+    display: flex;
+    justify-content: flex-end; 
+    width: 100%; 
+    margin-top: 10px;
     button[mat-fab][extended] {
+        position: absolute;
+        right: 20px;
         font-family: 'Press Start 2P', cursive;
         font-size: 9px;
+        border: 2px solid #ffaa00;
+        color :#ffaa00;
+        border-radius: 6px;
+        background-color: #2a2352;
         letter-spacing: 1px;
         padding: 12px 24px;
         transition: all 0.3s ease;
