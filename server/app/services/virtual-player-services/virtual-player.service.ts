@@ -22,10 +22,10 @@ export class VirtualPlayerService {
     isMyTurn: boolean = false;
     redTeam: FormPlayer[] = [];
     blueTeam: FormPlayer[] = [];
+    lobby: Lobby;
     private sio: io.Server;
     private classicGameService: ClassicGameService;
     private lobbyCode: string;
-    private lobby: Lobby;
     private gameMode: GameMode | '';
     private remainingMoves: number = 0;
     private remainingActions: number = 1;
@@ -286,7 +286,7 @@ export class VirtualPlayerService {
         } else {
             this.aiTurn = false;
             aiPlayer.evadeRemaining--;
-            if(!this.inCombatPlayers.every(p => p.type)) {
+            if(!this.inCombatPlayers.every(p => p.type)) {  
                 this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
             }
             this.currentActivePlayer = 

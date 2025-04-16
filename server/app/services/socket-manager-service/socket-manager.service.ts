@@ -348,8 +348,10 @@ export class SocketManager {
                 if (infos.loser) {
                     const player = this.classicGameService.gameLobbies[infos.lobbyCode].lobby.players.find(
                         (p) => p.name === infos.loser.name
-                    ); 
-                    if (player)  player.inventory = [];
+                    );
+                    if (player) player.inventory = [];
+                    const lobbyPlayer = this.virtualPlayerLobby[infos.lobbyCode].lobby.players.find(p=>p.name === infos.loser.name);
+                    if (lobbyPlayer) lobbyPlayer.inventory = [];
                 }
                 this.sio.to(infos.lobbyCode).emit(SocketEvents.CombatResult, infos.winner ? infos.winner.name : '');
                 this.classicGameService.endCombat(infos.lobbyCode);
