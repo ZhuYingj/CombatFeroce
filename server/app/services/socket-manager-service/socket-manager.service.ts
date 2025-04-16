@@ -136,7 +136,7 @@ export class SocketManager {
                             this.classicGameService.countdowns[lobbyCode].timeLeft--;
                             this.sio
                                 .to(lobbyCode)
-                                .emit(SocketEvents.UpdateCountdown, this.classicGameService.countdowns[lobbyCode].timeLeft / TICK_RATE | 0);
+                                .emit(SocketEvents.UpdateCountdown, (this.classicGameService.countdowns[lobbyCode].timeLeft / TICK_RATE) | 0);
                         }
 
                         if (CURRENT_PLAYER && CURRENT_PLAYER.name.startsWith('JV') && !aiTurn) {
@@ -298,7 +298,7 @@ export class SocketManager {
                         this.classicGameService.battles[infos.lobbyCode].timeLeft--;
                         this.sio
                             .to(infos.lobbyCode)
-                            .emit(SocketEvents.BattleCountdown, this.classicGameService.battles[infos.lobbyCode].timeLeft / TICK_RATE | 0);
+                            .emit(SocketEvents.BattleCountdown, (this.classicGameService.battles[infos.lobbyCode].timeLeft / TICK_RATE) | 0);
                         if (
                             this.virtualPlayerLobby[infos.lobbyCode].currentActivePlayer &&
                             this.virtualPlayerLobby[infos.lobbyCode].currentActivePlayer.type &&
