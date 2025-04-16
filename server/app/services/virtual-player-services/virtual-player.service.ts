@@ -286,7 +286,7 @@ export class VirtualPlayerService {
         } else {
             this.aiTurn = false;
             aiPlayer.evadeRemaining--;
-            if(!this.inCombatPlayers.every(p => p.type)) {
+            if(!this.inCombatPlayers.every(p => p.type)) {  
                 this.classicGameService.battles[this.lobbyCode].timeLeft = 0;
             }
             this.currentActivePlayer = 

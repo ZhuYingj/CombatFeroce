@@ -75,6 +75,7 @@ export const FORM_PLAYER_AI_MOCK: FormPlayer = {
     name: 'JV-TEST',
     inventory: [],
     startPointTileId: '0;0',
+    evadeRemaining: 2,
 };
 
 export const FORM_PLAYER_AI_MOCK_2: FormPlayer = {
