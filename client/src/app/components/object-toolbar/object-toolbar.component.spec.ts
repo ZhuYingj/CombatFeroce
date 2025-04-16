@@ -119,10 +119,6 @@ describe('ObjectToolbarComponent', () => {
                 { provide: MapObjectManagerService, useValue: mapObjectManagerSpy },
             ],
         });
-
-        // dragDropService: DragDropService = inject(DragDropService);
-        // mapObjectManager: MapObjectManagerService = inject(MapObjectManagerService);
-
         fixture = TestBed.createComponent(ObjectToolbarComponent);
         component = fixture.componentInstance;
     });
