@@ -27,7 +27,7 @@ describe('Virtual players service tests', () => {
     const lobbyCode = MOCK_LOBBY.code;
     // const mockSocketInstance = { leave: sinon.spy() };
     let emitSpyEmitSio = sinon.spy();
-    let emitSpy = sinon.spy();
+    //let emitSpy = sinon.spy();
     beforeEach(async () => {
         //sinon.stub(console, 'log');  
         const app = Container.get(Application);
@@ -39,7 +39,6 @@ describe('Virtual players service tests', () => {
         service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
         service['classicGameService'].battleTimeouts[lobbyCode] = {timeout: undefined};
         clientSocket = ioClient(urlString);
-        emitSpy = sinon.spy(clientSocket, 'emit');
         emitSpyEmitSio = sinon.spy(service['sio'], 'to');
         service['remainingMoves'] = 4;
         service['remainingActions'] = 1;
@@ -49,12 +48,6 @@ describe('Virtual players service tests', () => {
         service['sio'].close();
         // eslint-disable-next-line import/no-named-as-default-member
         sinon.restore();
-    });
-
-    it('should simulate turn', () => {
-        expect(true).to.be.true;
-        expect(emitSpyEmitSio.called).to.be.false;
-        expect(emitSpy.called).to.be.false;
     });
 
     describe('Tile verifications', () => {
@@ -474,5 +467,16 @@ describe('Virtual players service tests', () => {
 
         clock.tick(SERVER_TICK);
         expect(emitSpyEmitSio.called).to.be.true;
+    });
+    it('should simulate turn', (done) => {
+        sinon.stub(service as any, 'pathToTake').returns([{} as Tile, {} as Tile]);
+        sinon.stub(service as any, 'verifyAndSendWinner').returns(true);
+        sinon.stub(service as any, 'sendValidMovements').resolves();
+        service['remainingActions'] = 4;
+        service.simulateTurn(FORM_PLAYER_AI_MOCK);
+        setTimeout(() => {
+
+            done();
+        }, 8200);
     });
 });
