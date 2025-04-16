@@ -1,13 +1,13 @@
 import { Application } from "@app/app";
 import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_AI_MOCK_2, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, FORM_PLAYER_MOCK_2_2 } from "@common/constants/form-player-constants";
 import { FLAG } from "@common/constants/items";
-import { MOCK_LOBBY, MOCK_LOBBY_AI, MOCK_LOBBY_SHORTEST_PATH } from "@common/constants/mock-constants";
+import { MOCK_LOBBY, MOCK_LOBBY_AI, MOCK_LOBBY_SHORTEST_PATH, MOCK_MAP } from "@common/constants/mock-constants";
 import { GET_REACHABLE_MAP, GET_REACHABLE_RESULT, GET_SHORTEST_PATH_RESULT, TEST_MAP_AI_ACTION, TEST_MAP_AI_BLOCKED, TEST_MAP_CTF_AI, TEST_MAP_CTF_AI_HAS_FLAG, TEST_MAP_CTF_DOORCLOSED_AI, TEST_MAP_CTF_NO_FLAG, TEST_MAP_ITEM_AI } from "@common/constants/mock-map-constants";
 import { AiType } from "@common/enums/form-player-enum";
 import { GameItemTypes } from "@common/enums/game-item-types";
 import { GameMode } from "@common/enums/game-mode";
 import { TileTypes } from "@common/enums/tile-type";
-import { FormPlayer } from "@common/interfaces/form-player";
+import { FormPlayer, Stats } from "@common/interfaces/form-player";
 import { Tile } from "@common/interfaces/tile";
 import { Server } from "app/server";
 import { expect } from "chai";
@@ -32,6 +32,7 @@ describe('Virtual players service tests', () => {
         const app = Container.get(Application);
         server = new Server(app);
         server.init();
+        sinon.stub(console, 'log');
         server['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service = new VirtualPlayerService(server['socketManager']['sio'], server['socketManager']['classicGameService'], lobbyCode);
         clientSocket = ioClient(urlString);
@@ -87,7 +88,34 @@ describe('Virtual players service tests', () => {
     });
 
     describe('Combat', () => {
+        it('should handle when AI loses combat', () => {
+            sinon.stub(service as any, 'findClosestFreeTiles').returns([]);
+            sinon.stub(service['classicGameService'], 'endCombat');
+            const deadPlayer: FormPlayer = {...FORM_PLAYER_AI_MOCK, stats: {health: 0} as Stats, startPointTileId: '0;0' };
+            const map = MOCK_MAP.slice();
+            map[1].player = deadPlayer;
+            service.inCombatPlayers = [deadPlayer, FORM_PLAYER_MOCK];
+            service.lobby.players = [deadPlayer, FORM_PLAYER_MOCK];
+            service.lobby.game.map = map;
 
+            service.handleAiLostCombat();
+            expect(emitSpyEmitSio.called).to.be.true;
+        });
+        it('should handle AI death if spawn point is taken', () => {
+            sinon.stub(service as any, 'findClosestFreeTiles').returns([MOCK_MAP[2], MOCK_MAP[3]]);
+            sinon.stub(service['classicGameService'], 'endCombat');
+            const deadPlayer: FormPlayer = {...FORM_PLAYER_AI_MOCK, stats: {health: 0} as Stats, startPointTileId: '0;0' };
+            const map = MOCK_MAP.slice();
+            map[1].player = deadPlayer;
+            map[0].player = FORM_PLAYER_MOCK;
+            service.inCombatPlayers = [deadPlayer, FORM_PLAYER_MOCK];
+            service.lobby.players = [deadPlayer, FORM_PLAYER_MOCK];
+            service.lobby.game.map = map;
+
+            service.handleAiLostCombat();
+            expect(emitSpyEmitSio.called).to.be.true;
+            expect(service.lobby.game.map[1].player).to.be.undefined;
+        });
     });
 
     describe('Algorithms', () => { 
