@@ -5,7 +5,7 @@ import { FormPlayer } from '@common/interfaces/form-player';
 import { Game } from '@common/interfaces/game';
 import { Lobby } from '@common/interfaces/lobby';
 import { Observable } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { environment } from 'src/environments/environment.prod';
 
 @Injectable({
     providedIn: 'root',

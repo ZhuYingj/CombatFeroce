@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { GamePath } from '@app/enums/path-request-enum';
 import { Game } from '@common/interfaces/game';
 import { Observable } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { environment } from 'src/environments/environment.prod';
 
 @Injectable({
     providedIn: 'root',
