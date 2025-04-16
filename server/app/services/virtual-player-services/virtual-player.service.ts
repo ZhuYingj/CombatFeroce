@@ -43,19 +43,19 @@ export class VirtualPlayerService {
     simulateTurn(initialPlayer: FormPlayer) {
         this.remainingMoves = initialPlayer.stats.movement ?? 0;
         this.remainingActions = 1;
-       
-
 
         if (!this.inCombat) {
             const timeout = setTimeout(async() => {
                 if (this.lobby && initialPlayer.type) {
                     let condition = true;
                     do {
-                        const path = this.pathToTake(initialPlayer);
-                       
-                        condition = path.length > 0;
-                        if (condition)
-                            await this.sendValidMovements(path);
+                        if (this.enMovementEarly(initialPlayer)) this.remainingMoves = 0;
+                        else {
+                            const path = this.pathToTake(initialPlayer);
+                            condition = path.length > 0;
+                            if (condition)
+                                await this.sendValidMovements(path);
+                        }
                         if(this.remainingActions > 0)
                             this.action(initialPlayer);
                         if (this.verifyAndSendWinner(initialPlayer))
@@ -71,7 +71,13 @@ export class VirtualPlayerService {
             }
         }
     }
- 
+
+    private enMovementEarly (player: FormPlayer) {
+        const playerFlag = this.playerWithFlag();
+        const startPoint = this.lobby.game.map.find(t=>t.id === playerFlag?.startPointTileId);
+        const ownTile = this.lobby.game.map.find(t=>t.player?.name === player.name);
+        return playerFlag && this.isOpponentTeam(player, playerFlag) && startPoint.id === ownTile.id;
+    }
     
     handleAiLostCombat () {
         const deadPlayer = this.inCombatPlayers.find(p => p.stats.health <= 0);
@@ -478,11 +484,10 @@ export class VirtualPlayerService {
                 }
                 else if (this.isOpponentTeam(player, playerFlag)) {
                     //console.log("opponent has flag");
-                    const playerFlagTile = this.lobby.game.map.find(t=>t.player?.name === playerFlag.name);
+                    const playerFlagTile = this.lobby.game.map.find(t=>t.player?.name === playerFlag?.name);
                     const startpointTile = this.lobby.game.map.find(t=>t.id === playerFlag.startPointTileId);
                     shortestPath = player.type === AiType.Aggressive ? this.findShortestPath(player, playerFlagTile, false, true):
                     this.findShortestPath(player, startpointTile, false, true);
-                    this.remainingMoves = 0;
                     //console.log("opponent has flag after shortestPath = " + shortestPath.path.length);
                 }
             }
