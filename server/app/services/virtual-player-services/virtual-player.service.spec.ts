@@ -35,6 +35,7 @@ describe('Virtual players service tests', () => {
         sinon.stub(console, 'log');
         server['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service = new VirtualPlayerService(server['socketManager']['sio'], server['socketManager']['classicGameService'], lobbyCode);
+        service['classicGameService'].battles[lobbyCode] = {timeLeft : 2};
         clientSocket = ioClient(urlString);
         emitSpy = sinon.spy(clientSocket, 'emit');
         emitSpyEmitSio = sinon.spy(service['sio'], 'to');
@@ -115,7 +116,62 @@ describe('Virtual players service tests', () => {
             service.handleAiLostCombat();
             expect(emitSpyEmitSio.called).to.be.true;
             expect(service.lobby.game.map[1].player).to.be.undefined;
+        });        
+        it('should call resetAfterRollSuccess on succesfull roll', (done) => {
+            //const spy = sinon.spy(service as any, 'resetAfterRollSuccess');
+            sinon.stub(service as any, 'resetAfterRollSuccess');
+            const playersMock = [FORM_PLAYER_AI_MOCK, {...FORM_PLAYER_AI_MOCK, name: "nothing"}];
+            service.inCombatPlayers = playersMock;
+            sinon.stub(Math, 'random').returns(0);
+            service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
+            service['classicGameService'].gameLobbies[lobbyCode].lobby.players = playersMock;
+            service['tryEvade'](FORM_PLAYER_AI_MOCK);
+            setTimeout(() => {
+                expect(emitSpyEmitSio.called).to.be.true;
+                done();
+            }, 700);
         });
+
+        it('should call not call resetAfterRollSuccess on unsuccessful roll', (done) => {
+            service.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_AI_MOCK];
+            sinon.stub(Math, 'random').returns(1);
+            service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
+            service['tryEvade'](FORM_PLAYER_AI_MOCK);
+            setTimeout(() => {
+                expect(emitSpyEmitSio.called).to.be.true;
+                expect(service['classicGameService'].battles[lobbyCode].timeLeft).to.be.equal(0);
+                done();
+            }, 700);
+            expect(FORM_PLAYER_AI_MOCK.evadeRemaining).to.be.lessThan(2);
+            expect(service.currentActivePlayer.name).to.be.equal('test');
+        });
+
+        it('should reset after roll success correctly', () => {
+            service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
+            const spy = sinon.spy(service['classicGameService'] as any, 'endCombat');
+            service.lobby.game.map = [...GET_REACHABLE_MAP];
+            const tile = { type: TileTypes.Ice, position: { x: 1, y: 1 }} as Tile;
+            tile.player = FORM_PLAYER_AI_MOCK;
+            service['resetAfterRollSuccess'](tile);
+            expect(spy.called).to.be.true;
+            expect(emitSpyEmitSio.called).to.be.true;
+            expect(tile.player.evadeRemaining).to.be.equal(2);
+            expect(service.aiTurn).to.be.false;
+            expect(service.inCombat).to.be.false;
+         });
+
+         it('should emit no winner name after roll success if not all players are ai', () => {
+            service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
+            service.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_AI_MOCK];
+            service.lobby.game.map = [...GET_REACHABLE_MAP];
+            const tile = { type: TileTypes.Ice, position: { x: 1, y: 1 }} as Tile;
+            tile.player = FORM_PLAYER_AI_MOCK;
+            service['resetAfterRollSuccess'](tile);
+            expect(emitSpyEmitSio.called).to.be.true;
+ 
+         });
+
+
     });
 
     describe('Algorithms', () => { 
