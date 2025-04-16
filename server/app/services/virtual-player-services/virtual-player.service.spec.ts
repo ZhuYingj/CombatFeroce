@@ -15,6 +15,7 @@ import { FLAG } from "@common/constants/items";
 import { GameItemTypes } from "@common/enums/game-item-types";
 import { AiType } from "@common/enums/form-player-enum";
 import { FormPlayer } from "@common/interfaces/form-player";
+import { SERVER_TICK } from "@app/constants/server";
 
 const EMPTY: { path: Tile[], costs: number[], totalCost: number} = { path: [], costs: [], totalCost: Infinity};
 
@@ -34,6 +35,8 @@ describe('Virtual players service tests', () => {
         server.init();
         server['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service = new VirtualPlayerService(server['socketManager']['sio'], server['socketManager']['classicGameService'], lobbyCode);
+        service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
+        service['classicGameService'].battleTimeouts[lobbyCode] = {timeout: undefined};
         clientSocket = ioClient(urlString);
         emitSpy = sinon.spy(clientSocket, 'emit');
         emitSpyEmitSio = sinon.spy(service['sio'], 'to');
@@ -335,8 +338,6 @@ describe('Virtual players service tests', () => {
             const defender = JSON.parse(JSON.stringify(FORM_PLAYER_MOCK ))
             service['inCombatPlayers'] = [attacker, defender];
             service['currentActivePlayer'] = attacker;
-            service['classicGameService'].battleTimeouts[lobbyCode] = {timeout: undefined};
-            service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
             service['lobby'].game.map[0] = {type: TileTypes.Ice, player: defender} as Tile; 
             service['attack']();
             expect(defender.stats.attack).to.be.equal(2);
@@ -350,8 +351,6 @@ describe('Virtual players service tests', () => {
             const defender = JSON.parse(JSON.stringify(FORM_PLAYER_MOCK ))
             service['inCombatPlayers'] = [attacker, defender];
             service['currentActivePlayer'] = attacker;
-            service['classicGameService'].battleTimeouts[lobbyCode] = {timeout: undefined};
-            service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
             service['lobby'].game.map[0] = {type: TileTypes.Generic, player: defender} as Tile; 
             service['attack']();
             expect(defender.stats.attack).to.be.equal(4);
@@ -364,12 +363,33 @@ describe('Virtual players service tests', () => {
             const attacker = { ...FORM_PLAYER_AI_MOCK}
             const defender = { ...FORM_PLAYER_AI_MOCK_2 }
             service['currentActivePlayer'] = attacker;
-            service['classicGameService'].battleTimeouts[lobbyCode] = {timeout: undefined};
-            service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
             service['inCombatPlayers'] = [attacker, defender];
             service['lobby'].game.map[0] = {type: TileTypes.Generic, player: defender} as Tile; 
             service['attack']();
             expect(spy.called).to.be.true;
         });
+    });
+
+    it('should initiate combat when ai vs ai', () => {
+        sinon.stub(service['classicGameService'] as any, 'startBattle').returns([FORM_PLAYER_AI_MOCK, FORM_PLAYER_AI_MOCK_2]);
+        const spy = sinon.spy(service as any, 'handleCombatBetweenAi');
+        const MOCKTILE = {player: FORM_PLAYER_AI_MOCK_2} as Tile
+        service['classicGameService'].gameLobbies[lobbyCode].lobby.players = [FORM_PLAYER_AI_MOCK, FORM_PLAYER_AI_MOCK_2];
+        service['initiateCombat'](FORM_PLAYER_AI_MOCK, MOCKTILE, FORM_PLAYER_AI_MOCK_2);
+        expect(emitSpyEmitSio.called).to.be.true;
+        expect(spy.called).to.be.true;
+    });
+
+    it('should reset timer when switch ai turn with player', () => {
+        const clock = sinon.useFakeTimers();
+        service.inCombatPlayers = [FORM_PLAYER_AI_MOCK];
+        service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
+        service['classicGameService'].battles[lobbyCode] = { timeLeft: 2 };
+        service['classicGameService'].battleTimeouts[lobbyCode] = { timeout: undefined };
+
+        service['handleAiInitiateCombatWithPlayer']();
+
+        clock.tick(SERVER_TICK);
+        expect(emitSpyEmitSio.called).to.be.true;
     });
 });
