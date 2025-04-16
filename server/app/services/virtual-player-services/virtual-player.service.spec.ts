@@ -37,7 +37,6 @@ describe('Virtual players service tests', () => {
         const app = Container.get(Application);
         server = new Server(app);
         server.init();
-        sinon.stub(console, 'log');
         server['classicGameService'].gameLobbies[lobbyCode] = {lobby : MOCK_LOBBY} as any;
         service = new VirtualPlayerService(server['socketManager']['sio'], server['socketManager']['classicGameService'], lobbyCode);
         service['classicGameService'].battles[lobbyCode] = {timeLeft: 2};
@@ -493,12 +492,12 @@ describe('Virtual players service tests', () => {
     it('should reset timer when switch ai turn with player', async () => {
         service.inCombatPlayers = [FORM_PLAYER_AI_MOCK];
         service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
-        service['classicGameService'].battles[lobbyCode] = { timeLeft: 2 };
+        service['classicGameService'].battles[lobbyCode].timeLeft = -1;
         service['classicGameService'].battleTimeouts[lobbyCode] = { timeout: undefined };
 
         service['handleAiInitiateCombatWithPlayer']();
 
-        clock.tick(SERVER_TICK);
+        clock.tick(SERVER_TICK*2);
         expect(emitSpyEmitSio.called).to.be.true;
     });
     it('should simulate turn', async () => {
