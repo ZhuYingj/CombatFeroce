@@ -697,9 +697,8 @@ export class VirtualPlayerService {
             const result = this.rollDicesResult(players.attacker, players.defender, players.lobbyCode, players.isDebug);
             const resultStats = result < 0 ? 0 : result;
 
-            if(this.inCombatPlayers.every(p => p.type) && result>0) {
-                enemy.stats.health -= result;
-            }
+            if(this.inCombatPlayers.every(p => p.type) && result>0) enemy.stats.health -= result;
+
             this.classicGameService.gameLobbies[players.lobbyCode].lobby.players.forEach((player) => {
                 if (player.name === players.attacker.name) {
                     player.stats.totalDamageDealt = (player.stats.totalDamageDealt ?? 0) + resultStats;

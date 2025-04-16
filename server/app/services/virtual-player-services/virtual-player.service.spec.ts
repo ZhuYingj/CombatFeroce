@@ -119,8 +119,20 @@ describe('Virtual players service tests', () => {
             service.handleAiLostCombat();
             expect(emitSpyEmitSio.called).to.be.true;
             expect(service.lobby.game.map[1].player).to.be.undefined;
-        });        
-        it('should call resetAfterRollSuccess on succesfull roll', (done) => {
+        });
+
+        it('should verify and send winner in ctf', () => {
+            const aiMock = { ...FORM_PLAYER_AI_MOCK };
+            const playerFlag = { ...FORM_PLAYER_MOCK_2_2, inventory: [FLAG] };
+            service.lobby.players = [playerFlag, aiMock];
+            service['gameMode'] = GameMode.Ctf;
+            service.lobby.game.map = [...TEST_MAP_CTF_NO_FLAG];
+            const result = service['verifyAndSendWinner'](playerFlag);
+            expect(emitSpyEmitSio.called).to.be.true;
+            expect(result).to.be.true;
+        });
+        
+        it('should call resetAfterRollSuccess on succesfull roll', async () => {
             //const spy = sinon.spy(service as any, 'resetAfterRollSuccess');
             sinon.stub(service as any, 'resetAfterRollSuccess');
             const playersMock = [FORM_PLAYER_AI_MOCK, {...FORM_PLAYER_AI_MOCK, name: "nothing"}];
@@ -129,22 +141,24 @@ describe('Virtual players service tests', () => {
             service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
             service['classicGameService'].gameLobbies[lobbyCode].lobby.players = playersMock;
             service['tryEvade'](FORM_PLAYER_AI_MOCK);
-            setTimeout(() => {
-                expect(emitSpyEmitSio.called).to.be.true;
-                done();
-            }, 700);
+            clock.tick(700);
+            expect(emitSpyEmitSio.called).to.be.true;
+            // setTimeout(() => {
+            //     done();
+            // }, 700);
         });
 
-        it('should call not call resetAfterRollSuccess on unsuccessful roll', (done) => {
+        it('should call not call resetAfterRollSuccess on unsuccessful roll', async () => {
             service.inCombatPlayers = [FORM_PLAYER_MOCK, FORM_PLAYER_AI_MOCK];
             sinon.stub(Math, 'random').returns(1);
             service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
             service['tryEvade'](FORM_PLAYER_AI_MOCK);
-            setTimeout(() => {
-                expect(emitSpyEmitSio.called).to.be.true;
-                expect(service['classicGameService'].battles[lobbyCode].timeLeft).to.be.equal(0);
-                done();
-            }, 700);
+            clock.tick(700);
+            expect(emitSpyEmitSio.called).to.be.true;
+            expect(service['classicGameService'].battles[lobbyCode].timeLeft).to.be.equal(0);
+            // setTimeout(() => {
+            //     done();
+            // }, 700);
             expect(FORM_PLAYER_AI_MOCK.evadeRemaining).to.be.lessThan(2);
             expect(service.currentActivePlayer.name).to.be.equal('test');
         });
@@ -486,8 +500,8 @@ describe('Virtual players service tests', () => {
         expect(spy.called).to.be.true;
     });
 
-    it('should reset timer when switch ai turn with player', () => {
-        const clock = sinon.useFakeTimers();
+    it('should reset timer when switch ai turn with player', async () => {
+        //const clock = sinon.useFakeTimers();
         service.inCombatPlayers = [FORM_PLAYER_AI_MOCK];
         service.currentActivePlayer = FORM_PLAYER_AI_MOCK;
         service['classicGameService'].battles[lobbyCode] = { timeLeft: 2 };
@@ -498,15 +512,17 @@ describe('Virtual players service tests', () => {
         clock.tick(SERVER_TICK);
         expect(emitSpyEmitSio.called).to.be.true;
     });
-    it('should simulate turn', (done) => {
+    it('should simulate turn', async () => {
         sinon.stub(service as any, 'pathToTake').returns([{} as Tile, {} as Tile]);
         sinon.stub(service as any, 'verifyAndSendWinner').returns(true);
         sinon.stub(service as any, 'sendValidMovements').resolves();
         service['remainingActions'] = 4;
         service.simulateTurn(FORM_PLAYER_AI_MOCK);
-        setTimeout(() => {
+        clock.tick(8200);
+        
+        // setTimeout(() => {
 
-            done();
-        }, 8200);
+        //     done();
+        // }, 8200);
     });
 });
