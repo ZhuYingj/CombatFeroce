@@ -22,10 +22,10 @@ export class VirtualPlayerService {
     isMyTurn: boolean = false;
     redTeam: FormPlayer[] = [];
     blueTeam: FormPlayer[] = [];
+    lobby: Lobby;
     private sio: io.Server;
     private classicGameService: ClassicGameService;
     private lobbyCode: string;
-    private lobby: Lobby;
     private gameMode: GameMode | '';
     private remainingMoves: number = 0;
     private remainingActions: number = 1;
