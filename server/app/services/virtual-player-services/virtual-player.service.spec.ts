@@ -1,4 +1,5 @@
 import { Application } from "@app/app";
+import { SERVER_TICK } from "@app/constants/server";
 import { FORM_PLAYER_AI_MOCK, FORM_PLAYER_AI_MOCK_2, FORM_PLAYER_MOCK, FORM_PLAYER_MOCK_2, FORM_PLAYER_MOCK_2_2 } from "@common/constants/form-player-constants";
 import { FLAG } from "@common/constants/items";
 import { MOCK_LOBBY, MOCK_LOBBY_AI, MOCK_LOBBY_SHORTEST_PATH, MOCK_MAP } from "@common/constants/mock-constants";
@@ -15,7 +16,6 @@ import sinon from "sinon";
 import { io as ioClient, Socket } from 'socket.io-client';
 import Container from "typedi";
 import { VirtualPlayerService } from "./virtual-player.service";
-import { SERVER_TICK } from "@app/constants/server";
 
 
 describe('Virtual players service tests', () => {
@@ -523,5 +523,25 @@ describe('Virtual players service tests', () => {
         service['remainingActions'] = 4;
         service.simulateTurn(FORM_PLAYER_AI_MOCK);
         clock.tick(8200);
+    });
+    it('should handle AI turn defensive combat', () => {
+        service.currentActivePlayer = { ...FORM_PLAYER_AI_MOCK, type: AiType.Defensive };
+        service.currentActivePlayer.stats.health = 2;
+        service.currentActivePlayer.stats.maxHealth = 4;
+        service.currentActivePlayer.evadeRemaining = 2; 
+        sinon.stub(service as any, 'attack');
+        sinon.stub(service as any, 'tryEvade');
+        service['handleAiTurnInCombat'](() => {});
+        clock.tick(2200);
+    });
+    it('should handle AI turn defensive combat when bot has no evade attempts left', () => {
+        service.currentActivePlayer = { ...FORM_PLAYER_AI_MOCK, type: AiType.Defensive };
+        service.currentActivePlayer.stats.health = 2;
+        service.currentActivePlayer.stats.maxHealth = 4;
+        service.currentActivePlayer.evadeRemaining = 0;
+        sinon.stub(service as any, 'attack');
+        sinon.stub(service as any, 'tryEvade');
+        service['handleAiTurnInCombat'](() => {});
+        clock.tick(2200);
     });
 });
