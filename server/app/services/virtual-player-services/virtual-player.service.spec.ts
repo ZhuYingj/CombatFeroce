@@ -177,7 +177,22 @@ describe('Virtual players service tests', () => {
             expect(emitSpyEmitSio.called).to.be.true;
          });
 
-
+         it('should call handleAiTurnInCombat in handleCombatBetweenAi', async () => {
+            service.aiTurn = false;
+            const playersMockAi = [FORM_PLAYER_AI_MOCK, {...FORM_PLAYER_AI_MOCK, name: "ai"}];
+            service.lobby.players = playersMockAi;
+            service.inCombatPlayers = playersMockAi;
+            service.lobby.game.map = [...TEST_MAP_CTF_AI_MOVE];
+            const spy = sinon.spy(service as any, 'handleAiLostCombat');
+            service.inCombatPlayers[0].stats.health = -1;
+            sinon.stub(service as any, 'handleAiTurnInCombat').callsFake((cb: Function) => {
+                cb();
+            });
+            service['handleCombatBetweenAi']();
+            clock.tick(SERVER_TICK);
+            expect(emitSpyEmitSio.called).to.be.true;
+            expect(spy.called).to.be.true;
+        });
     });
 
     describe('Algorithms', () => { 
@@ -188,6 +203,7 @@ describe('Virtual players service tests', () => {
                 expect(result).to.deep.include(tile);
             });
         });
+        
 
         it('should return the shortest path and adjust its length', () => {
             const tileEnd: Tile = { type: TileTypes.Ice, position: { x: 2, y: 2 }, hasObject: false, image: '', id: '2;2' };
